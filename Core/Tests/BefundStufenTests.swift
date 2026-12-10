@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Verstoß (nachgewiesen) und „Hinweis“ (die App kann es nicht sicher beurteilen) – ADR 0031.
-@Suite("Befund-Stufen")
+/// Violation (proven) and „Hinweis“ (the app cannot judge it reliably) – ADR 0031.
+@Suite("Befund levels")
 struct BefundStufenTests {
-    /// Titelfolie auf einem Bild, halb schwarz, halb weiß, ohne Schleier: Regel „Text auf Bild“ schlägt an.
+    /// Title slide on an image, half black, half white, without veil: the rule „Text auf Bild“ triggers.
     private func bildDeck(html: String = "<hgroup><h2>Titel</h2><p>Untertitel</p></hgroup>") -> Deck {
         var s = Slide(id: "a", html: html, hintergrund: .bild("foto.png"), folienart: .titelfolie)
         s.bildAbschwaechen = false
@@ -37,7 +37,7 @@ struct BefundStufenTests {
         #expect(en == ["Violation", "Notice"])
     }
 
-    // MARK: Warnung vor Präsentieren und Export
+    // MARK: Warning before presenting and export
 
     @Test func zuPruefenLoestKeineWarnungAus() {
         #expect(Vortrag.offeneProbleme(in: bildDeck()) == 0)
@@ -45,7 +45,7 @@ struct BefundStufenTests {
     }
 
     @Test func zaehlerMitFertigenBefundenSindGleich() {
-        // Die App rechnet die Befunde einmal (zwischengespeichert) und zählt daraus, statt bei jedem Neuaufbau neu zu prüfen.
+        // The app computes the Befunde once (cached) and counts from that, instead of rechecking on every rebuild.
         for deck in [bildDeck(), ohneTitel()] {
             let befunde = Regelwerk.standard.pruefe(deck)
             #expect(Vortrag.offeneProbleme(in: deck, befunde: befunde) == Vortrag.offeneProbleme(in: deck))

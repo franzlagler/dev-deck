@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Einrückung im HTML-Editor: zwei Leerzeichen je Ebene. `|` markiert den Cursor, `[` … `]` eine Auswahl.
-@Suite("Einrückung im HTML-Editor")
+/// Indentation in the HTML editor: two spaces per level. `|` marks the cursor, `[` … `]` a selection.
+@Suite("Indentation in the HTML editor")
 struct EinrueckungTests {
-    /// Zerlegt eine Vorgabe mit `|` bzw. `[` `]` in Text und Auswahl.
+    /// Splits a spec with `|` or `[` `]` into text and selection.
     private func vorgabe(_ s: String) -> (String, NSRange) {
         var text = s as NSString
         if text.range(of: "|").location != NSNotFound {
@@ -19,7 +19,7 @@ struct EinrueckungTests {
         return (text as String, NSRange(location: anfang, length: ende - anfang))
     }
 
-    /// Wendet eine Bearbeitung an und schreibt das Ergebnis wieder mit `|` bzw. `[` `]`.
+    /// Applies an edit and writes the result back with `|` or `[` `]`.
     private func ergebnis(_ text: String, _ b: Einrueckung.Bearbeitung?) -> String? {
         guard let b else { return nil }
         let neu = (text as NSString).replacingCharacters(in: b.bereich, with: b.ersatz) as NSString
@@ -35,10 +35,10 @@ struct EinrueckungTests {
         return ergebnis(text, Einrueckung.zeilenumbruch(in: text, auswahl: auswahl))
     }
 
-    // MARK: Zeilenumbruch
+    // MARK: Line break
 
-    /// Return setzt nur einen Zeilenumbruch: keine übernommene Einrückung, keine Ebene nach einem Tag, kein Aufteilen.
-    /// Eingerückt wird mit Tab oder dem Knopf „HTML einrücken“.
+    /// Return inserts only a line break: no carried-over indentation, no level after a tag, no splitting.
+    /// Indentation is done with Tab or the „HTML einrücken“ button.
     @Test func returnSetztNurEinenZeilenumbruch() {
         #expect(neueZeile("<ul>\n  <li>Eins</li>|") == "<ul>\n  <li>Eins</li>\n|")
         #expect(neueZeile("<p>Text|</p>") == "<p>Text\n|</p>")
@@ -58,7 +58,7 @@ struct EinrueckungTests {
         #expect(neueZeile("<ul>[weg]") == "<ul>\n|")
     }
 
-    // MARK: Tab und Umschalt-Tab
+    // MARK: Tab and Shift-Tab
 
     private func tab(_ s: String) -> String? {
         let (text, auswahl) = vorgabe(s)
@@ -76,7 +76,7 @@ struct EinrueckungTests {
 
     @Test func tabRuecktAlleZeilenDerAuswahlEin() {
         #expect(tab("<ul>\n[<li>A</li>\n<li>B</li>]\n</ul>") == "<ul>\n[  <li>A</li>\n  <li>B</li>]\n</ul>")
-        // Auch eine Auswahl innerhalb einer Zeile rückt die Zeile ein, statt Text zu ersetzen.
+        // A selection within a line also indents the line, instead of replacing text.
         #expect(tab("<p>[Text]</p>") == "  <p>[Text]</p>")
     }
 
@@ -100,7 +100,7 @@ struct EinrueckungTests {
         #expect(umschaltTab("<p>|A</p>") == nil)
     }
 
-    // MARK: Schließendes Tag
+    // MARK: Closing tag
 
     private func tippe(_ zeichen: String, _ s: String) -> String? {
         let (text, auswahl) = vorgabe(s)

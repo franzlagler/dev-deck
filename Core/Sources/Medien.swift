@@ -1,7 +1,7 @@
 import Foundation
 
 extension Deck {
-    /// Dateiendungen, die als Medium ins Deck übernommen werden dürfen.
+    /// File extensions that may be taken into the deck as a medium.
     public static let bildEndungen: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "svg"]
     public static let videoEndungen: Set<String> = ["mp4", "mov", "m4v"]
     public static let untertitelEndungen: Set<String> = ["vtt"]
@@ -11,7 +11,7 @@ extension Deck {
         medienEndungen.contains((dateiname as NSString).pathExtension.lowercased())
     }
 
-    /// Bild, Video oder Untertitel-Datei (ADR 0014).
+    /// Image, video or subtitle file (ADR 0014).
     public enum MedienArt: Sendable { case bild, video, untertitel }
 
     public static func art(vonMedium name: String) -> MedienArt {
@@ -21,27 +21,27 @@ extension Deck {
         return .bild
     }
 
-    /// Relativer Verweis, mit dem eine Slide auf ein Medium zeigt.
+    /// Relative reference with which a slide points to a medium.
     public static func verweis(aufMedium name: String) -> String {
         "\(PackageNamen.medien)/\(name)"
     }
 
-    /// Ordner der mitgelieferten Schriften (ADR 0078) in Vorschau und Export.
+    /// Folder of the bundled fonts (ADR 0078) in preview and export.
     public static let schriftenOrdner = "schriften"
 
-    /// Relativer Verweis auf ein Bild des Themes (ADR 0028), z. B. `theme-bilder/title-background.jpg`.
+    /// Relative reference to an image of the Theme (ADR 0028), e.g. `theme-bilder/title-background.jpg`.
     public static func verweis(aufThemeBild option: String) -> String { "\(PackageNamen.themeBilder)/\(option).jpg" }
 
-    /// Medien für Vorschau, Präsentation und PDF: die des Decks und die Bilder des Themes unter ihrem Verweis
-    /// (Medien-Namen enthalten nie „/“, also keine Überschneidung).
+    /// Media for preview, presentation and PDF: those of the deck and the images of the Theme under their reference
+    /// (medium names never contain „/“, so there is no overlap).
     public var medienFuerAnzeige: [String: Data] {
         var alle = Schriften.alle.merging(medien) { _, deck in deck }
         for (option, daten) in theme.bilder { alle[Deck.verweis(aufThemeBild: option)] = daten }
         return alle
     }
 
-    /// Übernimmt eine Datei als Medium ins Deck.
-    /// - Returns: der vereinheitlichte, im Deck eindeutige Name des Mediums.
+    /// Takes a file into the deck as a medium.
+    /// - Returns: the normalized name of the medium, unique in the deck.
     @discardableResult
     public mutating func fuegeMediumHinzu(dateiname: String, daten: Data) -> String {
         let name = freierMedienname(fuer: dateiname)
@@ -49,7 +49,7 @@ extension Deck {
         return name
     }
 
-    /// Löscht ein Medium; ein Video nimmt sein Standbild und seine Untertitel mit.
+    /// Deletes a medium; a video takes its still image and its subtitles with it.
     public mutating func loescheMedium(_ name: String) {
         if let eigenes = zubehoer.removeValue(forKey: name) {
             for teil in [eigenes.standbild].compactMap({ $0 }) + eigenes.untertitel { medien[teil] = nil }
@@ -64,39 +64,39 @@ extension Deck {
         textalternativen[name] = nil
     }
 
-    // MARK: Textalternative
+    // MARK: Text alternative
 
     public func textalternative(vonMedium name: String) -> Textalternative {
         textalternativen[name] ?? Textalternative()
     }
 
-    /// Setzt die Vorgabe für das `alt` des Mediums. Folien, die es schon enthalten, ändern sich nicht.
+    /// Sets the default for the `alt` of the medium. Slides that already contain it do not change.
     public mutating func setzeTextalternative(_ textalternative: Textalternative, fuerMedium name: String) {
         textalternativen[name] = textalternative.istLeer ? nil : textalternative
     }
 
-    /// `<img>` für das Medium mit seiner Textalternative – zum Einfügen in eine Slide.
-    /// Ohne Textalternative fehlt `alt`, Regel „Textalternativen“ fordert dann eine ein.
+    /// `<img>` for the medium with its text alternative – for inserting into a slide.
+    /// Without a text alternative `alt` is missing; the rule „Textalternativen“ then demands one.
     public func bildHTML(fuerMedium name: String) -> String {
         let src = FolienGeruest.maskiert(Deck.verweis(aufMedium: name))
         let alternative = textalternative(vonMedium: name)
         if alternative.dekorativ { return #"<img src="\#(src)" alt="">"# }
         let text = alternative.text.normalisiert
-        // Ohne Textalternative kein alt: alt="" hieße „dekorativ“; so fordert Regel „Textalternativen“ sie ein.
+        // Without a text alternative no alt: alt="" would mean „decorative“; this way the rule „Textalternativen“ demands one.
         if text.isEmpty { return #"<img src="\#(src)">"# }
         return #"<img src="\#(src)" alt="\#(FolienGeruest.maskiert(text))">"#
     }
 
-    /// Hintergrundbild einer Folie – immer dekorativ, unabhängig von der Textalternative.
+    /// Background image of a slide – always decorative, regardless of the text alternative.
     public func hintergrundHTML(fuerMedium name: String) -> String {
         Hintergrund.bild(name).bildHTML!
     }
 
-    // MARK: Ersetzen
+    // MARK: Replace
 
-    /// Tauscht den Inhalt eines Mediums gegen eine neue Datei aus. Name, Textalternative und alle Verweise
-    /// (auch der Hintergrund einer Folie) bleiben. Die Endung der neuen Datei muss zum Medium passen,
-    /// denn der Name bleibt: Ein SVG unter dem Namen „logo.png“ würde nicht mehr angezeigt.
+    /// Swaps the content of a medium for a new file. Name, text alternative and all references
+    /// (including the background of a slide) remain. The extension of the new file must match the medium,
+    /// because the name stays: an SVG under the name „logo.png“ would no longer be displayed.
     public mutating func ersetzeMedium(_ name: String, durch daten: Data, dateiname: String) throws {
         guard medien[name] != nil else { throw MedienFehler.mediumFehlt(name) }
         func endung(_ datei: String) -> String {
@@ -107,11 +107,11 @@ extension Deck {
         medien[name] = daten
     }
 
-    // MARK: Umbenennen
+    // MARK: Rename
 
-    /// Benennt ein Medium um; die Endung bleibt, der Name wird vereinheitlicht.
-    /// Verweise in Slides werden bewusst nicht angepasst – sie erscheinen danach als Verweisfehler.
-    /// - Returns: der neue Name.
+    /// Renames a medium; the extension stays, the name is normalized.
+    /// References in slides are deliberately not adjusted – they then appear as Verweisfehler.
+    /// - Returns: the new name.
     @discardableResult
     public mutating func benenneMediumUm(_ name: String, in neuerName: String) throws -> String {
         let endung = (name as NSString).pathExtension
@@ -124,7 +124,7 @@ extension Deck {
         guard medien[ziel] == nil else { throw MedienFehler.nameVergeben(ziel) }
         medien[ziel] = medien.removeValue(forKey: name)
         textalternativen[ziel] = textalternativen.removeValue(forKey: name)
-        // Die Zuordnung von Standbild und Untertiteln bleibt erhalten.
+        // The assignment of still image and subtitles is preserved.
         zubehoer[ziel] = zubehoer.removeValue(forKey: name)
         for video in Array(zubehoer.keys) {
             var z = zubehoer[video]!
@@ -135,7 +135,7 @@ extension Deck {
         return ziel
     }
 
-    /// Die Slides, die auf das Medium verweisen, in Deck-Reihenfolge.
+    /// The slides that reference the medium, in deck order.
     public func verwendungen(vonMedium name: String) -> [Slide.ID] {
         slides.filter { slide in
             Verweispruefung.verweise(in: slide).contains { Verweispruefung.mediumName(aus: $0) == name }
@@ -155,7 +155,7 @@ extension Deck {
         return name(zaehler)
     }
 
-    /// Kleinbuchstaben, Umlaute ausgeschrieben, sonst nur a–z, 0–9 und Bindestriche.
+    /// Lowercase letters, umlauts spelled out, otherwise only a–z, 0–9 and hyphens.
     static func vereinheitlicht(_ text: String) -> String {
         let ersetzt = text.lowercased()
             .replacingOccurrences(of: "ä", with: "ae")
@@ -168,10 +168,10 @@ extension Deck {
     }
 }
 
-/// Die Textalternative, die ein Medium beim Einfügen mitbringt.
+/// The text alternative that a medium brings along when inserted.
 public struct Textalternative: Codable, Equatable, Sendable {
     public var text: String
-    /// Rein dekoratives Bild: `alt=""` (nach HTML implizit Rolle `presentation`).
+    /// Purely decorative image: `alt=""` (implicitly role `presentation` per HTML).
     public var dekorativ: Bool
 
     public init(text: String = "", dekorativ: Bool = false) {
@@ -198,10 +198,10 @@ public enum MedienFehler: Error, Equatable, LocalizedError {
     }
 }
 
-// MARK: - Verweisfehler
+// MARK: - Reference errors
 
-/// Ein Verweis in einer Slide auf ein Medium, das es im Deck nicht gibt.
-/// Kein Befund: Er verletzt keine Regel des Regelwerks, sperrt aber ebenso Agent-Änderungen.
+/// A reference in a slide to a medium that does not exist in the deck.
+/// Not a Befund: it violates no rule of the Regelwerk, but blocks agent changes just the same.
 public struct Verweisfehler: Equatable, Sendable {
     public let slideID: Slide.ID
     public let verweis: String
@@ -217,7 +217,7 @@ public struct Verweisfehler: Equatable, Sendable {
 }
 
 public enum Verweispruefung {
-    /// Attribute, die auf eine Datei verweisen.
+    /// Attributes that refer to a file.
     private static let verweisAttribute: [(element: String, attribut: String)] = [
         ("img", "src"), ("source", "src"), ("image", "href"), ("use", "href"), ("object", "data"),
         ("video", "src"), ("video", "poster"), ("track", "src"),
@@ -235,7 +235,7 @@ public enum Verweispruefung {
         pruefe(Deck(sprache: deck.sprache, slides: [slide], medien: deck.medien))
     }
 
-    /// Alle lokalen (relativen) Verweise einer Slide; externe und eingebettete Quellen zählen nicht.
+    /// All local (relative) references of a slide; external and embedded sources do not count.
     static func verweise(in slide: Slide) -> [String] {
         let hintergrund = slide.hintergrund?.bildQuelle.map { [$0] } ?? []
         return (hintergrund + HTMLFragment(slide.html).alleElemente.flatMap { element in
@@ -255,7 +255,7 @@ public enum Verweispruefung {
         mediumName(aus: verweis).map { deck.medien[$0] != nil } ?? false
     }
 
-    /// Name des Mediums, auf das ein Verweis wie `medien/logo.png` zeigt; `nil` außerhalb des Medienordners.
+    /// Name of the medium that a reference like `medien/logo.png` points to; `nil` outside the media folder.
     public static func mediumName(aus verweis: String) -> String? {
         let praefix = PackageNamen.medien + "/"
         guard verweis.hasPrefix(praefix) else { return nil }
@@ -267,15 +267,15 @@ public enum Verweispruefung {
 
 // MARK: - Video (ADR 0014)
 
-/// Angabe zur Audiodeskription eines Videos mit Ton (WCAG 1.2.5).
+/// Information on the audio description of a video with sound (WCAG 1.2.5).
 public enum Audiodeskription: String, Sendable, CaseIterable {
-    /// Das Bild zeigt nichts, was man nicht hört.
+    /// The picture shows nothing that one does not hear.
     case nichtNoetig = "not-needed"
-    /// Die Beschreibung ist im Ton enthalten.
+    /// The description is contained in the sound.
     case imTon = "included"
 }
 
-/// Was der Dialog „Video“ abfragt.
+/// What the „Video“ dialog asks for.
 public struct VideoAngaben: Equatable, Sendable {
     public var medium: String
     public var mitTon: Bool
@@ -296,7 +296,7 @@ public struct VideoAngaben: Equatable, Sendable {
 }
 
 extension Deck {
-    /// `<figure>` mit `<video>`; Untertitel in der Sprache des Decks beschriftet.
+    /// `<figure>` with `<video>`; subtitles labeled in the language of the deck.
     public func videoHTML(_ a: VideoAngaben) -> String {
         func verweis(_ name: String) -> String { FolienGeruest.maskiert(Deck.verweis(aufMedium: name)) }
         var attribute = #"src="\#(verweis(a.medium))" controls"#
@@ -321,10 +321,10 @@ extension Deck {
     }
 }
 
-// MARK: - Zubehör eines Videos
+// MARK: - Accessories of a video
 
-/// Standbild und Untertitel-Dateien, die zu einem Video gehören. Die Dateien liegen wie alle Medien in `medien/`;
-/// in der Medienliste erscheinen sie nicht eigens, sondern nur in den Details ihres Videos (ADR 0014).
+/// Still image and subtitle files that belong to a video. The files lie in `medien/` like all media;
+/// in the media list they do not appear separately, only in the details of their video (ADR 0014).
 public struct VideoZubehoer: Codable, Equatable, Sendable {
     public var standbild: String?
     public var untertitel: [String]
@@ -342,17 +342,17 @@ extension Deck {
         zubehoer[video] ?? VideoZubehoer()
     }
 
-    /// Gehört das Medium als Standbild oder Untertitel zu einem Video?
+    /// Does the medium belong to a video as still image or subtitles?
     public func istZubehoer(_ name: String) -> Bool {
         zubehoer.values.contains { $0.standbild == name || $0.untertitel.contains(name) }
     }
 
-    /// Die Medien der Medienliste: alles außer dem Zubehör von Videos.
+    /// The media of the media list: everything except the accessories of videos.
     public var hauptmedien: [String] {
         medien.keys.filter { !istZubehoer($0) }.sorted()
     }
 
-    /// Setzt oder ersetzt das Standbild eines Videos.
+    /// Sets or replaces the still image of a video.
     @discardableResult
     public mutating func fuegeStandbildHinzu(_ daten: Data, zuVideo video: String) -> String {
         if let alt = zubehoer[video]?.standbild { medien[alt] = nil }
@@ -374,8 +374,8 @@ extension Deck {
         medien[name] = nil
     }
 
-    /// Das Video, zu dem eine lose hinzugefügte Untertitel-Datei dem Namen nach gehört:
-    /// `demo.vtt` oder `demo.de.vtt` zu `demo.mp4`.
+    /// The video to which a loosely added subtitle file belongs by name:
+    /// `demo.vtt` or `demo.de.vtt` for `demo.mp4`.
     public func videoFuerUntertitel(_ dateiname: String) -> String? {
         var stamm = (dateiname as NSString).deletingPathExtension
         let videos = medien.keys.filter { Deck.art(vonMedium: $0) == .video }
@@ -390,8 +390,8 @@ extension Deck {
 }
 
 extension Data {
-    /// Günstiger Kennwert für Zwischenspeicher der Vorschau: Größe plus Anfang und Ende der Daten.
-    /// Erkennt ein ersetztes Medium auch bei gleicher Größe, ohne große Videos ganz zu lesen.
+    /// Cheap fingerprint for preview caches: size plus start and end of the data.
+    /// Detects a replaced medium even at equal size, without reading large videos entirely.
     public var kennwert: String {
         var hasher = Hasher()
         hasher.combine(prefix(4096))

@@ -1,56 +1,56 @@
 import Foundation
 
-/// Ein Token des Token-Schemas: benannter Designwert mit Standardwert und Prüfregel.
+/// A Token of the token schema: a named design value with default value and check rule.
 public struct TokenDefinition: Equatable, Sendable {
     public enum Art: String, Sendable {
         case farbe, schrift, groesse, abstand, radius, verhaeltnis
-        /// Schriftstärke 100–900 in Hunderterschritten.
+        /// Font weight 100–900 in steps of one hundred.
         case schriftstaerke
-        /// Laufweite in `em`, z. B. `-0.02em`.
+        /// Letter spacing in `em`, e.g. `-0.02em`.
         case laufweite
-        /// Zahl ohne Einheit im erlaubten `bereich`, z. B. Zeilenhöhe oder Faktor.
+        /// Number without unit in the allowed `bereich`, e.g. line height or factor.
         case zahl
-        /// Strichstärke in px im erlaubten `bereich`.
+        /// Stroke width in px in the allowed `bereich`.
         case linie
-        /// Stil der Callouts: nur die Werte von `CalloutStil`.
+        /// Style of the callouts: only the values of `CalloutStil`.
         case calloutstil
-        /// Eine von wenigen Möglichkeiten, die `TokenSchema.auswahl` für den Token nennt (Tabellen).
+        /// One of a few options that `TokenSchema.auswahl` names for the Token (tables).
         case auswahl
     }
 
     public let name: String
     public let art: Art
     public let beschreibung: String
-    /// Beschreibung in der App-Sprache.
+    /// Description in the app language.
     public var beschreibungText: String { Lokalisierung.anzeige(beschreibung) }
-    /// Titel in der App-Sprache – so nennt die Oberfläche den Token, nie mit seinem Namen (ADR 0019).
+    /// Title in the app language – this is how the UI names the Token, never by its name (ADR 0019).
     public var titelText: String { Lokalisierung.anzeige(TokenSchema.titel[name] ?? name) }
     public let standardwert: String
-    /// Untergrenze in px für Größen und Abstände.
+    /// Lower bound in px for sizes and spacing.
     public let minimumPx: Double?
-    /// Erlaubter Bereich für Zahl, Laufweite (in em) und Linie (in px).
+    /// Allowed range for number, letter spacing (in em) and line (in px).
     public var bereich: ClosedRange<Double>? = nil
-    /// Ohne eigenen Wert gilt der Wert dieses Tokens – so bleibt das Aussehen bestehender Themes gleich.
+    /// Without its own value, this Token's value applies – so the look of existing Themes stays the same.
     public var erbtVon: String? = nil
-    /// Schritt des Steppers im Theme-Editor; zusammen mit `bereich`.
+    /// Step of the stepper in the Theme editor; together with `bereich`.
     public var schritt: Double? = nil
 
-    /// Titel im Theme-Editor: in der Gruppe kürzer, z. B. „Text“ statt „Textschrift“. Meldungen außerhalb
-    /// der Gruppe (Kontrast) nennen den eindeutigen `titelText`.
+    /// Title in the Theme editor: shorter within the group, e.g. „Text“ instead of „Textschrift“. Messages outside
+    /// the group (contrast) use the unambiguous `titelText`.
     public var editorTitel: String {
         TokenSchema.kurztitel[name].map(Lokalisierung.anzeige) ?? titelText
     }
 
-    /// Zahl mit Stepper: Bereich und Schritt sind festgelegt.
+    /// Number with stepper: range and step are fixed.
     public var mitStepper: Bool { bereich != nil && schritt != nil }
 
-    /// Einheit hinter der Zahl: px, em oder keine.
+    /// Unit after the number: px, em or none.
     public var einheit: String {
         if inPixeln { return "px" }
         return art == .laufweite ? "em" : ""
     }
 
-    /// Wert aus einer Zahl, auf die Genauigkeit des Schritts gerundet und mit Einheit, z. B. 1.45 oder „-0.02em“.
+    /// Value from a number, rounded to the step's precision and with unit, e.g. 1.45 or „-0.02em“.
     public func formatiert(_ zahl: Double) -> String {
         let stellen = max(0, Int((-log10(schritt ?? 1)).rounded(.up)))
         let faktor = pow(10, Double(stellen))
@@ -58,15 +58,15 @@ public struct TokenDefinition: Equatable, Sendable {
         return Self.text(gerundet == 0 ? 0 : gerundet) + einheit
     }
 
-    /// Die Zahl eines Werts ohne Einheit.
+    /// The number of a value without unit.
     public func zahl(aus wert: String) -> Double? {
         var w = wert.trimmingCharacters(in: .whitespaces)
         if !einheit.isEmpty, w.hasSuffix(einheit) { w = String(w.dropLast(einheit.count)) }
         return Double(w)
     }
 
-    /// Wert aus einer Eingabe im Zahlenfeld: Ziffern, ein Dezimaltrenner (Komma wird Punkt) und ein Minus, wo der
-    /// Bereich negative Werte erlaubt; dazu die Einheit. Ohne Ziffer leer.
+    /// Value from input in the number field: digits, a decimal separator (comma becomes period) and a minus where the
+    /// range allows negative values; plus the unit. Empty without a digit.
     public func wert(ausEingabe eingabe: String) -> String {
         let zahl = Self.zahlText(ausEingabe: eingabe, negativ: (bereich?.lowerBound ?? 0) < 0)
         return zahl.isEmpty ? "" : zahl + einheit
@@ -83,7 +83,7 @@ public struct TokenDefinition: Equatable, Sendable {
         return zahl.isEmpty ? "" : (minus ? "-" : "") + zahl
     }
 
-    /// Gruppe im Theme-Editor (Linien, Ecken und Callouts stehen bei den Kästen, Tabellenlinien bei den Diagrammen, Code-Farben bei Code).
+    /// Group in the Theme editor (lines, corners and callouts are with the boxes, table lines with the diagrams, code colors with code).
     public var gruppe: TokenGruppe {
         if name.hasPrefix("color-chart") || name.hasPrefix("table-") { return .diagramme }
         if name.hasPrefix("letter-spacing") || name.hasPrefix("line-height") || name.hasPrefix("font") { return .schrift }
@@ -96,24 +96,24 @@ public struct TokenDefinition: Equatable, Sendable {
         return .farben
     }
 
-    /// Wert in px: Der Theme-Editor zeigt nur die Zahl, „px“ steht fest dahinter.
+    /// Value in px: the Theme editor shows only the number, „px“ stays fixed behind it.
     public var inPixeln: Bool { [.groesse, .abstand, .radius, .linie].contains(art) }
 
-    /// Die Zahl eines Pixelwerts ohne Einheit, z. B. „12“ aus „12px“.
+    /// The number of a pixel value without unit, e.g. „12“ from „12px“.
     public static func pixelzahl(_ wert: String) -> String {
         let w = wert.trimmingCharacters(in: .whitespaces)
         return w.hasSuffix("px") ? String(w.dropLast(2)) : w
     }
 
-    /// Pixelwert aus einer Eingabe im Zahlenfeld: nur Ziffern und ein Dezimaltrenner (Komma wird zum Punkt);
-    /// ohne Ziffer leer.
+    /// Pixel value from input in the number field: only digits and a decimal separator (comma becomes period);
+    /// empty without a digit.
     public static func pixelwert(ausEingabe eingabe: String) -> String {
         let zahl = zahlText(ausEingabe: eingabe, negativ: false)
         return zahl.isEmpty ? "" : zahl + "px"
     }
 
-    /// Wert aus einem anderen Token (`erbtVon`), in den eigenen Bereich geholt – z. B. die Linienstärke
-    /// bei Rahmen 0 px auf 1 px.
+    /// Value from another Token (`erbtVon`), brought into its own range – e.g. the line width
+    /// at border 0 px to 1 px.
     func angepasst(_ geerbt: String) -> String {
         guard pruefe(geerbt) != nil else { return geerbt }
         if art == .linie, let bereich, let px = Double(Self.pixelzahl(geerbt)) {
@@ -122,7 +122,7 @@ public struct TokenDefinition: Equatable, Sendable {
         return standardwert
     }
 
-    /// `nil`, wenn der Wert gültig ist, sonst eine Meldung.
+    /// `nil` if the value is valid, otherwise a message.
     public func pruefe(_ wert: String) -> String? {
         let w = wert.trimmingCharacters(in: .whitespaces)
         switch art {
@@ -177,21 +177,21 @@ public struct TokenDefinition: Equatable, Sendable {
         }
     }
 
-    /// Zahl ohne überflüssige Nachkommastellen, z. B. „1“ statt „1.0“.
+    /// Number without superfluous decimal places, e.g. „1“ instead of „1.0“.
     static func text(_ zahl: Double?) -> String {
         guard let zahl else { return "" }
         return zahl == zahl.rounded() ? String(Int(zahl)) : String(zahl)
     }
 }
 
-/// Stil der Callouts (ADR 0025): Streifen links oder Rahmen rundum in der Variantenfarbe, oder ohne beides (nur getönte Fläche).
-/// Der Rahmen hat die Rahmenstärke der Kästen: ohne Rahmen bei Themes, deren Kästen keinen haben.
+/// Style of the callouts (ADR 0025): stripe on the left or border all around in the variant color, or neither (tinted surface only).
+/// The border has the border width of the boxes: no border for Themes whose boxes have none.
 public enum CalloutStil: String, CaseIterable, Sendable {
     case streifen = "stripe", rahmen = "border", ohne = "none"
 
     public var wert: String { rawValue }
 
-    /// Name in der App-Sprache.
+    /// Name in the app language.
     public var name: String { let text = switch self {
         case .streifen: "Streifen"
         case .rahmen: "Rahmen"
@@ -200,40 +200,40 @@ public enum CalloutStil: String, CaseIterable, Sendable {
         return Lokalisierung.anzeige(text) }
 }
 
-/// Stärke der Linien einer Tabelle: Kopfzeile und Zeilenkopf dick, alles andere dünn – oder alle Linien dick.
+/// Strength of a table's lines: header row and row header thick, everything else thin – or all lines thick.
 public enum TabellenLinienstaerke: String, CaseIterable, Sendable {
     case kopf = "header", alle = "all"
 
     public var wert: String { rawValue }
 
-    /// Name in der App-Sprache.
+    /// Name in the app language.
     public var name: String { Lokalisierung.anzeige(self == .kopf ? "Nur Kopf dick" : "Alle dick") }
 }
 
-/// Ein Paar aus Vordergrund- und Hintergrund-Token, das einen Mindestkontrast einhalten muss (Regel „Kontrast im Theme“).
+/// A pair of foreground and background Token that must keep a minimum contrast (rule „Kontrast im Theme“).
 public struct Kontrastpaar: Equatable, Sendable {
     public let vordergrund: String
     public let hintergrund: String
     public let minimum: Double
-    /// Gestaltungsoption, die das Paar verursacht, z. B. „Section: Dachzeile“; `nil` bei Paaren des Token-Schemas.
+    /// Gestaltungsoption that causes the pair, e.g. „Section: Dachzeile“; `nil` for pairs of the token schema.
     public var grund: String? = nil
 
-    /// Der Grund in der App-Sprache: Bereich und Option einzeln übersetzt.
+    /// The reason in the app language: area and option translated individually.
     public var grundText: String? {
         grund.map { $0.components(separatedBy: ": ").map(Lokalisierung.anzeige).joined(separator: ": ") }
     }
 }
 
-/// Die von der App fest vorgegebenen Tokens. Ein neuer Token ist ein neuer Eintrag hier –
-/// Theme-Editor, Kontrastprüfung, Regel „Farben aus dem Theme“, Agent-Werkzeuge und Export lesen alle aus dieser Tabelle.
+/// The Tokens fixed by the app. A new Token is a new entry here –
+/// Theme editor, contrast check, rule „Farben aus dem Theme“, agent tools and export all read from this table.
 public enum TokenSchema {
-    /// Die erlaubten Werte der Tokens der Art `.auswahl`, mit Namen für den Theme-Editor.
+    /// The allowed values of Tokens of kind `.auswahl`, with names for the Theme editor.
     public static var auswahl: [String: [(wert: String, name: String)]] {
         ["table-lines-weight": TabellenLinienstaerke.allCases.map { ($0.wert, $0.name) }]
     }
 
-    /// Titel je Token für die Oberfläche (deutscher Ausgangstext). Tokens sind intern (ADR 0019).
-    /// Titel eines Tokens in der App-Sprache.
+    /// Title per Token for the UI (German source text). Tokens are internal (ADR 0019).
+    /// Title of a Token in the app language.
     public static func titelText(_ name: String) -> String { token(name)?.titelText ?? name }
 
     public static let titel: [String: String] = [
@@ -296,7 +296,7 @@ public enum TokenSchema {
         "color-chart-6": "Diagramm · Reihe 6",
     ]
 
-    /// Kürzere Titel im Theme-Editor, wo die Gruppe den Rest sagt (deutscher Ausgangstext).
+    /// Shorter titles in the Theme editor where the group says the rest (German source text).
     public static let kurztitel: [String: String] = [
         "font-body": "Text", "font-heading": "Überschriften", "font-code": "Code",
         "color-code-background": "Hintergrund", "color-code-text": "Text",
@@ -313,7 +313,7 @@ public enum TokenSchema {
 
     public static let version = 1
 
-    /// Standard für neue Themes: die mitgelieferten Schriften (ADR 0078), mit Systemschrift als Rückfall.
+    /// Default for new Themes: the bundled fonts (ADR 0078), with the system font as fallback.
     private static let systemschrift = "\"Inter\", system-ui, -apple-system, sans-serif"
 
     public static let tokens: [TokenDefinition] = [
@@ -390,7 +390,7 @@ public enum TokenSchema {
         .init(name: "color-error", art: .farbe, beschreibung: "", standardwert: "#cf222e", minimumPx: nil),
         .init(name: "color-error-surface", art: .farbe, beschreibung: "", standardwert: "#f2f4f7", minimumPx: nil,
               erbtVon: "color-surface"),
-        // Diagramme (ADR 0045): ohne eigenen Wert sehen sie aus wie vorher.
+        // Diagrams (ADR 0045): without their own value they look as before.
         .init(name: "color-chart-grid", art: .farbe, beschreibung: "Linien hinter den Werten und zwischen den Zeilen von Tabellen; die Form im Diagramm wählst du bei Vorlagen im Bereich Diagramme",
               standardwert: "#4a4a55", minimumPx: nil, erbtVon: "color-box-border"),
         .init(name: "color-chart-border", art: .farbe, beschreibung: "Balken, Segmente, Legende, Nulllinie und der Rahmen von Tabellen",
@@ -411,12 +411,12 @@ public enum TokenSchema {
         .init(vordergrund: "color-link", hintergrund: "color-background", minimum: 4.5),
         .init(vordergrund: "color-text", hintergrund: "color-surface", minimum: 4.5),
         .init(vordergrund: "color-link", hintergrund: "color-surface", minimum: 4.5),
-        // Überschriften sind auf der Folie immer große Schrift (WCAG 1.4.3: 3 : 1).
+        // Headings are always large type on the slide (WCAG 1.4.3: 3 : 1).
         .init(vordergrund: "color-heading", hintergrund: "color-background", minimum: 3),
         .init(vordergrund: "color-on-accent", hintergrund: "color-accent", minimum: 4.5),
-        // Rahmen, Pfeile und Linien tragen Bedeutung: 3 : 1 gegen den Hintergrund (WCAG 1.4.11).
+        // Borders, arrows and lines carry meaning: 3 : 1 against the background (WCAG 1.4.11).
         .init(vordergrund: "color-border", hintergrund: "color-background", minimum: 3),
-        // Code-Blöcke stehen auf eigenem Hintergrund.
+        // Code blocks sit on their own background.
         .init(vordergrund: "color-code-text", hintergrund: "color-code-background", minimum: 4.5),
         .init(vordergrund: "syntax-keyword", hintergrund: "color-code-background", minimum: 4.5),
         .init(vordergrund: "syntax-string", hintergrund: "color-code-background", minimum: 4.5),
@@ -424,7 +424,7 @@ public enum TokenSchema {
         .init(vordergrund: "syntax-function", hintergrund: "color-code-background", minimum: 4.5),
         .init(vordergrund: "syntax-comment", hintergrund: "color-code-background", minimum: 4.5),
     ] + ["info", "success", "warning", "error"].flatMap { v in
-        // Getönte Callouts: Text, Links und Überschriften wie sonst, Streifen 3 : 1 gegen die Fläche.
+        // Tinted callouts: text, links and headings as usual, stripe 3 : 1 against the surface.
         [Kontrastpaar(vordergrund: "color-text", hintergrund: "color-\(v)-surface", minimum: 4.5),
          Kontrastpaar(vordergrund: "color-link", hintergrund: "color-\(v)-surface", minimum: 4.5),
          Kontrastpaar(vordergrund: "color-heading", hintergrund: "color-\(v)-surface", minimum: 3),
@@ -436,25 +436,25 @@ public enum TokenSchema {
     }
 }
 
-/// Das Erscheinungsbild eines Decks: Werte für das Token-Schema.
-/// Fehlende oder ungültige Werte werden durch den Standardwert ersetzt.
+/// The appearance of a deck: values for the token schema.
+/// Missing or invalid values are replaced by the default value.
 public struct Theme: Equatable, Hashable, Sendable, Codable {
-    /// Feste Kennung in der Theme-Bibliothek; bleibt bei Umbenennung gleich.
+    /// Fixed identifier in the Theme library; stays the same on rename.
     public var kennung: String
-    /// Steigt bei jedem Speichern in der Bibliothek; Grundlage für „Theme-Update verfügbar“.
+    /// Increases on every save to the library; basis for „Theme-Update verfügbar“.
     public var version: Int
     public var name: String
-    /// Schema-Version, mit der das Theme zuletzt gespeichert wurde.
+    /// Schema version with which the Theme was last saved.
     public var schemaVersion: Int
-    /// Werte nach Token-Name (ohne führendes `--`).
+    /// Values by Token name (without leading `--`).
     public var werte: [String: String]
-    /// Gewählte Gestaltungsoptionen nach Name (ADR 0009); fehlende gelten mit ihrem Standardwert.
+    /// Chosen Gestaltungsoptionen by name (ADR 0009); missing ones apply with their default value.
     public var gestaltungswerte: [String: String]
-    /// Eigene Hintergründe der Vorlagen nach Gestaltungsoption, z. B. `title-background` (ADR 0012).
-    /// Gelten nur, wenn die Option „Eigene Farbe“ oder „Verlauf“ gewählt ist.
+    /// The Vorlagen's own backgrounds by Gestaltungsoption, e.g. `title-background` (ADR 0012).
+    /// Apply only if the option „Eigene Farbe“ or „Verlauf“ is chosen.
     public var hintergruende: [String: Hintergrund] = [:]
-    /// Hintergrundbilder je Bereich (Gestaltungsoption, z. B. `title-background`) als JPEG (ADR 0028). Nicht im JSON:
-    /// Sie liegen in der Bibliothek neben `themes.json` und im Deck-Paket unter `theme-bilder/`.
+    /// Background images per area (Gestaltungsoption, e.g. `title-background`) as JPEG (ADR 0028). Not in the JSON:
+    /// they live in the library next to `themes.json` and in the deck package under `theme-bilder/`.
     public var bilder: [String: Data] = [:]
 
     public init(name: String, werte: [String: String] = [:], gestaltung: [String: String] = [:],
@@ -467,14 +467,14 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
         self.schemaVersion = schemaVersion
     }
 
-    /// Fest zur App gehörendes Theme; nicht änderbar, nicht löschbar.
-    /// Getönte Callout-Flächen hat nur „Standard“; andere Themes übernehmen ohne eigenen Wert die Fläche.
+    /// Theme that is a fixed part of the app; not editable, not deletable.
+    /// Only „Standard“ has tinted callout surfaces; other Themes take over the surface without their own value.
     public static let standard = Theme(name: "Standard", werte: [
         "color-info-surface": "#e8f0fe", "color-success-surface": "#e6f4ea",
         "color-warning-surface": "#fff4d6", "color-error-surface": "#fdecea",
     ], kennung: ThemeBibliothek.standardKennung)
 
-    /// Umbenannte Tokens: alter Name → neuer Name. Beim Laden übernommen, sofern der neue fehlt.
+    /// Renamed Tokens: old name → new name. Adopted on load, provided the new one is missing.
     static let umbenannt = ["space": "space-slide"]
 
     private enum Schluessel: String, CodingKey { case kennung, version, name, schemaVersion, werte, gestaltung, hintergruende }
@@ -501,16 +501,16 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
         }
         werte = gelesen
         var gestaltung = try c.decodeIfPresent([String: String].self, forKey: .gestaltung) ?? [:]
-        // Frühere Option „section-kicker“ (Farbe oder Code-Schrift in einem) in Farbe und Schrift aufteilen.
+        // Former option „section-kicker“ (color or code font in one) split into color and font.
         if let alt = gestaltung.removeValue(forKey: "section-kicker") {
             if alt == "accent", gestaltung["section-kicker-color"] == nil { gestaltung["section-kicker-color"] = "accent" }
             if alt == "code", gestaltung["section-kicker-font"] == nil { gestaltung["section-kicker-font"] = "code" }
         }
-        // Die Trennlinie zwischen Spalten gibt es nicht mehr (ADR 0021).
+        // The divider line between columns no longer exists (ADR 0021).
         gestaltung["split-divider"] = nil
-        // „Text auf Hintergrundbild“ (Kasten oder Schleier) ist ersetzt: Bild abschwächen ist der Standard (ADR 0029).
+        // „Text auf Hintergrundbild“ (box or veil) is replaced: dimming the image is the default (ADR 0029).
         for praefix in ["title", "section", "statement"] { gestaltung["\(praefix)-image-text"] = nil }
-        // Titelgrößen als Größenstufen (ADR 0018).
+        // Title sizes as size steps (ADR 0018).
         for name in ["title-size", "content-title-size", "section-size", "statement-size"] {
             if let alt = gestaltung[name], let stufe = ["m": "2xl", "l": "3xl", "xl": "4xl"][alt] { gestaltung[name] = stufe }
         }
@@ -522,12 +522,12 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
         } else if name == "Standard" && werte.isEmpty {
             kennung = ThemeBibliothek.standardKennung
         } else {
-            // Theme aus einer Zeit vor der Bibliothek: stabile Kennung aus dem Namen.
+            // Theme from before the library: stable identifier from the name.
             kennung = "import-" + Deck.vereinheitlicht(name)
         }
     }
 
-    /// Der wirksame Wert eines Tokens: der eigene, sofern gültig, sonst der Standardwert.
+    /// The effective value of a Token: its own if valid, otherwise the default value.
     public func wert(_ token: String) -> String {
         guard let definition = TokenSchema.token(token) else { return werte[token] ?? "" }
         if let eigener = werte[token], definition.pruefe(eigener) == nil {
@@ -537,32 +537,32 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
         return definition.standardwert
     }
 
-    /// Alle Tokens als CSS-Variablen, in Schema-Reihenfolge, dazu die Größenstufen der Typo-Skala (ADR 0018).
+    /// All Tokens as CSS variables, in schema order, plus the size steps of the type scale (ADR 0018).
     public var css: String {
         var zeilen = TokenSchema.tokens.map { "  --\($0.name): \(wert($0.name));" }
         zeilen += Groessenstufe.allCases.map { "  \($0.token): \(TypoSkala.px(groesse($0)));" }
         return ":root {\n" + zeilen.joined(separator: "\n") + "\n}"
     }
 
-    /// Dunkles Theme: heller Text auf dunklem Hintergrund – Hintergrund näher an Schwarz als an Weiß.
+    /// Dark Theme: light text on a dark background – background closer to black than to white.
     public var istDunkel: Bool {
         guard let grund = Farbe(css: wert("color-background")) else { return false }
         return grund.kontrast(zu: Farbe(rot: 0, gruen: 0, blau: 0)) < grund.kontrast(zu: Farbe(rot: 255, gruen: 255, blau: 255))
     }
 
-    /// Unter diesem Rand (in Pixeln) steht der Inhalt so nah an der Kante, dass Beamer ihn abschneiden können.
+    /// Below this margin (in pixels) the content sits so close to the edge that projectors can crop it.
     public static let mindestrand = 32.0
 
-    /// Der Folienrand ist schmaler als der Mindestrand: Der Editor weist darauf hin, es ist keine Sperre.
+    /// The slide margin is narrower than the minimum margin: the editor points this out, it is not a block.
     public var folienrandZuSchmal: Bool { (Double(wert("space-slide").dropLast(2)) ?? 96) < Self.mindestrand }
 
-    /// Größe von Code im Fließtext: `size-code` mal die Textgröße, nie unter 24 px (wie im Stylesheet der Folie).
+    /// Size of code in running text: `size-code` times the text size, never below 24 px (as in the slide's stylesheet).
     public var codegroesse: (px: Double, amMinimum: Bool) {
         let gewuenscht = groesse(.md) * (Double(wert("size-code")) ?? 1)
         return (max(TypoSkala.mindestgroesse, gewuenscht), gewuenscht < TypoSkala.mindestgroesse)
     }
 
-    /// Größe einer Stufe in Folienpixeln: Grundgröße × Verhältnis^Exponent, nie unter 24 px.
+    /// Size of a step in slide pixels: base size × ratio^exponent, never below 24 px.
     public func groesse(_ stufe: Groessenstufe) -> Double {
         let basis = Double(wert("size-base").dropLast(2)) ?? 40
         let faktor = TypoSkala.verhaeltnisse.first { $0.wert == wert("size-scale") }?.faktor ?? 4.0 / 3.0
@@ -570,31 +570,31 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
     }
 }
 
-/// Stufe der Typo-Skala in T-Shirt-Größe (ADR 0018). In Slides als Klasse `size-…`, das Token dahinter ist intern (ADR 0019).
-/// Eine Stufe gehört zu keinem HTML-Element; welche Stufe Text und Überschriften bekommen, legt das Gerüst fest.
+/// Step of the type scale in T-shirt size (ADR 0018). In slides as class `size-…`, the Token behind it is internal (ADR 0019).
+/// A step belongs to no HTML element; which step text and headings get is determined by the scaffold.
 public enum Groessenstufe: String, CaseIterable, Sendable {
     case sm, md, lg, xl, xxl = "2xl", xxxl = "3xl", xxxxl = "4xl"
 
-    /// Potenz des Verhältnisses: `md` ist die Grundgröße.
+    /// Power of the ratio: `md` is the base size.
     var exponent: Int { Self.allCases.firstIndex(of: self)! - 1 }
 
     public var token: String { "--size-\(rawValue)" }
     public var klasse: String { "size-\(rawValue)" }
-    /// Kurzname in der Oberfläche, z. B. „2XL“.
+    /// Short name in the UI, e.g. „2XL“.
     public var anzeige: String { rawValue.uppercased() }
 
-    /// Stufe um `schritte` verschoben, begrenzt auf die Skala und nie unter `untergrenze`.
+    /// Step shifted by `schritte`, limited to the scale and never below `untergrenze`.
     func verschoben(um schritte: Int, untergrenze: Groessenstufe = .sm) -> Groessenstufe {
         let alle = Self.allCases
         let index = min(max(alle.firstIndex(of: self)! + schritte, alle.firstIndex(of: untergrenze)!), alle.count - 1)
         return alle[index]
     }
 
-    /// Frühere Größen-Tokens in Slides (ADR 0010) → Stufen.
+    /// Former size Tokens in slides (ADR 0010) → steps.
     static let fruehereTokens = ["--size-text": "--size-md", "--size-h3": "--size-lg", "--size-h2": "--size-xl", "--size-h1": "--size-2xl"]
 }
 
-/// Typo-Skala (ADR 0010): Schriftgrößen aus Grundgröße und Verhältnis.
+/// Type scale (ADR 0010): font sizes from base size and ratio.
 public enum TypoSkala {
     public struct Verhaeltnis: Equatable, Sendable {
         public let wert: String
@@ -603,10 +603,10 @@ public enum TypoSkala {
 
     }
 
-    /// Keine Stufe liegt darunter: Text auf Folien bleibt aus Entfernung lesbar.
+    /// No step lies below it: text on slides stays legible from a distance.
     public static let mindestgroesse = 24.0
 
-    /// Nach der Wirkung benannt, nicht nach musikalischen Intervallen (ADR 0018).
+    /// Named by effect, not by musical intervals (ADR 0018).
     public static var verhaeltnisse: [Verhaeltnis] {
         [
             .init(wert: "1.2", name: Lokalisierung.anzeige("Dezent"), faktor: 1.2),
@@ -616,19 +616,19 @@ public enum TypoSkala {
         ]
     }
 
-    /// Pixelwert mit höchstens einer Nachkommastelle, ohne „.0“.
+    /// Pixel value with at most one decimal place, without „.0“.
     public static func px(_ wert: Double) -> String {
         let gerundet = (wert * 10).rounded() / 10
         return gerundet == gerundet.rounded() ? "\(Int(gerundet))px" : "\(gerundet)px"
     }
 
-    /// Das Verhältnis, das (Folientitel / Text)^(1/3) am nächsten kommt.
+    /// The ratio closest to (Folientitel / text)^(1/3).
     static func naechstesVerhaeltnis(text: Double, h1: Double) -> String {
         let ziel = pow(h1 / text, 1.0 / 3.0)
         return verhaeltnisse.min { abs($0.faktor - ziel) < abs($1.faktor - ziel) }!.wert
     }
 
-    /// Rechnet Themes mit den früheren Einzelgrößen (`size-text`, `size-h1` …) in Grundgröße und Verhältnis um.
+    /// Converts Themes with the former individual sizes (`size-text`, `size-h1` …) into base size and ratio.
     static func rechneEinzelgroessenUm(_ werte: inout [String: String]) {
         let alt = ["size-text", "size-h1", "size-h2", "size-h3"]
         guard alt.contains(where: { werte[$0] != nil }) else { return }

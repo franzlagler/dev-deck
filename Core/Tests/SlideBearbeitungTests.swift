@@ -42,7 +42,7 @@ struct SlideBearbeitungTests {
         #expect(id.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" })
     }
 
-    // MARK: Löschen
+    // MARK: Delete
 
     @Test func loeschenEntferntDieSlide() {
         var d = deck("a", "b", "c")

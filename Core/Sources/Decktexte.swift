@@ -1,7 +1,7 @@
 import Foundation
 
-/// Texte, die im Deck selbst stehen – in der Sprache des Decks, nicht der App (ADR 0013).
-/// Deutsch für `de` und `de-*`, sonst Englisch.
+/// Texts that appear in the deck itself – in the language of the deck, not of the app (ADR 0013).
+/// German for `de` and `de-*`, otherwise English.
 public struct Decktexte: Sendable {
     public let deutsch: Bool
 
@@ -9,8 +9,8 @@ public struct Decktexte: Sendable {
         deutsch = sprache.lowercased().hasPrefix("de")
     }
 
-    /// Sprachen, in denen die App Texte im Deck selbst hat – nur diese bietet der Export an. Die Sprache, die ein Deck schon trägt
-    /// (z. B. „de-AT“ oder vom Agent gesetzt), bleibt dabei, damit die Auswahl nicht leer ist.
+    /// Languages in which the app has texts in the deck itself – only these are offered by the export. The language a deck already carries
+    /// (e.g. „de-AT“ or set by the agent) is kept so that the selection is not empty.
     public static func sprachenZurWahl(aktuell: String) -> [String] {
         let angebot = ["de", "en"]
         return angebot.contains(aktuell) ? angebot : angebot + [aktuell]
@@ -18,9 +18,9 @@ public struct Decktexte: Sendable {
 
     private func t(_ de: String, _ en: String) -> String { deutsch ? de : en }
 
-    // MARK: Folien
+    // MARK: Slides
 
-    /// Wert von `aria-roledescription`.
+    /// Value of `aria-roledescription`.
     public var folie: String { t("Folie", "Slide") }
     public func folieVon(_ nummer: Int, _ anzahl: Int) -> String {
         t("Folie \(nummer) von \(anzahl)", "Slide \(nummer) of \(anzahl)")
@@ -28,7 +28,7 @@ public struct Decktexte: Sendable {
     public func folieNummer(_ nummer: Int) -> String { t("Folie \(nummer)", "Slide \(nummer)") }
     public var praesentation: String { t("Präsentation", "Presentation") }
 
-    // MARK: HTML-Export
+    // MARK: HTML export
 
     public var zurueck: String { t("Zurück", "Back") }
     public var weiter: String { t("Weiter", "Next") }
@@ -39,11 +39,11 @@ public struct Decktexte: Sendable {
     public var vortragsmodus: String { t("Vortragsmodus", "Presentation mode") }
     public var notizenEingeblendet: String { t("Notizen eingeblendet", "Notes shown") }
     public var notizenAusgeblendet: String { t("Notizen ausgeblendet", "Notes hidden") }
-    /// Wörter für „Schritt 2 von 5“ in der Steuerung des HTML-Exports.
+    /// Words for „Schritt 2 von 5“ in the controls of the HTML export.
     public var schritt: String { t("Schritt", "Step") }
     public var von: String { t("von", "of") }
 
-    // MARK: Textfassung und PDF
+    // MARK: Text version and PDF
 
     public var textfassung: String { t("Textfassung", "Text version") }
     public func textfassungEinleitung(_ anzahl: Int) -> String {
@@ -56,9 +56,9 @@ public struct Decktexte: Sendable {
     public func grafik(_ name: String) -> String { t("Grafik: \(name)", "Graphic: \(name)") }
     public var keineNotizen: String { t("Keine Notizen zu dieser Folie.", "No notes for this slide.") }
 
-    // MARK: Code-Hervorhebung
+    // MARK: Code highlighting
 
-    /// „Zeilen 2 bis 4 und 7“ bzw. „Lines 2 to 4 and 7“.
+    /// „Zeilen 2 bis 4 und 7“ or „Lines 2 to 4 and 7“.
     func zeilen(_ gruppen: [[Int]], anzahl: Int) -> String {
         let teile = gruppen.map { $0.count == 1 ? "\($0[0])" : "\($0.first!) \(t("bis", "to")) \($0.last!)" }
         let liste: String

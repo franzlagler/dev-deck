@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Tokens sind intern (ADR 0019): Die Oberfläche nennt sie mit Titel und Beschreibung, nie mit ihrem Namen.
+/// Tokens are internal (ADR 0019): the UI names them with title and description, never with their name.
 @Suite("Titel der Tokens")
 struct TokenTitelTests {
     @Test func jederTokenHatEinenTitel() {

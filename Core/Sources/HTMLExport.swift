@@ -1,11 +1,11 @@
 import Foundation
 
-/// HTML-Export: ein Ordner, der offline im Browser läuft und die barrierefreie Fassung des Decks ist.
-/// Beim Öffnen Lesemodus (alle Folien mit Notizen untereinander), umschaltbar in den Vortragsmodus.
-/// Ohne JavaScript bleibt der Lesemodus vollständig nutzbar.
+/// HTML export: a folder that runs offline in the browser and is the accessible version of the deck.
+/// On opening, reading mode (all slides with notes one below the other), switchable to presentation mode.
+/// Without JavaScript, reading mode remains fully usable.
 public enum HTMLExport {
-    /// Dateien des Exports nach relativem Pfad.
-    /// - Parameter autor: erscheint als `<meta name="author">`, leer wird weggelassen.
+    /// Files of the export by relative path.
+    /// - Parameter autor: appears as `<meta name="author">`, empty is omitted.
     public static func dateien(fuer deck: Deck, autor: String = "") -> [String: Data] {
         var dateien: [String: Data] = [
             "index.html": Data(index(deck, autor: autor).utf8),
@@ -74,7 +74,7 @@ public enum HTMLExport {
         """
     }
 
-    /// `<meta name="author">` auf eigener Zeile, oder nichts.
+    /// `<meta name="author">` on its own line, or nothing.
     static func autorMeta(_ autor: String) -> String {
         let name = autor.trimmingCharacters(in: .whitespacesAndNewlines)
         return name.isEmpty ? "" : "\n" + #"<meta name="author" content="\#(FolienGeruest.maskiert(name))">"#
@@ -87,7 +87,7 @@ public enum HTMLExport {
     }
 
     static let exportStil = #"""
-    /* Export: Seite, Steuerung, Lese- und Vortragsmodus */
+    /* Export: page, control, reading and presentation mode */
     html, body { margin: 0; background: var(--color-background); color: var(--color-text); font-family: var(--font-body); }
     .controls { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
       padding: 12px 16px; background: var(--color-surface); border-bottom: 2px solid var(--color-text-muted); font-size: 18px; }
@@ -95,7 +95,7 @@ public enum HTMLExport {
       border: 2px solid var(--color-text-muted); background: var(--color-background); color: var(--color-text); }
     .controls button:focus-visible, .slide:focus-visible { outline: 4px solid var(--color-accent); outline-offset: 2px; }
     .controls .position { margin-left: auto; font-variant-numeric: tabular-nums; }
-    /* Reduzierte Bewegung (ADR 0040): Wer das System so einstellt, bekommt im Export keine Animation und keinen Übergang. */
+    /* Reduced motion (ADR 0040): whoever sets the system this way gets no animation and no transition in the export. */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -103,10 +103,10 @@ public enum HTMLExport {
     .stage { overflow: hidden; }
     .stage > section { zoom: var(--zoom, 0.62); }
 
-    /* Lesemodus: alle Folien untereinander, Notizen darunter */
+    /* Reading mode: all slides one below the other, notes below them */
     .reading-mode main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 48px;
-      grid-template-columns: minmax(0, 1fr); } /* Folien dürfen schmaler werden als ihr Inhalt, sonst greift der Zoom nicht */
-    /* Die <h1> der Seite (ADR 0035): im Lesemodus sichtbar, beim Vortrag nur für Screenreader. */
+      grid-template-columns: minmax(0, 1fr); } /* Slides may become narrower than their content, otherwise the zoom has no effect */
+    /* The <h1> of the page (ADR 0035): visible in reading mode, during the talk only for screen readers. */
     .reading-mode main > h1 { margin: 0; font-family: var(--font-heading); color: var(--color-heading); font-size: 48px; line-height: 1.2; }
     .presenting-mode main > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .reading-mode .stage { border: 2px solid var(--color-surface); border-radius: var(--radius); }
@@ -114,13 +114,13 @@ public enum HTMLExport {
       border-left: 6px solid var(--color-accent); background: var(--color-surface); }
     .notes > :first-child { margin-top: 0; } .notes > :last-child { margin-bottom: 0; }
 
-    /* Ohne JavaScript: Folien in Stufen nach Fensterbreite verkleinern */
+    /* Without JavaScript: scale slides down in steps according to the window width */
     @media (max-width: 1300px) { .no-js .stage > section { zoom: 0.6; } }
     @media (max-width: 1000px) { .no-js .stage > section { zoom: 0.48; } }
     @media (max-width: 760px) { .no-js .stage > section { zoom: 0.36; } }
     @media (max-width: 520px) { .no-js .stage > section { zoom: 0.24; } }
 
-    /* Vortragsmodus: eine Folie, zentriert auf Schwarz */
+    /* Presentation mode: one slide, centered on black */
     :root:has(.presenting-mode), .presenting-mode { background: #000; }
     .slide { scroll-margin-top: 80px; }
     .presenting-mode main { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -134,7 +134,7 @@ public enum HTMLExport {
 
     // MARK: steuerung.js
 
-    /// Steuerung mit den Texten in der Sprache des Decks.
+    /// Controls with the texts in the language of the deck.
     static func steuerung(_ texte: Decktexte) -> String {
         let ersetzungen = [("__LESEMODUS__", texte.lesemodus), ("__VORTRAG_STARTEN__", texte.vortragStarten),
                            ("__VORTRAGSMODUS__", texte.vortragsmodus), ("__NOTIZEN_EIN__", texte.notizenEingeblendet),
@@ -143,7 +143,7 @@ public enum HTMLExport {
     }
 
     private static let steuerungsVorlage = #"""
-    // Dev Deck – Steuerung des HTML-Exports. Ohne JavaScript bleiben alle Folien untereinander lesbar.
+    // Dev Deck – control of the HTML export. Without JavaScript all slides stay readable one below the other.
     (() => {
       "use strict";
       const body = document.body;
@@ -237,7 +237,7 @@ public enum HTMLExport {
         else if (aktion === "notes") notizen();
       });
 
-      // Video der aktuellen Folie starten oder anhalten (Taste V, ADR 0014).
+      // Start or pause the video of the current slide (key V, ADR 0014).
       function video() {
         const v = abschnitt(folie).querySelector("video");
         if (v) { if (v.paused) v.play(); else v.pause(); }
@@ -245,7 +245,7 @@ public enum HTMLExport {
 
       document.addEventListener("keydown", (ereignis) => {
         if (ereignis.altKey || ereignis.ctrlKey || ereignis.metaKey) return;
-        // In den Bedienelementen eines Videos gehören die Tasten dem Video.
+        // In the controls of a video the keys belong to the video.
         if (ereignis.target.closest?.("video")) return;
         if (!vortrag()) {
           if (ereignis.key === "f" || ereignis.key === "F") { modus(true); ereignis.preventDefault(); }
@@ -275,7 +275,7 @@ public enum HTMLExport {
 }
 
 extension Deck {
-    /// Die `<h1>` der Seite im HTML-Export: der gewählte Seitentitel, sonst der Titel der ersten Folie (ADR 0035).
+    /// The `<h1>` of the page in the HTML export: the chosen page title, otherwise the title of the first slide (ADR 0035).
     public var seitenueberschrift: String {
         let eigener = seitentitel.trimmingCharacters(in: .whitespacesAndNewlines)
         return eigener.isEmpty ? (slides.first?.folientitel ?? Decktexte(sprache: sprache).praesentation) : eigener

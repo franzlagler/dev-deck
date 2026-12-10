@@ -1,14 +1,14 @@
 import Foundation
 
-/// Wo die Einrichtung des Agents steht – der Statuskopf in Einstellungen ▸ Agent (ADR 0059).
+/// Where the agent setup stands – the status header in Einstellungen ▸ Agent (ADR 0059).
 public enum AgentEinrichtung {
-    /// Zustand der Kopie des Hilfsprogramms, wie die App ihn kennt.
+    /// State of the helper program copy, as the app knows it.
     public enum Helfer: Sendable { case fehlt, veraltet, gesperrt, bereit }
 
     public enum Status: Equatable, Sendable {
         case hilfsprogrammFehlt, gesperrt, anbindungLaeuftNicht, bereitZumVerbinden, verbunden
 
-        /// Wie viele Schritte die Einrichtung hat: Mit der Sperre kommt „Freigeben“ dazu.
+        /// How many steps the setup has: with the lock, „Freigeben“ is added.
         public var schritte: Int { self == .gesperrt ? 3 : 2 }
 
         public var titel: String {
@@ -43,7 +43,7 @@ public enum AgentEinrichtung {
 }
 
 extension AgentRechte {
-    /// Ein Halbsatz, was Claude mit dieser Stufe tun kann.
+    /// A short clause on what Claude can do with this level.
     public var erklaerung: String {
         switch self {
         case .lesen: Lokalisierung.anzeige("Folien ansehen")

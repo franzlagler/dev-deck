@@ -1,10 +1,10 @@
 import Foundation
 
-/// Ergebnis eines Werkzeugaufrufs: geht als `tool_result` an den Agent zurück.
+/// Result of a tool call: goes back to the agent as `tool_result`.
 public struct WerkzeugErgebnis: Equatable, Sendable {
     public let inhalt: JSONWert
     public let istFehler: Bool
-    /// Kurze Zeile für den Chat-Verlauf, z. B. „Folie 3 geändert“; `nil` bei reinen Lesezugriffen.
+    /// Short line for the chat history, e.g. „Folie 3 geändert“; `nil` for read-only access.
     public let protokoll: String?
 
     public init(inhalt: JSONWert, istFehler: Bool, protokoll: String?) {
@@ -26,13 +26,13 @@ public struct WerkzeugErgebnis: Equatable, Sendable {
     }
 }
 
-/// Die Werkzeuge, über die der Agent ein Deck liest und verändert (ADR 0002).
+/// The tools through which the agent reads and changes a deck (ADR 0002).
 ///
-/// - Jede Änderung muss befund- und verweisfehlerfrei sein, sonst wird sie abgelehnt.
-/// - Schreibkonflikte: Der Agent darf eine Slide nur komplett schreiben, wenn sie seit seinem
-///   letzten Lesen unverändert ist; Textstellen-Ersetzungen müssen die Stelle eindeutig finden.
+/// - Every change must be free of Befunde and reference errors, otherwise it is rejected.
+/// - Write conflicts: the agent may only write a slide completely if it is unchanged since its
+///   last read; text replacements must find the passage unambiguously.
 public struct AgentWerkzeuge: Sendable {
-    /// Stand jeder Slide, wie der Agent ihn zuletzt gelesen oder selbst geschrieben hat.
+    /// State of each slide as the agent last read or wrote it itself.
     private var gelesen: [Slide.ID: String] = [:]
     private let regelwerk: Regelwerk
 
@@ -40,7 +40,7 @@ public struct AgentWerkzeuge: Sendable {
         self.regelwerk = regelwerk
     }
 
-    /// - Parameter rechte: was der Nutzer dem Agenten erlaubt hat (Einstellungen ▸ Agent); ohne Angabe gilt alles.
+    /// - Parameter rechte: what the user has allowed the agent (Einstellungen ▸ Agent); by default everything is allowed.
     public mutating func fuehreAus(name: String, eingabe: JSONWert, deck: inout Deck,
                                    ausgewaehlteSlide: Slide.ID? = nil, rechte: AgentRechte = .loeschen) -> WerkzeugErgebnis {
         if let noetig = AgentRechte.benoetigt(werkzeug: name), rechte < noetig {
@@ -51,7 +51,7 @@ public struct AgentWerkzeuge: Sendable {
             case "kontext_lesen":
                 let kontext = (try? JSONWert.lies(AgentKontext.nachricht(fuer: deck, ausgewaehlteSlide: ausgewaehlteSlide))) ?? [:]
                 if let id = ausgewaehlteSlide, let slide = deck.slides.first(where: { $0.id == id }) {
-                    gelesen[id] = slide.html  // die ausgewählte Slide ist damit gelesen
+                    gelesen[id] = slide.html  // the selected slide counts as read
                 }
                 return .ok(kontext)
             case "deck_ueberblick": return Self.ueberblick(deck, regelwerk: regelwerk)
@@ -86,7 +86,7 @@ public struct AgentWerkzeuge: Sendable {
         }
     }
 
-    // MARK: - Werkzeuge
+    // MARK: - Tools
 
     private mutating func lies(_ e: JSONWert, _ deck: Deck) throws -> WerkzeugErgebnis {
         let id = try e.pflichtText("slide_id")
@@ -273,12 +273,12 @@ public struct AgentWerkzeuge: Sendable {
         return .ok(.objekt(antwort), protokoll: "Hintergrund von Folie \(index + 1) geändert")
     }
 
-    // MARK: - Hilfen
+    // MARK: - Helpers
 
-    /// Prüft eine geänderte Slide; liefert eine Ablehnung, wenn sie Befunde oder Verweisfehler hat.
+    /// Checks a changed slide; returns a rejection if it has Befunde or reference errors.
     private func pruefe(_ id: Slide.ID, in deck: Deck, aktion: String) -> WerkzeugErgebnis? {
         guard let slide = deck.slides.first(where: { $0.id == id }) else { return nil }
-        // Nur nachgewiesene Verstöße sperren; was die App nicht sicher beurteilen kann, bleibt Sache des Nutzers.
+        // Only proven violations block; what the app cannot judge reliably remains the user's responsibility.
         let befunde = regelwerk.pruefe(slide).verstoesse
         let verweise = Verweispruefung.pruefe(slide, in: deck)
         let schritte = CodeSchritte.fehler(in: slide)
@@ -317,7 +317,7 @@ public struct AgentWerkzeuge: Sendable {
         ])
     }
 
-    /// Alle Regeln mit Nummer, Prüfart und WCAG-Kriterien, dazu die Schreibhilfen nur für den Agent (ADR 0033, 0034).
+    /// All rules with number, check type and WCAG criteria, plus the writing aids for the agent only (ADR 0033, 0034).
     static func regeln() -> WerkzeugErgebnis {
         .ok([
             "pruefregeln": .liste(Regelkatalog.alle.map { info in
@@ -346,7 +346,7 @@ public struct AgentWerkzeuge: Sendable {
                     "beschreibung": .text(token.beschreibung),
                 ]
             }),
-            // Slides gestalten über Klassen (ADR 0019): Größenklassen mit ihrer Größe in Folienpixeln.
+            // Slides are styled via classes (ADR 0019): size classes with their size in slide pixels.
             "groessenklassen": .objekt(Dictionary(uniqueKeysWithValues: Groessenstufe.allCases.map {
                 ($0.klasse, JSONWert.text(TypoSkala.px(theme.groesse($0))))
             })),
@@ -365,7 +365,7 @@ public struct AgentWerkzeuge: Sendable {
         ])
     }
 
-    /// Hauptmedien; Standbild und Untertitel eines Videos stehen bei ihm (ADR 0014).
+    /// Main media; the still image and subtitles of a video belong to it (ADR 0014).
     static func medien(_ deck: Deck) -> WerkzeugErgebnis {
         .ok(["medien": .liste(deck.hauptmedien.map { name in
             var eintrag: [String: JSONWert] = [
@@ -424,7 +424,7 @@ extension Verweisfehler {
     }
 }
 
-// MARK: - Definitionen für die API
+// MARK: - Definitions for the API
 
 extension AgentWerkzeuge {
     private static func werkzeug(_ name: String, _ beschreibung: String,
@@ -516,7 +516,7 @@ extension AgentWerkzeuge {
 }
 
 extension Hintergrund {
-    /// Der Hintergrund für den Agent, samt der Schriftfarben, die die App dafür gewählt hat.
+    /// The background for the agent, including the font colors the app chose for it.
     func json(theme: Theme) -> JSONWert {
         var objekt: [String: JSONWert] = ["art": .text(art.rawValue)]
         switch art {

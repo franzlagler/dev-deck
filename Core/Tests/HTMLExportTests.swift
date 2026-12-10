@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Notizen als HTML")
+@Suite("Notes as HTML")
 struct NotizenHTMLTests {
     @Test func absaetzeUndZeilenumbrueche() {
         #expect(NotizenHTML.html("Erster Absatz\nzweite Zeile\n\nZweiter Absatz") == "<p>Erster Absatz<br>zweite Zeile</p>\n<p>Zweiter Absatz</p>")
@@ -14,7 +14,7 @@ struct NotizenHTMLTests {
     }
 
     @Test func hervorhebungen() {
-        // Code gibt es in Notizen nicht; Backticks bleiben Text.
+        // There is no code in notes; backticks remain text.
         #expect(NotizenHTML.html("**fett** und *kursiv* und `code`") == "<p><strong>fett</strong> und <em>kursiv</em> und `code`</p>")
     }
 
@@ -27,7 +27,7 @@ struct NotizenHTMLTests {
     }
 }
 
-@Suite("HTML-Export")
+@Suite("HTML export")
 struct HTMLExportTests {
     private var deck: Deck {
         var d = Deck(sprache: "de", slides: [
@@ -79,7 +79,7 @@ struct HTMLExportTests {
     @Test func notizenUnterDerFolie() {
         let index = text("index.html")
         #expect(index.contains(#"<aside class="notes" aria-label="Notizen zu Folie 1"><p>Begrüßen</p></aside>"#))
-        #expect(!index.contains(#"aria-label="Notizen zu Folie 2""#))  // keine leeren Notizen
+        #expect(!index.contains(#"aria-label="Notizen zu Folie 2""#))  // no empty notes
     }
 
     @Test func codeIstEingefaerbtUndHatSchrittdaten() {
@@ -121,7 +121,7 @@ struct HTMLExportTests {
     }
 
     @Test func ohneZielEinesNetzes() {
-        // Der SVG-Namensraum in eingebetteten Symbolen ist eine Kennung, kein Ziel – der Browser lädt dort nichts.
+        // The SVG namespace in embedded symbols is an identifier, not a target – the browser loads nothing there.
         let alles = (text("index.html") + text("stil.css") + text("steuerung.js"))
             .replacingOccurrences(of: "xmlns='http://www.w3.org/2000/svg'", with: "")
         #expect(!alles.contains("http://"))

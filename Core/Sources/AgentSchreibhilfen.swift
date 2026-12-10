@@ -1,11 +1,11 @@
-/// Eine Anleitung, wie der Agent Slides richtig schreibt. Anders als eine Prüfregel hat sie keine Nummer, löst nie
-/// einen Befund aus und erscheint nicht auf der Regelseite der Nutzer (ADR 0033).
+/// A guide on how the agent writes slides correctly. Unlike a check rule it has no number, never triggers
+/// a Befund and does not appear on the users' rules page (ADR 0033).
 public struct AgentSchreibhilfe: Equatable, Sendable {
     public let titel: String
     public let text: String
 }
 
-/// Schreibhilfen nur für den Agent; er liest sie mit dem Werkzeug `regeln_lesen`. Sie sind deutsch wie der Agent-Prompt.
+/// Writing aids for the agent only; it reads them with the tool `regeln_lesen`. They are in German like the agent prompt.
 public enum AgentSchreibhilfen {
     public static let alle: [AgentSchreibhilfe] = [
         AgentSchreibhilfe(titel: "Code als Text",

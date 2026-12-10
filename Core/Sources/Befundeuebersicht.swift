@@ -1,19 +1,19 @@
 import Foundation
 
-/// Gesamtübersicht des Reiters „Befunde“: Befunde je Folie und die, die das ganze Deck betreffen.
+/// Overview of the „Befunde“ tab: Befunde per slide and those that concern the whole deck.
 public struct Befundeuebersicht: Equatable, Sendable {
     public struct Folie: Equatable, Sendable {
         public let slideID: Slide.ID
-        /// Position im Deck, ab 1.
+        /// Position in the deck, starting at 1.
         public let nummer: Int
         public let titel: String?
         public let verstoesse: Int
         public let zuPruefen: Int
     }
 
-    /// Nur Folien mit Befunden, in Deckreihenfolge.
+    /// Only slides with Befunde, in deck order.
     public let folien: [Folie]
-    /// Befunde, die das Deck als Ganzes betreffen.
+    /// Befunde that concern the deck as a whole.
     public let deck: [Befund]
     public let verstoesse: Int
     public let zuPruefen: Int

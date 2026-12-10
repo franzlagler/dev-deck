@@ -11,7 +11,7 @@ struct SpeakerNotesTests {
         let package = try deck.package()
         let dateien = package.fileWrappers?["slides"]?.fileWrappers ?? [:]
         #expect(dateien["a.notizen.md"]?.regularFileContents == Data(slide.notizen.utf8))
-        #expect(dateien["b.notizen.md"] == nil)  // leere Notizen erzeugen keine Datei
+        #expect(dateien["b.notizen.md"] == nil)  // empty notes produce no file
         #expect(try Deck(package: package) == deck)
     }
 
@@ -46,7 +46,7 @@ struct NotizenWerkzeugeTests {
 
 @Suite("Vortragsablauf")
 struct VortragsablaufTests {
-    /// Folie 1 ohne Schritte, Folie 2 mit zwei Code-Schritten, Folie 3 ohne.
+    /// Slide 1 without steps, slide 2 with two code steps, slide 3 without.
     private let deck = Deck(sprache: "de", slides: [
         Slide(id: "a", html: "<h2>Start</h2>"),
         Slide(id: "b", html: "<h2>Code</h2><pre><code data-steps=\"1 | 2\">x\ny</code></pre>"),
@@ -60,7 +60,7 @@ struct VortragsablaufTests {
         v.weiter(); #expect((v.folie, v.schritt) == (1, 1))
         v.weiter(); #expect((v.folie, v.schritt) == (1, 2))
         v.weiter(); #expect((v.folie, v.schritt) == (2, 0))
-        v.weiter(); #expect((v.folie, v.schritt) == (2, 0))  // am Ende bleibt es stehen
+        v.weiter(); #expect((v.folie, v.schritt) == (2, 0))  // at the end it stays put
     }
 
     @Test func zurueckZeigtVorherigeFolieImLetztenSchritt() {
@@ -78,7 +78,7 @@ struct VortragsablaufTests {
         v.letzte(); #expect((v.folie, v.schritt) == (2, 0))
         v.erste(); #expect((v.folie, v.schritt) == (0, 0))
         v.springe(zuFolie: 2); #expect((v.folie, v.schritt) == (1, 0))
-        v.springe(zuFolie: 99); #expect(v.folie == 1)  // ungültige Nummer ändert nichts
+        v.springe(zuFolie: 99); #expect(v.folie == 1)  // invalid number changes nothing
     }
 
     @Test func ansagen() {

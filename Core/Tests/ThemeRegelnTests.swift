@@ -13,15 +13,15 @@ struct KontrastRegelTests {
 
     @Test func zuSchwacherTextIstDeckBefund() {
         let b = befunde(["color-text": "#999999"])
-        #expect(b.map(\.regel) == [.kontrast, .kontrast])  // auf background und auf surface
+        #expect(b.map(\.regel) == [.kontrast, .kontrast])  // on background and on surface
         #expect(b.allSatisfy { $0.betrifftDeck })
         #expect(b.first?.meldung.hasPrefix("Theme: Text auf ") == true)
         #expect(b.first?.meldung.contains("4.5") == true)
     }
 
     @Test func ueberschriftBrauchtNur3zu1() {
-        // #8a8a8a auf Weiß ≈ 3.5 : 1 und auf der Fläche ≈ 3.2 : 1 – für Überschriften genug, für Fließtext nicht.
-        // (Auf der Fläche stehen Überschriften in Callouts.)
+        // #8a8a8a on white ≈ 3.5 : 1 and on the surface ≈ 3.2 : 1 – enough for headings, not for body text.
+        // (Headings in callouts sit on the surface.)
         #expect(befunde(["color-heading": "#8a8a8a"]).isEmpty)
         #expect(!befunde(["color-heading": "#a0a0a0"]).isEmpty)
     }
@@ -42,7 +42,7 @@ struct TokenFarbenRegelTests {
     }
 
     @Test func festeFarbenSindNurEinHinweis() {
-        // ADR 0040: Der Kontrast fester Farben ist nicht gesichert, aber kein Verstoß – wo auch immer die Farbe steht.
+        // ADR 0040: the contrast of fixed colors is not guaranteed, but not a Verstoß – wherever the color appears.
         #expect(stufen(#"<p style="color: #333">x</p>"#) == [.zuPruefen])
         #expect(stufen(#"<p style="background-color: rgb(200, 0, 0)">x</p>"#) == [.zuPruefen])
         #expect(stufen("<style>p { color: #333; }</style>") == [.zuPruefen])

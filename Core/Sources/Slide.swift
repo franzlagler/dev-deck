@@ -1,19 +1,19 @@
-/// Eine einzelne Folie eines Decks, gespeichert als HTML-Fragment.
+/// A single slide of a deck, stored as an HTML fragment.
 public struct Slide: Identifiable, Equatable, Sendable {
     public let id: String
     public var html: String
-    /// Speaker Notes: nur für den Vortragenden, kein Folieninhalt (eigene Datei im Package).
+    /// Speaker notes: only for the presenter, not slide content (own file in the package).
     public var notizen: String
-    /// Eigener Hintergrund der Folie (eigene Datei im Package); `nil` heißt „wie im Theme“ (ADR 0012).
+    /// The slide's own background (own file in the package); `nil` means „as in the Theme“ (ADR 0012).
     public var hintergrund: Hintergrund?
-    /// Standard, Titelfolie, Section oder Statement – das Gerüst hüllt den Inhalt ein (ADR 0016).
+    /// Standard, Titelfolie, Section or Statement – the scaffold wraps the content (ADR 0016).
     public var folienart: Folienart
-    /// Bild abschwächen (ADR 0029); `nil` heißt „wie im Theme“.
+    /// Dim image (ADR 0029); `nil` means „as in the Theme“.
     public var bildAbschwaechen: Bool?
-    /// Textfarbe auf unverändertem Bild (ADR 0029); `nil` heißt „wie im Theme“.
+    /// Text color on an unmodified image (ADR 0029); `nil` means „as in the Theme“.
     public var bildTextfarbe: BildTextfarbe?
-    /// Überschreibt Gestaltungsoptionen des Themes für diese Folie (ADR 0054): Schlüssel der Option → Wert. Nicht Gesetztes gilt
-    /// „wie im Theme“. Gültig sind nur Optionen der Folienart der Folie; `wirksamesFormat` filtert den Rest heraus.
+    /// Overrides Gestaltungsoptionen of the Theme for this slide (ADR 0054): key of the option → value. Anything not set counts as
+    /// „as in the Theme“. Only options of the slide's Folienart are valid; `wirksamesFormat` filters out the rest.
     public var gestaltung: [String: String]
 
     public init(id: String, html: String, notizen: String = "", hintergrund: Hintergrund? = nil, folienart: Folienart = .standard,
@@ -28,13 +28,13 @@ public struct Slide: Identifiable, Equatable, Sendable {
         self.gestaltung = gestaltung
     }
 
-    /// Die gültigen Überschreibungen: nur Optionen der Folienart, mit einem Wert aus ihrer Auswahl (ADR 0054).
+    /// The valid overrides: only options of the Folienart, with a value from their choices (ADR 0054).
     public var wirksamesFormat: [String: String] {
         let erlaubt = Dictionary(uniqueKeysWithValues: GestaltungsSchema.ueberschreibbar(fuer: wirksameFolienart).map { ($0.name, $0) })
         return gestaltung.filter { name, wert in erlaubt[name].map { GestaltungsSchema.gueltig(wert, fuer: $0) } ?? false }
     }
 
-    /// Titel im Kasten (ADR 0029): Der Inhalt der Folie ist ein einziges Element mit der Klasse `box`.
+    /// Title in the box (ADR 0029): the slide's content is a single element with the class `box`.
     public var titelImKasten: Bool {
         let elemente = HTMLFragment(html).wurzel.kinderKnoten.compactMap { k -> HTMLElement? in
             if case .element(let e) = k { return e } else { return nil }
@@ -43,8 +43,8 @@ public struct Slide: Identifiable, Equatable, Sendable {
         return (elemente[0].attribut("class") ?? "").split(separator: " ").contains("box")
     }
 
-    /// Setzt oder entfernt den Kasten: eine einzelne `<hgroup>` bekommt die Klasse `box`, sonst kommt der ganze
-    /// Inhalt in ein `<div class="box">`; beim Entfernen umgekehrt.
+    /// Sets or removes the box: a single `<hgroup>` gets the class `box`, otherwise all the
+    /// content goes into a `<div class="box">`; removing does the reverse.
     public func mitTitelImKasten(_ an: Bool) -> Slide {
         var neu = self
         guard an != titelImKasten else { return neu }
@@ -73,7 +73,7 @@ public struct Slide: Identifiable, Equatable, Sendable {
         return neu
     }
 
-    /// Text des Folientitels (`<h2>`, ADR 0035); `nil`, wenn es nicht genau einen nicht-leeren gibt.
+    /// Text of the Folientitel (`<h2>`, ADR 0035); `nil` if there is not exactly one non-empty one.
     public var folientitel: String? {
         let titel = HTMLFragment(html).elemente("h2")
             .map(\.normalisierterText)
@@ -81,12 +81,12 @@ public struct Slide: Identifiable, Equatable, Sendable {
         return titel.count == 1 ? titel[0] : nil
     }
 
-    /// Anzahl der `<h2>`-Elemente, leere eingeschlossen.
+    /// Number of `<h2>` elements, empty ones included.
     var anzahlHauptueberschriften: Int {
         HTMLFragment(html).elemente("h2").count
     }
 
-    /// Ob die Folie eine `<h1>` hat; die gehört der Seite im Export.
+    /// Whether the slide has an `<h1>`; that belongs to the page in the export.
     var hatSeitenueberschrift: Bool {
         !HTMLFragment(html).elemente("h1").isEmpty
     }

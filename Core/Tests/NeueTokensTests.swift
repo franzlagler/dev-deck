@@ -13,7 +13,7 @@ struct NeueTokensTests {
 
     @Test func alleSiebzehnSindImSchema() {
         for name in neu { #expect(TokenSchema.token(name) != nil, "\(name)") }
-        #expect(TokenSchema.tokens.count == 57)  // dazu „line-width“, „shadow-offset“, der Rahmen von Code-Blöcken und acht Diagramm-Tokens
+        #expect(TokenSchema.tokens.count == 57)  // plus „line-width“, „shadow-offset“, the border of code blocks and eight chart tokens
     }
 
     @Test func standardwerteEntsprechenDemBisherigenAussehen() {
@@ -34,7 +34,7 @@ struct NeueTokensTests {
         for variante in ["info", "success", "warning", "error"] {
             #expect(t.wert("color-\(variante)-surface") == "#eeeeee", "\(variante)")
         }
-        // Eigene Werte gehen vor.
+        // Custom values take precedence.
         #expect(Theme(name: "T", werte: ["color-border": "#000000"]).wert("color-border") == "#000000")
         #expect(TokenSchema.token("color-border")?.erbtVon == "color-text-muted")
     }
@@ -105,8 +105,8 @@ struct NeueTokensTests {
     }
 
     @Test func rahmenVonKaestenSindNurGestaltung() {
-        // Kästen grenzt ihre Fläche ab; der Rahmen ist Gestaltung und braucht keinen Kontrast (WCAG 1.4.11).
-        // Pfeile und Trennlinien tragen Bedeutung und bleiben bei --color-border mit 3 : 1.
+        // Boxes delimit their surface; the border is decoration and needs no contrast (WCAG 1.4.11).
+        // Arrows and dividing lines carry meaning and stay at 3 : 1 with --color-border.
         let token = TokenSchema.token("color-box-border")
         #expect(token?.erbtVon == "color-border")
         #expect(Theme(name: "T", werte: ["color-border": "#333333"]).wert("color-box-border") == "#333333")
@@ -117,7 +117,7 @@ struct NeueTokensTests {
                                               "color-code-background": "#1f1f22"])
         #expect(Regelwerk.standard.pruefe(Deck(sprache: "de", slides: [], theme: dunkel)).filter { $0.meldung.contains("box-border") }.isEmpty)
         let stil = FolienGeruest.folienStil
-        // Die Pfeile sind Flächen in --color-border (früher ein fetter Text-Pfeil in dieser Farbe).
+        // The arrows are shapes in --color-border (formerly a bold text arrow in this color).
         #expect(stil.contains(#"content: ""; position: absolute; background: var(--color-border);"#))
         #expect(stil.contains("border-top: var(--line-width) solid var(--color-border)"))
     }

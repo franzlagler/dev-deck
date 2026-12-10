@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Agent-Kontext")
+@Suite("Agent context")
 struct AgentKontextTests {
     private var deck: Deck {
         var d = Deck(sprache: "de", slides: [
@@ -32,9 +32,9 @@ struct AgentKontextTests {
     @Test func systemPromptEnthaeltKernvorgaben() {
         let s = AgentKontext.systemPrompt
         #expect(s.contains("WCAG 2.1 AA"))
-        #expect(s.contains("Code-Block"))          // Code steht immer als Text
+        #expect(s.contains("Code-Block"))          // code always appears as text
         #expect(s.contains("slide_ersetzen"))
         #expect(s.contains("Schreibkonflikt"))
-        #expect(!s.contains("Template"))           // Glossar: nie „Template“
+        #expect(!s.contains("Template"))           // glossary: never „Template“
     }
 }

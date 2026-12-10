@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Markdown der Speaker Notes beim Tippen: dieselben Regeln wie `NotizenHTML` (fett, kursiv, Code, Listen).
+/// Markdown of the speaker notes while typing: the same rules as `NotizenHTML` (bold, italic, code, lists).
 @Suite("Markdown der Notizen")
 struct NotizenMarkdownTests {
     private func arten(_ text: String) -> [String] {
@@ -16,7 +16,7 @@ struct NotizenMarkdownTests {
     }
 
     @Test func keinCodeInNotizen() {
-        // Code gibt es in Notizen nicht: Backticks bleiben gewöhnliche Zeichen.
+        // There is no code in notes: backticks remain ordinary characters.
         #expect(arten("mit `let a`") == [])
         #expect(NotizenHTML.html("mit `let a`") == "<p>mit `let a`</p>")
     }
@@ -32,7 +32,7 @@ struct NotizenMarkdownTests {
     }
 
     @Test func gleicheRegelnWieDieDarstellung() {
-        // Was hier fett erscheint, wird in Presenter-Ansicht und Export <strong>.
+        // What appears bold here becomes <strong> in presenter view and export.
         #expect(NotizenHTML.html("Ein **wichtiger** Punkt").contains("<strong>wichtiger</strong>"))
         #expect(NotizenHTML.html("ganz *leise*").contains("<em>leise</em>"))
     }
@@ -42,14 +42,14 @@ struct NotizenMarkdownTests {
     @Test func regieanweisungenInKlammern() {
         #expect(arten("Dann [Pause] und weiter") == ["regie:[Pause]"])
         #expect(arten("[Demo] zeigen, [Klick]") == ["regie:[Demo]", "regie:[Klick]"])
-        // Ein Markdown-Link ist keine Regieanweisung, eine offene Klammer auch nicht.
+        // A Markdown link is not a stage direction, and neither is an open bracket.
         #expect(arten("[Doku](https://example.com)") == [])
         #expect(arten("nur [ offen") == [])
         #expect(NotizenMarkdown.regieanweisungen(in: "a [Pause] b").map(\.text) == ["[Pause]"])
     }
 }
 
-/// Notizen als formatierte Zeilen: Grundlage des Keynote-artigen Notizfelds. Gespeichert wird weiter Markdown.
+/// Notes as formatted lines: basis of the Keynote-like notes field. Markdown is still what gets saved.
 @Suite("Notizen als Zeilen")
 struct NotizenZeilenTests {
     private typealias Z = NotizenMarkdown.Zeile
@@ -79,7 +79,7 @@ struct NotizenZeilenTests {
     }
 
     @Test func nummernWerdenNeuGezaehlt() {
-        // Wer im Feld Punkte verschiebt, bekommt fortlaufende Nummern.
+        // Whoever moves items in the field gets consecutive numbers.
         #expect(NotizenMarkdown.markdown(aus: NotizenMarkdown.zeilen(aus: "1. A\n1. B\n7. C")) == "1. A\n2. B\n3. C")
     }
 

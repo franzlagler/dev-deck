@@ -3,8 +3,8 @@ import AppKit
 import ImageIO
 import SwiftUI
 
-/// Hintergrund einer Folie im Inspektor (ADR 0012), als Zeilen einer Gruppe im Format: oben die Füllung als Aufklappmenü, darunter
-/// nur die Zeilen der gewählten Füllung, Beschriftung links und Wert rechts wie bei den anderen Optionen.
+/// Background of a slide in the inspector (ADR 0012), as rows of a group in the Format section: at the top the fill as a pop-up menu, below it
+/// only the rows of the chosen fill, label on the left and value on the right as with the other options.
 struct HintergrundBereich: View {
     let deck: Deck
     @Binding var slide: Slide
@@ -51,8 +51,8 @@ struct HintergrundBereich: View {
         }
     }
 
-    /// Beim Wechsel der Füllung bleibt, was passt: die erste Farbe, ein gewähltes Bild.
-    /// Vorgaben sind Theme-Farben als Verweis, damit sie mit dem Theme mitziehen.
+    /// When the fill changes, what fits is kept: the first color, a chosen image.
+    /// Defaults are Theme colors as a reference, so that they follow the Theme.
     private func vorgabe(fuer wahl: Wahl) -> Hintergrund? {
         let bisher = hintergrund?.art == .bild ? [] : (hintergrund?.farben ?? [])
         switch wahl {
@@ -67,7 +67,7 @@ struct HintergrundBereich: View {
     }
 }
 
-/// Kleine Beschriftung über einem Wert.
+/// Small label above a value.
 private struct Beschriftung: View {
     let text: LocalizedStringResource
     init(_ text: LocalizedStringResource) { self.text = text }
@@ -81,7 +81,7 @@ private struct Beschriftung: View {
     }
 }
 
-/// Kurzer Hinweis mit ⓘ; der ganze Text steht im Tooltip und für VoiceOver.
+/// Short note with ⓘ; the full text is in the tooltip and for VoiceOver.
 private struct KurzHinweis: View {
     let kurz: LocalizedStringResource
     let lang: LocalizedStringResource
@@ -96,7 +96,7 @@ private struct KurzHinweis: View {
     }
 }
 
-/// „Wie im Theme“: was das Theme vorsieht, und falls es ein Bild vorsieht, die Wahl des Bilds.
+/// "Wie im Theme": what the Theme provides, and if it provides an image, the choice of the image.
 private struct ThemeHintergrund: View {
     let deck: Deck
     @Binding var slide: Slide
@@ -132,7 +132,7 @@ private struct ThemeHintergrund: View {
     }
 }
 
-/// Farbe oder Verlauf: Kontrast, dann je Farbe ein Raster der Theme-Farben samt eigener Farbe.
+/// Color or gradient: contrast, then per color a grid of the Theme colors including a custom color.
 private struct FarbHintergrund: View {
     @Binding var hintergrund: Hintergrund
     let theme: Theme
@@ -140,7 +140,7 @@ private struct FarbHintergrund: View {
     var body: some View {
         KontrastStatus(hintergrund: hintergrund, theme: theme)
         if hintergrund.art == .verlauf {
-            // Die Farben sind ein Raster, das umbricht: Die Beschriftung steht darüber, der Rest sind Zeilen wie die anderen.
+            // The colors are a grid that wraps: The label sits above, the rest are rows like the others.
             VStack(alignment: .leading, spacing: 8) {
                 Text("Von").foregroundStyle(.secondary)
                 FarbRaster(wert: farbe(0), theme: theme)
@@ -149,7 +149,7 @@ private struct FarbHintergrund: View {
                 HStack {
                     Text("Bis").foregroundStyle(.secondary)
                     Spacer()
-                    // Tauschen gehört zu den Farben: rechts neben „Bis“.
+                    // Swapping belongs to the colors: to the right of "Bis".
                     Button("Tauschen", systemImage: "arrow.up.arrow.down") { hintergrund.farben.reverse() }
                         .buttonStyle(.borderless)
                         .help("Von- und Bis-Farbe tauschen")
@@ -186,7 +186,7 @@ private struct FarbHintergrund: View {
     }
 }
 
-/// Theme-Farben als Punkte, die in die nächste Zeile umbrechen; darunter die eigene Farbe mit dem Farbwähler.
+/// Theme colors as dots that wrap onto the next line; below them the custom color with the color picker.
 private struct FarbRaster: View {
     @Binding var wert: String
     let theme: Theme
@@ -228,7 +228,7 @@ private struct FarbRaster: View {
     }
 }
 
-/// Bei einem Verlauf kein Wert: Die App sieht nur Stichproben, nicht jede Stelle – sie bittet, selbst zu prüfen.
+/// No value for a gradient: The app only sees samples, not every spot – it asks to check for yourself.
 private struct VerlaufHinweis: View {
     var body: some View {
         Label("Prüfe selbst, ob der Text überall gut lesbar ist.", systemImage: "circle.lefthalf.striped.horizontal")
@@ -238,7 +238,7 @@ private struct VerlaufHinweis: View {
     }
 }
 
-/// Kontrast als eine Zeile: grün mit dem kleinsten Wert und der Schrift, sonst orange.
+/// Contrast as one row: green with the smallest value and the text, otherwise orange.
 private struct KontrastStatus: View {
     let hintergrund: Hintergrund
     let theme: Theme
@@ -266,7 +266,7 @@ private struct KontrastStatus: View {
     }
 }
 
-/// Bild: Schutz des Texts, das gewählte Medium, Darstellung.
+/// Image: protection of the text, the chosen medium, presentation.
 private struct BildHintergrund: View {
     let deck: Deck
     @Binding var slide: Slide
@@ -315,14 +315,14 @@ private struct BildHintergrund: View {
     }
 }
 
-/// Farbe oder Verlauf einer Vorlage im Theme-Editor (Formular mit Beschriftung links).
+/// Color or gradient of a Vorlage in the Theme editor (form with label on the left).
 struct HintergrundFarben: View {
     @Binding var hintergrund: Hintergrund
     let theme: Theme
 
     var body: some View {
-        // Bei einem Verlauf steht der Hinweis vor den Farben, ohne Trennlinie zu ihnen; die Zeile „Kontrast“ mit Wert gibt es nur
-        // für eine einfarbige Fläche.
+        // For a gradient the note comes before the colors, without a divider between them; the "Kontrast" row with a value exists only
+        // for a solid-color surface.
         if hintergrund.art == .verlauf {
             VerlaufHinweis().listRowSeparator(.hidden)
         }
@@ -354,29 +354,29 @@ struct HintergrundFarben: View {
     }
 }
 
-// MARK: - Zeilen
+// MARK: - Rows
 
-/// Eine Zeile der Description List: Beschriftung links in fester Breite, Wert rechts.
-/// In einem Formular (Theme-Editor) übernimmt `LabeledContent` die Spalten.
+/// A row of the description list: label on the left with a fixed width, value on the right.
+/// In a form (Theme editor), `LabeledContent` takes care of the columns.
 struct Zeile<Inhalt: View>: View {
     let titel: String
     let inhalt: Inhalt
     @Environment(\.imFormular) private var imFormular
 
-    /// Beschriftung in der App-Sprache (wird extrahiert und übersetzt).
+    /// Label in the app language (is extracted and translated).
     init(_ titel: LocalizedStringResource, @ViewBuilder inhalt: () -> Inhalt) {
         self.titel = String(localized: titel)
         self.inhalt = inhalt()
     }
 
-    /// Bereits übersetzte Beschriftung, z. B. aus der Fachlogik.
+    /// Already translated label, e.g. from the domain logic.
     @_disfavoredOverload
     init(_ titel: String, @ViewBuilder inhalt: () -> Inhalt) {
         self.titel = titel
         self.inhalt = inhalt()
     }
 
-    /// Zeile ohne Beschriftung, bündig mit den Werten (z. B. ein Hinweis).
+    /// Row without a label, flush with the values (e.g. a note).
     init(@ViewBuilder inhalt: () -> Inhalt) {
         self.titel = ""
         self.inhalt = inhalt()
@@ -400,11 +400,11 @@ struct Zeile<Inhalt: View>: View {
 }
 
 extension EnvironmentValues {
-    /// Steht die Ansicht in einem `Form`? Dann ordnet das Formular Beschriftung und Wert an.
+    /// Is the view inside a `Form`? Then the form lays out label and value.
     @Entry var imFormular = false
 }
 
-/// Erklärender Text unter den Werten.
+/// Explanatory text below the values.
 struct Hinweis: View {
     let text: String
     init(_ text: LocalizedStringResource) { self.text = String(localized: text) }
@@ -417,10 +417,10 @@ struct Hinweis: View {
     }
 }
 
-// MARK: - Farbe
+// MARK: - Color
 
-/// Eine Farbe: Theme-Farben als Vorschläge (gespeichert als Verweis, gleiche Werte nur einmal)
-/// und der Farbwähler von macOS für eine eigene Farbe (fester Wert).
+/// One color: Theme colors as suggestions (stored as a reference, identical values only once)
+/// and the macOS color picker for a custom color (fixed value).
 struct FarbZeile: View {
     let titel: LocalizedStringResource
     @Binding var wert: String
@@ -463,7 +463,7 @@ struct FarbZeile: View {
     }
 }
 
-/// Zeigt den kleinsten Kontrast des Fließtexts auf dem Hintergrund – live, an jeder Stelle geprüft.
+/// Shows the smallest contrast of the body text on the background – live, checked at every spot.
 struct KontrastZeile: View {
     let hintergrund: Hintergrund
     let theme: Theme
@@ -488,9 +488,9 @@ struct KontrastZeile: View {
     }
 }
 
-// MARK: - Bild
+// MARK: - Image
 
-/// Medien des Decks zur Auswahl als Hintergrundbild.
+/// Media of the deck to choose from as a background image.
 struct HintergrundAuswahl: View {
     let deck: Deck
     let aktuell: String?
@@ -541,10 +541,10 @@ struct HintergrundAuswahl: View {
     }
 }
 
-// MARK: - Farben umrechnen
+// MARK: - Converting colors
 
 extension Color {
-    /// Deckende sRGB-Farbe aus `#rrggbb`; Grau, wenn der Wert ungültig ist.
+    /// Opaque sRGB color from `#rrggbb`; gray if the value is invalid.
     init(hex: String) {
         let f = Farbe(css: hex) ?? Farbe(rot: 128, gruen: 128, blau: 128)
         self.init(.sRGB, red: Double(f.rot) / 255, green: Double(f.gruen) / 255, blue: Double(f.blau) / 255)
@@ -558,10 +558,10 @@ extension Color {
     }
 }
 
-// MARK: - Aufklappmenü über die volle Breite
+// MARK: - Full-width pop-up menu
 
-/// Natives Aufklappmenü, das die angebotene Breite ganz ausfüllt – SwiftUIs `Picker` behält auf dem Mac
-/// seine eigene Breite. Für schmale Inspektoren wie bei Keynote.
+/// Native pop-up menu that fills the offered width completely – SwiftUI's `Picker` keeps
+/// its own width on the Mac. For narrow inspectors as in Keynote.
 struct BreitesMenue<Wert: Hashable>: NSViewRepresentable {
     let titel: String
     let eintraege: [(wert: Wert, name: String)]
@@ -575,7 +575,7 @@ struct BreitesMenue<Wert: Hashable>: NSViewRepresentable {
         knopf.action = #selector(Coordinator.gewaehlt(_:))
         knopf.setAccessibilityLabel(titel)
         knopf.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        // Darf schmaler werden als der längste Eintrag: Die Leiste hat eine feste Breite.
+        // May become narrower than the longest entry: The bar has a fixed width.
         knopf.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return knopf
     }
@@ -610,8 +610,8 @@ struct BreitesMenue<Wert: Hashable>: NSViewRepresentable {
     }
 }
 
-/// Nativer Segment-Schalter über die volle Breite, die Segmente gleich breit – mit Text oder Symbol.
-/// Symbole bekommen ihren Namen als Beschreibung für VoiceOver und als Tooltip.
+/// Native segmented control across the full width, segments of equal width – with text or symbol.
+/// Symbols get their name as a description for VoiceOver and as a tooltip.
 struct BreiteSegmente<Wert: Hashable>: NSViewRepresentable {
     struct Segment {
         let wert: Wert
@@ -672,9 +672,9 @@ struct BreiteSegmente<Wert: Hashable>: NSViewRepresentable {
     }
 }
 
-/// Auf Folien mit Hintergrundbild (ADR 0029, ADR 0030): die Lesbarkeit des Textes als eine Wahl aus Kacheln –
-/// abgeschwächt, helle oder dunkle Schrift, Titel im Kasten –, die Abweichung vom Theme mit Zurücksetzen und der
-/// Hinweis, selbst zu prüfen. Das Bild der Kacheln ist das der Folie.
+/// On slides with a background image (ADR 0029, ADR 0030): the legibility of the text as a choice of tiles –
+/// toned down, light or dark text, title in a box –, the deviation from the Theme with reset, and the
+/// note to check for yourself. The image of the tiles is that of the slide.
 private struct LesbarkeitWahl: View {
     let deck: Deck
     @Binding var slide: Slide
@@ -710,7 +710,7 @@ private struct LesbarkeitWahl: View {
             .task(id: bildGroesse) { vorschaubild = deck.bilddaten(fuer: slide).flatMap(Self.verkleinert) }
     }
 
-    /// Ergebnis von Regel „Text auf Bild“ oder der Hinweis, selbst zu prüfen; nur beim Abschwächen steht Lesbarkeit fest.
+    /// Result of the rule "Text auf Bild" or the note to check for yourself; legibility is only established when toning down.
     @ViewBuilder private var ergebnis: some View {
         let befund = Regelwerk.standard.pruefe(deck).first { $0.regel == .textAufBild && $0.slideID == slide.id }
         if let befund {
@@ -720,7 +720,7 @@ private struct LesbarkeitWahl: View {
                 .font(.callout).foregroundStyle(.green)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
-            // Wo der Text steht, weiß die App nicht genau: Sie sichert keine Lesbarkeit zu.
+            // The app does not know exactly where the text sits: It does not guarantee legibility.
             pruefHinweis(String(localized: "Prüfe selbst, ob der Text auf dem Bild gut lesbar ist. Die App kann das nicht sicher beurteilen."))
         }
     }
@@ -759,7 +759,7 @@ private struct LesbarkeitWahl: View {
         .accessibilityAddTraits(gewaehlt ? .isSelected : [])
     }
 
-    /// Das Bild der Folie mit einem „Aa“ so, wie die Wahl es zeigt.
+    /// The slide's image with an "Aa" as the choice shows it.
     private func vorschau(_ wahl: Lesbarkeit) -> some View {
         let theme = deck.theme
         let (hell, dunkel) = theme.hellUndDunkel

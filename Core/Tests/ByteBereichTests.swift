@@ -1,8 +1,8 @@
 import Testing
 @testable import DevDeckCore
 
-/// WebKit lädt Videos stückweise; das Medien-Schema der App beantwortet `Range`-Anfragen (ADR 0014).
-@Suite("Byte-Bereiche")
+/// WebKit loads videos in pieces; the app's media scheme answers `Range` requests (ADR 0014).
+@Suite("Byte ranges")
 struct ByteBereichTests {
     @Test func vonBis() {
         #expect(ByteBereich.lies("bytes=0-1", gesamt: 100) == 0..<2)

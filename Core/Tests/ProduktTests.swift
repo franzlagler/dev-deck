@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Name und Untertitel der App (ADR 0017).
+/// Name and subtitle of the app (ADR 0017).
 @Suite("Produktname")
 struct ProduktTests {
     @Test func nameUndUntertitel() {

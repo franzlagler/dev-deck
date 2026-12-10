@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Führt Werkzeuge auf einem Test-Deck aus, wie es die App tun würde.
+/// Runs tools on a test deck, as the app would.
 actor TestAusfuehrer: MCPWerkzeugAusfuehrer {
     var deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>Erste</h2>")])
     var werkzeuge = AgentWerkzeuge()

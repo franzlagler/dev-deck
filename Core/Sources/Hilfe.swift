@@ -1,21 +1,21 @@
 import Foundation
 
-/// Ein Abschnitt eines Hilfekapitels: Überschrift und Text.
+/// A section of a help chapter: heading and text.
 public struct HilfeAbschnitt: Equatable, Sendable {
     public let ueberschrift: String
     public let text: String
 }
 
-/// Ein Kapitel des Hilfefensters. Das Kapitel „Kurzbefehle“ hat keine Abschnitte, es besteht aus der Tabelle.
+/// A chapter of the help window. The chapter „Kurzbefehle“ has no sections, it consists of the table.
 public struct HilfeKapitel: Equatable, Sendable, Identifiable {
     public let id: String
     public let titel: String
-    /// SF Symbol in der Liste der Kapitel.
+    /// SF Symbol in the chapter list.
     public let symbol: String
     public let abschnitte: [HilfeAbschnitt]
 }
 
-/// Ein Kurzbefehl: Name wie im Menü und die Tasten.
+/// A keyboard shortcut: name as in the menu, and the keys.
 public struct Kurzbefehl: Equatable, Sendable {
     public let name: String
     public let tasten: String
@@ -26,8 +26,8 @@ public struct KurzbefehlGruppe: Equatable, Sendable {
     public let befehle: [Kurzbefehl]
 }
 
-/// Inhalt von Hilfe ▸ Dev Deck Hilfe (ADR 0052): Erste Schritte, Folienarten, Kurzbefehle. Die Texte folgen der Sprache der App.
-/// Die Kurzbefehle stehen hier ein zweites Mal neben den Menüs der App; ändert sich einer, ändert er sich auch hier.
+/// Content of Hilfe ▸ Dev Deck Hilfe (ADR 0052): „Erste Schritte“, Folienarten, „Kurzbefehle“. The texts follow the app language.
+/// The shortcuts appear here a second time alongside the app's menus; if one changes, it changes here too.
 public enum Hilfe {
     private static func t(_ text: String) -> String { Lokalisierung.anzeige(text) }
     private static func abschnitt(_ ueberschrift: String, _ text: String) -> HilfeAbschnitt {

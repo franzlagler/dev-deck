@@ -1,18 +1,18 @@
 import Foundation
 
-/// Eine Präsentation: geordnete Slides mit einer Sprache und ihren Medien.
+/// A presentation: ordered slides with a language and their media.
 public struct Deck: Equatable, Sendable {
     public var sprache: String
     public var slides: [Slide]
-    /// Medien des Decks, nach Dateiname.
+    /// Media of the deck, by file name.
     public var medien: [String: Data]
-    /// Kopie des Themes, mit dem das Deck dargestellt wird.
+    /// Copy of the Theme with which the deck is displayed.
     public var theme: Theme
-    /// Textalternativen der Medien nach Dateiname: Vorgabe für das `alt` beim Einfügen eines Bildes.
+    /// Text alternatives of the media by file name: default for the `alt` when inserting an image.
     public var textalternativen: [String: Textalternative]
-    /// Standbild und Untertitel je Video, nach Name des Videos (ADR 0014).
+    /// Still image and subtitles per video, by name of the video (ADR 0014).
     public var zubehoer: [String: VideoZubehoer]
-    /// Titel der Seite im HTML-Export: Er wird die `<h1>` über den Folien (ADR 0035). Leer: Titel der ersten Folie.
+    /// Title of the page in the HTML export: it becomes the `<h1>` above the slides (ADR 0035). Empty: title of the first slide.
     public var seitentitel: String
 
     public init(sprache: String, slides: [Slide], medien: [String: Data] = [:], theme: Theme = .standard,
@@ -27,7 +27,7 @@ public struct Deck: Equatable, Sendable {
         self.seitentitel = seitentitel
     }
 
-    /// Neues Deck: beginnt mit einer Titelfolie aus der Vorlage.
+    /// New deck: starts with a title slide from the Vorlage.
     public static func neu(sprache: String, theme: Theme = .standard) -> Deck {
         var deck = Deck(sprache: sprache, slides: [], theme: theme)
         let vorlage = Vorlage.titelfolie
@@ -36,7 +36,7 @@ public struct Deck: Equatable, Sendable {
     }
 }
 
-// MARK: - Package-Format
+// MARK: - Package format
 
 public enum DeckPackageFehler: Error, Equatable {
     case keinOrdner
@@ -52,12 +52,12 @@ private struct Manifest: Codable {
     var textalternativen: [String: Textalternative]?
     var zubehoer: [String: VideoZubehoer]?
     var seitentitel: String?
-    /// Folienart je Slide, nur wenn sie nicht Standard ist.
+    /// Folienart per slide, only if it is not the default.
     var folienarten: [String: Folienart]?
-    /// Bild abschwächen und Textfarbe auf Bild je Slide, nur wo die Folie vom Theme abweicht (ADR 0029).
+    /// Fade image and text color on image per slide, only where the slide deviates from the Theme (ADR 0029).
     var bildAbschwaechen: [String: Bool]?
     var bildTextfarben: [String: BildTextfarbe]?
-    /// Überschreibungen der Gestaltung je Slide, nur wo die Folie vom Theme abweicht (ADR 0054).
+    /// Overrides of the styling per slide, only where the slide deviates from the Theme (ADR 0054).
     var gestaltung: [String: [String: String]]?
 }
 
@@ -66,7 +66,7 @@ enum PackageNamen {
     static let slides = "slides"
     static let medien = "medien"
     static let theme = "theme.json"
-    /// Bilder des Themes (ADR 0028), je Bereich `<option>.jpg`.
+    /// Images of the Theme (ADR 0028), per area `<option>.jpg`.
     static let themeBilder = "theme-bilder"
     static func slideDatei(_ id: String) -> String { "\(id).html" }
     static func notizenDatei(_ id: String) -> String { "\(id).notizen.md" }
@@ -74,7 +74,7 @@ enum PackageNamen {
 }
 
 extension Deck {
-    /// Liest ein Deck aus einem `.devdeck`-Package.
+    /// Reads a deck from a `.devdeck` package.
     public init(package: FileWrapper) throws {
         guard package.isDirectory, let children = package.fileWrappers else {
             throw DeckPackageFehler.keinOrdner
@@ -92,9 +92,9 @@ extension Deck {
             }
             let notizen = slideDateien[PackageNamen.notizenDatei(id)]?.regularFileContents
                 .map { String(decoding: $0, as: UTF8.self) } ?? ""
-            // Ältere Decks hatten das Hintergrundbild im HTML; es wird zur Eigenschaft der Folie (ADR 0012).
+            // Older decks had the background image in the HTML; it becomes a property of the slide (ADR 0012).
             let (ohneBild, altesBild) = Hintergrund.uebernimm(aus: Ueberschriften.uebernimm(Klassen.migriert(String(decoding: daten, as: UTF8.self))))
-            // Ältere Decks hatten die Vorlage als äußere Hülle im HTML; sie wird zur Folienart (ADR 0016).
+            // Older decks had the Vorlage as an outer wrapper in the HTML; it becomes the Folienart (ADR 0016).
             let (html, alteArt) = Folienart.uebernimm(aus: ohneBild)
             let hintergrund = slideDateien[PackageNamen.hintergrundDatei(id)]?.regularFileContents
                 .flatMap { try? JSONDecoder().decode(Hintergrund.self, from: $0) } ?? altesBild
@@ -132,7 +132,7 @@ extension Deck {
         return arten.isEmpty ? nil : arten
     }
 
-    /// Schreibt das Deck als `.devdeck`-Package.
+    /// Writes the deck as a `.devdeck` package.
     public func package() throws -> FileWrapper {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

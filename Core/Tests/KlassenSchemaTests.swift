@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Abstrakte Vorschau aller Klassen in der Klassen-Referenz (ADR 0051): ein Schema statt einer Folie im Theme.
-@Suite("Schemata der Klassen")
+/// Abstract preview of all classes in the class reference (ADR 0051): a diagram instead of a slide in the Theme.
+@Suite("Class diagrams")
 struct KlassenSchemaTests {
     @Test func jedeKlasseDesKatalogsHatEinSchema() {
         let namen = Klassen.katalog.map(\.name)
@@ -25,7 +25,7 @@ struct KlassenSchemaTests {
                 default: #expect(f.breite > 0 && f.hoehe > 0, "\(eintrag.name)")
                 }
             }
-            // Jedes Schema hebt hervor, was die Klasse bewirkt.
+            // Every diagram highlights what the class does.
             #expect(schema.flaechen.contains { $0.art.hervorgehoben }, "\(eintrag.name)")
         }
     }
@@ -57,7 +57,7 @@ struct KlassenSchemaTests {
         let mitte = try #require(Klassen.schema(fuer: "push-middle")).flaechen.first { $0.art == .betont }!
         let titelUnten = 0.2
         let rest = (1 - titelUnten)
-        // Oben und unten bleibt gleich viel Platz, bezogen auf den Raum unter dem Titel.
+        // Equal space remains at the top and bottom, relative to the space below the title.
         #expect(abs((mitte.y - titelUnten) - (1 - mitte.y - mitte.hoehe)) < 0.06 * rest)
     }
 
@@ -73,16 +73,16 @@ struct KlassenSchemaTests {
         }
         let kasten: (KlassenSchema.Flaeche) -> Bool = { $0.art == .kasten }
         let pfeile: (KlassenSchema.Flaeche) -> Bool = { $0.form == .pfeil }
-        // Ablauf: drei Kästen mit Pfeilen, Gruppe ohne; Kreislauf mit Rückweg.
+        // Flow: three boxes with arrows, group without; cycle with return path.
         #expect(try zahl("flow-horizontal", kasten) == 3 && zahl("flow-horizontal", pfeile) == 2)
         #expect(try zahl("flow-vertical", kasten) == 3 && zahl("flow-vertical", pfeile) == 2)
         #expect(try zahl("group-horizontal", kasten) == 3 && zahl("group-horizontal", pfeile) == 0)
         #expect(try zahl("group-vertical", kasten) == 3 && zahl("group-vertical", pfeile) == 0)
         #expect(try zahl("cycle", pfeile) > 2)
-        // Pyramide: Ebenen werden nach unten breiter.
+        // Pyramid: levels get wider toward the bottom.
         let ebenen = try #require(Klassen.schema(fuer: "pyramid")).flaechen.filter(kasten).sorted { $0.y < $1.y }.map(\.breite)
         #expect(ebenen == ebenen.sorted() && Set(ebenen).count == ebenen.count)
-        // Matrix: 2×2 Zellen; Diagramme: Donut aus Ringstücken, Balken als Flächen.
+        // Matrix: 2×2 cells; charts: donut from ring segments, bars as areas.
         #expect(try zahl("matrix", kasten) == 4)
         #expect(try zahl("chart-donut", { if case .ring = $0.form { true } else { false } }) == 3)
         #expect(try zahl("chart-bar", { $0.art == .betont }) == 4)

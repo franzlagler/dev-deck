@@ -1,15 +1,15 @@
 import Foundation
 
-/// Der Unterschied eines mitgelieferten Themes zu seinem Original im Quelltext (ADR 0060).
+/// The difference of a bundled Theme from its original in the source code (ADR 0060).
 public struct ThemeAenderung: Codable, Equatable, Sendable {
     public var werte: [String: String] = [:]
-    /// Tokens, die das Original hat und das geänderte Theme nicht mehr.
+    /// Tokens that the original has and the changed Theme no longer has.
     public var entfernt: Set<String> = []
     public var gestaltung: [String: String] = [:]
     public var gestaltungEntfernt: Set<String> = []
     public var hintergruende: [String: Hintergrund] = [:]
     public var hintergruendeEntfernt: Set<String> = []
-    /// Zählt die Änderungen; die Version des Themes steigt mit, damit Decks das Update angeboten bekommen.
+    /// Counts the changes; the Theme's version rises with them so that decks are offered the update.
     public var revision = 0
 
     var istLeer: Bool {
@@ -41,7 +41,7 @@ public struct ThemeAenderung: Codable, Equatable, Sendable {
     }
 }
 
-/// Die Änderungen an den mitgelieferten Themes, nach Kennung. Sie gelten wie die Werte im Quelltext, bis sie dort übernommen sind.
+/// The changes to the bundled Themes, by identifier. They apply like the values in the source code until they are adopted there.
 public struct ThemeAenderungen: Codable, Equatable, Sendable {
     public private(set) var nachKennung: [String: ThemeAenderung] = [:]
 
@@ -55,7 +55,7 @@ public struct ThemeAenderungen: Codable, Equatable, Sendable {
 
     public var istLeer: Bool { nachKennung.isEmpty }
 
-    /// Merkt sich, was `neu` vom Original unterscheidet; ohne Unterschied entfällt der Eintrag.
+    /// Remembers what `neu` differs from the original in; without a difference the entry is dropped.
     public mutating func speichere(_ neu: Theme, original: Theme) {
         var a = ThemeAenderung(neu: neu, original: original)
         a.revision = (nachKennung[original.kennung]?.revision ?? 0) + 1
@@ -68,7 +68,7 @@ public struct ThemeAenderungen: Codable, Equatable, Sendable {
         nachKennung[original.kennung]?.angewandt(auf: original) ?? original
     }
 
-    /// Die Änderungen als Text zum Weitergeben: je Theme die geänderten Tokens und Gestaltungsoptionen.
+    /// The changes as text for passing on: per Theme the changed Tokens and Gestaltungsoptionen.
     public func kopiertext() -> String {
         let reihenfolge = ThemeBibliothek.festeOriginale
         return reihenfolge.compactMap { original -> String? in
@@ -86,12 +86,12 @@ public struct ThemeAenderungen: Codable, Equatable, Sendable {
     }
 }
 
-/// Die Änderungen, die gerade gelten. Die App setzt sie beim Start und nach jeder Änderung.
+/// The changes currently in effect. The app sets them at startup and after every change.
 public enum ThemeUeberschreibungen {
     private static let sperre = NSLock()
     nonisolated(unsafe) private static var gespeichert = ThemeAenderungen()
 
-    /// Für Tests: gilt statt der gespeicherten Änderungen, nur im eigenen Task.
+    /// For tests: applies instead of the stored changes, only in the own task.
     @TaskLocal public static var ersatz: ThemeAenderungen?
 
     public static var aktuell: ThemeAenderungen {

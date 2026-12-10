@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Hintergründe der Titelfolie in Terminal, Studio und Weich; Section hat denselben (ADR 0053, 0073).
+/// Backgrounds of the Titelfolie in Terminal, Studio and Weich; Section has the same one (ADR 0053, 0073).
 @Suite("Titelhintergründe der Themes")
 struct TitelHintergruendeTests {
     private func titelfolie() -> Slide {
@@ -13,7 +13,7 @@ struct TitelHintergruendeTests {
         Slide(id: "s", html: "<hgroup><p>Part one</p><h2>Why accessibility matters</h2></hgroup>", folienart: .section)
     }
 
-    // MARK: Terminal und Studio: Bild
+    // MARK: Terminal and Studio: image
 
     @Test(arguments: [ThemeBibliothek.terminal, ThemeBibliothek.studio])
     func bildFuerTitelfolieUndSection(theme: Theme) throws {
@@ -21,11 +21,11 @@ struct TitelHintergruendeTests {
             #expect(theme.gestaltung("\(bereich)-background") == "image", "\(theme.name) \(bereich)")
             #expect(theme.gestaltung("\(bereich)-image-soften") == "off", "\(theme.name) \(bereich)")
             let daten = try #require(theme.bilder["\(bereich)-background"], "\(theme.name) \(bereich)")
-            // JPEG, höchstens 2560 px breit (ADR 0028) und nicht groß.
+            // JPEG, at most 2560 px wide (ADR 0028) and not large.
             #expect(daten.prefix(2) == Data([0xFF, 0xD8]))
             #expect(daten.count < 400_000)
         }
-        // Statement und Agenda bleiben bei der Farbe (ADR 0053).
+        // Statement and Agenda stay with the color (ADR 0053).
         #expect(theme.gestaltung("statement-background") == "color")
         #expect(theme.bilder.keys.sorted() == ["section-background", "title-background"])
     }
@@ -37,7 +37,7 @@ struct TitelHintergruendeTests {
             let farbe = try #require(deck.textfarbeAufBild(fuer: slide), "\(theme.name) \(slide.id)")
             let kontrast = try #require(deck.kontrastAufBild(fuer: slide, farbe: farbe))
             #expect(kontrast >= 4.5, "\(theme.name) \(slide.id): \(kontrast)")
-            // Ein unverändertes Bild bekommt immer den Hinweis „Prüfe selbst“ (ADR 0029); einen Verstoß gibt es nicht.
+            // An unchanged image always gets the note „Prüfe selbst“ (ADR 0029); there is no Verstoß.
             let befunde = Regelwerk.standard.pruefe(deck).filter { $0.regel == .textAufBild }
             #expect(befunde.allSatisfy { $0.stufe == .zuPruefen }, "\(theme.name) \(slide.id)")
         }
@@ -57,7 +57,7 @@ struct TitelHintergruendeTests {
         let verlauf = Hintergrund.verlauf("var(--color-accent)", "var(--color-info)", richtung: .diagonal)
         #expect(w.eigenerHintergrund("title-background") == verlauf)
         #expect(w.eigenerHintergrund("section-background") == verlauf)
-        // Weiße Schrift: an jeder Stelle des Verlaufs mindestens 4,5 : 1.
+        // White text: at every point of the gradient at least 4.5 : 1.
         #expect(try #require(verlauf.schriftfarben(fuer: w)) == .aufAkzent)
         #expect(try #require(verlauf.kontrast(fuer: w)) >= 4.5)
         #expect(w.bilder.isEmpty)

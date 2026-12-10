@@ -6,9 +6,9 @@ import WebKit
 
 private let protokoll = Logger(subsystem: "com.example.devdeck", category: "Export")
 
-/// Zeichnet den visuellen Export: jede Seite wird mit demselben Gerüst wie Vorschau und Präsentation
-/// in einer unsichtbaren WebView gerendert und als PDF-Seite übernommen.
-/// Das PDF ist bewusst nicht getaggt und damit nicht barrierefrei (ADR 0008).
+/// Draws the visual export: each page is rendered with the same scaffold as preview and presentation
+/// in an invisible WebView and taken over as a PDF page.
+/// The PDF is deliberately not tagged and therefore not accessible (ADR 0008).
 @MainActor
 final class PDFErzeugung: NSObject, WKNavigationDelegate {
     enum Fehler: LocalizedError {
@@ -54,7 +54,7 @@ final class PDFErzeugung: NSObject, WKNavigationDelegate {
         return try setze(folienseiten, deck: deck, mitNotizen: optionen.mitNotizen)
     }
 
-    // MARK: Rendern
+    // MARK: Rendering
 
     private func rendere(_ html: String) async throws -> Data {
         try await withCheckedThrowingContinuation { fortsetzung in
@@ -86,7 +86,7 @@ final class PDFErzeugung: NSObject, WKNavigationDelegate {
         warteAufLaden = nil
     }
 
-    // MARK: Setzen
+    // MARK: Layout
 
     private static func setze(_ seiten: [(seite: VisuellerExport.Seite, pdf: CGPDFPage)], deck: Deck, mitNotizen: Bool) throws -> Data {
         let daten = NSMutableData()
@@ -112,7 +112,7 @@ final class PDFErzeugung: NSObject, WKNavigationDelegate {
         return daten as Data
     }
 
-    /// A4 hochkant: Folie oben, darunter die Speaker Notes; lange Notizen laufen auf Folgeseiten weiter.
+    /// A4 portrait: slide on top, the speaker notes below; long notes continue on following pages.
     private static func zeichneNotizenseiten(_ folie: CGPDFPage, slide: Slide, nummer: Int, anzahl: Int, sprache: String,
                                              in kontext: CGContext, rahmen: CGRect) {
         let rand: CGFloat = 40
@@ -130,7 +130,7 @@ final class PDFErzeugung: NSObject, WKNavigationDelegate {
         kontext.setLineWidth(0.5)
         kontext.stroke(folienFlaeche)
 
-        // Die Notizenseite gehört zum Deck: Texte in seiner Sprache (ADR 0013).
+        // The notes page belongs to the deck: texts in its language (ADR 0013).
         let texte = Decktexte(sprache: sprache)
         let text = notizenText(slide.notizen, ueberschrift: texte.folieVon(nummer, anzahl), leer: texte.keineNotizen)
         let setzer = CTFramesetterCreateWithAttributedString(text)

@@ -1,9 +1,9 @@
 import DevDeckCore
 import SwiftUI
 
-/// Format einer Folie im Inspektor (ADR 0054): dieselben Gruppen und Optionen wie im Theme-Editor, im selben Aufbau – gruppierte
-/// Abschnitte, Beschriftung links, Wert rechts –, aber nur die der Folienart. Jede Zeile zeigt, was gilt; wer vom Theme abweicht,
-/// ist markiert und lässt sich zurücksetzen. Der Hintergrund ist die letzte Gruppe, behandelt wie die anderen.
+/// Format of a slide in the inspector (ADR 0054): the same groups and options as in the Theme editor, in the same structure – grouped
+/// sections, label on the left, value on the right –, but only those of the Folienart. Each row shows what applies; whatever deviates from the Theme
+/// is marked and can be reset. The background is the last group, treated like the others.
 struct FormatBereich: View {
     let deck: Deck
     @Binding var slide: Slide
@@ -19,7 +19,7 @@ struct FormatBereich: View {
             .filter { !$0.optionen.isEmpty }
     }
 
-    /// Bereich des Themes, zu dem die Folienart der Folie gehört.
+    /// Area of the Theme to which the slide's Folienart belongs.
     private var bereich: String {
         switch slide.wirksameFolienart {
         case .titelfolie: "Titelfolie"
@@ -72,7 +72,7 @@ struct FormatBereich: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(option.titel)
-                        // Eine Abweichung vom Theme: Punkt in der Akzentfarbe.
+                        // A deviation from the Theme: dot in the accent color.
                         if abweichend { Circle().fill(Color.accentColor).frame(width: 6, height: 6).accessibilityHidden(true) }
                     }
                 }
@@ -90,7 +90,7 @@ struct FormatBereich: View {
         .accessibilityValue(abweichend ? String(localized: "weicht vom Theme ab") : "")
     }
 
-    /// Gleicht der Wert dem des Themes, entfällt die Abweichung: Die Folie folgt dem Theme wieder.
+    /// If the value equals that of the Theme, the deviation lapses: The slide follows the Theme again.
     private func setze(_ wert: String, _ option: GestaltungsOption) {
         guard GestaltungsSchema.gueltig(wert, fuer: option) else { return }
         if wert == theme.gestaltung(option.name) {

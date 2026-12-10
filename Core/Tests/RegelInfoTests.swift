@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Der Regelkatalog für Nutzer: Gruppen, lückenlose Nummern, Prüfart, WCAG-Kriterien (ADR 0032, 0033, 0034).
+/// The rule catalog for users: groups, gapless numbers, kind of check, WCAG criteria (ADR 0032, 0033, 0034).
 @Suite("Regelkatalog")
 struct RegelInfoTests {
     private var katalog: [RegelInfo] { Regelkatalog.alle }
@@ -27,7 +27,7 @@ struct RegelInfoTests {
     }
 
     @Test func regelnZumAufbauDerAppStehenNichtAufDerSeite() {
-        // Bausteine, Folienart und Bewegung prüft die App weiter, sie stehen aber nicht auf der Seite (ADR 0038).
+        // The app still checks Bausteine, Folienart and motion, but they do not appear on the page (ADR 0038).
         let kennungen = katalog.map(\.kennung)
         #expect(!kennungen.contains(RegelID.bausteine.rawValue) && !kennungen.contains(RegelID.folienart.rawValue))
         #expect(RegelID.bausteine.info.titel == "Bausteine passend verwenden")
@@ -39,7 +39,7 @@ struct RegelInfoTests {
     }
 
     @Test func gruppenSindZusammenhaengend() {
-        // Alle Regeln einer Gruppe stehen beieinander, in der Reihenfolge der Gruppen.
+        // All rules of a group stand together, in the order of the groups.
         let reihenfolge = katalog.map(\.gruppe).reduce(into: [RegelGruppe]()) { if $0.last != $1 { $0.append($1) } }
         #expect(reihenfolge == RegelGruppe.allCases.filter { g in katalog.contains { $0.gruppe == g } })
         #expect(Set(reihenfolge).count == reihenfolge.count)

@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Der Zwischenspeicher prüft nur Folien neu, die sich geändert haben – das Ergebnis bleibt das des Regelwerks.
-@Suite("Befunde-Speicher")
+/// The cache rechecks only slides that have changed – the result remains that of the Regelwerk.
+@Suite("Befunde cache")
 struct BefundeSpeicherTests {
     private func deck(_ htmls: [String]) -> Deck {
         Deck(sprache: "de", slides: htmls.enumerated().map { Slide(id: "s\($0.offset)", html: $0.element) })
@@ -13,7 +13,7 @@ struct BefundeSpeicherTests {
         let d = deck(["<h2>A</h2>", "<p>ohne Titel</p>", "<h2>C</h2><img src=\"x.png\">"])
         let speicher = BefundeSpeicher()
         #expect(speicher.pruefe(d) == Regelwerk.standard.pruefe(d))
-        // Zweiter Aufruf mit unverändertem Deck: dasselbe.
+        // Second call with an unchanged deck: the same.
         #expect(speicher.pruefe(d) == Regelwerk.standard.pruefe(d))
     }
 

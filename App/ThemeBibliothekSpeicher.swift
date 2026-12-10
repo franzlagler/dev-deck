@@ -5,14 +5,14 @@ import OSLog
 
 private let protokoll = Logger(subsystem: "com.example.devdeck", category: "Themes")
 
-/// Die Theme-Bibliothek der App, gespeichert im App-Container.
+/// The app's Theme library, stored in the app container.
 @MainActor
 @Observable
 final class ThemeBibliothekSpeicher {
     static let shared = ThemeBibliothekSpeicher()
 
     private(set) var bibliothek = ThemeBibliothek()
-    /// Steigt, wenn sich die mitgelieferten Themes im Entwicklermodus ändern: Die Ansichten lesen sie neu (ADR 0060).
+    /// Increases when the bundled Themes change in developer mode: The views re-read them (ADR 0060).
     private(set) var aenderungsZaehler = 0
 
     private let datei = ThemeBibliothekSpeicher.dateiURL
@@ -23,14 +23,14 @@ final class ThemeBibliothekSpeicher {
         return ordner.appending(path: "themes.json")
     }
 
-    /// Liest ein Theme der Bibliothek direkt von der Platte – von jedem Thread aus
-    /// (macOS legt neue Dokumente auch abseits des Hauptthreads an).
+    /// Reads a Theme of the library directly from disk – from any thread
+    /// (macOS also creates new documents off the main thread).
     nonisolated static func theme(_ kennung: String) -> Theme? {
-        // Standard und mitgelieferte Themes stehen nicht in der Datei, sondern im Code.
+        // The default and bundled Themes are not in the file but in the code.
         if ThemeBibliothek.istFest(kennung) { return ThemeBibliothek().theme(kennung) }
         guard let daten = try? Data(contentsOf: dateiURL),
               var theme = try? JSONDecoder().decode(ThemeBibliothek.self, from: daten).theme(kennung) else { return nil }
-        // Bilder liegen neben themes.json (ADR 0028).
+        // Images sit next to themes.json (ADR 0028).
         theme.bilder = ThemeBildSpeicher.lies(kennung)
         return theme
     }
@@ -48,7 +48,7 @@ final class ThemeBibliothekSpeicher {
         }
     }
 
-    /// Führt eine Änderung aus und speichert. Fehler (z. B. „Standard“ ändern) werden ignoriert.
+    /// Performs a change and saves. Errors (e.g. changing "Standard") are ignored.
     @discardableResult
     func aendere<T>(_ aenderung: (inout ThemeBibliothek) throws -> T) -> T? {
         do {
@@ -61,7 +61,7 @@ final class ThemeBibliothekSpeicher {
         }
     }
 
-    /// Entwicklermodus: Speichert die Änderung an einem mitgelieferten Theme als Unterschied zum Original.
+    /// Developer mode: Saves the change to a bundled Theme as a difference from the original.
     func aendereFest(_ neu: Theme) {
         guard let original = ThemeBibliothek.festeOriginale.first(where: { $0.kennung == neu.kennung }) else { return }
         var a = ThemeUeberschreibungen.aktuell
@@ -70,7 +70,7 @@ final class ThemeBibliothekSpeicher {
         aenderungsZaehler += 1
     }
 
-    /// Entwicklermodus: Ein mitgeliefertes Theme wieder so, wie es im Quelltext steht (`nil`: alle).
+    /// Developer mode: Restores a bundled Theme to what is in the source code (`nil`: all).
     func setzeFestZurueck(_ kennung: String? = nil) {
         var a = ThemeUeberschreibungen.aktuell
         if let kennung { a.setzeZurueck(kennung) } else { a = ThemeAenderungen() }

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Verschachtelte Listen in den Speaker Notes: zwei Leerzeichen je Ebene, wie beim Einrücken mit Tab im Editor.
+/// Nested lists in the speaker notes: two spaces per level, like indenting with Tab in the editor.
 @Suite("Verschachtelte Listen in den Notizen")
 struct VerschachtelteNotizlistenTests {
     @Test func unterpunkteWerdenEingerueckt() {

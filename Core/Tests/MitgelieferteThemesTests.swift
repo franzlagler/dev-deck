@@ -2,20 +2,20 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Prüft jedes fest mitgelieferte Theme – sobald welche eingetragen sind.
+/// Checks every built-in Theme – as soon as any are registered.
 @Suite("Mitgelieferte Themes")
 struct MitgelieferteThemesTests {
     @Test(arguments: ThemeBibliothek.fest)
     func ohneKontrastBefunde(_ theme: Theme) {
         var slides = GestaltungsSchema.bereiche.map { GestaltungsSchema.musterfolie(fuer: $0) }
         slides += ["Titelfolie", "Section"].map { GestaltungsSchema.musterfolie(fuer: $0, mitHintergrundbild: true) }
-        // Der Hinweis „Prüfe selbst“ auf einem unveränderten Bild (ADR 0029) gehört zum Bild des Themes: Dass der Text darauf
-        // lesbar ist, prüft „Titelhintergründe der Themes“ gegen das Bild selbst.
+        // The note „Prüfe selbst“ on an unchanged image (ADR 0029) belongs to the Theme's image: whether the text on it is
+        // legible is checked by „Titelhintergründe der Themes“ against the image itself.
         let befunde = Regelwerk.standard.pruefe(Deck(sprache: "de", slides: slides, theme: theme)).filter { $0.regel != .textAufBild }
         #expect(befunde.isEmpty, "\(theme.name): \(befunde.map(\.meldung))")
     }
 
-    /// Section hat keinen eigenen Hintergrund: Sie steht auf demselben wie die Titelfolie.
+    /// Section has no background of its own: it sits on the same one as the Titelfolie.
     @Test(arguments: ThemeBibliothek.fest)
     func sectionHatDenHintergrundDerTitelfolie(_ theme: Theme) {
         #expect(theme.eigenerHintergrund("section-background") == theme.eigenerHintergrund("title-background"), "\(theme.name)")
@@ -37,7 +37,7 @@ struct MitgelieferteThemesTests {
         }
     }
 
-    /// Die sechs Reihenfarben der Diagramme: Jede ist vom Hintergrund klar zu trennen (3 : 1) und keine gleicht einer anderen.
+    /// The six series colors of the charts: each is clearly distinguishable from the background (3 : 1) and none equals another.
     @Test(arguments: ThemeBibliothek.fest)
     func diagrammfarbenSindEinzigartigUndKontrastreich(_ theme: Theme) throws {
         let hintergrund = try #require(Farbe(css: theme.wert("color-background")))
@@ -46,9 +46,9 @@ struct MitgelieferteThemesTests {
             #expect(farbe.kontrast(zu: hintergrund) >= 3, "\(theme.name): Reihe \(nummer + 1)")
         }
         #expect(Set(reihen.map(\.hex)).count == 6, "\(theme.name): doppelte Reihenfarbe")
-        // Reihe 2 bis 6 sind weder die Textfarbe noch eine Statusfarbe (Erfolg, Warnung, Fehler).
+        // Series 2 to 6 are neither the text color nor a status color (success, warning, error).
         let status = ["color-text", "color-success", "color-warning", "color-error"].compactMap { Farbe(css: theme.wert($0))?.hex }
-        // Reihe 1 ist der Akzent und darf einer Statusfarbe gleichen (Terminal: Grün).
+        // Series 1 is the accent and may equal a status color (Terminal: green).
         for (nummer, farbe) in reihen.enumerated().dropFirst() {
             #expect(!status.contains(farbe.hex), "\(theme.name): Reihe \(nummer + 1) gleicht Text- oder Statusfarbe")
         }
@@ -65,7 +65,7 @@ struct MitgelieferteThemesTests {
         #expect(bibliothek.alle.map(\.kennung) == [ThemeBibliothek.standardKennung] + ThemeBibliothek.mitgeliefert.map(\.kennung))
         let eigenes = bibliothek.neu(name: "Eigenes")
         #expect(!ThemeBibliothek.istFest(eigenes.kennung))
-        // Ein Duplikat übernimmt auch die Hintergründe der Vorlagen.
+        // A duplicate also takes over the backgrounds of the Vorlagen.
         var quelle = eigenes
         quelle.hintergruende = ["title-background": .farbe("#0b2e59")]
         quelle.gestaltungswerte["title-background"] = "color"

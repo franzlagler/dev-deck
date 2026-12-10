@@ -21,16 +21,16 @@ struct VorlagenTests {
     }
 
     @Test func gerahmtUndFrei() {
-        // Die Galerie zeigt die Vorlagen in zwei Gruppen wie die Folienarten (ADR 0047).
+        // The gallery shows the Vorlagen in two groups like the Folienarten (ADR 0047).
         #expect(Vorlage.allCases.filter(\.gerahmt) == [.titelfolie, .agenda, .section, .statement, .vollbild])
         #expect(Vorlage.allCases.filter { !$0.gerahmt } == [.leer])
-        // Gerahmte Vorlagen stehen vor den freien.
+        // Framed Vorlagen come before the free ones.
         #expect(Vorlage.allCases.prefix(5).allSatisfy { $0.gerahmt })
         for vorlage in Vorlage.allCases { #expect(vorlage.gerahmt == (vorlage.folienart != .standard), "\(vorlage.name)") }
     }
 
     @Test func titelUndUntertitelSindImmerDabei() {
-        // Keine Schalter mehr: Titel sichtbar, Untertitel in Leer und Agenda; die Titelfolie hat ihn schon immer.
+        // No more switches: title visible, subtitle in Leer and Agenda; the Titelfolie has always had it.
         for vorlage in [Vorlage.leer, .agenda] {
             let html = vorlage.html(in: leeresDeck)
             #expect(html.contains("<hgroup>") && html.contains("<p>Untertitel</p>"), "\(vorlage.name)")
@@ -61,7 +61,7 @@ struct VorlagenTests {
     }
 
     @Test func spaltenGibtEsAlsBausteinNichtAlsVorlage() {
-        // Zwei Spalten ist keine Vorlage mehr (ADR 0049): Leer und der Baustein „Spalten“ aus „Einfügen“ ersetzen sie.
+        // Two columns is no longer a Vorlage (ADR 0049): Leer and the Baustein „Spalten“ from „Einfügen“ replace it.
         #expect(Vorlage(rawValue: "spalten") == nil)
         #expect(!Vorlage.allCases.map(\.name).contains("Zwei Spalten"))
         #expect(FolienElement.spalten.html(in: leeresDeck)?.hasPrefix(#"<div class="columns">"#) == true)
@@ -74,7 +74,7 @@ struct VorlagenTests {
 
     @Test func statementIstDerFolientitel() {
         let slide = Slide(id: "s", html: Vorlage.statement.html(in: leeresDeck))
-        // Die Hülle legt das Gerüst um den Inhalt (ADR 0016).
+        // The wrapper puts the scaffold around the content (ADR 0016).
         #expect(slide.html.hasPrefix("<h2>"))
         #expect(Vorlage.statement.folienart == .statement)
         #expect(slide.folientitel == "Eine Aussage oder Frage")
@@ -101,7 +101,7 @@ struct VorlagenTests {
     @Test func agendaOhneSectionsMitPlatzhaltern() {
         let html = Vorlage.agenda.html(in: leeresDeck)
         #expect(html.contains("<li>Erster Abschnitt<p>Unterzeile</p></li>"))
-        // Jeder Punkt hat von Anfang an eine Unterzeile; ohne sie würde sie nie jemand entdecken.
+        // Every point has a sub-line from the start; without it nobody would ever discover it.
         #expect(HTMLFragment(html).elemente("li").allSatisfy { !$0.nachfahren("p").isEmpty })
     }
 
@@ -139,7 +139,7 @@ struct VorlagenTests {
     }
 
     @Test func vorlagenKlassenSindDemAgentBekannt() {
-        // Folienarten sind keine Klassen mehr, sondern eine Eigenschaft (ADR 0016).
+        // Folienarten are no longer classes but a property (ADR 0016).
         for klasse in ["folienart_setzen", "titelfolie", "statement", "section", "columns", "columns-2-1", "columns-1-2", "agenda"] {
             #expect(AgentKontext.systemPrompt.contains(klasse), "\(klasse)")
         }

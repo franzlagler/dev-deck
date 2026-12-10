@@ -4,12 +4,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
-/// Ausklappbarer Bereich rechts: Medien des Decks hinzufügen, umbenennen, löschen,
-/// bei Bildern die Textalternative festlegen und als fertiges `<img>` kopieren.
-/// Videos und Untertitel-Dateien sind ebenfalls Medien; eingefügt werden Videos über das Element „Video“.
+/// Collapsible area on the right: add, rename, delete the deck's media,
+/// for images set the text alternative and copy as a ready-made `<img>`.
+/// Videos and subtitle files are media as well; videos are inserted via the element "Video".
 struct MedienBereich: View {
     @Binding var deck: Deck
-    /// Einfügen ▸ Medium hinzufügen: öffnet beim Erscheinen bzw. sofort die Dateiauswahl.
+    /// Einfügen ▸ Medium hinzufügen: opens the file picker on appearing or immediately.
     @Binding var importAnfordern: Bool
 
     @State private var auswahl: String?
@@ -19,7 +19,7 @@ struct MedienBereich: View {
     @State private var neuerName = ""
     @State private var loeschenBestaetigen: String?
 
-    /// Standbild und Untertitel eines Videos stehen nicht in der Liste, sondern in den Details des Videos.
+    /// The still image and subtitles of a video are not in the list but in the video's details.
     private var namen: [String] { deck.hauptmedien }
 
     var body: some View {
@@ -52,19 +52,19 @@ struct MedienBereich: View {
                                     ohneTextalternative: art == .bild && deck.textalternative(vonMedium: name) == Textalternative())
                             .tag(name)
                             .contextMenu { aktionen(fuer: name) }
-                            // Ziehen: ins HTML-Feld fügt das Bild ein, auf die Vorschau einer Titelfolie
-                            // oder Section setzt es den Hintergrund. Videos fügt das Element „Video“ ein.
+                            // Dragging: into the HTML field inserts the image, onto the preview of a title slide
+                            // or section sets it as the background. Videos are inserted by the element "Video".
                             .draggable(art == .bild ? deck.bildHTML(fuerMedium: name) : "")
                     }
                 }
                 .listStyle(.inset)
                 .onDeleteCommand { if let auswahl { loesche(auswahl) } }
-                // Die Liste nimmt den übrigen Platz ein und scrollt; das Fenster wächst nicht mit.
+                // The list takes up the remaining space and scrolls; the window does not grow with it.
                 .frame(minHeight: 60, maxHeight: .infinity)
 
                 if let auswahl, deck.medien[auswahl] != nil {
                     Divider()
-                    // Eigener Scrollbereich ohne Mindesthöhe: Das Fenster wird nie größer gezogen.
+                    // Own scroll area without a minimum height: The window is never dragged larger.
                     ScrollView {
                         MedienDetails(deck: $deck, name: auswahl,
                                       kopiere: { kopiereBild(auswahl) },
@@ -120,7 +120,7 @@ struct MedienBereich: View {
         Button("Löschen …", role: .destructive) { loesche(name) }
     }
 
-    // MARK: Aktionen
+    // MARK: Actions
 
     private func kopiereBild(_ name: String) {
         NSPasteboard.general.clearContents()
@@ -128,7 +128,7 @@ struct MedienBereich: View {
         AccessibilityNotification.Announcement(String(localized: "Bild-HTML kopiert")).post()
     }
 
-    /// Tauscht das Bild gegen eine andere Datei aus; Name, Textalternative und Verweise (auch Hintergründe) bleiben.
+    /// Replaces the image with another file; name, text alternative and references (including backgrounds) are kept.
     private func ersetze(_ name: String) {
         let endung = (name as NSString).pathExtension
         let panel = NSOpenPanel()
@@ -167,7 +167,7 @@ struct MedienBereich: View {
         umbenennen = nil
     }
 
-    /// Unbenutzte Medien werden sofort gelöscht, verwendete erst nach Rückfrage.
+    /// Unused media are deleted immediately, used ones only after confirmation.
     private func loesche(_ name: String) {
         if deck.verwendungen(vonMedium: name).isEmpty { entferne(name) } else { loeschenBestaetigen = name }
     }
@@ -178,7 +178,7 @@ struct MedienBereich: View {
         loeschenBestaetigen = nil
     }
 
-    /// Übernimmt Bilddateien als Medien ins Deck – in einem Undo-Schritt. Eingefügt werden sie über „Bild-HTML kopieren“.
+    /// Takes over image files as media into the deck – in one undo step. They are inserted via "Bild-HTML kopieren".
     private func importiere(_ urls: [URL]) -> Bool {
         var abgelehnt: [String] = []
         var neu = deck
@@ -192,7 +192,7 @@ struct MedienBereich: View {
                 abgelehnt.append(url.lastPathComponent)
                 continue
             }
-            // Untertitel gehören zu einem Video: zu dem mit gleichem Namen, sonst über die Details des Videos.
+            // Subtitles belong to a video: to the one with the same name, otherwise via the video's details.
             if Deck.art(vonMedium: url.lastPathComponent) == .untertitel {
                 if let video = neu.videoFuerUntertitel(url.lastPathComponent) {
                     neu.fuegeUntertitelHinzu(dateiname: url.lastPathComponent, daten: daten, zuVideo: video)
@@ -219,7 +219,7 @@ struct MedienBereich: View {
         return abgelehnt.count + ohneVideo.count < urls.count
     }
 
-    /// Standbild jedes neuen Videos als eigenes Medium (ADR 0014); es steht später im `poster`-Attribut.
+    /// Still image of every new video as its own medium (ADR 0014); it later goes into the `poster` attribute.
     private func erzeugeStandbilder(_ videos: [(name: String, daten: Data)]) {
         for (name, daten) in videos {
             Task {
@@ -232,7 +232,7 @@ struct MedienBereich: View {
     }
 }
 
-/// Eine Zeile der Medienliste: kleines Vorschaubild, Name und Hinweise.
+/// A row of the media list: small preview image, name and notices.
 private struct MedienZeile: View {
     let name: String
     let art: Deck.MedienArt
@@ -286,7 +286,7 @@ private struct MedienZeile: View {
     }
 }
 
-/// Details zum ausgewählten Medium: Vorschau und Textalternative.
+/// Details of the selected medium: preview and text alternative.
 private struct MedienDetails: View {
     @Binding var deck: Deck
     let name: String
@@ -346,7 +346,7 @@ private struct MedienDetails: View {
     }
 }
 
-/// Zeigt ein Medium über dasselbe URL-Schema wie die Slide-Vorschau an (funktioniert auch für SVG).
+/// Shows a medium via the same URL scheme as the slide preview (also works for SVG).
 private struct MedienVorschau: NSViewRepresentable {
     let name: String
     let medien: [String: Data]
@@ -373,7 +373,7 @@ private struct MedienVorschau: NSViewRepresentable {
         let verweis = Deck.verweis(aufMedium: name)
         let inhalt = switch Deck.art(vonMedium: name) {
         case .bild: #"<img src="\#(verweis)" alt="">"#
-        // Native Bedienelemente funktionieren ohne JavaScript; Ton ist in der Vorschau aus.
+        // Native controls work without JavaScript; sound is off in the preview.
         case .video: #"<video src="\#(verweis)" controls muted></video>"#
         case .untertitel:
             "<pre>" + String(String(decoding: medien[name] ?? Data(), as: UTF8.self).prefix(600))
@@ -391,7 +391,7 @@ private struct MedienVorschau: NSViewRepresentable {
     }
 }
 
-/// Standbild und Untertitel eines Videos – nur hier zu sehen, nicht in der Medienliste (ADR 0014).
+/// Still image and subtitles of a video – visible only here, not in the media list (ADR 0014).
 private struct VideoZubehoerAngaben: View {
     @Binding var deck: Deck
     let video: String
@@ -434,7 +434,7 @@ private struct VideoZubehoerAngaben: View {
             }
             .controlSize(.small)
             .background {
-                // Eigener Dateidialog an eigener Ansicht – zwei fileImporter an derselben Ansicht stören sich.
+                // Own file dialog on its own view – two fileImporters on the same view interfere with each other.
                 Color.clear.fileImporter(isPresented: $bildWaehlen, allowedContentTypes: [.png, .jpeg, .gif, .webP, .heic, .tiff]) { ergebnis in
                     guard case .success(let url) = ergebnis else { return }
                     let zugriff = url.startAccessingSecurityScopedResource()

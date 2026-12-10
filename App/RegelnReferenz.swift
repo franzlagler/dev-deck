@@ -2,23 +2,23 @@ import DevDeckCore
 import Observation
 import SwiftUI
 
-/// Welche Regel die Regelseite zeigen soll, wenn sie aus einem Befund geöffnet wird.
+/// Which rule the rules page should show when it is opened from a Befund.
 @MainActor
 @Observable
 final class RegelnZiel {
     static let shared = RegelnZiel()
-    /// Kennung der Regel (`RegelInfo.kennung`).
+    /// Identifier of the rule (`RegelInfo.kennung`).
     var regel: String?
 }
 
-/// Hilfe ▸ Regeln: wie die Klassen-Referenz – links die Themengruppen mit Symbol und Anzahl, rechts die Regeln der
-/// Gruppe als Karten. Oben filtert die Prüfart; die Suche geht durch alle Regeln. Die Links zum W3C öffnen im Browser
-/// (ADR 0032); sonst bleibt die Seite offline.
+/// Help ▸ Regeln: like the class reference – on the left the topic groups with symbol and count, on the right the rules of the
+/// group as cards. At the top the type of check filters; the search goes through all rules. The links to the W3C open in the browser
+/// (ADR 0032); otherwise the page stays offline.
 struct RegelnReferenz: View {
     static let fensterID = "regeln"
 
     @State private var suche = ""
-    /// „alle“ oder `RegelGruppe.rawValue`; als Text, damit „Alle Regeln“ in der Liste wählbar bleibt.
+    /// "alle" or `RegelGruppe.rawValue`; as text so that "Alle Regeln" remains selectable in the list.
     @State private var auswahl = "alle"
     @State private var art: Pruefart?
     @State private var ziel = RegelnZiel.shared
@@ -77,7 +77,7 @@ struct RegelnReferenz: View {
         .navigationTitle("Regeln")
     }
 
-    /// Springt zu der Regel, die ein Befund oder Link anfordert: Gruppe wählen, Filter lösen, dorthin scrollen.
+    /// Jumps to the rule that a Befund or link requests: choose the group, clear the filter, scroll there.
     private func springe(_ leser: ScrollViewProxy) {
         guard let kennung = ziel.regel, let info = katalog.first(where: { $0.kennung == kennung }) else { return }
         suche = ""
@@ -87,10 +87,10 @@ struct RegelnReferenz: View {
     }
 }
 
-/// Eine Regel im Stil einer Dokumentation: Überschrift, Prüfart, Text, Behebung und WCAG-Kriterien – alles offen.
+/// A rule in the style of documentation: heading, type of check, text, remedy and WCAG criteria – all open.
 private struct RegelEintrag: View {
     let info: RegelInfo
-    /// Der Eintrag wurde aus einem Befund angefordert: dezent hinterlegt.
+    /// The entry was requested from a Befund: subtly highlighted.
     let ziel: Bool
 
     var body: some View {
@@ -115,7 +115,7 @@ private struct RegelEintrag: View {
             if info.kriterien.isEmpty {
                 Text("Kein WCAG-Kriterium: Das ist eine Regel der App.").foregroundStyle(.secondary)
             }
-            // Öffnet die Erläuterung des W3C im Browser; die App selbst verbindet sich nicht.
+            // Opens the W3C's explanation in the browser; the app itself does not connect.
             ForEach(info.kriterien, id: \.nummer) { k in
                 Link(destination: k.url) {
                     Label("\(k.nummer) \(k.name) (Stufe \(k.stufe))", systemImage: "arrow.up.right.square")
@@ -131,7 +131,7 @@ private struct RegelEintrag: View {
     }
 }
 
-/// Hilfe ▸ Regeln nachschlagen.
+/// Look up Hilfe ▸ Regeln.
 struct RegelnReferenzBefehl: View {
     @Environment(\.openWindow) private var oeffneFenster
 

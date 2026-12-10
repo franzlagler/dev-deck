@@ -1,10 +1,10 @@
 import Testing
 @testable import DevDeckCore
 
-/// Prüft eine Slide mit gültigem Folientitel plus `inhalt` und liefert die Regeln der Befunde.
+/// Checks a slide with a valid Folientitel plus `inhalt` and returns the rules of the Befunde.
 private func regeln(_ inhalt: String) -> [RegelID] {
     let slide = Slide(id: "s", html: "<h2>Titel</h2>\n" + inhalt)
-    // Der Absatz-Hinweis gehört nicht zu dem, was diese Tests prüfen: Sie setzen Elemente ohne <p> ein.
+    // The paragraph hint is not part of what these tests check: they insert elements without <p>.
     return Regelwerk.standard.pruefe(slide).map(\.regel).filter { $0 != .absaetze && $0 != .tabellenNamen }
 }
 
@@ -42,7 +42,7 @@ struct TextalternativeRegelTests {
     }
 
     @Test func leererAltIstDekorativ() {
-        // alt="" ist nach HTML bereits dekorativ (implizite Rolle „presentation“); kein role nötig.
+        // alt="" is already decorative according to HTML (implicit role „presentation“); no role needed.
         #expect(regeln(#"<img src="a.png" alt="">"#).isEmpty)
         #expect(regeln(#"<img src="a.png" alt="" role="presentation">"#).isEmpty)
         #expect(regeln(#"<img src="a.png" alt="" role="none">"#).isEmpty)
@@ -199,7 +199,7 @@ struct BewegungRegelTests {
     }
 
     @Test func bewegungIstImmerNurEinHinweis() {
-        // ADR 0040: Im Vortrag kann das Publikum Bewegung nicht abschalten; prefers-reduced-motion schützt nur den Export.
+        // ADR 0040: during a talk the audience cannot turn off motion; prefers-reduced-motion only protects the export.
         let b = Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2><style>p { animation: puls 1s; }</style><p>x</p>"))
         #expect(b.map(\.stufe) == [.zuPruefen])
         #expect(b[0].meldung.contains("5 Sekunden"))
@@ -216,7 +216,7 @@ struct BewegungRegelTests {
     }
 
     @Test func animationImStyleAttributIstEinHinweis() {
-        // Inline-Styles lassen sich nicht per Media Query abschalten.
+        // Inline styles cannot be turned off via media query.
         #expect(regeln(#"<p style="animation: puls 1s">x</p>"#) == [.bewegung])
         let stufe = Regelwerk.standard.pruefe(Slide(id: "s", html: #"<h2>T</h2><p style="animation: puls 1s">x</p>"#)).first?.stufe
         #expect(stufe == .zuPruefen)

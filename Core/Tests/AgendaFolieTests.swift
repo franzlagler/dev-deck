@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Die Agenda ist eine gerahmte Folie: Folienart statt Klasse im HTML, Layout und Nummern legt das Theme fest (ADR 0047).
-@Suite("Agenda als gerahmte Folie")
+/// The agenda is a framed slide: Folienart instead of a class in the HTML, layout and numbers are set by the Theme (ADR 0047).
+@Suite("Agenda as a framed slide")
 struct AgendaFolieTests {
     private let deck = Deck(sprache: "de", slides: [])
     private func css(_ werte: [String: String] = [:]) -> String { Gestaltung.css(fuer: Theme(name: "T", gestaltung: werte)) }
@@ -12,7 +12,7 @@ struct AgendaFolieTests {
         #expect(Folienart.allCases == [.standard, .titelfolie, .agenda, .section, .statement, .vollbild])
         #expect(Folienart.agenda.klasse == nil)
         #expect(Folienart.agenda.name == "Agenda")
-        // „Standard“ heißt in der Oberfläche „Frei“: Dort entscheidet das HTML (ADR 0047).
+        // „Standard“ is called „Frei“ in the UI: there the HTML decides (ADR 0047).
         #expect(Folienart.standard.name == "Frei")
         Lokalisierung.$ueberschrieben.withValue("en") { #expect(Folienart.standard.name == "Free") }
     }
@@ -22,7 +22,7 @@ struct AgendaFolieTests {
         var d = deck
         let id = d.neueSlide(nach: nil, vorlage: .agenda)
         #expect(d.slides.first { $0.id == id }?.folienart == .agenda)
-        // Das HTML ist nur Inhalt: Titel und eine einfache Liste, ohne Klasse.
+        // The HTML is content only: title and a simple list, without a class.
         let html = Vorlage.agenda.html(in: deck)
         #expect(html.contains("<ol>") && !html.contains(#"class="agenda""#))
     }
@@ -31,7 +31,7 @@ struct AgendaFolieTests {
         let slide = Slide(id: "a", html: "<h2>Agenda</h2>\n<ol>\n  <li>Eins</li>\n</ol>", folienart: .agenda)
         let html = FolienGeruest.dokument(fuer: slide, in: Deck(sprache: "de", slides: [slide]))
         #expect(html.contains(#"<ol class="agenda" role="list">"#))
-        // Auf einer freien Folie bleibt dieselbe Liste eine gewöhnliche Liste.
+        // On a free slide the same list stays an ordinary list.
         let frei = Slide(id: "b", html: "<h2>Liste</h2>\n<ol>\n  <li>Eins</li>\n</ol>")
         #expect(!FolienGeruest.dokument(fuer: frei, in: Deck(sprache: "de", slides: [frei])).contains(#"class="agenda""#))
     }
@@ -41,7 +41,7 @@ struct AgendaFolieTests {
         #expect(art == .agenda)
         #expect(html == "<h2>Agenda</h2><ol><li>Eins</li></ol>")
         #expect(Slide(id: "a", html: #"<h2>Agenda</h2><ol class="agenda"><li>Eins</li></ol>"#).wirksameFolienart == .agenda)
-        // Eine gewöhnliche Liste bleibt frei.
+        // An ordinary list stays free.
         #expect(Folienart.uebernimm(aus: "<h2>T</h2><ol><li>x</li></ol>").art == nil)
     }
 
@@ -49,7 +49,7 @@ struct AgendaFolieTests {
         let html = "<h2>Agenda</h2>\n<ol>\n  <li>Einführung<p>Ziele und Rahmen</p></li>\n  <li>Architektur</li>\n</ol>"
         let slide = Slide(id: "a", html: html, folienart: .agenda)
         #expect(Regelwerk.standard.pruefe(slide).isEmpty)
-        // Die Unterzeile steht gedämpft unter dem Haupttext, in der zweiten Spalte.
+        // The subline sits muted below the main text, in the second column.
         let stil = FolienGeruest.folienStil
         #expect(stil.contains(".agenda > li > p { grid-column: 2; margin: 0; color: var(--color-text-muted); }"))
     }
@@ -60,25 +60,25 @@ struct AgendaFolieTests {
         #expect(option?.auswahl.map(\.wert) == ["vertical", "horizontal"])
         #expect(option?.standardwert == "vertical")
         #expect(!css().contains("repeat(auto-fit"))
-        // Senkrecht: Zahl links neben dem Text.
+        // Vertical: number to the left of the text.
         #expect(FolienGeruest.folienStil.contains(".agenda > li { counter-increment: agenda; display: grid; grid-template-columns: max-content 1fr;"))
     }
 
     @Test func waagerechtMitGrosserZahlLinks() {
         let stil = css(["agenda-direction": "horizontal", "agenda-number-size": "xl"])
-        // Alle Einträge gleich breit, der Spaltenabstand, links bündig; zu viele brechen in die nächste Zeile um.
+        // All entries equally wide, the column gap, left-aligned; too many wrap onto the next line.
         #expect(stil.contains(".agenda { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-gap);"))
         #expect(!stil.contains("auto-fit") && !stil.contains("auto-fill"))
-        // Die Zahl bestimmt die Größe: Titel und Untertitel sind Anteile davon und wachsen und schrumpfen mit ihr.
+        // The number determines the size: title and subtitle are fractions of it and grow and shrink with it.
         #expect(stil.contains("font-size: calc(var(--size-xl) * 0.6);"))
         #expect(stil.contains(".agenda > li::before { grid-row: 1; align-self: center; font-size: 3.2em; line-height: 0.75; min-width: 1em; }"))
-        // Mit Untertitel spannt die Zahl beide Zeilen, ein Titel allein steht mittig zur Zahl.
+        // With a subtitle the number spans both lines, a lone title is centered on the number.
         #expect(stil.contains(".agenda > li:has(> p)::before { grid-row: 1 / span 2; }"))
-        // Jeder Eintrag steht in einer Zeile, wird nie abgeschnitten, und der Titel ist fett.
+        // Each entry sits on one line, is never truncated, and the title is bold.
         #expect(stil.contains(".agenda > li { align-items: center; white-space: nowrap; font-weight: 700; }"))
         #expect(!stil.contains("overflow: hidden"))
         #expect(stil.contains(".agenda > li > p { font-size: 0.8em; font-weight: 400; }"))
-        // Die Zahl steht links neben Titel und Untertitel, nicht darüber.
+        // The number sits to the left of title and subtitle, not above them.
         #expect(!stil.contains("flex-direction: column"))
     }
 
@@ -95,7 +95,7 @@ struct AgendaFolieTests {
         #expect(stil.contains(".agenda > li { grid-template-columns: minmax(0, 1fr); row-gap: 0.15em; }"))
         #expect(stil.contains(".agenda > li::before { grid-row: auto; grid-column: 1; font-size: 2.2em; line-height: 1; }"))
         #expect(stil.contains(".agenda > li > p { grid-column: 1; font-size: 0.8em; font-weight: 400; }"))
-        // Auch hier gibt die Zahl die Größe vor.
+        // Here too the number sets the size.
         #expect(stil.contains("calc(var(--size-lg) * 0.6)"))
         #expect(!stil.contains("span 2"))
     }
@@ -110,7 +110,7 @@ struct AgendaFolieTests {
         let option = try #require(GestaltungsSchema.option("agenda-horizontal-width"))
         #expect(option.bereich == "Agenda" && option.standardwert == "content")
         #expect(option.auswahl.map(\.wert) == ["content", "equal"])
-        // Jeder Eintrag so breit wie sein Text, überall derselbe Abstand; zu viele brechen um.
+        // Each entry as wide as its text, the same gap everywhere; too many wrap.
         #expect(css(["agenda-direction": "horizontal"]).contains(".agenda { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--space-gap);"))
     }
 
@@ -130,7 +130,7 @@ struct AgendaFolieTests {
         #expect(css(["agenda-direction": "horizontal", "agenda-number-size": "xl"]).contains("calc(var(--size-xl) * 0.6)"))
     }
 
-    /// Senkrecht und waagerecht haben denselben Eintrag: fetter Titel, normaler Untertitel, große Zahl links über beide Zeilen.
+    /// Vertical and horizontal have the same entry: bold title, normal subtitle, large number on the left spanning both lines.
     @Test func senkrechtUndWaagerechtHabenDenselbenEintrag() {
         for richtung in ["vertical", "horizontal"] {
             let stil = css(["agenda-direction": richtung])
@@ -141,12 +141,12 @@ struct AgendaFolieTests {
             #expect(stil.contains(".agenda > li:has(> p)::before { grid-row: 1 / span 2; }"), "\(richtung)")
             #expect(stil.contains(".agenda > li > p { font-size: 0.8em; font-weight: 400; }"), "\(richtung)")
         }
-        // Nur waagerecht stehen die Einträge in einer Zeile und nebeneinander.
+        // Only horizontally do the entries sit on one line, side by side.
         #expect(!css(["agenda-direction": "vertical"]).contains("white-space: nowrap"))
         #expect(css(["agenda-direction": "horizontal"]).contains("white-space: nowrap"))
     }
 
-    /// Hat kein Eintrag einen Untertitel, ist der Titel größer (1,5-mal); die Zahl behält ihre Größe.
+    /// If no entry has a subtitle, the title is larger (1.5 times); the number keeps its size.
     @Test func ohneUntertitelIstDerTitelGroesser() {
         for richtung in ["vertical", "horizontal"] {
             let stil = css(["agenda-direction": richtung])
@@ -158,23 +158,23 @@ struct AgendaFolieTests {
     }
 
     @Test func kleinereStufeMachtAuchDenTextKleiner() {
-        // Der Text ist ein Anteil der Größenstufe der Zahl: Eine kleinere Stufe verkleinert alles, nicht nur die Zahl.
+        // The text is a fraction of the number's size step: a smaller step shrinks everything, not just the number.
         #expect(css(["agenda-number-size": "sm"]).contains("calc(var(--size-sm) * 0.6)"))
         #expect(css(["agenda-number-size": "md"]).contains("calc(var(--size-md) * 0.6)"))
         #expect(css(["agenda-number-size": "xl"]).contains("calc(var(--size-xl) * 0.6)"))
     }
 
     @Test func zahlenformate() {
-        // Römische Zahlen (I., II.) gibt es nicht mehr; ein gespeicherter Wert fällt auf die Standardzählung zurück.
+        // Roman numerals (I., II.) no longer exist; a stored value falls back to the standard numbering.
         #expect(GestaltungsSchema.option("agenda-numbers")?.auswahl.map(\.wert) == ["decimal", "leading-zero", "alpha", "dash", "custom"])
         #expect(Theme(name: "T", gestaltung: ["agenda-numbers": "roman"]).gestaltung("agenda-numbers") == "decimal")
         #expect(css(["agenda-numbers": "alpha"]).contains(#"content: counter(agenda, upper-alpha) "." / """#))
         #expect(css(["agenda-numbers": "leading-zero"]).contains(#"content: counter(agenda, decimal-leading-zero) / """#))
-        // Eigenes Format: {n} ist die Zahl, alles andere steht, wie es ist.
+        // Custom format: {n} is the number, everything else stays as it is.
         let eigen = css(["agenda-numbers": "custom", "agenda-marker": "No. {n}"])
         #expect(eigen.contains(#"content: "No. " counter(agenda) / """#))
         #expect(css(["agenda-numbers": "custom", "agenda-marker": "{n} /"]).contains(#"content: counter(agenda) " /" / """#))
-        // Ohne {n} wie bisher ein festes Zeichen.
+        // Without {n}, a fixed character as before.
         #expect(css(["agenda-numbers": "custom", "agenda-marker": "▸"]).contains(#"content: "▸" / """#))
     }
 
@@ -196,16 +196,16 @@ struct AgendaFolieTests {
 
     @Test func groessederZahl() {
         let option = GestaltungsSchema.option("agenda-number-size")
-        // Größer als XL ist die Zahl zu groß für eine Folie.
+        // Larger than XL, the number is too big for a slide.
         #expect(option?.auswahl.map(\.wert) == ["sm", "md", "lg", "xl"])
         #expect(option?.standardwert == "lg")
         #expect(css(["agenda-number-size": "xl"]).contains(".agenda { font-size: calc(var(--size-xl) * 0.6); gap: var(--space-block); }"))
-        // Ein älteres Theme mit 2XL bekommt XL, nicht die Standardgröße.
+        // An older Theme with 2XL gets XL, not the default size.
         #expect(Theme(name: "T", gestaltung: ["agenda-number-size": "2xl"]).gestaltung("agenda-number-size") == "xl")
     }
 
     @Test func themesOhneNeueOptionenSehenAusWieVorher() {
-        // Ältere Themes kennen weder Richtung noch Größe: Es gilt senkrecht und die bisherige Größe.
+        // Older Themes know neither direction nor size: vertical and the previous size apply.
         let alt = Theme(name: "T", gestaltung: ["agenda-numbers": "leading-zero", "agenda-number-color": "accent"])
         #expect(alt.gestaltung("agenda-direction") == "vertical")
         #expect(alt.gestaltung("agenda-number-size") == "lg")
@@ -222,7 +222,7 @@ struct AgendaFolieTests {
         #expect(GestaltungsSchema.bereicheInVorlagen.dropFirst().first == "Agenda")
     }
 
-    /// Breite eines Eintrags: der längere von Titel (fett, etwas breiter) und Untertitel (0,8 so groß).
+    /// Width of an entry: the longer of title (bold, slightly wider) and subtitle (0.8 as large).
     private func breiten(_ html: String) -> [Double] {
         HTMLFragment(html).elemente("li").map { li in
             let untertitel = li.nachfahren("p").first?.normalisierterText ?? ""
@@ -241,7 +241,7 @@ struct AgendaFolieTests {
         let breiten = breiten(GestaltungsSchema.musterfolie(fuer: "Agenda", agendaGleichBreit: true).html)
         #expect(breiten.count == 4)
         #expect(breiten.max()! / breiten.min()! <= 1.25)
-        // Andere Bereiche ändert die Angabe nicht.
+        // The setting does not change other areas.
         #expect(GestaltungsSchema.musterfolie(fuer: "Statement", agendaGleichBreit: true) == GestaltungsSchema.musterfolie(fuer: "Statement"))
     }
 
@@ -251,7 +251,7 @@ struct AgendaFolieTests {
             #expect(!html.contains("<li><p>") && HTMLFragment(html).elemente("li").allSatisfy { $0.nachfahren("p").isEmpty }, "gleich \(gleich)")
             let breiten = HTMLFragment(html).elemente("li").map { Double($0.normalisierterText.count) * 1.1 }
             #expect(breiten.count == 4)
-            // Auch ohne Untertitel unterscheiden sich „Nach Inhalt“ und „Gleich breit“ in der Länge der Einträge.
+            // Even without a subtitle, „Nach Inhalt“ and „Gleich breit“ differ in the length of the entries.
             if gleich { #expect(breiten.max()! / breiten.min()! <= 1.25) } else { #expect(breiten.max()! / breiten.min()! >= 2.5) }
         }
     }

@@ -1,9 +1,9 @@
 import Foundation
 
-/// Führt einen Werkzeugaufruf auf dem aktiven Deck aus – in der App direkt, im Hilfsprogramm über den Socket.
+/// Executes a tool call on the active deck – directly in the app, via the socket in the helper program.
 public protocol MCPWerkzeugAusfuehrer: Sendable {
     func rufe(_ name: String, _ eingabe: JSONWert) async -> WerkzeugErgebnis
-    /// Das Programm, das die Verbindung gestartet hat (`clientInfo.name` aus `initialize`).
+    /// The program that started the connection (`clientInfo.name` from `initialize`).
     func meldeClient(_ name: String)
 }
 
@@ -11,7 +11,7 @@ extension MCPWerkzeugAusfuehrer {
     public func meldeClient(_ name: String) {}
 }
 
-/// MCP-Server (JSON-RPC 2.0, eine Nachricht pro Zeile) für die Agent-Werkzeuge (ADR 0005).
+/// MCP server (JSON-RPC 2.0, one message per line) for the agent tools (ADR 0005).
 public struct MCPServer: Sendable {
     public static let bevorzugteVersion = "2025-06-18"
     static let bekannteVersionen: Set<String> = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]
@@ -24,12 +24,12 @@ public struct MCPServer: Sendable {
         self.version = version
     }
 
-    /// Verarbeitet eine eingehende Zeile; liefert die Antwortzeile oder `nil` bei Benachrichtigungen.
+    /// Processes an incoming line; returns the response line, or `nil` for notifications.
     public func verarbeite(zeile: String) async -> String? {
         guard let nachricht = try? JSONWert.lies(zeile), nachricht.objekt != nil else {
             return Self.fehler(id: .null, code: -32700, meldung: "Parse error").zeichenkette()
         }
-        guard let id = nachricht["id"] else { return nil } // Benachrichtigung
+        guard let id = nachricht["id"] else { return nil } // notification
         let methode = nachricht["method"]?.text ?? ""
         let params = nachricht["params"] ?? [:]
 
@@ -64,7 +64,7 @@ public struct MCPServer: Sendable {
         return antwort.zeichenkette()
     }
 
-    /// Wandelt eine Werkzeugdefinition aus dem API-Format ins MCP-Format.
+    /// Converts a tool definition from the API format to the MCP format.
     static func mcpWerkzeug(_ definition: JSONWert) -> JSONWert {
         [
             "name": definition["name"] ?? "",
@@ -82,11 +82,11 @@ public struct MCPServer: Sendable {
     }
 }
 
-// MARK: - Verbindung App ↔ Hilfsprogramm
+// MARK: - Connection app ↔ helper program
 
-/// Zeilenprotokoll über den Unix-Socket zwischen `devdeck-mcp` und der App.
+/// Line protocol over the Unix socket between `devdeck-mcp` and the app.
 public enum Verbindungsprotokoll {
-    /// Ordner für die Verbindungsdatei; die sandboxed App darf genau hier schreiben (ADR 0005).
+    /// Folder for the connection file; the sandboxed app may write exactly here (ADR 0005).
     public static let ordnerName = ".devdeck"
     public static let dateiName = "verbindung.json"
 

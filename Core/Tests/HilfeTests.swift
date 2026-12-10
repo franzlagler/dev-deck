@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Hilfefenster (Hilfe ▸ Dev Deck Hilfe): Kapitel und Kurzbefehle als Daten der Fachlogik (ADR 0052).
-@Suite("Hilfe")
+/// Help window (Help ▸ Dev Deck Hilfe): chapters and shortcuts as data of the business logic (ADR 0052).
+@Suite("Help")
 struct HilfeTests {
     @Test func dreiKapitelInDieserReihenfolge() {
         #expect(Hilfe.kapitel.map(\.id) == ["erste-schritte", "folienarten", "kurzbefehle"])
@@ -18,22 +18,22 @@ struct HilfeTests {
                 #expect(!abschnitt.ueberschrift.isEmpty && abschnitt.text.count > 40, "\(abschnitt.ueberschrift)")
             }
         }
-        // Das Kapitel der Kurzbefehle besteht aus der Tabelle.
+        // The shortcuts chapter consists of the table.
         #expect(Hilfe.kapitel.first { $0.id == "kurzbefehle" }?.abschnitte.isEmpty == true)
     }
 
     @Test func dieSprachederFachsprache() {
-        // Glossar: nie „Template“, „Master“, „Folientyp“ und die anderen Wörter unter _Avoid_.
+        // Glossary: never „Template“, „Master“, „Folientyp“ and the other words under _Avoid_.
         let text = Hilfe.kapitel.flatMap { [$0.titel] + $0.abschnitte.flatMap { [$0.ueberschrift, $0.text] } }.joined(separator: " ")
         for verboten in ["Template", "Master", "Folientyp", "Warnung", "Zu prüfen"] {
             #expect(!text.contains(verboten), "\(verboten)")
         }
-        // Begriffe des Glossars stehen drin.
+        // Terms of the glossary are included.
         for begriff in ["Theme", "Befunde", "Hinweis", "Verstoß", "gerahmt", "Folienart"] { #expect(text.contains(begriff), "\(begriff)") }
     }
 
     @Test func exportHatEinenKurzbefehlWieImMenue() {
-        // Das Menü hat „Exportieren …“ (⇧⌘E); Format und Art wählst du im Fenster, nicht mit zwei Kurzbefehlen.
+        // The menu has „Exportieren …“ (⇧⌘E); you choose format and kind in the window, not with two shortcuts.
         let export = Hilfe.kurzbefehle.first { $0.name == "Exportieren" }
         #expect(export?.befehle.map(\.name) == ["Exportieren …"])
         #expect(export?.befehle.map(\.tasten) == ["⇧⌘E"])

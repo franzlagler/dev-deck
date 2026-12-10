@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Element Beschreibungsliste")
+@Suite("Description list element")
 struct BeschreibungslisteTests {
     @Test func imKatalogUnterText() {
         #expect(FolienElement.beschreibungsliste.gruppe == "Text")

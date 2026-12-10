@@ -2,20 +2,20 @@ import DevDeckCore
 import AppKit
 import SwiftUI
 
-/// Bearbeitet ein Theme der Bibliothek. Oben eine Leiste der Gruppen; jede Gruppe hat eigene Musterfolien
-/// (nur, was sie betrifft) und zeigt darunter nur ihre Tokens. Gruppen, Tokens und Folien kommen aus der Fachlogik,
-/// damit Neues ohne Änderung hier erscheint.
+/// Edits a Theme of the library. At the top a bar of the groups; each group has its own sample slides
+/// (only what concerns it) and below shows only its Tokens. Groups, Tokens and slides come from the domain logic
+/// so that new things appear without a change here.
 struct ThemeEditor: View {
     @Binding var theme: Theme
-    /// „Standard“ ist fest und wird nur angezeigt.
+    /// "Standard" is fixed and only displayed.
     let bearbeitbar: Bool
 
     enum Teil: Hashable { case gruppe(TokenGruppe), vorlagen }
     @State private var teil = Teil.gruppe(.farben)
-    /// Seite der Musterfolien, wenn eine Gruppe mehrere hat.
+    /// Page of the sample slides when a group has several.
     @State private var seite = 0
     @State private var bereich = GestaltungsSchema.bereiche[0]
-    /// Nur die Vorschau der Agenda: Beispielpunkte mit oder ohne Unterzeile. Gehört nicht zum Theme.
+    /// Only the preview of the agenda: sample items with or without a subline. Not part of the Theme.
     @State private var agendaMitUntertitel = true
 
     private func folien(fuer teil: Teil) -> [Slide] {
@@ -27,21 +27,21 @@ struct ThemeEditor: View {
 
     private var folien: [Slide] { folien(fuer: teil) }
 
-    /// Werte, die Callouts betreffen – ändert sich einer, zeigt die Vorschau die Callout-Folie.
+    /// Values that concern callouts – if one changes, the preview shows the callout slide.
     private var calloutWerte: [String] {
         TokenGruppe.kaesten.abschnitte.last?.tokens.map { theme.wert($0.name) } ?? []
     }
 
-    /// Werte, die Tabellen betreffen – ändert sich einer, zeigt die Vorschau die Tabellenfolie.
+    /// Values that concern tables – if one changes, the preview shows the table slide.
     private var tabellenWerte: [String] {
         TokenGruppe.diagramme.abschnitte.last?.tokens.map { theme.wert($0.name) } ?? []
     }
 
     var body: some View {
-        // Leiste, Vorschau mit fester Höhe, darunter ein Formular, das die restliche Höhe füllt und scrollt.
+        // Bar, preview with fixed height, below it a form that fills the remaining height and scrolls.
         VStack(spacing: 0) {
-            // Seite und Gruppe wechseln in einem Schritt: Ein `onChange` risse die Vorschau erst mit der alten Seite
-            // der neuen Gruppe und dann mit Seite 1 – ein sichtbares Zucken.
+            // Page and group change in one step: An `onChange` would tear the preview first with the old page
+            // of the new group and then with page 1 – a visible twitch.
             GruppenLeiste(teil: Binding(get: { teil }, set: { neu in
                                             guard neu != teil else { return }
                                             seite = 0
@@ -49,15 +49,15 @@ struct ThemeEditor: View {
                                         }), theme: theme)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                // Wer Farbe oder Stil eines Callouts ändert, will ihn sehen: die Vorschau springt zur Callout-Folie.
+                // Whoever changes the color or style of a callout wants to see it: the preview jumps to the callout slide.
                 .onChange(of: calloutWerte) { if teil == .gruppe(.kaesten) { seite = 1 } }
                 .onChange(of: tabellenWerte) { if teil == .gruppe(.diagramme) { seite = 2 } }
             Divider()
-            // Die Musterfolie gerahmt auf einer ruhigen Fläche; bei mehreren Folien Pfeile darunter.
+            // The sample slide framed on a calm surface; with several slides, arrows below.
             VStack(spacing: 10) {
                 let schemas = TokenGruppe.abstaende.abstandsSchemas(fuer: theme)
                 if teil == .gruppe(.abstaende), !schemas.isEmpty {
-                    // Die Abstände als Schema wie in der Klassen-Referenz, im echten Verhältnis zur Folie.
+                    // The spacings as a scheme as in the class reference, in the true proportion to the slide.
                     AbstandsSchemaVorschau(schema: schemas[min(seite, schemas.count - 1)], theme: theme)
                     SeitenPfeile(anzahl: schemas.count, seite: $seite)
                 } else {
@@ -72,8 +72,8 @@ struct ThemeEditor: View {
             .padding(.vertical, 16)
             .frame(height: 280)
             .background(Color.primary.opacity(0.04))
-            // Standbilder im Hintergrund, damit ein Wechsel sofort die neue Folie zeigt: erst die Musterfolien der offenen Gruppe, dann die
-            // aller anderen. Die Pause hält das Tippen frei, jede neue Eingabe bricht die Arbeit ab.
+            // Still images in the background so that a change immediately shows the new slide: first the sample slides of the open group, then those
+            // of all others. The pause keeps typing free, every new input aborts the work.
             .task(id: folien.map { ThemeVorschau.dokument(theme: theme, slide: $0, medien: [:]).html }) {
                 try? await Task.sleep(for: .milliseconds(250))
                 let andere = TokenGruppe.allCases.filter { $0 != .abstaende && teil != .gruppe($0) }.flatMap { folien(fuer: .gruppe($0)) }
@@ -86,7 +86,7 @@ struct ThemeEditor: View {
             Divider()
             switch teil {
             case .vorlagen:
-                // Nur Werte sind gesperrt, nicht das Formular: Scrollen und Bereichswahl gehen auch bei „Standard“.
+                // Only values are locked, not the form: Scrolling and area selection also work with "Standard".
                 GestaltungsFormular(theme: $theme, bereich: $bereich, agendaMitUntertitel: $agendaMitUntertitel, bearbeitbar: bearbeitbar)
                     .frame(maxHeight: .infinity)
             case .gruppe(let gruppe):
@@ -100,7 +100,7 @@ struct ThemeEditor: View {
                     }
                     KontrastUebersicht(theme: theme)
                     ForEach(Array(gruppe.abschnitte.enumerated()), id: \.offset) { nummer, abschnitt in
-                        // Diagramme: Die Form der Hilfslinien ist eine Auswahl, kein Wert, und steht hinter den Diagramm-Tokens, vor den Tabellen.
+                        // Charts: The shape of the guide lines is a choice, not a value, and sits after the chart Tokens, before the tables.
                         if gruppe == .diagramme, nummer == 1 { hilfslinienForm }
                         Section {
                             ForEach(abschnitt.tokens, id: \.name) { token in
@@ -122,7 +122,7 @@ struct ThemeEditor: View {
         }
     }
 
-    /// Die Form der Hilfslinien in Diagrammen (Auswahl, kein Wert).
+    /// The shape of the guide lines in charts (choice, not a value).
     @ViewBuilder private var hilfslinienForm: some View {
         if let hilfslinien = GestaltungsSchema.option("chart-grid") {
             Section {
@@ -155,13 +155,13 @@ struct ThemeEditor: View {
     }
 }
 
-/// Leiste der Gruppen: ein Symbol je Gruppe, dazu „Vorlagen“. Ein Punkt markiert Kontrastprobleme.
+/// Bar of the groups: one symbol per group, plus "Vorlagen". A dot marks contrast problems.
 private struct GruppenLeiste: View {
     @Binding var teil: ThemeEditor.Teil
     let theme: Theme
 
     var body: some View {
-        // Nur Symbole; der Name steht im Tooltip, für VoiceOver und als Überschrift über den Werten.
+        // Symbols only; the name is in the tooltip, for VoiceOver and as the heading above the values.
         leiste(mitNamen: false)
             .frame(maxWidth: .infinity)
     }
@@ -205,20 +205,20 @@ private struct GruppenLeiste: View {
     }
 }
 
-/// Zeigt eine Slide mit einem Theme.
+/// Shows a slide with a Theme.
 struct ThemeVorschau: View {
     let theme: Theme
     let slide: Slide
     let medien: [String: Data]
     var rand: CGFloat = 16
-    /// Kleine Vorschau (Galerien): als Bild gerendert, siehe `FolienBild`.
+    /// Small preview (galleries): rendered as an image, see `FolienBild`.
     var klein = false
-    /// Mit abgerundeten Ecken und Haarlinie, z. B. im Theme-Editor.
+    /// With rounded corners and hairline, e.g. in the Theme editor.
     var gerahmt = false
 
-    /// HTML und Medien der Folie im Theme, so wie die Vorschau sie rendert.
+    /// HTML and media of the slide in the Theme, as the preview renders them.
     static func dokument(theme: Theme, slide: Slide, medien: [String: Data]) -> (html: String, medien: [String: Data]) {
-        // Vorschauen gehören zur Oberfläche: Sprache der App (für lang und Texte des Gerüsts).
+        // Previews belong to the interface: language of the app (for lang and texts of the scaffold).
         let deck = Deck(sprache: String(Lokalisierung.sprache.prefix(2)), slides: [slide], medien: medien, theme: theme)
         return (FolienGeruest.dokument(fuer: slide, in: deck, platzhalter: true), deck.medienFuerAnzeige)
     }
@@ -226,8 +226,8 @@ struct ThemeVorschau: View {
     var body: some View {
         let (html, anzeige) = Self.dokument(theme: theme, slide: slide, medien: medien)
         Group {
-            // Die Vorschau ist statisch: Sie zeigt ein Bild der Folie (kein Tausch zweier WebViews, der beim Wechsel flackert). Die
-            // Bilder entstehen vorab im Hintergrund, siehe `ThemeEditor`; fehlt eines noch, bleibt kurz das vorige stehen.
+            // The preview is static: It shows an image of the slide (no swapping of two WebViews, which flickers on a change). The
+            // images are created in advance in the background, see `ThemeEditor`; if one is still missing, the previous one stays briefly.
             if klein {
                 FolienBild(html: html, medien: anzeige)
             } else {
@@ -245,9 +245,9 @@ struct ThemeVorschau: View {
 }
 
 extension View {
-    /// Rahmen kleiner Folienvorschauen (Vorlagen-Galerie, Klassen-Referenz): abgerundete Ecken und eine Haarlinie auf einem
-    /// eigenen Ring um das Bild. Die Haarlinie ist halbtransparent und sähe sonst über hellen und dunklen Stellen des Bildes
-    /// verschieden aus.
+    /// Frame of small slide previews (Vorlagen gallery, class reference): rounded corners and a hairline on a
+    /// ring of its own around the image. The hairline is semi-transparent and would otherwise look
+    /// different over light and dark areas of the image.
     func folienRahmen() -> some View {
         self.clipShape(.rect(cornerRadius: 5))
             .padding(1)
@@ -256,7 +256,7 @@ extension View {
     }
 }
 
-/// Pfeile für die Musterfolien einer Gruppe, dazwischen „1 / 2“; VoiceOver nennt „Musterfolie 1 von 2“.
+/// Arrows for the sample slides of a group, between them "1 / 2"; VoiceOver says "Musterfolie 1 von 2".
 private struct SeitenPfeile: View {
     let anzahl: Int
     @Binding var seite: Int
@@ -277,7 +277,7 @@ private struct SeitenPfeile: View {
     }
 }
 
-/// Eine Zeile pro Token: Wert bearbeiten, Prüfung anzeigen, auf Standardwert zurücksetzen.
+/// One row per Token: edit value, show check, reset to default value.
 private struct TokenZeile: View {
     let token: TokenDefinition
     @Binding var theme: Theme
@@ -295,7 +295,7 @@ private struct TokenZeile: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    // Tokens sind intern (ADR 0019): Titel und Beschreibung statt Name.
+                    // Tokens are internal (ADR 0019): title and description instead of name.
                     Text(token.editorTitel)
                     if !token.beschreibungText.isEmpty {
                         Text(token.beschreibungText).font(.caption).foregroundStyle(.secondary)
@@ -346,7 +346,7 @@ private struct TokenZeile: View {
                     .fixedSize()
                     .accessibilityLabel("Verhältnis der Typo-Skala")
                 } else if token.mitStepper {
-                    // Nur die Zahl ist änderbar, die Einheit steht fest dahinter; leer heißt wieder Standard.
+                    // Only the number is changeable, the unit is fixed behind it; empty means default again.
                     ZahlFeld(token: token,
                              wert: Binding(get: { theme.werte[token.name] ?? theme.wert(token.name) },
                                            set: { theme.werte[token.name] = $0.isEmpty ? nil : $0 }))
@@ -363,13 +363,13 @@ private struct TokenZeile: View {
                     .help(token.erbtVon.map { "Wieder wie „\(TokenSchema.titelText($0))“" } ?? "Auf den Standardwert \(token.standardwert) zurücksetzen")
             }
             if token.name == "space-slide", theme.folienrandZuSchmal {
-                // Keine Sperre, ein Hinweis: Beamer schneiden den Rand oft ab.
+                // No lock, a notice: Projectors often crop the edge.
                 Label("Unter \(Int(Theme.mindestrand)) px: Beamer können den Rand abschneiden.", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
             if token.name == "size-code" {
-                // Was die Zahl im Fließtext ergibt; die Untergrenze von 24 px nennt die Zeile, wenn sie greift.
+                // What the number yields in the body text; the lower limit of 24 px is named by the row when it applies.
                 let code = theme.codegroesse
                 Text(code.amMinimum ? "Untergrenze: \(Int(code.px)) px im Fließtext" : "Ergibt \(Int(code.px.rounded())) px im Fließtext")
                     .font(.caption.monospacedDigit())
@@ -386,7 +386,7 @@ private struct TokenZeile: View {
     private static let schriftstaerken = [("100", "Thin"), ("200", "Extra Light"), ("300", "Light"), ("400", "Regular"),
                                           ("500", "Medium"), ("600", "Semibold"), ("700", "Bold"), ("800", "Extra Bold"), ("900", "Black")]
 
-    /// Farbwähler ↔ Hex-Wert des Tokens (sRGB, deckend).
+    /// Color picker ↔ hex value of the Token (sRGB, opaque).
     private var farbe: Binding<Color> {
         Binding(
             get: {
@@ -403,9 +403,9 @@ private struct TokenZeile: View {
     }
 }
 
-/// Zahlenfeld mit Stepper: Man tippt nur die Zahl, die Einheit (px, em) steht fest dahinter; der Stepper geht in
-/// den Schritten des Tokens und bleibt in seinem Bereich. Komma geht wie Punkt. Während des Tippens werden nur
-/// vollständige Zahlen übernommen, damit „1,“ auf dem Weg zu „1,5“ stehen bleibt.
+/// Number field with stepper: You only type the number, the unit (px, em) is fixed behind it; the stepper goes in
+/// the Token's steps and stays within its range. Comma works like a period. While typing, only
+/// complete numbers are accepted so that "1," stays put on the way to "1,5".
 private struct ZahlFeld: View {
     let token: TokenDefinition
     @Binding var wert: String
@@ -449,7 +449,7 @@ private struct ZahlFeld: View {
         .onChange(of: wert) { _, neu in if !fokus { text = anzeige(neu) } }
     }
 
-    /// Die Zahl ohne Einheit für das Feld.
+    /// The number without unit for the field.
     private func anzeige(_ wert: String) -> String {
         token.zahl(aus: wert).map { token.formatiert($0) }.map { $0.hasSuffix(token.einheit) ? String($0.dropLast(token.einheit.count)) : $0 } ?? wert
     }
@@ -460,8 +460,8 @@ private struct ZahlFeld: View {
     }
 }
 
-/// Kontrast (Regel „Kontrast im Theme“) im Token-Formular: nur wenn etwas nicht reicht, eine kurze Zeile oben;
-/// die betroffenen Tokens tragen selbst ein Warnzeichen mit Tooltip (siehe `TokenZeile`).
+/// Contrast (rule "Kontrast im Theme") in the Token form: only if something is insufficient, a short line at the top;
+/// the affected Tokens themselves carry a warning sign with tooltip (see `TokenZeile`).
 struct KontrastUebersicht: View {
     let theme: Theme
 
@@ -476,7 +476,7 @@ struct KontrastUebersicht: View {
                                   : String(localized: "\(anzahl) Kontrastprobleme – die betroffenen Tokens sind markiert."),
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
-                // Eigene Farben und Verläufe der Vorlagen: an jeder Stelle geprüft (ADR 0012).
+                // Custom colors and gradients of the Vorlagen: checked at every spot (ADR 0012).
                 ForEach(Array(theme.hintergrundProbleme.enumerated()), id: \.offset) { _, problem in
                     Text("\(GestaltungsSchema.bereichName(problem.bereich)): \(problem.meldung)")
                         .font(.caption).foregroundStyle(.secondary)
@@ -490,7 +490,7 @@ struct KontrastUebersicht: View {
         return v.kontrast(zu: h)
     }
 
-    /// Zu schwache Paare, an denen das Token beteiligt ist – als Text für den Tooltip.
+    /// Pairs that are too weak and in which the Token is involved – as text for the tooltip.
     static func probleme(von token: String, in theme: Theme) -> [String] {
         theme.kontrastpaare.compactMap { paar in
             guard paar.vordergrund == token || paar.hintergrund == token else { return nil }
@@ -503,7 +503,7 @@ struct KontrastUebersicht: View {
     }
 }
 
-/// Gestaltungsoptionen eines Bereichs (ADR 0009): nur Auswahl, dazu die Kontrastpaare, die sie erzeugen.
+/// Gestaltungsoptionen of an area (ADR 0009): selection only, plus the contrast pairs they produce.
 private struct GestaltungsFormular: View {
     @Binding var theme: Theme
     @Binding var bereich: String
@@ -512,7 +512,7 @@ private struct GestaltungsFormular: View {
 
     var body: some View {
         Form {
-            // Das Aufklappmenü „Bereich“ steht allein oben; die Optionen folgen in Gruppen (Layout, Text, Hintergrund …).
+            // The pop-up menu "Bereich" sits alone at the top; the options follow in groups (Layout, Text, Hintergrund …).
             Section {
                 Picker("Bereich", selection: $bereich) {
                     ForEach(GestaltungsSchema.bereicheInVorlagen, id: \.self) { Text(GestaltungsSchema.bereichName($0)).tag($0) }
@@ -525,10 +525,10 @@ private struct GestaltungsFormular: View {
                             hintergrund(option)
                                 .disabled(!bearbeitbar)
                         } else if option.istBildEinstellung {
-                            // Steht beim Bild des Bereichs (ThemeBildWahl, ADR 0029).
+                            // Sits next to the area's image (ThemeBildWahl, ADR 0029).
                             EmptyView()
                         } else {
-                            // Hinweis in derselben Zeile wie sein Umschalter: keine Trennlinie dazwischen.
+                            // Note in the same row as its toggle: no divider in between.
                             VStack(alignment: .leading, spacing: 4) {
                                 zeile(option)
                                     .disabled(!bearbeitbar)
@@ -545,7 +545,7 @@ private struct GestaltungsFormular: View {
                         }
                     }
                     if gruppe.kennung == "anordnung" {
-                        // Nur für die Vorschau oben: Die Größen passen sich an, je nachdem, ob die Punkte eine Unterzeile haben.
+                        // Only for the preview above: The sizes adapt depending on whether the items have a subline.
                         Picker("Beispiel", selection: $agendaMitUntertitel) {
                             Text("Mit Unterzeile").tag(true)
                             Text("Ohne Unterzeile").tag(false)
@@ -589,7 +589,7 @@ private struct GestaltungsFormular: View {
             let auswahl = Binding(get: { theme.gestaltung(option.name) },
                                   set: { theme.gestaltungswerte[option.name] = $0 })
             if option.auswahl.count <= 3 {
-                // Aufbau und Breite der Agenda gelten nur bei Richtung „Waagerecht“.
+                // Structure and width of the agenda apply only for the direction "Waagerecht".
                 let gesperrt = ["agenda-horizontal-layout", "agenda-horizontal-width"].contains(option.name) && theme.gestaltung("agenda-direction") != "horizontal"
                 Picker(option.titel, selection: auswahl) {
                     ForEach(option.auswahl, id: \.wert) { Text($0.titel).tag($0.wert) }
@@ -605,11 +605,11 @@ private struct GestaltungsFormular: View {
         }
     }
 
-    /// Hintergrund einer Vorlage: oben die Füllung als waagrechte Radio Buttons,
-    /// darunter die Zeilen der gewählten Füllung (ADR 0012).
+    /// Background of a Vorlage: at the top the fill as horizontal radio buttons,
+    /// below it the rows of the chosen fill (ADR 0012).
     @ViewBuilder
     private func hintergrund(_ option: GestaltungsOption) -> some View {
-        // Die Werte stehen rechts, bündig mit den Werten der anderen Zeilen.
+        // The values are on the right, flush with the values of the other rows.
         HStack {
             Text(option.titel)
             Spacer()
@@ -631,7 +631,7 @@ private struct GestaltungsFormular: View {
 
     private func hintergrundWahl(_ option: String) -> Binding<String> {
         Binding { theme.hintergrundWahl(option) } set: { neu in
-            // Eine frühere Auswahl (z. B. Akzent) bleibt als Theme-Farbe erhalten.
+            // An earlier selection (e.g. accent) is kept as a Theme color.
             if neu == "color", let bisher = theme.eigenerHintergrund(option), bisher.art == .farbe {
                 theme.hintergruende[option] = bisher
             }
@@ -639,7 +639,7 @@ private struct GestaltungsFormular: View {
         }
     }
 
-    /// Farbe oder Verlauf einer Vorlage; gespeichert wird erst bei einer Änderung.
+    /// Color or gradient of a Vorlage; saved only on a change.
     private func eigenerHintergrund(_ option: String) -> Binding<Hintergrund> {
         Binding {
             theme.eigenerHintergrund(option) ?? .farbe("var(--color-background)")
@@ -655,14 +655,14 @@ private struct GestaltungsFormular: View {
 }
 
 
-/// Ein Schema der Abstände im Stil der Klassen-Referenz, aber in den Farben des Themes: Folie, Überschrift, Text, Kasten und der Abstand
-/// in der Akzentfarbe. Die Maße stehen als Zahlen darüber, der Titel darunter.
+/// A scheme of the spacings in the style of the class reference, but in the Theme's colors: slide, heading, text, box and the spacing
+/// in the accent color. The dimensions are shown as numbers above, the title below.
 struct AbstandsSchemaVorschau: View {
     let schema: AbstandsSchema
     let theme: Theme
 
     private func farbe(_ token: String) -> Color { Color(hex: theme.wert(token)) }
-    /// Abstände sind eine helle Fläche mit Rand in der Akzentfarbe: die Akzentfarbe, zu 80 % mit dem Hintergrund der Folie gemischt.
+    /// Spacings are a light surface with a border in the accent color: the accent color, mixed 80 % with the slide's background.
     private var abstandsFlaeche: Color {
         let akzent = NSColor(farbe("color-accent")), grund = NSColor(farbe("color-background"))
         return Color(nsColor: akzent.blended(withFraction: 0.8, of: grund) ?? akzent)
@@ -671,10 +671,10 @@ struct AbstandsSchemaVorschau: View {
     var body: some View {
         VStack(spacing: 6) {
             Canvas { kontext, groesse in
-                // Ecken wie im Theme, im Maßstab der Folie (1920 px breit); der Folienrand bleibt eckig.
+                // Corners as in the Theme, at the scale of the slide (1920 px wide); the slide edge stays square.
                 let massstab = groesse.width / CGFloat(FolienGeruest.breite)
                 func ecke(_ token: String, eckig: Bool = false) -> CGFloat {
-                    // Im Maßstab der Folie wären die Ecken winzig: Sie sind hier deutlicher gezeichnet, null bleibt null.
+                    // At the slide's scale the corners would be tiny: They are drawn more clearly here, zero stays zero.
                     let wert = Double(theme.wert(token).dropLast(2)) ?? 0
                     return eckig || wert <= 0 ? 0 : max(3, wert * massstab * 2)
                 }
@@ -690,7 +690,7 @@ struct AbstandsSchemaVorschau: View {
                     case .ziel:
                         kontext.stroke(Path(r), with: .color(farbe("color-text-muted")), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
                     case .betont where schema.eckig:
-                        break   // Der Folienrand wird unten als ein Rahmen gezeichnet.
+                        break   // The slide edge is drawn as one frame below.
                     case .betont:
                         let form = Path(roundedRect: r.insetBy(dx: 0.6, dy: 0.6), cornerRadius: min(streifen, r.width / 2, r.height / 2))
                         kontext.fill(form, with: .color(abstandsFlaeche))
@@ -707,7 +707,7 @@ struct AbstandsSchemaVorschau: View {
                     }
                 }
                 if schema.eckig, let kante = schema.schema.flaechen.first(where: { $0.art == .betont && $0.breite < 1 }), let oben = schema.schema.flaechen.first(where: { $0.art == .betont && $0.breite == 1 }) {
-                    // Der Folienrand als ein Rahmen: eine Fläche mit Rand innen und außen, ohne Nähte zwischen den vier Seiten.
+                    // The slide edge as one frame: a surface with a border inside and outside, without seams between the four sides.
                     let aussen = CGRect(origin: .zero, size: groesse).insetBy(dx: 0.6, dy: 0.6)
                     let innen = CGRect(x: kante.breite * groesse.width, y: oben.hoehe * groesse.height,
                                        width: groesse.width * (1 - 2 * kante.breite), height: groesse.height * (1 - 2 * oben.hoehe))

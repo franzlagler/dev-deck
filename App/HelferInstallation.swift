@@ -1,22 +1,22 @@
 import DevDeckCore
 import Foundation
 
-/// Das Hilfsprogramm `devdeck-mcp` an einem festen Ort: `~/.devdeck/devdeck-mcp`. Claude Code und Claude Desktop starten es von
-/// dort, nicht aus der App – so bricht die Verbindung nicht, wenn die App verschoben oder aktualisiert wird, und die Anleitung
-/// stimmt auf jedem Mac mit dem eigenen Benutzerordner. Die App hält die Kopie aktuell.
+/// The helper program `devdeck-mcp` at a fixed location: `~/.devdeck/devdeck-mcp`. Claude Code and Claude Desktop launch it from
+/// there, not from the app – so the connection does not break when the app is moved or updated, and the instructions
+/// are correct on every Mac with its own user folder. The app keeps the copy up to date.
 @MainActor
 enum HelferInstallation {
     static let dateiName = "devdeck-mcp"
 
     static var ordner: String { "\(MCPAnbindung.heimverzeichnis())/\(Verbindungsprotokoll.ordnerName)" }
-    /// Der Pfad, den die Programme starten.
+    /// The path the programs launch.
     static var ziel: String { "\(ordner)/\(dateiName)" }
-    /// Der Pfad für die Anzeige, mit `~`.
+    /// The path for display, with `~`.
     static var anzeigePfad: String { "~/\(Verbindungsprotokoll.ordnerName)/\(dateiName)" }
     private static var quelle: String { Bundle.main.bundleURL.appending(path: "Contents/MacOS/\(dateiName)").path }
 
     enum Zustand: Equatable {
-        /// `gesperrt`: Die Kopie trägt die Quarantäne-Markierung; macOS startet sie nicht (ADR 0058).
+        /// `gesperrt`: The copy carries the quarantine flag; macOS does not launch it (ADR 0058).
         case fehlt, veraltet, gesperrt, aktuell, ohneQuelle
     }
 
@@ -28,7 +28,7 @@ enum HelferInstallation {
         return Quarantaene.traegtMarkierung(ziel) ? .gesperrt : .aktuell
     }
 
-    /// Kopiert das Hilfsprogramm an den festen Ort, falls es fehlt oder veraltet ist.
+    /// Copies the helper program to the fixed location if it is missing or outdated.
     static func installiere() throws {
         guard zustand == .fehlt || zustand == .veraltet else { return }
         let fm = FileManager.default
@@ -38,18 +38,18 @@ enum HelferInstallation {
         try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: ziel)
     }
 
-    /// Löscht den Ordner und kopiert das Hilfsprogramm neu.
+    /// Deletes the folder and copies the helper program again.
     static func setzeZurueck() throws {
         try? FileManager.default.removeItem(atPath: ordner)
         try installiere()
     }
 
-    /// Der Befehl, der die Quarantäne-Markierung entfernt.
+    /// The command that removes the quarantine flag.
     static var freigabeBefehl: String { Quarantaene.befehl(fuer: ziel) }
 
-    /// Der Befehl für Claude Code, mit dem Pfad dieses Macs.
+    /// The command for Claude Code, with this Mac's path.
     static var claudeCodeBefehl: String { #"claude mcp add --scope user dev-deck -- "\#(ziel)""# }
-    /// Der Eintrag für Claude Desktop zum Einfügen von Hand.
+    /// The entry for Claude Desktop, to be pasted in by hand.
     static var claudeDesktopEintrag: String {
         """
         "dev-deck": {

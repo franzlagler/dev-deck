@@ -2,14 +2,14 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Neue Regeln zu Struktur, Bildern und Links (ADR 0034).
+/// New rules on structure, images and links (ADR 0034).
 @Suite("Struktur-Regeln")
 struct StrukturRegelnTests {
     private func befunde(_ html: String, regel: RegelID) -> [Befund] {
         Regelwerk.standard.pruefe(Slide(id: "a", html: "<h2>Titel</h2>" + html)).filter { $0.regel == regel }
     }
 
-    // MARK: Absätze
+    // MARK: Paragraphs
 
     @Test func absatzMitDoppeltemUmbruchIstEinHinweis() {
         let b = befunde("<p>eins<br><br>zwei</p>", regel: .absaetze)
@@ -18,7 +18,7 @@ struct StrukturRegelnTests {
     }
 
     @Test func listenzeichenAmAnfangWerdenNichtMehrGemeldet() {
-        // Die Erkennung von „-“, „•“ und „1.“ entfällt: Sie lieferte falsche Treffer (Gedankenstrich, „2. Quartal“).
+        // Detection of „-“, „•“ and „1.“ is dropped: it produced false hits (dash, „2. Quartal“).
         for text in ["- eins", "• eins", "1. eins", "* eins", "2) eins", "– Zitatgeber"] {
             #expect(befunde("<p>\(text)</p>", regel: .absaetze).isEmpty, "\(text)")
         }
@@ -31,7 +31,7 @@ struct StrukturRegelnTests {
         }
         let div = befunde("<div>Ein Satz</div>", regel: .absaetze)
         #expect(div[0].meldung.contains("<div>") && div[0].meldung.contains("<p>"))
-        // Ein verschachtelter Treffer wird einmal gemeldet, nicht je Element.
+        // A nested hit is reported once, not per element.
         #expect(befunde("<div>a <span>b</span> c</div>", regel: .absaetze).count == 1)
         #expect(befunde("<div>a</div><div>b</div>", regel: .absaetze).count == 2)
     }
@@ -77,24 +77,24 @@ struct StrukturRegelnTests {
     }
 
     @Test func einBildInDerUeberschriftBrauchtEinenAlternativtext() {
-        // Der Alternativtext ist der Inhalt der Überschrift; ohne ihn ist sie für Screenreader leer.
+        // The alternative text is the content of the heading; without it the heading is empty for screen readers.
         #expect(befunde(#"<h3><img src="medien/a.png" alt="Logo"></h3>"#, regel: .leereUeberschriften).isEmpty)
         #expect(befunde(#"<h3><img src="medien/a.png" alt=""></h3>"#, regel: .leereUeberschriften).count == 1)
         #expect(befunde(#"<h3><img src="medien/a.png" alt="  "></h3>"#, regel: .leereUeberschriften).count == 1)
         #expect(befunde(#"<h3><svg viewBox="0 0 4 4"><title>Logo</title></svg></h3>"#, regel: .leereUeberschriften).isEmpty)
         #expect(befunde(#"<h3><svg viewBox="0 0 4 4" aria-label="Logo"></svg></h3>"#, regel: .leereUeberschriften).isEmpty)
         #expect(befunde(#"<h3><svg viewBox="0 0 4 4"></svg></h3>"#, regel: .leereUeberschriften).count == 1)
-        // Ein Video, Audio oder ein Rahmen ergibt keinen Namen.
+        // A video, audio or a frame yields no name.
         #expect(befunde(#"<h3><video src="medien/a.mp4"></video></h3>"#, regel: .leereUeberschriften).count == 1)
-        // Text und Bild zusammen: der Text genügt.
+        // Text and image together: the text suffices.
         #expect(befunde(#"<h3>Text <img src="medien/a.png" alt=""></h3>"#, regel: .leereUeberschriften).isEmpty)
     }
 
     @Test func auchEineLeereZweiteH2WirdGemeldet() {
-        // Eine zweite, leere <h2> neben dem Titel; Folientitel zählt nur Überschriften mit Text und meldet sie nicht.
+        // A second, empty <h2> next to the title; Folientitel only counts headings with text and does not report it.
         let b = befunde("<h2></h2>", regel: .leereUeberschriften)
         #expect(b.count == 1 && b[0].stufe == .verstoss && b[0].meldung.contains("<h2>"))
-        // Ist die einzige <h2> leer, meldet das schon die Regel Folientitel: keine doppelte Meldung.
+        // If the only <h2> is empty, the rule Folientitel already reports it: no duplicate report.
         let ohneTitel = Regelwerk.standard.pruefe(Slide(id: "a", html: "<h2></h2>"))
         #expect(ohneTitel.contains { $0.regel == .folientitel })
         #expect(!ohneTitel.contains { $0.regel == .leereUeberschriften })
@@ -122,7 +122,7 @@ struct StrukturRegelnTests {
         #expect(befunde("<style>.a { color: inherit; }</style>", regel: .lesereihenfolge).isEmpty)
     }
 
-    // MARK: Qualität des Alternativtexts
+    // MARK: Quality of the alternative text
 
     @Test func schwacherAlternativtextIstZuPruefen() {
         for alt in ["Bild von einem Hund", "Image of a dog", "foto.png", String(repeating: "wort ", count: 30)] {

@@ -1,10 +1,10 @@
 import Foundation
 
-/// Code-Blöcke: `<pre><code class="language-…">` mit reinem, maskiertem Code in der Slide.
-/// Eingefärbt wird erst beim Anzeigen (Gerüst), die Slide-Datei bleibt frei von Farbinformationen.
+/// Code blocks: `<pre><code class="language-…">` with plain, escaped code in the slide.
+/// Coloring only happens on display (scaffold); the slide file stays free of color information.
 public enum CodeBlock {
-    /// HTML für einen Code-Block mit unverändert übernommenem Code.
-    /// `datei` erscheint als Kopfzeile (`data-file` am `<pre>`), `zeilennummern` setzt `data-line-numbers` am `<code>`.
+    /// HTML for a code block with the code taken over unchanged.
+    /// `datei` appears as a header line (`data-file` on the `<pre>`), `zeilennummern` sets `data-line-numbers` on the `<code>`.
     public static func html(code: String, sprache: String?, schritte: [[Int]] = [], datei: String? = nil, zeilennummern: Bool = false) -> String {
         let dateiAttribut = datei.map { #" data-file="\#(maskiert($0).replacingOccurrences(of: "\"", with: "&quot;"))""# } ?? ""
         let nummernAttribut = zeilennummern ? " data-line-numbers" : ""
@@ -19,9 +19,9 @@ public enum CodeBlock {
             .replacingOccurrences(of: ">", with: "&gt;")
     }
 
-    /// Färbt alle `<code class="language-…">` mit reinem Text ein und zerlegt Code-Blöcke mit
-    /// `data-steps` in Zeilen; im angegebenen Schritt (ab 1) sind dessen Zeilen hervorgehoben.
-    /// Code mit eigenem Markup bleibt unverändert, ohne oder mit unbekannter Sprache ungefärbt.
+    /// Colors all `<code class="language-…">` with plain text and splits code blocks with
+    /// `data-steps` into lines; in the given step (starting at 1) its lines are highlighted.
+    /// Code with its own markup stays unchanged, code without or with an unknown language stays uncolored.
     static func hebeHervor(in html: String, schritt: Int? = nil, hervorhebung: SyntaxHervorhebung = .shared) -> String {
         guard html.contains("<code") else { return html }
         var ziel: CodeSchritte.Schritt?

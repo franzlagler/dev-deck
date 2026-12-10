@@ -14,7 +14,7 @@ struct UntertitelVorlagenTests {
     @Test func welcheVorlagenEinenUntertitelHaben() {
         let mit = Vorlage.allCases.filter { $0.html(in: deck).contains("<hgroup>") }
         #expect(mit == [.titelfolie, .agenda, .leer])
-        // Statement und Section haben ihn nie.
+        // Statement and Section never have it.
         #expect(!Vorlage.statement.html(in: deck).contains("<hgroup>"))
         #expect(!Vorlage.section.html(in: deck).contains("<hgroup>"))
     }
@@ -63,7 +63,7 @@ struct UntertitelGestaltungTests {
     }
 
     @Test func farbeIstWaehlbarDieGroesseNicht() {
-        // Die Farbe des Untertitels gehört zur gerahmten Titelfolie; auf freien Folien ist er immer gedämpft.
+        // The color of the subtitle belongs to the framed Titelfolie; on free slides it is always muted.
         #expect(css(["subtitle-color": "accent"]).contains(".title-slide hgroup > p { color: var(--color-accent); }"))
         #expect(css(["subtitle-color": "accent"]).contains("hgroup > p { color: var(--color-text-muted); }"))
         let option = GestaltungsSchema.option("subtitle-color")
@@ -73,14 +73,14 @@ struct UntertitelGestaltungTests {
     }
 
     @Test func untertitelPasstSichDerFlaecheAn() {
-        // Auf einer Titelfolie in Akzentfarbe wird der Nebentext zur Textfarbe der Fläche.
+        // On a Titelfolie in accent color the secondary text takes the text color of the surface.
         #expect(css(["title-background": "accent"]).contains(".title-slide hgroup > p { color: var(--color-on-accent);"))
     }
 
     @Test func untertitelInAkzentWirdGeprueft() {
         let paare = Theme(name: "T", gestaltung: ["subtitle-color": "accent", "title-background": "surface"]).kontrastpaare
         #expect(paare.contains { $0.vordergrund == "color-accent" && $0.hintergrund == "color-surface" && $0.grund == "Titelfolie: Farbe des Untertitels" })
-        // Auf freien Folien ist der Untertitel nie in Akzent: kein Paar gegen den Hintergrund.
+        // On free slides the subtitle is never in accent: no pair against the background.
         #expect(!paare.contains { $0.vordergrund == "color-accent" && $0.hintergrund == "color-background" && ($0.grund ?? "").contains("Untertitel") })
         let theme = Theme(name: "T", gestaltung: ["subtitle-color": "accent", "title-background": "accent"])
         let befunde = Regelwerk.standard.pruefe(Deck(sprache: "de", slides: [], theme: theme)).filter { $0.regel == .kontrast }
@@ -88,7 +88,7 @@ struct UntertitelGestaltungTests {
     }
 
     @Test func folientitelFreierFolienIstFest() {
-        // Ausrichtung und Größe des Titels freier Folien legt das Theme nicht mehr fest (ADR 0047): Gespeicherte Werte gelten nicht.
+        // Alignment and size of the title of free slides are no longer set by the Theme (ADR 0047): stored values do not apply.
         let stil = css(["content-title-align": "center", "content-title-size": "4xl"])
         #expect(stil.contains("section[aria-roledescription] > h2, section[aria-roledescription] > hgroup { text-align: left; }"))
         #expect(stil.contains("section[aria-roledescription] > h2, section[aria-roledescription] > hgroup > h2 { font-size: var(--size-2xl); }"))
@@ -117,7 +117,7 @@ struct UntertitelOhneKlasseTests {
         #expect(FolienGeruest.folienStil.contains("hgroup > p {"))
     }
 
-    /// ADR 0072: Jeder Absatz in der Gruppe ist der Untertitel, vor oder nach dem Titel; die Stile hängen nicht an der Reihenfolge.
+    /// ADR 0072: every paragraph in the group is the subtitle, before or after the title; the styles do not depend on the order.
     @Test func reihenfolgeInDerGruppeIstEgal() {
         for quelle in [FolienGeruest.folienStil, Gestaltung.css(fuer: Theme(name: "T")), Gestaltung.css(fuer: Theme(name: "T", gestaltung: ["subtitle-color": "accent"]))] {
             #expect(!quelle.contains("hgroup > h2 ~ p"))

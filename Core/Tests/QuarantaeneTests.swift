@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Eine aus der Sandbox kopierte Datei trägt die Quarantäne-Markierung; macOS startet sie dann nicht (ADR 0058).
+/// A file copied out of the sandbox carries the quarantine flag; macOS then does not launch it (ADR 0058).
 @Suite("Quarantäne des Hilfsprogramms")
 struct QuarantaeneTests {
     private func tempDatei() throws -> String {

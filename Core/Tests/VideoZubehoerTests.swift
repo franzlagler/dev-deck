@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Standbild und Untertitel gehören zu ihrem Video und erscheinen nur in dessen Details (ADR 0014).
+/// Poster image and subtitles belong to their video and appear only in its details (ADR 0014).
 @Suite("Zubehör eines Videos")
 struct VideoZubehoerTests {
     private func deck() -> Deck {
@@ -26,7 +26,7 @@ struct VideoZubehoerTests {
         var d = deck()
         d.slides[0].html = "<h2>A</h2>" + d.videoHTML(.init(medium: "demo.mp4", mitTon: false, untertitel: nil, audiodeskription: nil,
                                                           beschreibung: "B", standbild: d.fuegeStandbildHinzu(Data([3]), zuVideo: "demo.mp4")))
-        // Ein selbst gewähltes Bild ersetzt das erste Bild – unter demselben Namen, damit Folien keinen Verweisfehler bekommen.
+        // A self-chosen image replaces the first image – under the same name so that slides get no reference error.
         let neu = d.fuegeStandbildHinzu(Data([9]), zuVideo: "demo.mp4")
         #expect(neu == "demo-standbild.jpg")
         #expect(d.medien[neu] == Data([9]))

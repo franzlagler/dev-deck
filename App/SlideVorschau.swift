@@ -6,15 +6,15 @@ import WebKit
 
 private let protokoll = Logger(subsystem: "com.example.devdeck", category: "Vorschau")
 
-/// Rendert das Dokument-Gerüst einer Slide. JavaScript ist noch nicht nötig und daher aus.
-/// Relative Verweise wie `medien/logo.png` lädt WebKit über ein eigenes URL-Schema direkt aus dem Deck.
+/// Renders the document scaffold of a slide. JavaScript is not needed yet and is therefore off.
+/// WebKit loads relative references such as `medien/logo.png` directly from the deck through its own URL scheme.
 struct SlideVorschau: NSViewRepresentable {
     let html: String
     let medien: [String: Data]
-    /// Nur im Publikumsbild: startet oder hält Videos an (Taste V beim Präsentieren).
+    /// Audience view only: starts or pauses videos (key V while presenting).
     var videoBefehl: VideoBefehl? = nil
-    /// Schritt der Code-Hervorhebung. Er wechselt in der geladenen Seite, ohne sie neu zu laden: Ein Neuladen pro Schritt
-    /// zeichnet die Seite jedes Mal neu und lässt sie flackern. Das HTML dazu kommt ohne Hervorhebung (`schritt: nil`).
+    /// Step of the code highlighting. It changes in the loaded page without reloading it: Reloading for every step
+    /// redraws the page each time and makes it flicker. The HTML for this comes without highlighting (`schritt: nil`).
     var hervorhebung: CodeSchritte.Schritt? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -31,16 +31,16 @@ struct SlideVorschau: NSViewRepresentable {
         koordinator.medienSchema.medien = medien
         if let videoBefehl, videoBefehl.nummer != koordinator.letzterVideoBefehl {
             koordinator.letzterVideoBefehl = videoBefehl.nummer
-            // Das Skript schleust die App ein; das Skript der Folie selbst bleibt aus.
+            // The app injects the script; the slide's own script stays off.
             let befehl = videoBefehl.abspielen ? "v.play()" : "v.pause()"
             koordinator.aktuell?.callAsyncJavaScript("document.querySelectorAll('video').forEach(v => \(befehl));",
                                                      arguments: [:], in: nil, in: .defaultClient)
         }
-        // Nur neu laden, wenn sich HTML oder Medienbestand tatsächlich geändert haben.
+        // Only reload when the HTML or the set of media has actually changed.
         let schluessel = html + "\u{0}" + medien.keys.sorted().joined(separator: "|")
         koordinator.hervorhebung = hervorhebung
         guard koordinator.zuletztGeladen != schluessel else {
-            // Nur der Schritt hat gewechselt: in der sichtbaren Seite umschalten.
+            // Only the step has changed: switch it in the visible page.
             if let aktuell = koordinator.aktuell, koordinator.ladend == nil, koordinator.angewendet != hervorhebung {
                 koordinator.wende(hervorhebung, auf: aktuell)
             }
@@ -57,22 +57,22 @@ struct SlideVorschau: NSViewRepresentable {
         var zuletztGeladen: String?
         var letzterVideoBefehl = 0
         var html: String?
-        /// Der gewünschte und der in der sichtbaren Seite gesetzte Schritt der Code-Hervorhebung.
+        /// The desired step of the code highlighting and the one set in the visible page.
         var hervorhebung: CodeSchritte.Schritt?
         var angewendet: CodeSchritte.Schritt?
-        /// Zwei WebViews im Wechsel: Die sichtbare zeigt die Folie, die andere lädt die nächste im Hintergrund. Erst wenn die
-        /// neue fertig ist, tauschen sie – sonst blitzt beim Wechsel der Folie kurz der alte Inhalt auf. Beide bleiben bestehen,
-        /// damit ein Wechsel nichts neu aufbauen muss.
+        /// Two WebViews in alternation: The visible one shows the slide, the other loads the next one in the background. Only when the
+        /// new one is finished do they swap – otherwise the old content flashes briefly when the slide changes. Both persist
+        /// so that a change does not have to rebuild anything.
         var aktuell: FolienWebView?
         private var hinten: FolienWebView?
         private(set) var ladend: FolienWebView?
-        /// Verhindert eine Absturzschleife, falls der WebKit-Prozess dauerhaft nicht startet.
+        /// Prevents a crash loop if the WebKit process permanently fails to start.
         private var neuladeVersuche = 0
 
         private func neueWebView() -> FolienWebView {
             let konfiguration = WKWebViewConfiguration()
             konfiguration.defaultWebpagePreferences.allowsContentJavaScript = false
-            // Videos startet die App selbst (Taste V); ohne Ton ist ohnehin alles erlaubt (Regel „Videos“).
+            // The app starts videos itself (key V); without sound everything is allowed anyway (rule "Videos").
             konfiguration.mediaTypesRequiringUserActionForPlayback = []
             konfiguration.setURLSchemeHandler(medienSchema, forURLScheme: MedienSchema.name)
             let webView = FolienWebView(frame: .zero, configuration: konfiguration)
@@ -81,7 +81,7 @@ struct SlideVorschau: NSViewRepresentable {
             return webView
         }
 
-        /// Setzt die Hervorhebung der Code-Zeilen in der Seite: erst alle zurücknehmen, dann die Zeilen des Schritts.
+        /// Sets the highlighting of the code lines in the page: first undo all, then the lines of the step.
         func wende(_ schritt: CodeSchritte.Schritt?, auf webView: FolienWebView, danach: (() -> Void)? = nil) {
             if webView === aktuell { angewendet = schritt }
             webView.callAsyncJavaScript(Self.hervorhebungSkript,
@@ -98,7 +98,7 @@ struct SlideVorschau: NSViewRepresentable {
         func lade(_ html: String) {
             guard let behaelter else { return }
             if aktuell == nil {
-                // Erste Seite: gleich sichtbar.
+                // First page: visible right away.
                 let webView = neueWebView()
                 aktuell = webView
                 behaelter.zeige(webView, ueber: nil)
@@ -109,7 +109,7 @@ struct SlideVorschau: NSViewRepresentable {
             let webView = hinten ?? neueWebView()
             hinten = webView
             ladend = webView
-            // Fast durchsichtig statt versteckt: Eine versteckte WebView zeichnet nicht.
+            // Almost transparent instead of hidden: A hidden WebView does not draw.
             webView.alphaValue = 0.01
             behaelter.zeige(webView, ueber: aktuell)
             webView.loadHTMLString(html, baseURL: MedienSchema.basis)
@@ -122,10 +122,10 @@ struct SlideVorschau: NSViewRepresentable {
                 behaelter?.inhaltGeaendert()
             }
             guard let neu = webView as? FolienWebView, neu === ladend else { return }
-            // Die neue Seite bekommt den Schritt, bevor sie sichtbar wird.
+            // The new page gets the step before it becomes visible.
             if let hervorhebung { wende(hervorhebung, auf: neu) }
-            // Tauschen erst, wenn WebKit die neue Seite wirklich gezeichnet hat – zwei Bilder abwarten. Ein Zeitlimit sichert
-            // den Tausch, falls die Antwort ausbleibt.
+            // Swap only once WebKit has actually drawn the new page – wait for two frames. A timeout guarantees
+            // the swap in case the response never arrives.
             var getauscht = false
             let tausche = { [weak self] in
                 guard !getauscht, let self, self.ladend === neu, let alt = self.aktuell else { return }
@@ -152,7 +152,7 @@ struct SlideVorschau: NSViewRepresentable {
             protokoll.error("Vorschau konnte nicht starten: \(error.localizedDescription)")
         }
 
-        /// Stürzt der WebKit-Prozess ab, laden wir die Slide neu, statt eine leere Fläche zu zeigen.
+        /// If the WebKit process crashes, we reload the slide instead of showing an empty surface.
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
             guard neuladeVersuche < 2 else {
                 protokoll.fault("WebKit-Prozess der Vorschau startet wiederholt nicht – gebe auf")
@@ -167,17 +167,17 @@ struct SlideVorschau: NSViewRepresentable {
     }
 }
 
-/// Hält die sichtbare WebView und – kurz beim Wechsel – die neue, die darüber lädt.
+/// Holds the visible WebView and – briefly during a change – the new one loading on top of it.
 ///
-/// Beim Ziehen an der Größe übernimmt WebKit Größe und Zoom nicht im selben Augenblick; dazwischen steht die Folie kurz falsch
-/// gezoomt, und der Text springt. Deshalb zeigt der Behälter dann ein Standbild der Seite (zuletzt aufgenommen, als alles ruhig war)
-/// und blendet die lebende Seite erst wieder ein, wenn das Ziehen aufgehört hat und WebKit fertig ist.
+/// When dragging to resize, WebKit does not apply size and zoom at the same instant; in between, the slide is briefly zoomed wrongly
+/// and the text jumps. That is why the container then shows a still image of the page (last captured when everything was calm)
+/// and fades the live page back in only once dragging has stopped and WebKit is done.
 final class VorschauBehaelter: NSView {
-    /// Die sichtbare WebView, für das Standbild.
+    /// The visible WebView, for the still image.
     var sichtbare: (() -> FolienWebView?)?
 
     private let standbild = NSImageView()
-    /// Das Standbild passt zum Inhalt der Seite (sie hat sich seit der Aufnahme nicht geändert).
+    /// The still image matches the page's content (it has not changed since the capture).
     private var standbildPasst = false
     private var zieht = false
     private var abschluss: DispatchWorkItem?
@@ -197,11 +197,11 @@ final class VorschauBehaelter: NSView {
         webView.frame = bounds
         webView.autoresizingMask = [.width, .height]
         addSubview(webView, positioned: .above, relativeTo: alte)
-        // Das Standbild liegt immer ganz oben.
+        // The still image is always on top.
         addSubview(standbild, positioned: .above, relativeTo: nil)
     }
 
-    /// Die Seite hat sich geändert: Das Standbild gilt nicht mehr; ein neues entsteht, sobald es ruhig ist.
+    /// The page has changed: The still image is no longer valid; a new one is created as soon as things are calm.
     func inhaltGeaendert() {
         standbildPasst = false
         aufnahme?.cancel()
@@ -215,7 +215,7 @@ final class VorschauBehaelter: NSView {
         super.setFrameSize(neu)
         standbild.frame = bounds
         guard alt.width > 2, neu.width > 2, alt != neu else { return }
-        // Nur mit einem passenden Standbild: Sonst bleibt es bei der lebenden Seite.
+        // Only with a matching still image: otherwise the live page stays.
         if standbildPasst, standbild.image != nil {
             standbild.isHidden = false
             zieht = true
@@ -226,7 +226,7 @@ final class VorschauBehaelter: NSView {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: arbeit)
     }
 
-    /// Das Ziehen ist vorbei: WebKit bekommt einen Augenblick, die Seite in der neuen Größe zu zeichnen, dann geht das Standbild weg.
+    /// Dragging is over: WebKit gets a moment to draw the page at the new size, then the still image goes away.
     private func beendeZiehen() {
         zieht = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
@@ -246,7 +246,7 @@ final class VorschauBehaelter: NSView {
     }
 }
 
-/// Liefert Medien des Decks an WebKit aus: `devdeck-deck://deck/medien/<name>`.
+/// Serves the deck's media to WebKit: `devdeck-deck://deck/medien/<name>`.
 final class MedienSchema: NSObject, WKURLSchemeHandler {
     static let name = "devdeck-deck"
     static let basis = URL(string: "\(name)://deck/")!
@@ -256,7 +256,7 @@ final class MedienSchema: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start aufgabe: any WKURLSchemeTask) {
         guard let url = aufgabe.request.url else { return }
         let teile = url.path.split(separator: "/").map(String.init)
-        // „medien/<name>“ aus dem Deck, „theme-bilder/<option>.jpg“ aus dem Theme (ADR 0028, Deck.medienFuerAnzeige).
+        // "medien/<name>" from the deck, "theme-bilder/<option>.jpg" from the Theme (ADR 0028, Deck.medienFuerAnzeige).
         guard teile.count == 2, teile[0] == "medien" || teile[0] == "theme-bilder" || teile[0] == Deck.schriftenOrdner,
               let name = teile[1].removingPercentEncoding,
               let daten = teile[0] == "medien" ? medien[name] : medien["\(teile[0])/\(name)"] else {
@@ -264,11 +264,11 @@ final class MedienSchema: NSObject, WKURLSchemeHandler {
             aufgabe.didFailWithError(URLError(.fileDoesNotExist))
             return
         }
-        // Videos lädt WebKit stückweise: `Range`-Anfragen bekommen eine Teilantwort (ADR 0014).
+        // WebKit loads videos in pieces: `Range` requests get a partial response (ADR 0014).
         let gesamt = daten.count
-        // Ohne „no-store“ hält WebKit das erste Bild unter einer Adresse fest: Die Bilder zweier Themes heißen gleich
-        // (`theme-bilder/title-background.jpg`), und die Vorschau zeigte nach einem Themewechsel das alte.
-        // Schriften sind für alle Themes gleich und bleiben im Zwischenspeicher.
+        // Without "no-store", WebKit holds on to the first image under an address: The images of two Themes have the same name
+        // (`theme-bilder/title-background.jpg`), and the preview showed the old one after a Theme change.
+        // Fonts are the same for all Themes and stay in the cache.
         var kopf = ["Content-Type": ByteBereich.mimeTyp(fuer: name), "Accept-Ranges": "bytes",
                     "Cache-Control": teile[0] == Deck.schriftenOrdner ? "max-age=3600" : "no-store"]
         var bereich = 0..<gesamt
@@ -293,17 +293,17 @@ final class MedienSchema: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop aufgabe: any WKURLSchemeTask) {}
 }
 
-/// WebView, die die Folie bei jeder Größenänderung vollständig einpasst.
-/// Auch `setFrameSize`: In Listen ändert sich die Größe, ohne dass `layout()` erneut läuft –
-/// sonst bliebe die Skalierung einer früheren, größeren Breite stehen und die Folie wäre abgeschnitten.
+/// WebView that fits the slide completely on every size change.
+/// `setFrameSize` too: In lists the size changes without `layout()` running again –
+/// otherwise the scale of an earlier, larger width would stay and the slide would be cut off.
 ///
-/// Zwei Wege: `pageZoom` zeichnet die Schrift scharf, aber WebKit hebt dabei jede Schrift, die unter eine Mindestgröße
-/// (9 Punkt) schrumpft, auf diese Größe an – und das lässt sich nicht abschalten. Kleiner Text (Code und Unterlisten haben
-/// mindestens 24 px, außerdem Untertitel und Beschriftungen) wüchse in einer kleinen Vorschau im Verhältnis zur Folie. Darunter
-/// skaliert deshalb `transform: scale()` die Seite, die dann ihre 1920 × 1080 Punkte behält. Das Verschwimmen beim Wechsel
-/// kommt vom Standbild des `VorschauBehaelter`, nicht von der Skalierung.
+/// Two ways: `pageZoom` draws the text sharply, but WebKit raises any text that shrinks below a minimum size
+/// (9 points) to that size – and this cannot be turned off. Small text (code and sublists have
+/// at least 24 px, as do subtitles and captions) would grow in a small preview in proportion to the slide. Below that,
+/// `transform: scale()` therefore scales the page, which then keeps its 1920 × 1080 points. The blurring during a change
+/// comes from the still image of the `VorschauBehaelter`, not from the scaling.
 final class FolienWebView: WKWebView {
-    /// Ab diesem Zoom bleibt auch der kleinste Text (24 px) über der Mindestgröße von WebKit: 9 ÷ 24 = 0,375, dazu Luft.
+    /// From this zoom on, even the smallest text (24 px) stays above WebKit's minimum size: 9 ÷ 24 = 0.375, plus some headroom.
     static let zoomSchwelle: CGFloat = 0.4
 
     private var skalierung: CGFloat = 0
@@ -315,8 +315,8 @@ final class FolienWebView: WKWebView {
     }
 
     override func setFrameSize(_ neueGroesse: NSSize) {
-        // Skalierung zuerst, dann die Größe: Sonst steht die Seite einen Augenblick mit der alten Skalierung in der neuen Größe,
-        // und der Text flackert.
+        // Scale first, then the size: Otherwise the page briefly sits at the new size with the old scale,
+        // and the text flickers.
         passeZoomAn(an: neueGroesse)
         super.setFrameSize(neueGroesse)
         passeZoomAn(an: neueGroesse)
@@ -324,9 +324,9 @@ final class FolienWebView: WKWebView {
 
     private func passeZoomAn(an groesse: NSSize) {
         guard groesse.width > 1, groesse.height > 1 else { return }
-        // Bei gebrochener Größe endet die Folie einen Bruchteil eines Pixels vor dem Rand, und der Grund der Seite (die helle
-        // Themefarbe) schimmert als Streifen rechts und unten durch, sobald die Folie eine eigene Farbe oder ein Bild hat. Die Seite
-        // läuft deshalb drei Punkte über den Rand hinaus und wird dort abgeschnitten; der Folienrand ist Innenabstand, es geht nichts verloren.
+        // At a fractional size, the slide ends a fraction of a pixel before the edge, and the page background (the light
+        // Theme color) shows through as a stripe on the right and bottom as soon as the slide has its own color or an image. The page
+        // therefore extends three points past the edge and is cut off there; the slide margin is padding, nothing is lost.
         let faktor = FolienGeruest.zoom(fuer: groesse) * (1 + 3 / groesse.width)
         guard abs(skalierung - faktor) > 0.0001 else { return }
         skalierung = faktor
@@ -343,8 +343,8 @@ final class FolienWebView: WKWebView {
         }
     }
 
-    /// Legt die Regel per Skript an: für die geladene Seite sofort, für jede weitere gleich beim Laden (kein Aufblitzen ohne
-    /// Skalierung). Das Skript läuft auch, wenn Skripte der Seite aus sind (der Inhalt hat keine). `nil` nimmt die Regel zurück.
+    /// Applies the rule via script: immediately for the loaded page, and for every further one right at load (no flash without
+    /// scaling). The script also runs when the page's scripts are off (the content has none). `nil` removes the rule.
     private func setzeSkalierungPerCSS(_ faktor: CGFloat?) {
         let regel = faktor.map {
             "html{width:\(FolienGeruest.breite)px!important;height:\(FolienGeruest.hoehe)px!important;transform:scale(\($0))!important;transform-origin:0 0!important}"
@@ -359,7 +359,7 @@ final class FolienWebView: WKWebView {
     }
 }
 
-/// Befehl an die Videos des Publikumsbilds; jede neue Nummer wird einmal ausgeführt.
+/// Command for the videos of the audience view; each new number is executed once.
 struct VideoBefehl: Equatable {
     var nummer = 0
     var abspielen = false

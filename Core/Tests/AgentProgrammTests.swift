@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Welches Programm spricht mit der App? Das Hilfsprogramm gibt den Namen weiter, den Claude beim Start mitsendet (ADR 0059).
-@Suite("Agent-Programme")
+/// Which program talks to the app? The helper program passes on the name that Claude sends at startup (ADR 0059).
+@Suite("Agent programs")
 struct AgentProgrammTests {
     @Test func erkenntClaudeCodeUndDesktop() {
         #expect(AgentProgramm(clientName: "claude-code") == .claudeCode)
@@ -40,7 +40,7 @@ struct AgentProgrammTests {
         #expect(s.verbundeneProgramme == [.claudeCode, .claudeDesktop])
     }
 
-    /// Die Einrichtung erkennt die App selbst: Claude Code und Claude Desktop tragen Dev Deck unter „mcpServers“ ein.
+    /// The setup detects the app itself: Claude Code and Claude Desktop register Dev Deck under „mcpServers“.
     @Test func eintragInDerKonfigurationWirdErkannt() {
         let mit = Data(#"{"numStartups":3,"mcpServers":{"dev-deck":{"type":"stdio","command":"/x/devdeck-mcp"}}}"#.utf8)
         let ohne = Data(#"{"mcpServers":{"anderer":{"command":"y"}}}"#.utf8)

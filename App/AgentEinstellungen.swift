@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Einstellungen ▸ Agent: zuerst die Frage, ob man den Agenten überhaupt will. Erst dann Programm, Einrichtung und Rechte.
+/// Settings ▸ Agent: first the question of whether you want the agent at all. Only then program, setup and permissions.
 struct AgentEinstellungen: View {
     @AppStorage(Einstellung.agentErlaubt) private var erlaubt = false
     @AppStorage(Einstellung.agentRechte) private var rechte = AgentRechte.bearbeiten.rawValue
@@ -19,12 +19,12 @@ struct AgentEinstellungen: View {
     @State private var eingetragen: Set<AgentProgramm> = Self.pruefeEintraege()
 
     private var stand: AgentProgrammStand { (try? AgentProgrammStand(daten: standDaten)) ?? AgentProgrammStand() }
-    /// Eingerichtet heißt: Das Programm hat den Eintrag, oder es hat schon Werkzeuge aufgerufen.
+    /// Set up means: The program has the entry, or it has already called tools.
     private func istEingerichtet(_ p: AgentProgramm) -> Bool { eingetragen.contains(p) || stand.gesehen(p) != nil }
     private var eingerichteteProgramme: [AgentProgramm] { AgentProgramm.allCases.filter(istEingerichtet) }
     private var verbunden: Bool { !eingerichteteProgramme.isEmpty }
 
-    /// Liest die Konfigurationen von Claude Code und Claude Desktop (nur lesend) und sucht den Eintrag „dev-deck“.
+    /// Reads the configurations of Claude Code and Claude Desktop (read-only) and looks for the entry "dev-deck".
     private static func pruefeEintraege() -> Set<AgentProgramm> {
         let heim = MCPAnbindung.heimverzeichnis()
         let dateien: [AgentProgramm: String] = [
@@ -79,7 +79,7 @@ struct AgentEinstellungen: View {
         .onAppear { helfer = HelferInstallation.zustand }
     }
 
-    // MARK: Einrichten
+    // MARK: Setup
 
     private var status: AgentEinrichtung.Status {
         let h: AgentEinrichtung.Helfer = switch helfer {
@@ -91,7 +91,7 @@ struct AgentEinstellungen: View {
         return AgentEinrichtung.status(helfer: h, anbindungLaeuft: anbindung.port != nil, verbunden: verbunden)
     }
 
-    /// Ein Satz, wo es steht: Grün verbunden, Gelb noch etwas zu tun, Rot startet nicht.
+    /// One sentence on where it stands: green connected, yellow something still to do, red does not start.
     @ViewBuilder private var statuskopf: some View {
         let s = status
         let (symbol, farbe): (String, Color) = switch s {
@@ -182,7 +182,7 @@ struct AgentEinstellungen: View {
         }
     }
 
-    /// Ein Schritt der Einrichtung mit Nummer; erledigte Schritte zeigen einen Haken.
+    /// A step of the setup with a number; completed steps show a checkmark.
     private func schritt<Inhalt: View>(_ nummer: Int, _ titel: LocalizedStringKey, erledigt: Bool, @ViewBuilder inhalt: () -> Inhalt) -> some View {
         let kopf = Label {
             Text(titel).font(.headline)
@@ -193,7 +193,7 @@ struct AgentEinstellungen: View {
         let koerper = inhalt()
         return Group {
             if erledigt {
-                // Erledigte Schritte klappen zu; die Einzelheiten bleiben einen Klick entfernt.
+                // Completed steps collapse; the details remain one click away.
                 DisclosureGroup { VStack(alignment: .leading, spacing: 8) { koerper }.padding(.top, 4) } label: { kopf }
             } else {
                 VStack(alignment: .leading, spacing: 8) {
@@ -206,9 +206,9 @@ struct AgentEinstellungen: View {
         .accessibilityElement(children: .contain)
     }
 
-    // MARK: Programme
+    // MARK: Programs
 
-    /// Dev Deck → Verbindung → die beiden Programme, jedes mit eigenem Zustand.
+    /// Dev Deck → connection → the two programs, each with its own state.
     private func kette(gesperrt: Bool) -> some View {
         HStack(alignment: .center, spacing: 0) {
             knoten("sparkles.rectangle.stack", "Dev Deck", farbe: .green)
@@ -326,8 +326,8 @@ struct AgentEinstellungen: View {
         AccessibilityNotification.Announcement(String(localized: "Kopiert")).post()
     }
 
-    /// Trägt Dev Deck in `claude_desktop_config.json` ein: Die Person wählt die Datei (oder den Ordner von Claude) selbst – die App
-    /// liegt in der Sandbox und darf nicht von sich aus dorthin. Andere Einträge der Datei bleiben.
+    /// Enters Dev Deck into `claude_desktop_config.json`: The person picks the file (or Claude's folder) themselves – the app
+    /// lives in the sandbox and may not go there on its own. Other entries in the file are kept.
     private func traeteEin() {
         installiereHelfer()
         let panel = NSOpenPanel()
@@ -355,7 +355,7 @@ struct AgentEinstellungen: View {
         }
     }
 
-    // MARK: Verbindung
+    // MARK: Connection
 
     @ViewBuilder private var verbindung: some View {
         Section("Verbindung") {
@@ -371,7 +371,7 @@ struct AgentEinstellungen: View {
         }
     }
 
-    /// Was fehlen kann, benennt die Prüfung einzeln, statt nur „geht nicht“ zu sagen.
+    /// What may be missing is named individually by the check, instead of just saying "does not work".
     private func pruefe() {
         helfer = HelferInstallation.zustand
         var zeilen: [String] = []

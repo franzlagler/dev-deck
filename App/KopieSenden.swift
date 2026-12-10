@@ -3,8 +3,8 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// „Teilen“: ein Fenster für Exportieren und Senden. Oben das Format (HTML oder PDF), darunter seine Optionen,
-/// unten „Sichern …“ (auf die Festplatte) und „Senden …“ (Mail, Nachrichten, AirDrop … von macOS).
+/// "Teilen": one window for exporting and sending. At the top the format (HTML or PDF), below it its options,
+/// at the bottom "Sichern …" (to disk) and "Senden …" (Mail, Messages, AirDrop … from macOS).
 struct TeilenDialog: View {
     @Binding var deck: Deck
 
@@ -34,7 +34,7 @@ struct TeilenDialog: View {
     @State private var htmlSichern: HTMLExportDokument?
     @State private var pdfSichern: PDFExportDokument?
 
-    /// Sprachen zur Wahl: Deutsch und Englisch, dazu die aktuelle des Decks, falls sie eine andere ist.
+    /// Languages to choose from: German and English, plus the deck's current one if it is a different one.
     private var sprachen: [(code: String, name: String)] {
         Decktexte.sprachenZurWahl(aktuell: deck.sprache).map { ($0, Locale.current.localizedString(forLanguageCode: $0) ?? $0) }
     }
@@ -63,7 +63,7 @@ struct TeilenDialog: View {
             }
             .font(.callout)
 
-            // Die Sprache gehört zum Deck und wirkt in beiden Formaten: `<html lang>` und Dokumentsprache des PDFs (WCAG 3.1.1).
+            // The language belongs to the deck and applies in both formats: `<html lang>` and the PDF's document language (WCAG 3.1.1).
             HStack {
                 Text("Sprache des Decks")
                 Spacer()
@@ -75,7 +75,7 @@ struct TeilenDialog: View {
                 .help("Screenreader wählen danach die Aussprache. Fremdsprachige Ausdrücke bekommen ein <span lang=\"…\">.")
             }
 
-            // Fester Bereich für die Optionen: Das Fenster behält beim Umschalten seine Höhe.
+            // Fixed area for the options: The window keeps its height when switching.
             Group {
                 if format == .pdf {
                     PDFOptionen(optionen: $optionen, hatSchritte: hatSchritte)
@@ -86,7 +86,7 @@ struct TeilenDialog: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        // Die <h1> der Seite über den Folien (ADR 0035); leer: Titel der ersten Folie.
+                        // The <h1> of the page above the slides (ADR 0035); empty: title of the first slide.
                         TextField("Titel der Seite", text: $deck.seitentitel,
                                   prompt: Text(verbatim: deck.slides.first?.folientitel ?? Decktexte(sprache: deck.sprache).praesentation))
                         Text("Der Titel wird die Überschrift der Seite (<h1>) über den Folien und der Titel des Browser-Tabs. Leer nimmt der Export den Titel der ersten Folie.")
@@ -133,7 +133,7 @@ struct TeilenDialog: View {
             abschluss(ergebnis)
         }
         .background {
-            // Zweiter Sichern-Dialog an eigener Ansicht – zwei fileExporter an derselben Ansicht stören sich.
+            // Second save dialog on its own view – two fileExporters on the same view interfere with each other.
             Color.clear
                 .fileExporter(isPresented: Binding(get: { pdfSichern != nil }, set: { if !$0 { pdfSichern = nil } }),
                               document: pdfSichern, contentTypes: [pdfSichern?.inhaltstyp ?? .pdf],
@@ -150,7 +150,7 @@ struct TeilenDialog: View {
         }
     }
 
-    // MARK: Sichern
+    // MARK: Save
 
     private func sichere() async {
         arbeitet = true
@@ -171,9 +171,9 @@ struct TeilenDialog: View {
         }
     }
 
-    // MARK: Senden
+    // MARK: Send
 
-    /// Erzeugt die Dateien im temporären Ordner und zeigt die Teilen-Auswahl von macOS am Senden-Knopf.
+    /// Creates the files in the temporary folder and shows the macOS share picker at the Send button.
     private func sende() async {
         arbeitet = true
         fehler = nil
@@ -208,7 +208,7 @@ struct TeilenDialog: View {
     }
 }
 
-/// Hält die AppKit-Ansicht, an der die Teilen-Auswahl von macOS erscheint.
+/// Holds the AppKit view at which the macOS share picker appears.
 @MainActor
 final class AnkerSpeicher {
     weak var ansicht: NSView?

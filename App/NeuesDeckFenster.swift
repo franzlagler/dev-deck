@@ -2,7 +2,7 @@ import AppKit
 import DevDeckCore
 import SwiftUI
 
-/// Öffnet das Auswahlfenster „Neue Präsentation“ von überall (auch aus dem Menü ⌘N, ADR 0068).
+/// Opens the "Neue Präsentation" chooser window from anywhere (including the menu ⌘N, ADR 0068).
 @MainActor
 final class NeuesDeckAuswahl {
     static let shared = NeuesDeckAuswahl()
@@ -20,9 +20,9 @@ final class StartZustand {
     }
 }
 
-/// Menüeinträge „Neu …“ (⌘N), „Öffnen …“ und „Benutzte Präsentationen“ anstelle der Standardeinträge des Dokumentmodells.
+/// Menu items "Neu …" (⌘N), "Öffnen …" and "Benutzte Präsentationen" in place of the document model's standard items.
 struct NeuBefehle: Commands {
-    /// Der Dokument-Controller darf erst nach dem Start berührt werden – sonst kommt SwiftUI mit seinem eigenen nicht zurecht.
+    /// The document controller may only be touched after launch – otherwise SwiftUI cannot cope with its own.
     @State private var gestartet = StartZustand.shared
     @Environment(\.openWindow) private var oeffneFenster
 
@@ -54,7 +54,7 @@ final class DevDeckAppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// Theme-Auswahl für eine neue Präsentation: dieselben Karten wie in der Theme-Bibliothek.
+/// Theme picker for a new presentation: the same cards as in the Theme library.
 struct NeuesDeckFenster: View {
     static let fensterID = "neues-deck"
     @State private var speicher = ThemeBibliothekSpeicher.shared

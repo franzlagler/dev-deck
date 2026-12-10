@@ -1,19 +1,19 @@
 import Foundation
 
-/// Schritte der Code-Hervorhebung: `data-steps="2 | 3-5 | 7, 9"` an einem `<code>`.
-/// `|` trennt Schritte, `-` bezeichnet Bereiche, `,` mehrere Zeilen in einem Schritt. Zeilen zählen ab 1.
+/// Steps of code highlighting: `data-steps="2 | 3-5 | 7, 9"` on a `<code>`.
+/// `|` separates steps, `-` denotes ranges, `,` several lines in one step. Lines count from 1.
 public enum CodeSchritte {
     public struct Fehler: Error, Equatable {
         public let meldung: String
     }
 
-    /// Ein Schritt einer Slide: welcher Code-Block (Index unter allen `<code>` der Slide) und welche Zeilen.
+    /// One step of a slide: which code block (index among all `<code>` of the slide) and which lines.
     public struct Schritt: Equatable, Sendable {
         public let block: Int
         public let zeilen: [Int]
     }
 
-    // MARK: Angabe lesen und schreiben
+    // MARK: Reading and writing the specification
 
     public static func lies(_ angabe: String) throws -> [[Int]] {
         let bereinigt = angabe.trimmingCharacters(in: .whitespaces)
@@ -47,12 +47,12 @@ public enum CodeSchritte {
             .joined(separator: " | ")
     }
 
-    /// Text für Screenreader, z. B. „Zeilen 3 bis 5“.
+    /// Text for screen readers, e.g. „Zeilen 3 bis 5“.
     public static func beschreibung(_ zeilen: [Int], sprache: String = "de") -> String {
         Decktexte(sprache: sprache).zeilen(gruppen(zeilen), anzahl: zeilen.count)
     }
 
-    /// Fasst aufeinanderfolgende Zeilen zusammen: [1,2,3,5] → [[1,2,3],[5]].
+    /// Merges consecutive lines: [1,2,3,5] → [[1,2,3],[5]].
     static func gruppen(_ zeilen: [Int]) -> [[Int]] {
         var ergebnis: [[Int]] = []
         for z in zeilen.sorted() {
@@ -62,9 +62,9 @@ public enum CodeSchritte {
         return ergebnis
     }
 
-    // MARK: Schritte einer Slide
+    // MARK: Steps of a slide
 
-    /// Alle Schritte einer Slide in Reihenfolge, über alle Code-Blöcke hinweg.
+    /// All steps of a slide in order, across all code blocks.
     public static func schritte(in slide: Slide) -> [Schritt] {
         HTMLFragment(slide.html).elemente("code").enumerated().flatMap { index, code -> [Schritt] in
             guard let angabe = code.attribut("data-steps"), let liste = try? lies(angabe) else { return [] }
@@ -72,7 +72,7 @@ public enum CodeSchritte {
         }
     }
 
-    /// Fehler in Schrittangaben einer Slide. Kein Befund: Sie verletzen keine Regel des Regelwerks.
+    /// Errors in step specifications of a slide. Not a Befund: they do not violate any rule of the Regelwerk.
     public static func fehler(in slide: Slide) -> [Schrittfehler] {
         var nummer = 0
         return HTMLFragment(slide.html).elemente("code").compactMap { code -> Schrittfehler? in
@@ -92,16 +92,16 @@ public enum CodeSchritte {
     }
 }
 
-/// Ein Fehler in der Schrittangabe eines Code-Blocks. Kein Befund, weil er keine Regel verletzt.
+/// An error in the step specification of a code block. Not a Befund because it violates no rule.
 public struct Schrittfehler: Equatable, Sendable {
     public let slideID: Slide.ID
     public let meldung: String
 }
 
-// MARK: - Zeilenweises Rendern
+// MARK: - Line-by-line rendering
 
 extension CodeBlock {
-    /// Teilt eingefärbtes HTML in Zeilen; offene Spans werden am Zeilenende geschlossen und neu geöffnet.
+    /// Splits colored HTML into lines; open spans are closed at the end of the line and reopened.
     static func zeilen(ausHTML html: String) -> [String] {
         var zeilen: [String] = []
         var aktuell = ""
@@ -130,12 +130,12 @@ extension CodeBlock {
         return zeilen
     }
 
-    /// Umschließt jede Zeile mit `<span class="line">`, hervorgehobene mit zusätzlicher Klasse.
+    /// Wraps each line in `<span class="line">`, highlighted ones with an additional class.
     static func mitZeilen(_ html: String, hervorgehoben: Set<Int>, diff: Bool = false) -> String {
         zeilen(ausHTML: html).enumerated().map { index, zeile in
             var klasse = hervorgehoben.contains(index + 1) ? "line highlighted" : "line"
             if diff {
-                // Erstes Zeichen des Textes (ohne Tags): „+“ hinzugefügt, „-“ entfernt. Die Zeichen bleiben im Text stehen.
+                // First character of the text (without tags): „+“ added, „-“ removed. The characters stay in the text.
                 let text = zeile.replacing(/<[^>]*>/, with: "")
                 if text.hasPrefix("+") && !text.hasPrefix("+++") { klasse += " diff-added" }
                 else if text.hasPrefix("-") && !text.hasPrefix("---") { klasse += " diff-removed" }

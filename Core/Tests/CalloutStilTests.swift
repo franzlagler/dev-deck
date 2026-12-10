@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Callout-Stil: Streifen links (Standard) oder Rahmen rundum in der Variantenfarbe (ADR 0025).
-@Suite("Callout-Stil")
+/// Callout style: stripe on the left (default) or a border all around in the variant color (ADR 0025).
+@Suite("Callout style")
 struct CalloutStilTests {
     @Test func tokenImAbschnittCallouts() throws {
         let token = try #require(TokenSchema.token("callout-style"))

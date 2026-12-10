@@ -1,20 +1,20 @@
 import CoreGraphics
 import Foundation
 
-/// Visueller Export: ein PDF, ausdrücklich nicht barrierefrei, standardmäßig mit Textfassung (ADR 0008).
-/// Hier steht, was ins PDF kommt und wie die Dateien heißen; das Zeichnen übernimmt die App mit WebKit.
+/// Visual export: a PDF, explicitly not accessible, by default with Textfassung (ADR 0008).
+/// This defines what goes into the PDF and how the files are named; the drawing is done by the app with WebKit.
 public enum VisuellerExport {
     public struct Optionen: Equatable, Sendable {
-        /// Eine Seite pro Schritt der Code-Hervorhebung statt einer pro Folie.
+        /// One page per step of code highlighting instead of one per slide.
         public var seiteProSchritt = false
-        /// Speaker Notes in PDF und Textfassung – beide immer gleich.
+        /// Speaker notes in PDF and Textfassung – both always the same.
         public var mitNotizen = false
         public var mitTextfassung = true
 
         public init() {}
     }
 
-    /// Eine PDF-Seite: Folie (ab 0) im Schritt der Code-Hervorhebung (`nil` = ohne Hervorhebung).
+    /// A PDF page: slide (from 0) at a step of code highlighting (`nil` = without highlighting).
     public struct Seite: Equatable, Sendable {
         public let folie: Int
         public let schritt: Int?
@@ -25,7 +25,7 @@ public enum VisuellerExport {
         }
     }
 
-    /// Seiten in Vortragsreihenfolge. Pro Schritt: erst ohne Hervorhebung, dann jeder Schritt – wie beim Präsentieren.
+    /// Pages in talk order. Per step: first without highlighting, then each step – as when presenting.
     public static func seiten(fuer deck: Deck, proSchritt: Bool) -> [Seite] {
         deck.slides.enumerated().flatMap { index, slide -> [Seite] in
             let anzahl = proSchritt ? CodeSchritte.schritte(in: slide).count : 0
@@ -33,7 +33,7 @@ public enum VisuellerExport {
         }
     }
 
-    /// Format einer Seite mit Speaker Notes: A4 hochkant in Punkten.
+    /// Format of a page with speaker notes: A4 portrait in points.
     public static let notizenseite = CGSize(width: 595, height: 842)
 
     public static func titel(von deck: Deck) -> String {

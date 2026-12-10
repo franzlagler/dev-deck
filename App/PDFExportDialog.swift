@@ -2,7 +2,7 @@ import DevDeckCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Der visuelle Export für den Sichern-Dialog: mit Textfassung ein Ordner, sonst nur die PDF-Datei.
+/// The visual export for the save dialog: with text version a folder, otherwise just the PDF file.
 struct PDFExportDokument: FileDocument {
     static let readableContentTypes: [UTType] = [.pdf, .folder]
     static let writableContentTypes: [UTType] = [.pdf, .folder]
@@ -33,7 +33,7 @@ struct PDFExportDokument: FileDocument {
     }
 }
 
-/// Optionen des visuellen Exports. Kennzeichnet das PDF ausdrücklich als nicht barrierefrei (ADR 0008).
+/// Options of the visual export. Explicitly marks the PDF as not accessible (ADR 0008).
 struct PDFExportDialog: View {
     let deck: Deck
     let exportiere: (PDFExportDokument) -> Void

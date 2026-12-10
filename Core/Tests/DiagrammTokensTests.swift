@@ -2,23 +2,23 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Eigene Tokens für Diagramme und eine eigene Gruppe im Theme-Editor (ADR 0045).
-@Suite("Tokens der Diagramme")
+/// Dedicated Tokens for charts and a dedicated group in the Theme editor (ADR 0045).
+@Suite("Chart Tokens")
 struct DiagrammTokensTests {
     private let namen = ["color-chart-grid", "color-chart-border", "color-chart-1", "color-chart-2", "color-chart-3",
                          "color-chart-4", "color-chart-5", "color-chart-6"]
 
     @Test func eigeneGruppeMitAchtTokens() {
-        // Dahinter folgen die beiden Tabellen-Tokens (eigener Abschnitt im Theme-Editor).
+        // After that follow the two table Tokens (own section in the Theme editor).
         #expect(TokenGruppe.diagramme.tokens.map(\.name) == namen + ["table-lines-weight"])
         for name in namen { #expect(TokenSchema.token(name)?.gruppe == .diagramme, "\(name)") }
-        // Die Gruppe steht zwischen Kästen und Code.
+        // The group sits between boxes and code.
         let reihenfolge = TokenGruppe.allCases
         #expect(reihenfolge.firstIndex(of: .diagramme) == reihenfolge.firstIndex(of: .kaesten)! + 1)
     }
 
     @Test func standardwerteFolgenDemBisherigenAussehen() {
-        // Ohne eigenen Wert sehen bestehende Themes gleich aus wie vorher.
+        // Without their own value, existing Themes look the same as before.
         let erbt = ["color-chart-grid": "color-box-border", "color-chart-border": "color-box-border", "color-chart-1": "color-accent",
                     "color-chart-2": "color-text", "color-chart-3": "color-info", "color-chart-4": "color-success",
                     "color-chart-5": "color-warning", "color-chart-6": "color-error"]
@@ -54,13 +54,13 @@ struct DiagrammTokensTests {
     }
 
     @Test func kontrastDerReihenUndDesRahmens() {
-        // Ohne eigene Reihenfarben gibt es keine zusätzlichen Paare: Akzent, Text, Info … sind schon abgedeckt.
+        // Without custom series colors there are no additional pairs: accent, text, info … are already covered.
         #expect(!Theme(name: "T").kontrastpaare.contains { $0.vordergrund.hasPrefix("color-chart") || $0.hintergrund.hasPrefix("color-chart") })
-        // Eigene Reihenfarbe: 3 : 1 gegen den Hintergrund, und der Text darauf 4,5 : 1.
+        // Custom series color: 3 : 1 against the background, and the text on it 4.5 : 1.
         let eigen = Theme(name: "T", werte: ["color-chart-2": "#336699"]).kontrastpaare
         #expect(eigen.contains { $0.vordergrund == "color-chart-2" && $0.hintergrund == "color-background" && $0.minimum == 3 })
         #expect(eigen.contains { $0.vordergrund == "color-background" && $0.hintergrund == "color-chart-2" && $0.minimum == 4.5 })
-        // Zu helle Reihenfarbe wird gemeldet.
+        // A series color that is too light is reported.
         let theme = Theme(name: "T", werte: ["color-chart-3": "#f0f0f0"])
         #expect(theme.kontrastpaare.contains { $0.vordergrund == "color-chart-3" })
         let befunde = Regelwerk.standard.pruefe(Deck(sprache: "de", slides: [], theme: theme)).filter { $0.regel == .kontrast }
@@ -73,9 +73,9 @@ struct DiagrammTokensTests {
         #expect(folien[2].html.contains("<table>") && folien[2].html.contains(#"<th scope="col">"#))
         #expect(folien[0].html.contains(#"class="chart-bar""#))
         #expect(folien[1].html.contains(#"class="chart-donut push-center""#))
-        // Der Donut steht samt Beschriftung mittig; die Beschriftung sitzt dann über dem Ring.
+        // The donut sits centered including its label; the label then sits above the ring.
         #expect(folien[1].html.contains(#"<caption class="push-center">"#))
-        // Der Donut zeigt alle sechs Reihenfarben.
+        // The donut shows all six series colors.
         #expect(Diagramme.bereite(folien[1].html).components(separatedBy: #"class="segment""#).count == 7)
     }
 }

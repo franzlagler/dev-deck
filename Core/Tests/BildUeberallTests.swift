@@ -2,15 +2,15 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Hintergrundbild auf allen Folienarten, Kontrast immer garantiert (ADR 0015).
-@Suite("Hintergrundbild auf allen Folienarten")
+/// Background image on all Folienarten, contrast always guaranteed (ADR 0015).
+@Suite("Background image on all Folienarten")
 struct BildUeberallTests {
     private let inhalt = Slide(id: "i", html: "<h2>Inhalt</h2><p>Text</p>")
     private let split = Slide(id: "s", html: #"<h2>S</h2><div class="columns"><div><p>a</p></div><div><p>b</p></div></div>"#)
     private let agenda = Slide(id: "a", html: #"<h2>Agenda</h2><ol class="agenda"><li>Eins</li></ol>"#)
     private let statement = Slide(id: "st", html: "<h2>Aussage</h2>", folienart: .statement)
 
-    /// Ein Hintergrundbild im Theme gibt es nur für Titelfolie und Section; Statement und Agenda haben Farbe und Verlauf.
+    /// A background image in the Theme exists only for title slide and Section; Statement and Agenda have color and gradient.
     @Test func bildImThemeNurFuerTitelfolieUndSection() {
         for name in ["title-background", "section-background"] {
             #expect(GestaltungsSchema.option(name)?.auswahl.map(\.wert) == ["color", "gradient", "image"], "\(name)")
@@ -22,13 +22,13 @@ struct BildUeberallTests {
     }
 
     @Test func themeSiehtNurBeiTitelfolieUndSectionEinBildVor() {
-        // Frühere Themes mit Bild bei Statement oder Agenda zeigen es nicht mehr: Die Wahl gilt als Farbe.
+        // Earlier Themes with an image on Statement or Agenda no longer show it: the choice counts as a color.
         let t = Theme(name: "T", gestaltung: ["agenda-background-image": "image", "agenda-background": "image", "statement-background": "image"])
         for slide in [agenda, statement] { #expect(!t.siehtBildVor(fuer: slide), "\(slide.id)") }
         #expect(t.hintergrundWahl("statement-background") == "color")
         #expect(t.hintergrundWahl("agenda-background") == "color")
         for slide in [inhalt, split, agenda, statement] { #expect(!Theme.standard.siehtBildVor(fuer: slide), "\(slide.id)") }
-        // Freie Folien haben kein Bild im Theme (ADR 0047): Auch gespeicherte Werte älterer Themes zeigen nichts.
+        // Free slides have no image in the Theme (ADR 0047): even stored values of older Themes show nothing.
         let alt = Theme(name: "T", gestaltung: ["content-background-image": "image", "split-background-image": "image"])
         #expect(!alt.siehtBildVor(fuer: inhalt) && !alt.siehtBildVor(fuer: split))
         #expect(t.hintergrundName(fuer: agenda).hasPrefix("Agenda: Farbe"))
@@ -54,7 +54,7 @@ struct BildUeberallTests {
         #expect(css.contains(#"section[aria-roledescription]:has(> img.background):not([data-image-plain]):not(:has(> .title-slide, > .section, > .statement))::after { content: ""; position: absolute; inset: 0; background: var(--color-background); opacity: \#(deckkraft); z-index: 0; pointer-events: none; }"#))
     }
 
-    /// Mischt die Hintergrundfarbe mit Deckkraft über Weiß bzw. Schwarz – wie der Browser in sRGB.
+    /// Blends the background color with opacity over white or black – like the browser in sRGB.
     private func mischung(_ f: Farbe, _ a: Double, ueber bild: Int) -> Farbe {
         func k(_ x: Int) -> Int { Int((a * Double(x) + (1 - a) * Double(bild)).rounded()) }
         return Farbe(rot: k(f.rot), gruen: k(f.gruen), blau: k(f.blau))

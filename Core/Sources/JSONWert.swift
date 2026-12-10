@@ -1,7 +1,7 @@
 import Foundation
 
-/// Ein beliebiger JSON-Wert. Wird für API-Nachrichten verwendet, die unverändert
-/// zurückgeschickt werden müssen (z. B. Denkblöcke mit Signatur).
+/// An arbitrary JSON value. Used for API messages that must be sent back
+/// unchanged (e.g. thinking blocks with signature).
 public enum JSONWert: Equatable, Sendable, Codable {
     case null
     case bool(Bool)
@@ -33,7 +33,7 @@ public enum JSONWert: Equatable, Sendable, Codable {
         }
     }
 
-    // MARK: Zugriff
+    // MARK: Access
 
     public subscript(_ schluessel: String) -> JSONWert? {
         if case .objekt(let o) = self { o[schluessel] } else { nil }
@@ -45,7 +45,7 @@ public enum JSONWert: Equatable, Sendable, Codable {
     public var zahl: Double? { if case .zahl(let z) = self { z } else { nil } }
     public var bool: Bool? { if case .bool(let b) = self { b } else { nil } }
 
-    // MARK: Umwandlung
+    // MARK: Conversion
 
     public static func lies(_ daten: Data) throws -> JSONWert {
         try JSONDecoder().decode(JSONWert.self, from: daten)

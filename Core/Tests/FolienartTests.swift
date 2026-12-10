@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Die Folienart ist eine Eigenschaft der Folie, nicht eine Klasse im HTML (ADR 0016).
+/// The Folienart is a property of the slide, not a class in the HTML (ADR 0016).
 @Suite("Folienart")
 struct FolienartTests {
     @Test func artenUndKlassen() {
@@ -89,7 +89,7 @@ struct FolienartTests {
     }
 }
 
-@Suite("Schlankes Klassensystem")
+@Suite("Lean class system")
 struct SchlankeKlassenTests {
     private let stil = FolienGeruest.folienStil
 
@@ -115,21 +115,21 @@ struct SchlankeKlassenTests {
     }
 
     @Test func pushBottomSchiebtNachUnten() {
-        // Wie mt-auto: nur die Optik, die Lesereihenfolge bleibt.
+        // Like mt-auto: only the visuals, the reading order stays.
         #expect(stil.contains(":is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *):has(> .push-bottom) { display: flex; flex-direction: column; }"))
         #expect(stil.contains(".push-bottom { margin-top: auto; }"))
         #expect(AgentKontext.systemPrompt.contains(#"class="push-bottom""#))
     }
 
     @Test func pushMiddleZentriertSenkrecht() {
-        // Wie my-auto: Das Element steht in der Mitte des Raums unter dem Titel – nur die Optik, die Lesereihenfolge bleibt.
+        // Like my-auto: the element sits in the middle of the space below the title – only the visuals, the reading order stays.
         #expect(stil.contains(":is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *):has(> .push-middle) { display: flex; flex-direction: column; }"))
         #expect(stil.contains(".push-middle { margin-block: auto; }"))
         #expect(AgentKontext.systemPrompt.contains(#"class="push-middle""#))
     }
 
     @Test func pushRightSchiebtNachRechts() {
-        // Wie ml-auto: Das Element wird so breit wie sein Inhalt und rückt an den rechten Rand – nur die Optik.
+        // Like ml-auto: the element becomes as wide as its content and moves to the right edge – only the visuals.
         #expect(stil.contains(".push-right { display: block; width: fit-content; max-width: 100%; margin-left: auto; }"))
         #expect(AgentKontext.systemPrompt.contains(#"class="push-right""#))
     }

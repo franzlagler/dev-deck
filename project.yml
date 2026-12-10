@@ -1,7 +1,7 @@
 name: DevDeck
 options:
   bundleIdPrefix: com.example
-  # Deutsch ist Ausgangssprache, Englisch Übersetzung (ADR 0013).
+  # German is the source language, English the translation (ADR 0013).
   developmentLanguage: de
   deploymentTarget:
     macOS: "26.0"
@@ -20,7 +20,7 @@ targets:
     dependencies:
       - package: DevDeckCore
         product: DevDeckCore
-      # MCP-Hilfsprogramm für Claude Desktop / Claude Code, liegt neben der App in Contents/MacOS (ADR 0005).
+      # MCP helper program for Claude Desktop / Claude Code, sits next to the app in Contents/MacOS (ADR 0005).
       - target: devdeck-mcp
         embed: true
         codeSign: true
@@ -31,21 +31,21 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-write: true
-        # WKWebView braucht in der Sandbox ausgehende Verbindungen, sonst stürzt der
-        # WebKit-Prozess ab (schwarze Vorschau).
+        # WKWebView needs outgoing connections in the sandbox, otherwise the
+        # WebKit process crashes (black preview).
         com.apple.security.network.client: true
-        # Unix-Socket für devdeck-mcp – nur dieser eine Ordner (ADR 0005).
+        # Unix socket for devdeck-mcp – only this one folder (ADR 0005).
         com.apple.security.temporary-exception.files.home-relative-path.read-write:
           - /.devdeck/
-        # Nur lesend: Ob Claude Code und Claude Desktop Dev Deck eingetragen haben (ADR 0059). Die App liest dort nur den Eintrag „dev-deck“.
+        # Read-only: Whether Claude Code and Claude Desktop have registered Dev Deck (ADR 0059). The app reads only the entry "dev-deck" there.
         com.apple.security.temporary-exception.files.home-relative-path.read-only:
           - /.claude.json
           - /Library/Application Support/Claude/claude_desktop_config.json
-        # Die Sandbox verlangt sie auch für das Lauschen auf einem Unix-Socket; die App öffnet keinen Netzwerk-Port.
+        # The sandbox also requires it for listening on a Unix socket; the app opens no network port.
         com.apple.security.network.server: true
     settings:
       base:
-        # Bleibt trotz neuem Namen: Eine neue Bundle-ID bekäme einen neuen, leeren Sandbox-Container (ADR 0017).
+        # Stays despite the new name: A new bundle ID would get a new, empty sandbox container (ADR 0017).
         PRODUCT_BUNDLE_IDENTIFIER: com.example.devdeck
         MARKETING_VERSION: "0.9.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -53,14 +53,14 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_IDENTITY: "-"
         SWIFT_EMIT_LOC_STRINGS: YES
-        # App-Icon aus Icon Composer (App/AppIcon.icon).
+        # App icon from Icon Composer (App/AppIcon.icon).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Dev Deck
-        # Fernbedienung im lokalen Netz (ADR 0020); macOS fragt beim ersten Start des Servers.
+        # Local-network remote control (ADR 0020); macOS asks on the first start of the server.
         NSLocalNetworkUsageDescription: Dev Deck stellt während des Präsentierens eine Fernbedienung fürs iPhone im lokalen Netz bereit, wenn du sie in den Einstellungen einschaltest.
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en]

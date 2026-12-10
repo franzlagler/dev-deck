@@ -1,8 +1,8 @@
 import DevDeckCore
 import SwiftUI
 
-/// Hilfe ▸ Dev Deck Hilfe (⇧⌘/): links die Kapitel, rechts ihr Inhalt – Erste Schritte, Folienarten, Kurzbefehle (ADR 0052).
-/// Gebaut wie die Klassen- und die Regelseite: Liste links, Inhalt rechts.
+/// Help ▸ Dev Deck Hilfe (⇧⌘/): chapters on the left, their content on the right – Erste Schritte, Folienarten, Kurzbefehle (ADR 0052).
+/// Built like the class and rules pages: list on the left, content on the right.
 struct HilfeFenster: View {
     static let fensterID = "hilfe"
 
@@ -41,7 +41,7 @@ struct HilfeFenster: View {
     }
 }
 
-/// Die Kurzbefehle nach Gruppen: Name links, Tasten rechts. VoiceOver liest je Zeile Name und Tasten zusammen.
+/// The shortcuts by group: name on the left, keys on the right. VoiceOver reads name and keys together per row.
 private struct KurzbefehleListe: View {
     var body: some View {
         ForEach(Hilfe.kurzbefehle, id: \.name) { gruppe in
@@ -61,7 +61,7 @@ private struct KurzbefehleListe: View {
     }
 }
 
-/// Die Einträge des Hilfe-Menüs: Hilfe, dann die beiden Nachschlagewerke, dann die Einrichtung des Agents.
+/// The entries of the Help menu: Help, then the two reference works, then the agent setup.
 struct HilfeBefehle: View {
     @Environment(\.openWindow) private var oeffneFenster
     @Environment(\.openSettings) private var oeffneEinstellungen

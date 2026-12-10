@@ -2,8 +2,8 @@ import DevDeckCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Video einfügen (ADR 0014): genau die Angaben, die WCAG 2.1 AA verlangt.
-/// Mit Ton: Untertitel-Datei und Angabe zur Audiodeskription. Ohne Ton: Beschreibung.
+/// Insert video (ADR 0014): exactly the information that WCAG 2.1 AA requires.
+/// With sound: subtitle file and a statement on audio description. Without sound: description.
 struct VideoDialog: View {
     @Binding var deck: Deck
     let oeffneMedien: () -> Void
@@ -18,7 +18,7 @@ struct VideoDialog: View {
     @State private var untertitelImportieren = false
 
     private var videos: [String] { deck.medien.keys.filter { Deck.art(vonMedium: $0) == .video }.sorted() }
-    /// Nur die Untertitel des gewählten Videos.
+    /// Only the subtitles of the chosen video.
     private var untertitelDateien: [String] { medium.map { deck.zubehoer(vonVideo: $0).untertitel } ?? [] }
     private var standbild: String? { medium.flatMap { deck.zubehoer(vonVideo: $0).standbild } }
 

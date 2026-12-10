@@ -1,8 +1,8 @@
 import DevDeckCore
 import SwiftUI
 
-/// Was das vorderste Deck-Fenster der Menüleiste anbietet. Jede Aktion der Werkzeugleiste steht auch hier,
-/// mit demselben Kurzbefehl – auffindbar, für Tastatur und VoiceOver.
+/// What the frontmost deck window offers the menu bar. Every action of the toolbar is also here,
+/// with the same shortcut – discoverable, for keyboard and VoiceOver.
 struct DeckAktionen {
     var hatFolien: Bool
     var hatZielFolie: Bool
@@ -30,13 +30,13 @@ extension FocusedValues {
     @Entry var deckAktionen: DeckAktionen?
 }
 
-/// Menüs nach dem Vorbild von Keynote: Ablage ▸ Exportieren, Einfügen, Folie, Format, Darstellung, Abspielen.
+/// Menus modeled on Keynote: File ▸ Export, Insert, Slide, Format, View, Play.
 struct DeckBefehle: Commands {
     @FocusedValue(\.deckAktionen) private var aktionen
 
     var body: some Commands {
         CommandGroup(after: .importExport) {
-            // Öffnet dasselbe Fenster wie der Knopf „Teilen“ in der Werkzeugleiste: Format wählen, sichern oder senden.
+            // Opens the same window as the "Teilen" button in the toolbar: choose format, save or send.
             Button("Exportieren …") { aktionen?.exportieren() }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(!(aktionen?.hatFolien ?? false))
@@ -82,7 +82,7 @@ struct DeckBefehle: Commands {
                 .keyboardShortcut(.downArrow, modifiers: [.command, .option])
                 .disabled(!(aktionen?.kannNachUnten ?? false))
             Divider()
-            // Bewusst ohne Kurzbefehl: ⌘⌫ löscht in Textfeldern die Zeile und darf nie eine Folie löschen.
+            // Deliberately without a shortcut: ⌘⌫ deletes the line in text fields and must never delete a slide.
             Button("Folie löschen") { aktionen?.folieLoeschen() }
                 .disabled(!(aktionen?.hatZielFolie ?? false))
         }
@@ -114,7 +114,7 @@ struct DeckBefehle: Commands {
     }
 }
 
-/// Format ▸ Theme: alle Themes der Bibliothek, das des vordersten Decks mit Häkchen.
+/// Format ▸ Theme: all Themes of the library, the frontmost deck's with a checkmark.
 private struct ThemeMenueEintraege: View {
     let aktionen: DeckAktionen?
     @State private var speicher = ThemeBibliothekSpeicher.shared

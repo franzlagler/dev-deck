@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Elemente")
+@Suite("Elements")
 struct ElementeTests {
     private let deck = Deck(sprache: "de", slides: [])
 
@@ -59,13 +59,13 @@ struct ElementeTests {
         #expect(FolienElement.suche("xyz").isEmpty)
     }
 
-    // MARK: Tabelle
+    // MARK: Table
 
     @Test func tabelleMitKopfzeileUndBeschriftung() {
         let html = FolienElement.tabelle(zeilen: 2, spalten: 3, beschriftung: "Ergebnisse & Ziele", kopfzeile: true, kopfspalte: false, in: deck)
         #expect(html.hasPrefix("<table>\n  <caption>Ergebnisse &amp; Ziele</caption>"))
         #expect(html.components(separatedBy: #"<th scope="col">"#).count == 4)
-        #expect(html.components(separatedBy: "<tr>").count == 4)  // Kopfzeile + 2 Zeilen
+        #expect(html.components(separatedBy: "<tr>").count == 4)  // header row + 2 rows
         #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2>" + html)).isEmpty)
     }
 
@@ -73,17 +73,17 @@ struct ElementeTests {
         let html = FolienElement.tabelle(zeilen: 2, spalten: 2, beschriftung: "", kopfzeile: false, kopfspalte: true, in: deck)
         #expect(!html.contains("<caption>"))
         #expect(html.components(separatedBy: #"<th scope="row">"#).count == 3)
-        // Ohne Beschriftung bleibt nur der Hinweis „Tabellen mit Namen“.
+        // Without a label only the notice „Tabellen mit Namen“ remains.
         #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2>" + html)).map(\.regel) == [.tabellenNamen])
     }
 
     @Test func tabelleGrenzen() {
         let html = FolienElement.tabelle(zeilen: 0, spalten: 50, beschriftung: "", kopfzeile: true, kopfspalte: false, in: deck)
-        #expect(html.components(separatedBy: "<tr>").count == 3)  // mindestens 1 Zeile
-        #expect(html.components(separatedBy: #"<th scope="col">"#).count == 11)  // höchstens 10 Spalten
+        #expect(html.components(separatedBy: "<tr>").count == 3)  // at least 1 row
+        #expect(html.components(separatedBy: #"<th scope="col">"#).count == 11)  // at most 10 columns
     }
 
-    // MARK: Bild
+    // MARK: Image
 
     @Test func bildMitUnterschrift() {
         var d = deck
@@ -95,7 +95,7 @@ struct ElementeTests {
     }
 }
 
-@Suite("Einfügestelle")
+@Suite("Insertion point")
 struct EinfuegestelleTests {
     private let html = "<h2>Titel</h2>\n<div class=\"split-50-50\">\n  <div>\n    <p>Links</p>\n  </div>\n</div>"
 
@@ -110,7 +110,7 @@ struct EinfuegestelleTests {
     }
 
     @Test func anDerCursorstelleInEigenerZeileEingerueckt() {
-        // Cursor am Ende der Zeile „    <p>Links</p>“
+        // Cursor at the end of the line „    <p>Links</p>“
         let cursor = offset(von: "</p>", in: html) + 4
         let e = Einfuegen.fuegeEin("<ul>\n  <li>A</li>\n</ul>", in: html, cursor: cursor)
         #expect(e.html.contains("    <p>Links</p>\n    <ul>\n      <li>A</li>\n    </ul>\n  </div>"))

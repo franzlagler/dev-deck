@@ -1,9 +1,9 @@
 import Foundation
 
-/// Markdown der Speaker Notes: Hervorhebungen, Regieanweisungen und die Umrechnung in formatierte Zeilen.
-/// Code gibt es in Notizen nicht – Backticks bleiben gewöhnliche Zeichen.
-/// Dieselben Regeln wie `NotizenHTML` – was hier fett erscheint, wird in Presenter-Ansicht und Export `<strong>`.
-/// Positionen in UTF-16 wie `NSTextView`.
+/// Markdown of the speaker notes: emphasis, stage directions and the conversion into formatted lines.
+/// There is no code in notes – backticks remain ordinary characters.
+/// Same rules as `NotizenHTML` – what appears bold here becomes `<strong>` in presenter view and export.
+/// Positions in UTF-16 like `NSTextView`.
 public enum NotizenMarkdown {
     public enum Art: String, Sendable { case fett, kursiv, zeichen, regie }
 
@@ -12,10 +12,10 @@ public enum NotizenMarkdown {
         public let bereich: NSRange
     }
 
-    // MARK: Hervorhebung
+    // MARK: Emphasis
 
     public static func hervorhebungen(in text: String) -> [Hervorhebung] {
-        // Gefundenes wird in einer Kopie maskiert, damit z. B. Sterne im Code oder im Fett nicht noch einmal zählen.
+        // Found items are masked in a copy so that e.g. asterisks in code or in bold do not count again.
         let maske = NSMutableString(string: text)
         var ergebnis: [Hervorhebung] = []
 
@@ -23,13 +23,13 @@ public enum NotizenMarkdown {
             maske.replaceCharacters(in: r, with: String(repeating: "\u{1}", count: r.length))
         }
 
-        // Listenzeichen am Zeilenanfang.
+        // List markers at the line start.
         for treffer in finde(#"(?m)^[ \t]*((?:[-*]|\d+\.) )"#, in: maske as String) {
             let r = treffer.range(at: 1)
             ergebnis.append(.init(art: .zeichen, bereich: r))
             maskiere(r)
         }
-        // Regieanweisungen wie [Pause]; ein Markdown-Link [Text](Adresse) gehört nicht dazu.
+        // Stage directions like [Pause]; a Markdown link [Text](Adresse) does not belong to them.
         for treffer in finde(Self.regieMuster, in: maske as String) {
             ergebnis.append(.init(art: .regie, bereich: treffer.range))
             maskiere(treffer.range)
@@ -56,7 +56,7 @@ public enum NotizenMarkdown {
         public let bereich: NSRange
     }
 
-    /// Regieanweisungen der Notizen, z. B. für die Presenter-Ansicht.
+    /// Stage directions of the notes, e.g. for the presenter view.
     public static func regieanweisungen(in text: String) -> [Regieanweisung] {
         hervorhebungen(in: text).filter { $0.art == .regie }
             .map { Regieanweisung(text: (text as NSString).substring(with: $0.bereich), bereich: $0.bereich) }
@@ -67,9 +67,9 @@ public enum NotizenMarkdown {
         return regex.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
     }
 
-    // MARK: Zeilen mit Läufen (Keynote-artiges Notizfeld)
+    // MARK: Lines with runs (Keynote-style notes field)
 
-    /// Listenpunkt einer Zeile: Ebene (zwei Leerzeichen je Ebene im Markdown) und ob nummeriert.
+    /// List item of a line: level (two spaces per level in Markdown) and whether numbered.
     public struct Listenpunkt: Equatable, Sendable {
         public var ebene: Int
         public var nummeriert: Bool
@@ -79,7 +79,7 @@ public enum NotizenMarkdown {
         }
     }
 
-    /// Ein Stück Text mit einheitlicher Formatierung.
+    /// A piece of text with uniform formatting.
     public struct Lauf: Equatable, Sendable {
         public var text: String
         public var fett: Bool
@@ -91,7 +91,7 @@ public enum NotizenMarkdown {
         }
     }
 
-    /// Eine Zeile der Notizen: optional ein Listenpunkt, dann formatierte Läufe. Regieanweisungen bleiben Text.
+    /// A line of the notes: optionally a list item, then formatted runs. Stage directions remain text.
     public struct Zeile: Equatable, Sendable {
         public var liste: Listenpunkt?
         public var laeufe: [Lauf]
@@ -101,7 +101,7 @@ public enum NotizenMarkdown {
         }
     }
 
-    /// Markdown → Zeilen, nach denselben Regeln wie `NotizenHTML`.
+    /// Markdown → lines, by the same rules as `NotizenHTML`.
     public static func zeilen(aus markdown: String) -> [Zeile] {
         markdown.components(separatedBy: "\n").map { zeile in
             guard let t = zeile.firstMatch(of: #/^( *)(?:[-*]|(\d+)\.) /#) else {
@@ -127,7 +127,7 @@ public enum NotizenMarkdown {
         return ergebnis
     }
 
-    /// Zeilen → Markdown. Nummern werden fortlaufend neu gezählt, gleiche benachbarte Läufe verschmelzen.
+    /// Lines → Markdown. Numbers are renumbered consecutively, equal adjacent runs merge.
     public static func markdown(aus zeilen: [Zeile]) -> String {
         var zaehler: [Int: Int] = [:]
         return zeilen.map { zeile -> String in

@@ -1,14 +1,14 @@
-// devdeck-mcp – MCP-Server für Claude Desktop und Claude Code (ADR 0005).
+// devdeck-mcp – MCP server for Claude Desktop and Claude Code (ADR 0005).
 //
-// Spricht MCP über stdio (eine JSON-RPC-Nachricht pro Zeile) und reicht jeden Werkzeugaufruf
-// über die lokale Verbindung (127.0.0.1, Port und Geheimnis aus ~/.devdeck/verbindung.json)
-// an die laufende Dev-Deck-App weiter. stdout gehört ausschließlich
-// dem Protokoll; Meldungen gehen nach stderr.
+// Speaks MCP over stdio (one JSON-RPC message per line) and forwards every tool call
+// over the local connection (127.0.0.1, port and secret from ~/.devdeck/verbindung.json)
+// to the running Dev Deck app. stdout belongs exclusively
+// to the protocol; messages go to stderr.
 
 import DevDeckCore
 import Foundation
 
-/// Echtes Benutzerverzeichnis (nicht das eines Sandbox-Containers).
+/// Real user directory (not that of a sandbox container).
 func heimverzeichnis() -> String {
     if let eintrag = getpwuid(getuid()), let pfad = eintrag.pointee.pw_dir {
         return String(cString: pfad)
@@ -20,14 +20,14 @@ func melde(_ text: String) {
     FileHandle.standardError.write(Data("devdeck-mcp: \(text)\n".utf8))
 }
 
-/// Führt Werkzeugaufrufe in der App aus; startet sie bei Bedarf.
-/// Die Hauptschleife unten bearbeitet Anfragen strikt nacheinander, daher ohne Sperre.
+/// Executes tool calls in the app; starts it if needed.
+/// The main loop below processes requests strictly one after another, hence without a lock.
 final class AppAusfuehrer: MCPWerkzeugAusfuehrer, @unchecked Sendable {
     private let client = SocketClient {
         Verbindungsdaten.lies(aus: Verbindungsprotokoll.verbindungsdatei(heim: heimverzeichnis()))
     }
 
-    /// Der Name des Programms, das uns gestartet hat; die Hauptschleife setzt ihn vor allen Werkzeugaufrufen.
+    /// The name of the program that launched us; the main loop sets it before all tool calls.
     nonisolated(unsafe) private var clientName: String?
 
     func meldeClient(_ name: String) { clientName = name }
@@ -57,7 +57,7 @@ final class AppAusfuehrer: MCPWerkzeugAusfuehrer, @unchecked Sendable {
         }
     }
 
-    /// Öffnet die App, in deren Bundle dieses Hilfsprogramm liegt (…/DevDeck.app/Contents/MacOS/).
+    /// Opens the app in whose bundle this helper program lies (…/DevDeck.app/Contents/MacOS/).
     private func starteApp() {
         let programm = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
         let bundle = programm.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -76,8 +76,8 @@ while let zeile = readLine(strippingNewline: true) {
     guard !zeile.trimmingCharacters(in: .whitespaces).isEmpty else { continue }
     let semaphor = DispatchSemaphore(value: 0)
     nonisolated(unsafe) var antwort: String?
-    // Detached: Top-Level-Code läuft auf dem Main Actor; ein normaler Task würde dort auf den
-    // blockierten Main-Thread warten (Deadlock).
+    // Detached: Top-level code runs on the Main Actor; a normal Task would there wait for the
+    // blocked main thread (deadlock).
     Task.detached {
         antwort = await server.verarbeite(zeile: zeile)
         semaphor.signal()

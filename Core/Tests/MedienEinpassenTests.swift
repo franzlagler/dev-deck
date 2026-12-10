@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-/// Bilder und Videos passen sich in den Platz der Folie ein, ohne überzulaufen oder hochskaliert zu werden.
+/// Images and videos fit into the space of the slide without overflowing or being scaled up.
 @Suite("Medien einpassen")
 struct MedienEinpassenTests {
     private let stil = FolienGeruest.folienStil

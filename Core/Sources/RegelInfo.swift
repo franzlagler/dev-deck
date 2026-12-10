@@ -1,12 +1,12 @@
 import Foundation
 
-/// Ein Erfolgskriterium der WCAG 2.1, auf das sich Regeln des Regelwerks stützen.
+/// A WCAG 2.1 success criterion that rules of the Regelwerk are based on.
 public struct WCAGKriterium: Equatable, Sendable {
     public let nummer: String
     public let name: String
-    /// A, AA oder AAA. Maßstab der App ist AA (EN 301 549); AAA steht nur, wo eine Regel darüber hinausgeht.
+    /// A, AA or AAA. The app's benchmark is AA (EN 301 549); AAA appears only where a rule goes beyond that.
     public let stufe: String
-    /// Erläuterung des Kriteriums beim W3C (englisch). Die App öffnet den Link nur auf Klick im Browser (ADR 0032).
+    /// Explanation of the criterion at the W3C (in English). The app opens the link in the browser only on click (ADR 0032).
     public let url: URL
 
     init(_ nummer: String, _ name: String, _ stufe: String, _ seite: String) {
@@ -44,7 +44,7 @@ public struct WCAGKriterium: Equatable, Sendable {
     }
 }
 
-/// Thema einer Regel: so gruppiert die Regelseite (ADR 0034).
+/// Topic of a rule: how the rules page groups it (ADR 0034).
 public enum RegelGruppe: String, CaseIterable, Sendable {
     case struktur, bilderUndMedien, farbeUndKontrast, spracheUndLinks
 
@@ -68,13 +68,13 @@ public enum RegelGruppe: String, CaseIterable, Sendable {
     }
 }
 
-/// Wie weit die App eine Regel selbst prüft (ADR 0034). Nicht dasselbe wie die Stufe eines Befunds.
+/// How far the app checks a rule itself (ADR 0034). Not the same as the level of a Befund.
 public enum Pruefart: String, Sendable {
-    /// Die App prüft vollständig und erzeugt Befunde.
+    /// The app checks fully and produces Befunde.
     case automatisch
-    /// Die App prüft einen Teil; der Rest liegt beim Nutzer.
+    /// The app checks part of it; the rest is up to the user.
     case teilweise
-    /// Kein Befund: Die Regel steht als Anleitung da.
+    /// No Befund: the rule is there as guidance.
     case selbst
 
     public var name: String {
@@ -87,31 +87,31 @@ public enum Pruefart: String, Sendable {
     }
 }
 
-/// Eine Regel in Worten für Nutzer: was geprüft wird, wie man einen Befund behebt und welche WCAG-Kriterien dahinterstehen.
+/// A rule in words for users: what is checked, how to fix a Befund, and which WCAG criteria stand behind it.
 public struct RegelInfo: Sendable {
-    /// Stabil, auch wenn sich die Nummer verschiebt; steht im JSON für den Agent.
+    /// Stable even if the number shifts; appears in the JSON for the agent.
     public let kennung: String
-    /// Die Prüfung im Regelwerk; `nil` bei Regeln zum Selbstprüfen.
+    /// The check in the Regelwerk; `nil` for rules for self-checking.
     public let id: RegelID?
-    /// SF Symbol der Regel in der Liste (wie die Gruppen der Klassen-Referenz).
+    /// SF Symbol of the rule in the list (like the groups of the class reference).
     public let symbol: String
     public let gruppe: RegelGruppe
     public let pruefart: Pruefart
     public let titel: String
     public let pruefung: String
     public let behebung: String
-    /// Stufen der Befunde dieser Regel (ADR 0031); leer bei Regeln zum Selbstprüfen.
+    /// Levels of this rule's Befunde (ADR 0031); empty for rules for self-checking.
     public let stufen: [Befund.Stufe]
-    /// Leer bei Regeln, die die App selbst vorgibt (z. B. die Folienart).
+    /// Empty for rules the app specifies itself (e.g. the Folienart).
     public let kriterien: [WCAGKriterium]
 }
 
-/// Alle Regeln für Nutzer, nach Themen geordnet. Regeln haben keine Nummern, sondern Titel und eine stabile Kennung (ADR 0034).
+/// All rules for users, ordered by topic. Rules have no numbers, but titles and a stable identifier (ADR 0034).
 public enum Regelkatalog {
-    /// Die Regeln, die Nutzer auf der Regelseite und der Agent in `regeln_lesen` sehen.
+    /// The rules that users see on the rules page and the agent sees in `regeln_lesen`.
     public static var alle: [RegelInfo] { infos(eintraege().filter { !$0.intern }) }
 
-    /// Ob die Regel auf der Regelseite steht. Befunde der anderen verweisen nicht dorthin.
+    /// Whether the rule appears on the rules page. Befunde of the others do not link there.
     public static func istGelistet(_ id: RegelID) -> Bool { alle.contains { $0.kennung == id.rawValue } }
 
     private static func infos(_ eintraege: [Eintrag]) -> [RegelInfo] {
@@ -134,7 +134,7 @@ public enum Regelkatalog {
         "folienart": "rectangle.3.group", "datenvisualisierung": "chart.bar.xaxis",
     ]
 
-    /// Auch die internen Regeln, damit jeder Befund seinen Titel hat.
+    /// Also the internal rules, so that every Befund has its title.
     public static func info(kennung: String) -> RegelInfo? {
         infos(eintraege()).first { $0.kennung == kennung }
     }
@@ -142,7 +142,7 @@ public enum Regelkatalog {
     private struct Eintrag {
         let kennung: String, id: RegelID?, gruppe: RegelGruppe, pruefart: Pruefart
         let titel: String, pruefung: String, behebung: String, stufen: [Befund.Stufe], kriterien: [String]
-        /// Prüft die App, steht aber nicht auf der Regelseite.
+        /// Checked by the app, but not on the rules page.
         var intern = false
     }
 
@@ -153,7 +153,7 @@ public enum Regelkatalog {
                 behebung: behebung, stufen: stufen, kriterien: kriterien)
     }
 
-    /// Die App prüft nur einen Teil der Regel.
+    /// The app checks only part of the rule.
     private static func teilweise(_ id: RegelID, _ gruppe: RegelGruppe, _ titel: String, _ pruefung: String,
                                   _ behebung: String, _ kriterien: [String],
                                   stufen: [Befund.Stufe] = [.verstoss]) -> Eintrag {
@@ -166,9 +166,9 @@ public enum Regelkatalog {
                 behebung: behebung, stufen: [], kriterien: kriterien)
     }
 
-    // Die Reihenfolge hier ist die Reihenfolge und Nummerierung auf der Regelseite.
+    // The order here is the order and numbering on the rules page.
     private static func eintraege() -> [Eintrag] { [
-        // Struktur
+        // Structure
         geprueft(.folientitel, .struktur, L("Folientitel"),
                  L("Jede Folie hat genau eine nicht leere <h2> als Titel. Fehlt sie, ist das ein Verstoß. Mehrere <h2> auf einer Folie verstoßen nicht gegen WCAG, sind aber semantisch nicht korrekt; darum gibt es dafür nur einen Hinweis."),
                  L("Setze genau eine <h2> mit dem Titel, weitere Abschnitte als <h3>. Soll er nicht zu sehen sein, nimm <h2 class=\"visually-hidden\">."), ["2.4.6", "1.3.1"], stufen: [.verstoss, .zuPruefen]),
@@ -199,7 +199,7 @@ public enum Regelkatalog {
         selbst("beschreibende-titel", .struktur, L("Beschreibende Titel"),
                L("Der Folientitel sagt, worum es auf der Folie geht. Wer mit dem Screenreader durch die Folien navigiert, entscheidet am Titel, ob er weiterliest."),
                L("Formuliere den Titel als Aussage oder Thema, zum Beispiel „Weniger Callbacks mit async/await“ statt „Folie 3“ oder „Weiter“."), ["2.4.6"]),
-        // Bilder und Medien
+        // Images and media
         geprueft(.textalternative, .bilderUndMedien, L("Textalternativen"),
                  L("Jedes Bild hat ein alt-Attribut mit einer Beschreibung; ein rein dekoratives Bild hat alt=\"\". Eine SVG-Grafik hat <title>, aria-label oder aria-labelledby oder ist mit aria-hidden=\"true\" als dekorativ markiert."),
                  L("Ergänze bei einem Bild eine Beschreibung im alt-Attribut, bei einer SVG-Grafik einen <title> oder aria-label. Ist es nur Dekoration, setze alt=\"\" bzw. aria-hidden=\"true\"."), ["1.1.1"]),
@@ -215,7 +215,7 @@ public enum Regelkatalog {
         geprueft(.video, .bilderUndMedien, L("Videos"),
                  L("Jedes Video hat Bedienelemente (controls) und startet nicht von selbst mit Ton. Mit Ton braucht es Untertitel (<track kind=\"captions\">) und die Angabe, ob eine Audiodeskription nötig ist (data-audio-description): eine Beschreibung dessen, was nur zu sehen ist. Ohne Ton (muted) braucht es eine Beschreibung in einer <figcaption> oder mit aria-describedby. Ob Untertitel und Beschreibung zum Video passen, kann die App nicht beurteilen, darum gibt es dafür einen Hinweis."),
                  L("Ergänze controls, Untertitel oder die Beschreibung, so wie es der Befund nennt."), ["2.1.1", "1.4.2", "1.2.2", "1.2.1", "1.2.5"], stufen: [.zuPruefen]),
-        // Farbe und Kontrast
+        // Color and contrast
         geprueft(.kontrast, .farbeUndKontrast, L("Kontrast im Theme"),
                  L("Die Farben des Themes halten die Mindestkontraste ein: 4,5 : 1 für Text, 3 : 1 für große Schrift wie Überschriften und für Rahmen, Pfeile, Linien und Diagrammfarben. Geprüft werden alle Farbpaare des Themes, zum Beispiel Text auf Hintergrund, Links, Akzent und Callouts. Farben, die eine Folie selbst setzt, kennt diese Regel nicht."),
                  L("Wähle im Theme-Editor eine hellere oder dunklere Farbe. Der Editor zeigt den Kontrast jedes Paares an."), ["1.4.3", "1.4.11"]),
@@ -231,21 +231,21 @@ public enum Regelkatalog {
         selbst("farbe-nicht-allein", .farbeUndKontrast, L("Farbe und Lage nicht als einziges Mittel"),
                L("Informationen, Anweisungen und Verweise hängen nicht nur an Farbe, Form oder Lage („siehe die rote Spalte“, „im Kasten rechts“). Callouts und Diagramme der App haben dafür ein zweites Merkmal, ein Symbol oder die Beschriftung der Werte."),
                L("Nenne den Namen oder den Inhalt statt Farbe oder Lage und ergänze zur Farbe Text, ein Symbol oder ein Muster."), ["1.3.3", "1.4.1"]),
-        // Sprache und Links
+        // Language and links
         geprueft(.sprache, .spracheUndLinks, L("Sprache"),
                  L("Das Deck hat eine gültige Sprache, damit Screenreader die richtige Aussprache wählen. Fremdsprachige Passagen haben ein gültiges lang-Attribut."),
                  L("Wähle die Sprache beim HTML-Export. Setze um jeden fremdsprachigen Ausdruck ein <span lang=\"en\">."), ["3.1.1", "3.1.2"]),
         geprueft(.links, .spracheUndLinks, L("Linktexte"),
                  L("Ein guter Linktext beschreibt sein Ziel, allein oder im Zusammenhang mit dem umgebenden Satz. „hier“, „mehr“ und nackte URLs werden nicht empfohlen. Ein Link ohne Text ist für Screenreader nicht erkennbar."),
                  L("Schreibe, wohin der Link führt, zum Beispiel „Zur WCAG-Spezifikation“ statt „hier“."), ["2.4.4"], stufen: [.zuPruefen]),
-        // Bewegung
+        // Motion
         intern(geprueft(.bewegung, .struktur, L("Bewegung"),
                  L("Eine Folie mit animation, transition oder @keyframes bekommt einen Hinweis: Im Vortrag kann das Publikum die Bewegung nicht abschalten. Nichts bewegt sich von selbst länger als 5 Sekunden, nichts blitzt öfter als dreimal pro Sekunde, und was sich bewegt, steht auch ohne Bewegung lesbar da. Laufschrift (<marquee>) und <blink> sind ein Verstoß. Im HTML-Export schaltet die App Bewegung ab, wenn das System „Bewegung reduzieren“ meldet."),
                  L("Halte die Bewegung kurz und ruhig oder nimm statischen Text."), ["2.2.2", "2.3.3"], stufen: [.verstoss, .zuPruefen])),
         intern(selbst("blitzen", .struktur, L("Nichts blitzt"),
                L("Nichts blitzt öfter als dreimal pro Sekunde, auch nicht in Videos oder GIFs."),
                L("Entferne schnelle Hell-Dunkel-Wechsel."), ["2.3.1"])),
-        // Intern, nicht auf der Regelseite (ADR 0038): Bewegung (das Theme hat noch kein Konzept dafür), Aufbau der App und Diagramme (eine Grenze der Darstellung, keine Frage der Barrierefreiheit: Die Tabelle bleibt)
+        // Internal, not on the rules page (ADR 0038): motion (the Theme has no concept for it yet), app structure and diagrams (a limit of the presentation, not an accessibility issue: the table remains)
         intern(geprueft(.diagramme, .struktur, L("Diagramme"),
                  L("Die Tabelle hinter einem Diagramm lässt sich nicht zeichnen und bleibt deshalb als Tabelle sichtbar. Jede Zelle braucht eine Zahl; ein Donut verträgt keine negativen Werte und höchstens sechs Teile, und bei mehr als 24 Werten können sich Beschriftungen überdecken."),
                  L("Gib jeder Zelle eine Zahl, fasse kleine Teile zusammen und zeige weniger Werte, wenn sich Beschriftungen überdecken."), [], stufen: [.zuPruefen])),

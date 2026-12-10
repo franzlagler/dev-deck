@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Entwicklermodus: Die mitgelieferten Themes lassen sich vorübergehend ändern (ADR 0060). Gespeichert wird nur der Unterschied
-/// zum Original; danach sind sie wieder gesperrt, die Änderungen gelten weiter, bis sie in den Quelltext übernommen sind.
+/// Developer mode: the built-in Themes can be changed temporarily (ADR 0060). Only the difference to the original is saved;
+/// afterwards they are locked again, the changes continue to apply until they are adopted into the source code.
 @Suite("Änderungen an mitgelieferten Themes")
 struct ThemeAenderungenTests {
     private var hell: Theme { ThemeBibliothek.festeOriginale[0] }
@@ -52,11 +52,11 @@ struct ThemeAenderungenTests {
         #expect(t.werte["color-accent"] == "#0050a0")
         #expect(t.werte["color-info"] == nil)
         #expect(t.gestaltungswerte["title-align"] == "center")
-        // Alles andere bleibt, auch Kennung, Name und Version.
+        // Everything else stays, including identifier, name and version.
         #expect(t.werte["color-text"] == hell.werte["color-text"] && t.kennung == hell.kennung)
     }
 
-    /// Decks mit einer Kopie des Themes bekommen die Änderung als Update angeboten: Jede Änderung hebt die Version.
+    /// Decks with a copy of the Theme are offered the change as an update: every change raises the version.
     @Test func jedeAenderungHebtDieVersion() {
         var a = ThemeAenderungen()
         a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)

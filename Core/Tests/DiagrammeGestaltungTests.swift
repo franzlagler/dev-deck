@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Bereich „Diagramme“ im Theme: Form der Hilfslinien, Enden nach dem Radius (ADR 0043).
-@Suite("Gestaltung der Diagramme")
+/// Area „Diagramme“ in the Theme: shape of the guide lines, ends by radius (ADR 0043).
+@Suite("Chart styling")
 struct DiagrammeGestaltungTests {
     private func css(_ gestaltung: [String: String] = [:], radius: String = "12px") -> String {
         var theme = Theme(name: "T", gestaltung: gestaltung)

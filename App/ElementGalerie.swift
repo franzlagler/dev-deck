@@ -2,8 +2,8 @@ import DevDeckCore
 import AppKit
 import SwiftUI
 
-/// „Einfügen“ wie die Bibliothek in Xcode: Suchfeld oben, darunter eine schlanke Liste nach Gruppen.
-/// Das Suchfeld hat sofort den Fokus; ↑/↓ wechseln die Markierung, Enter fügt das markierte Element ein.
+/// "Einfügen" like the library in Xcode: search field at the top, below it a slim list by groups.
+/// The search field has focus immediately; ↑/↓ change the highlight, Enter inserts the highlighted element.
 struct ElementGalerie: View {
     let deck: Deck
     let waehle: (FolienElement) -> Void
@@ -11,7 +11,7 @@ struct ElementGalerie: View {
     @Environment(\.openWindow) private var oeffneFenster
     @State private var suche = ""
     @State private var markiert: FolienElement?
-    /// Nur Tastatur und Suche scrollen zur Markierung – das Überfahren mit der Maus nicht.
+    /// Only keyboard and search scroll to the highlight – hovering with the mouse does not.
     @State private var scrollZiel: FolienElement?
     @FocusState private var suchfeldAktiv: Bool
     @State private var klassenHover = false
@@ -31,11 +31,11 @@ struct ElementGalerie: View {
                     .onKeyPress(.upArrow) { bewege(-1); return .handled }
                     .accessibilityLabel("Element suchen")
                     .accessibilityHint("Pfeiltasten wählen, Enter fügt ein")
-                // Klassen nachschlagen: rechts neben dem Suchfeld, wo man ohnehin sucht.
+                // Look up classes: to the right of the search field, where you search anyway.
                 Button("Klassen nachschlagen", systemImage: "book") { oeffneFenster(id: KlassenReferenz.fensterID) }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plain)
-                    // Hover: ein Grund hinter dem Symbol und kräftigere Farbe – so erkennt man, dass es ein Knopf ist.
+                    // Hover: a backdrop behind the symbol and a stronger color – so you can tell it is a button.
                     .foregroundStyle(klassenHover ? Color.primary : Color.secondary)
                     .padding(5)
                     .background(klassenHover ? AnyShapeStyle(.quaternary) : AnyShapeStyle(Color.clear), in: .rect(cornerRadius: 6))
@@ -77,7 +77,7 @@ struct ElementGalerie: View {
                         .padding(6)
                     }
                     .onChange(of: scrollZiel) { _, neu in
-                        // Ohne Anker: nur so weit, dass die Zeile sichtbar ist.
+                        // Without an anchor: only as far as needed for the row to be visible.
                         if let neu { withAnimation(.easeOut(duration: 0.12)) { leser.scrollTo(neu) } }
                     }
                 }
@@ -93,7 +93,7 @@ struct ElementGalerie: View {
         }
     }
 
-    /// Markiertes Element: das gewählte, sofern es noch zu den Treffern gehört, sonst der erste Treffer.
+    /// Highlighted element: the chosen one, provided it is still among the matches, otherwise the first match.
     private var aktuell: FolienElement? {
         if let markiert, treffer.contains(markiert) { return markiert }
         return treffer.first
@@ -108,7 +108,7 @@ struct ElementGalerie: View {
     }
 }
 
-/// Eine Zeile: Symbol, Name und Beschreibung; markiert in Akzentfarbe wie in Spotlight.
+/// A row: symbol, name and description; highlighted in the accent color as in Spotlight.
 private struct ElementZeile: View {
     let element: FolienElement
     let markiert: Bool
@@ -117,7 +117,7 @@ private struct ElementZeile: View {
     var body: some View {
         Button(action: waehle) {
             HStack(spacing: 10) {
-                // Neutral wie in Xcode und Finder; Akzentfarbe nur für die markierte Zeile.
+                // Neutral as in Xcode and Finder; accent color only for the highlighted row.
                 Image(systemName: ElementSymbol.name(element))
                     .font(.system(size: 15, weight: .medium))
                     .frame(width: 30, height: 30)
@@ -155,7 +155,7 @@ private struct ElementZeile: View {
     }
 }
 
-/// SF Symbol je Element.
+/// SF Symbol per element.
 enum ElementSymbol {
     static func name(_ element: FolienElement) -> String {
         switch element {
@@ -184,12 +184,12 @@ enum ElementSymbol {
     }
 }
 
-/// Bild einfügen: Medium wählen; fehlt die Textalternative, wird sie hier gleich beim Medium gespeichert.
+/// Insert image: choose a medium; if the text alternative is missing, it is saved right here with the medium.
 struct BildDialog: View {
     @Binding var deck: Deck
     let mitUnterschrift: Bool
     let oeffneMedien: () -> Void
-    /// Gesetzt bei der Vorlage „Vollbild“: Statt HTML einzufügen, entsteht eine neue Folie (Titel, Medium, Unterschrift).
+    /// Set for the Vorlage "Vollbild": Instead of inserting HTML, a new slide is created (title, medium, caption).
     var alsVollbild: ((String, String, String) -> Void)? = nil
     let einfuegen: (String) -> Void
 
@@ -233,7 +233,7 @@ struct BildDialog: View {
                         TextField("Textalternative: Was zeigt das Bild?", text: $alternative, axis: .vertical)
                             .lineLimit(2...4)
                             .disabled(dekorativ)
-                        // Beim Vollbild ist das Bild Inhalt, nie Dekor (ADR 0027).
+                        // With Vollbild the image is content, never decoration (ADR 0027).
                         if alsVollbild == nil { Toggle("Rein dekorativ", isOn: $dekorativ) }
                         Text("Wird beim Medium gespeichert und gilt künftig als Vorgabe.")
                             .font(.caption).foregroundStyle(.secondary)
@@ -282,7 +282,7 @@ struct BildDialog: View {
     }
 }
 
-/// Tabelle einfügen: Größe, Beschriftung und Kopfzellen. Ohne Kopfzellen gäbe es einen Befund (Regel „Tabellenköpfe“).
+/// Insert table: size, caption and header cells. Without header cells there would be a Befund (rule "Tabellenköpfe").
 struct TabellenDialog: View {
     let deck: Deck
     let einfuegen: (String) -> Void

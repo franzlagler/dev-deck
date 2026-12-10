@@ -1,14 +1,14 @@
 import Foundation
 
-/// Was der Agent in einem Deck darf (Einstellungen ▸ Agent): nur lesen, bearbeiten oder auch Folien löschen.
-/// Die Stufen bauen aufeinander auf; Löschen ist standardmäßig aus.
+/// What the agent may do in a deck (Einstellungen ▸ Agent): read only, edit, or also delete slides.
+/// The levels build on each other; deleting is off by default.
 public enum AgentRechte: String, CaseIterable, Comparable, Sendable {
     case lesen, bearbeiten, loeschen
 
     public static func < (a: Self, b: Self) -> Bool { a.rang < b.rang }
     private var rang: Int { switch self { case .lesen: 0; case .bearbeiten: 1; case .loeschen: 2 } }
 
-    /// Name in der App-Sprache.
+    /// Name in the app language.
     public var name: String {
         switch self {
         case .lesen: Lokalisierung.anzeige("Nur lesen")
@@ -17,7 +17,7 @@ public enum AgentRechte: String, CaseIterable, Comparable, Sendable {
         }
     }
 
-    /// Die Stufe, die ein Werkzeug braucht; `nil` für ein unbekanntes Werkzeug.
+    /// The level a tool requires; `nil` for an unknown tool.
     public static func benoetigt(werkzeug: String) -> AgentRechte? {
         switch werkzeug {
         case "kontext_lesen", "deck_ueberblick", "slide_lesen", "medien_auflisten", "theme_lesen", "regeln_lesen", "notizen_lesen":
@@ -32,7 +32,7 @@ public enum AgentRechte: String, CaseIterable, Comparable, Sendable {
         }
     }
 
-    /// Die Meldung an den Agenten, wenn eine Stufe fehlt: Er soll nicht weiterversuchen, sondern den Nutzer fragen.
+    /// The message to the agent when a level is missing: it should not keep trying but ask the user.
     func meldung(fuer werkzeug: String, benoetigt: AgentRechte) -> String {
         switch benoetigt {
         case .loeschen:

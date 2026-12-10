@@ -2,11 +2,11 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Jede Meldung und jeder Name der Fachlogik, der in der Oberfläche erscheint, hat eine englische Fassung (ADR 0013).
-/// Erzeugt die Texte einmal auf Deutsch und einmal auf Englisch: Gleich heißt, die Übersetzung fehlt.
-@Suite("Englische Texte der Fachlogik")
+/// Every message and every name of the business logic that appears in the UI has an English version (ADR 0013).
+/// Generates the texts once in German and once in English: identical means the translation is missing.
+@Suite("English texts of the business logic")
 struct EnglischeTexteTests {
-    /// Wörter, die auf Englisch gleich lauten.
+    /// Words that are the same in English.
     private let gleichlautend: Set<String> = ["Standard", "Statement", "Section", "Agenda", "Normal", "Diagonal", "Text", "Video", "Info", "1.", "01", "–", "2XL", "3XL", "4XL", "Code", "Callout", "Callouts", "Hyperlinks", "Matrix", "App", "Web", "I.", "A.", "Sm", "Md", "Lg", "XL", "Element …", "Format", "Layout"]
 
     private func texte(_ erzeuge: () -> [String]) -> (de: [String], en: [String]) {
@@ -66,7 +66,7 @@ struct EnglischeTexteTests {
         theme.hintergruende = ["title-background": .farbe("#0b5cad"), "section-background": .farbe("#777777"),
                                "statement-background": .farbe("blau")]
         pruefe { Regelwerk.standard.pruefe(Deck(sprache: "de", slides: [], theme: theme)).map(\.meldung) }
-        // Gründe der Kontrastpaare: Der Untertitel in Akzent auf der Fläche der Titelfolie, dazu die Dachzeile und die Agenda.
+        // Reasons for the contrast pairs: the subtitle in accent on the area of the title slide, plus the Dachzeile and the agenda.
         let mitPaaren = Theme(name: "T", gestaltung: ["subtitle-color": "accent", "title-background": "surface", "section-kicker-color": "accent",
                                                        "agenda-number-color": "accent"])
         pruefe { mitPaaren.kontrastpaare.compactMap(\.grundText) }
@@ -105,7 +105,7 @@ struct EnglischeTexteTests {
     }
 
     @Test func musterfolienDesThemeEditors() {
-        // Die Vorschau im Theme-Editor folgt der App-Sprache – Musterfolien der Gruppen und der Vorlagen.
+        // The preview in the Theme editor follows the app language – sample slides of the groups and of the Vorlagen.
         func folien() -> [Slide] {
             TokenGruppe.allCases.flatMap(\.musterfolien) + GestaltungsSchema.bereiche.map { GestaltungsSchema.musterfolie(fuer: $0) }
         }

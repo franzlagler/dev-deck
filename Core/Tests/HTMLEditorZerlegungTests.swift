@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("HTML-Zerlegung für den Editor")
+@Suite("HTML splitting for the editor")
 struct HTMLEditorZerlegungTests {
-    /// Liefert (Klasse, Textstelle) in Reihenfolge.
+    /// Returns (class, text range) in order.
     private func stellen(_ text: String) -> [(String, String)] {
         let ns = text as NSString
         return HTMLEditorZerlegung.bereiche(fuer: text).map { ($0.klasse, ns.substring(with: $0.bereich)) }

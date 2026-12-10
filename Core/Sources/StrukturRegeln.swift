@@ -1,25 +1,25 @@
 import Foundation
 
-// Weitere Regeln zu Struktur und Alternativtexten (ADR 0034). Wo die App nur einen Teil prüfen kann, sind ihre
-// Befunde „Hinweis“ (ADR 0031) und der Rest der Regel steht im Regelkatalog.
+// Further rules on structure and alternative texts (ADR 0034). Where the app can check only part of it, its
+// Befunde are „Hinweis“ (ADR 0031) and the rest of the rule is in the rule catalog.
 
 private func klassen(_ element: HTMLElement) -> Set<String> {
     Set((element.attribut("class") ?? "").split(whereSeparator: \.isWhitespace).map(String.init))
 }
 
-/// Absätze: Jeder Absatz gehört in ein eigenes `<p>` (WCAG 1.3.1). Die App meldet Text, der direkt in einem `<div>` oder
-/// `<span>` oder lose auf der Folie steht, und Absätze, die mit `<br><br>` getrennt sind. Beides ist nur ein Hinweis: Ob der
-/// Text wirklich ein Absatz ist, erkennt sie nicht. Aufzählungen erkennt sie nicht mehr (Muster am Absatzanfang gaben falsche Treffer).
+/// Paragraphs: every paragraph belongs in its own `<p>` (WCAG 1.3.1). The app reports text that sits directly in a `<div>` or
+/// `<span>` or loose on the slide, and paragraphs separated by `<br><br>`. Both are only a hint: whether the
+/// text really is a paragraph, it cannot tell. It no longer detects bullet lists (patterns at the start of a paragraph gave false hits).
 struct AbsaetzeRegel: Regel {
     let id = RegelID.absaetze
     var standardStufe: Befund.Stufe { .zuPruefen }
 
-    /// Elemente, in denen Text stehen darf: Sie sind selbst ein Absatz, ein Listenpunkt, eine Überschrift, eine Zelle oder eine Beschriftung.
+    /// Elements in which text may appear: they are themselves a paragraph, a list item, a heading, a cell or a caption.
     private static let textelemente: Set<String> = [
         "p", "li", "dt", "dd", "th", "td", "caption", "figcaption", "pre", "blockquote", "summary", "label", "button", "option",
         "h1", "h2", "h3", "h4", "h5", "h6",
     ]
-    /// Elemente, deren Inhalt kein Fließtext der Folie ist.
+    /// Elements whose content is not running text of the slide.
     private static let ausgenommen: Set<String> = ["svg", "script", "style", "video", "audio", "textarea", "template", "noscript", "title"]
 
     func pruefe(_ slide: Slide) -> [Befund] {
@@ -36,7 +36,7 @@ struct AbsaetzeRegel: Regel {
         return befunde
     }
 
-    /// Elemente mit eigenem Text außerhalb eines Textelements, je Treffer das äußerste.
+    /// Elements with their own text outside a text element, the outermost one per hit.
     private func losenText(in element: HTMLElement, imTextelement: Bool) -> [HTMLElement] {
         guard !Self.ausgenommen.contains(element.name) else { return [] }
         let imText = imTextelement || Self.textelemente.contains(element.name)
@@ -64,7 +64,7 @@ struct AbsaetzeRegel: Regel {
     }
 }
 
-/// Bausteine passend verwenden: Ablauf, Zyklus und Pyramide als geordnete Liste, Hierarchie mit Unterliste (WCAG 1.3.1).
+/// Use Bausteine appropriately: Ablauf, Zyklus and Pyramide as an ordered list, Hierarchie with a sublist (WCAG 1.3.1).
 struct BausteineRegel: Regel {
     let id = RegelID.bausteine
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -87,7 +87,7 @@ struct BausteineRegel: Regel {
     }
 }
 
-/// Leere Absätze: ein leeres <p> dient meist als Abstand. Kein Verstoß gegen WCAG, daher nur ein Hinweis (ADR 0040).
+/// Empty paragraphs: an empty <p> is mostly used as spacing. Not a WCAG violation, hence only a hint (ADR 0040).
 struct LeereElementeRegel: Regel {
     let id = RegelID.leereElemente
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -98,13 +98,13 @@ struct LeereElementeRegel: Regel {
     }
 }
 
-/// Leere Überschriften: Screenreader lesen sie vor und listen sie in der Überschriftennavigation (WCAG 1.3.1, 2.4.6).
+/// Empty headings: screen readers read them out and list them in heading navigation (WCAG 1.3.1, 2.4.6).
 struct LeereUeberschriftenRegel: Regel {
     let id = RegelID.leereUeberschriften
 
     func pruefe(_ slide: Slide) -> [Befund] {
         let fragment = HTMLFragment(slide.html)
-        // Eine leere <h2> meldet die Regel „Folientitel“, wenn es keine <h2> mit Text gibt; sonst wäre sie hier doppelt.
+        // An empty <h2> is reported by the rule „Folientitel“ if there is no <h2> with text; otherwise it would be duplicated here.
         let hatTitel = fragment.elemente("h2").contains { !$0.normalisierterText.isEmpty }
         return fragment.alleElemente
             .filter { ["h2", "h3", "h4", "h5", "h6"].contains($0.name) && !$0.istAusdruecklichDekorativ }
@@ -113,7 +113,7 @@ struct LeereUeberschriftenRegel: Regel {
             .map { befund(slide, L("Eine leere <\($0.name)> steht in der Überschriftennavigation ohne Inhalt. Fülle sie oder entferne sie.")) }
     }
 
-    /// Leer: kein Text und kein Bild mit Alternativtext (ein `<img>` mit nicht leerem `alt`, ein `<svg>` mit `<title>` oder `aria-label`).
+    /// Empty: no text and no image with alternative text (an `<img>` with non-empty `alt`, an `<svg>` with `<title>` or `aria-label`).
     private static func istLeer(_ ueberschrift: HTMLElement) -> Bool {
         guard ueberschrift.normalisierterText.isEmpty else { return false }
         let bildMitText = ueberschrift.nachfahren("img").contains { !($0.attribut("alt")?.normalisiert ?? "").isEmpty }
@@ -136,7 +136,7 @@ private enum LeereInhalte {
     }
 }
 
-/// Lesereihenfolge: Die Reihenfolge im HTML gilt; CSS, das sie verschiebt, ist zu prüfen (WCAG 1.3.2).
+/// Reading order: the order in the HTML counts; CSS that moves it needs checking (WCAG 1.3.2).
 struct LesereihenfolgeRegel: Regel {
     let id = RegelID.lesereihenfolge
 
@@ -154,7 +154,7 @@ struct LesereihenfolgeRegel: Regel {
     }
 }
 
-/// Gute Alternativtexte: keine Floskel, kein Dateiname, nicht zu lang (WCAG 1.1.1).
+/// Good alternative texts: no filler phrase, no file name, not too long (WCAG 1.1.1).
 struct AlternativtextQualitaetRegel: Regel {
     let id = RegelID.alternativtextQualitaet
 

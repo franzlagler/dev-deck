@@ -2,10 +2,10 @@ import AppKit
 import DevDeckCore
 import SwiftUI
 
-/// Auswahl der Vorlage für eine neue Slide: Vorschauen im Theme des Decks, darunter der Name. Jede neue Slide hat Titel
-/// und Untertitel, wo die Vorlage einen vorsieht (ADR 0049). Die Vorschauen sehen aus wie im Theme-Editor: Folie mit
-/// Haarlinie auf einer ruhigen Fläche.
-/// Tastatur: Pfeiltasten und Leertaste/Enter, Ziffern 1–7 wählen direkt, Esc schließt.
+/// Choice of the Vorlage for a new slide: previews in the deck's Theme, with the name below. Every new slide has a title
+/// and subtitle where the Vorlage provides one (ADR 0049). The previews look like in the Theme editor: slide with
+/// hairline on a calm surface.
+/// Keyboard: arrow keys and space/Enter, digits 1–7 select directly, Esc closes.
 struct VorlagenGalerie: View {
     let deck: Deck
     let waehle: (Vorlage) -> Void
@@ -53,7 +53,7 @@ private struct VorlagenKarte: View {
     var body: some View {
         Button(action: waehle) {
             VStack(alignment: .leading, spacing: 5) {
-                // Wie im Theme-Editor: Folie mit abgerundeten Ecken und Haarlinie; der Fokus liegt als Ring darum.
+                // As in the Theme editor: slide with rounded corners and hairline; the focus sits around it as a ring.
                 ThemeVorschau(theme: deck.theme, slide: vorschau, medien: [:], rand: 0, klein: true)
                     .allowsHitTesting(false)
                     .folienRahmen()

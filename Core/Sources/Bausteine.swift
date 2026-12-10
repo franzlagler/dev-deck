@@ -1,18 +1,18 @@
 import Foundation
 
-/// Bausteine: grafische Darstellung von Listen über Klassen (`flow-horizontal`, `flow-vertical`, `group-horizontal`,
-/// `group-vertical`, `hierarchy`, `box`); `<mark>` um den ganzen Text eines Eintrags hebt den Kasten hervor (ADR 0024).
-/// Die Slide bleibt eine gewöhnliche Liste; das Gerüst bereitet sie beim Anzeigen auf.
+/// Bausteine: graphical rendering of lists via classes (`flow-horizontal`, `flow-vertical`, `group-horizontal`,
+/// `group-vertical`, `hierarchy`, `box`); `<mark>` around the whole text of an entry highlights the box (ADR 0024).
+/// The slide stays an ordinary list; the scaffold prepares it for display.
 public enum Bausteine {
 
-    /// Bereitet das HTML einer Slide für die Anzeige auf:
-    /// - Hierarchien: Der Text jedes Eintrags (vor einer Unterliste) wird in `<span class="node">` gefasst.
-    /// - Einträge, deren ganzer Text (vor einer Unterliste) in `<mark>` steht, bekommen `data-highlight`: Das Gerüst
-    ///   färbt dann den ganzen Kasten. Ein `<mark>` mitten im Text markiert nur die Stelle – das kann CSS allein nicht unterscheiden.
-    /// - Alle Listen bekommen `role="list"`: Ihre Aufzählungszeichen zeichnet das Gerüst selbst (`list-style: none`),
-    ///   und WebKit sagt Listen ohne eingebaute Zeichen sonst nicht als Liste an.
-    /// - Callouts (`callout-info` …) bekommen vorn das Symbol ihrer Variante mit der Bezeichnung in der Sprache des
-    ///   Decks als `aria-label` (ADR 0026).
+    /// Prepares the HTML of a slide for display:
+    /// - Hierarchies: the text of each entry (before a sublist) is wrapped in `<span class="node">`.
+    /// - Entries whose whole text (before a sublist) is inside `<mark>` get `data-highlight`: the scaffold
+    ///   then colors the whole box. A `<mark>` in the middle of the text only marks that spot – CSS alone cannot tell the difference.
+    /// - All lists get `role="list"`: the scaffold draws their bullets itself (`list-style: none`),
+    ///   and WebKit otherwise does not announce lists without built-in markers as lists.
+    /// - Callouts (`callout-info` …) get the icon of their variant at the front, with the label in the language of the
+    ///   deck as `aria-label` (ADR 0026).
     static func bereite(_ html: String, sprache: String = "de", radius: Double = 12, donutLuecke: Double = 8) -> String {
         var ergebnis = html
         if ergebnis.contains("chart-") { ergebnis = Diagramme.bereite(ergebnis, sprache: sprache, radius: radius, luecke: donutLuecke) }
@@ -22,7 +22,7 @@ public enum Bausteine {
         return ergaenzeListenrolle(ergebnis)
     }
 
-    // MARK: Callout-Symbol
+    // MARK: Callout icon
 
     private static func mitCalloutSymbol(_ html: String, sprache: String) -> String {
         html.replacing(/<([a-zA-Z][a-zA-Z0-9]*)(\s[^<>]*?\bclass=(["'])(?:[^"']*\s)?callout-(info|success|warning|error)(?:\s[^"']*)?\3[^<>]*)>(?!<span class="callout-symbol")/) { treffer in
@@ -32,7 +32,7 @@ public enum Bausteine {
         }
     }
 
-    // MARK: Hervorgehobene Einträge
+    // MARK: Highlighted entries
 
     private static func markiereHervorgehobeneEintraege(_ html: String) -> String {
         html.replacing(/<li\b([^<>]*)>(\s*(?:<span class="node">)?\s*<mark\b[^<>]*>(?:(?!<\/?mark\b).)*<\/mark>\s*(?:<\/span>)?\s*)(?=<ul\b|<ol\b|<\/li>)/.dotMatchesNewlines()) { treffer in
@@ -40,7 +40,7 @@ public enum Bausteine {
         }
     }
 
-    // MARK: Listenrolle
+    // MARK: List role
 
     private static func ergaenzeListenrolle(_ html: String) -> String {
         html.replacing(/<(ol|ul)\b([^>]*)>/) { treffer in
@@ -50,11 +50,11 @@ public enum Bausteine {
         }
     }
 
-    // MARK: Hierarchie
+    // MARK: Hierarchy
 
     private static func bereiteHierarchien(_ html: String) -> String {
         var ergebnis = html
-        // Von hinten nach vorn ersetzen, damit frühere Positionen gültig bleiben.
+        // Replace from back to front so that earlier positions stay valid.
         for bereich in hierarchieBereiche(in: html).reversed() {
             let start = String.Index(utf16Offset: bereich.lowerBound, in: html)
             let ende = String.Index(utf16Offset: bereich.upperBound, in: html)
@@ -73,7 +73,7 @@ public enum Bausteine {
         return ergebnis
     }
 
-    /// UTF-16-Bereiche aller äußersten `<ul|ol class="…hierarchy…">…</ul|ol>`.
+    /// UTF-16 ranges of all outermost `<ul|ol class="…hierarchy…">…</ul|ol>`.
     private static func hierarchieBereiche(in html: String) -> [Range<Int>] {
         var bereiche: [Range<Int>] = []
         let tags = html.matches(of: /<(\/?)(ul|ol)\b([^>]*)>/)
@@ -103,7 +103,7 @@ public enum Bausteine {
                                                       "link", "meta", "source", "track", "wbr"]
     private static let rohtextElemente: Set<String> = ["style", "script", "textarea"]
 
-    /// Schreibt einen Knoten zurück als HTML; innerhalb einer Hierarchie mit Knoten-Kästen und Listenrolle.
+    /// Writes a node back as HTML; inside a hierarchy with node boxes and list role.
     private static func serialisiere(_ knoten: HTMLKnoten, inHierarchie: Bool, roh: Bool = false) -> String {
         switch knoten {
         case .text(let t):
@@ -118,7 +118,7 @@ public enum Bausteine {
 
             var inhalt = ""
             if inHierarchie, e.name == "li" {
-                // Text vor der ersten Unterliste wird zum Knoten-Kasten.
+                // Text before the first sublist becomes the node box.
                 let grenze = e.kinderKnoten.firstIndex { k in
                     if case .element(let kind) = k { return kind.name == "ul" || kind.name == "ol" } else { return false }
                 } ?? e.kinderKnoten.count

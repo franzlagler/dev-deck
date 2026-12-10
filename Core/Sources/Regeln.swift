@@ -1,14 +1,14 @@
 import Foundation
 
-// Die einzelnen Regeln des Regelwerks: der automatisch prüfbare Teil von WCAG 2.1 AA.
-// Regel „Kontrast im Theme“ (Kontrast) steht in ThemeRegeln.swift, weil sie das Theme prüft. Die Nummern sind lückenlos (ADR 0033).
+// The individual rules of the Regelwerk: the automatically checkable part of WCAG 2.1 AA.
+// The rule „Kontrast im Theme“ (Kontrast) is in ThemeRegeln.swift because it checks the Theme. The numbers have no gaps (ADR 0033).
 
-/// Regel „Folientitel“: Jede Slide hat einen Folientitel (<h2>); mehrere sind nur ein Hinweis (WCAG 2.4.6, 1.3.1).
+/// Rule „Folientitel“: every Slide has a Folientitel (<h2>); several are only a hint (WCAG 2.4.6, 1.3.1).
 struct FolientitelRegel: Regel {
     let id = RegelID.folientitel
 
     func pruefe(_ slide: Slide) -> [Befund] {
-        // Kein Titel ist ein Verstoß; mehrere <h2> sind kein Fehler nach WCAG, nur ein Hinweis (ADR 0040).
+        // No title is a violation; several <h2> are not an error under WCAG, only a hint (ADR 0040).
         let beschriftet = HTMLFragment(slide.html).elemente("h2").filter { !$0.normalisierterText.isEmpty }.count
         guard beschriftet > 0 else {
             return [befund(slide, L("Die Slide hat keinen Folientitel. Füge genau eine nicht-leere <h2> hinzu – soll er nicht zu sehen sein (z. B. bei einem Zitat), als <h2 class=\"visually-hidden\">."))]
@@ -18,7 +18,7 @@ struct FolientitelRegel: Regel {
     }
 }
 
-/// Regel „Überschriftenebenen“: Folien beginnen bei <h2>, Überschriften überspringen keine Ebene (WCAG 1.3.1).
+/// Rule „Überschriftenebenen“: slides start at <h2>, headings do not skip a level (WCAG 1.3.1).
 struct UeberschriftenRegel: Regel {
     let id = RegelID.ueberschriften
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -29,7 +29,7 @@ struct UeberschriftenRegel: Regel {
                   let ebene = element.name.last?.wholeNumberValue, (1...6).contains(ebene) else { return nil }
             return ebene
         }
-        // Die <h1> gehört der Seite im Export (ADR 0035); Folien beginnen bei <h2>.
+        // The <h1> belongs to the page in the export (ADR 0035); slides start at <h2>.
         if ebenen.contains(1) {
             return [befund(slide, L("Die Slide enthält eine <h1>. Sie gehört der Seite im Export: Nimm <h2> für den Folientitel und <h3> darunter."))]
         }
@@ -45,7 +45,7 @@ struct UeberschriftenRegel: Regel {
     }
 }
 
-/// Regel „Textalternativen“: Jedes Bild hat ein alt-Attribut – eine Textalternative oder alt="" für rein dekorative Bilder (WCAG 1.1.1).
+/// Rule „Textalternativen“: every image has an alt attribute – a text alternative, or alt="" for purely decorative images (WCAG 1.1.1).
 struct TextalternativeRegel: Regel {
     let id = RegelID.textalternative
 
@@ -59,8 +59,8 @@ struct TextalternativeRegel: Regel {
                 befunde.append(befund(slide, L("Bild\(quelle) ohne Textalternative. Ergänze ein alt-Attribut.")))
                 continue
             }
-            // alt="" heißt nach HTML „dekorativ“ (implizite Rolle presentation) – kein Befund.
-            // Nur Leerzeichen ist aber kein leeres alt, sondern meist ein Versehen.
+            // In HTML, alt="" means „decorative“ (implicit role presentation) – no Befund.
+            // Whitespace only is not an empty alt, though, but usually a mistake.
             if !alt.isEmpty, alt.normalisiert.isEmpty {
                 befunde.append(befund(slide,
                     L("Bild\(quelle) hat eine Textalternative nur aus Leerzeichen. Beschreibe es, oder schreibe alt=\"\" für ein rein dekoratives Bild.")))
@@ -79,7 +79,7 @@ struct TextalternativeRegel: Regel {
     }
 }
 
-/// Regel „Sprache“: Das Deck hat eine gültige Sprache; Sprachwechsel in Slides sind gültig ausgezeichnet (WCAG 3.1.1, 3.1.2).
+/// Rule „Sprache“: the deck has a valid language; language changes in slides are validly marked up (WCAG 3.1.1, 3.1.2).
 struct SpracheRegel: Regel {
     let id = RegelID.sprache
 
@@ -98,13 +98,13 @@ struct SpracheRegel: Regel {
             .map { befund(slide, L("„\($0)“ ist keine gültige Sprachangabe im lang-Attribut. Verwende z. B. „en“.")) }
     }
 
-    /// Form einer BCP-47-Sprachangabe: Hauptsprache aus 2–3 Buchstaben, optional weitere Teile.
+    /// Form of a BCP-47 language tag: primary language of 2–3 letters, optionally further parts.
     static func istGueltig(_ sprache: String) -> Bool {
         sprache.wholeMatch(of: /[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*/) != nil
     }
 }
 
-/// Regel „Linktexte“: Links haben einen sprechenden Text (WCAG 2.4.4).
+/// Rule „Linktexte“: links have a meaningful text (WCAG 2.4.4).
 struct LinkRegel: Regel {
     let id = RegelID.links
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -132,7 +132,7 @@ struct LinkRegel: Regel {
             }
     }
 
-    /// Vereinfachte Berechnung des zugänglichen Namens: aria-label, sonst Text plus Alt-Texte enthaltener Bilder.
+    /// Simplified computation of the accessible name: aria-label, otherwise text plus the alt texts of contained images.
     static func zugaenglicherName(_ link: HTMLElement) -> String {
         if let label = link.attribut("aria-label")?.normalisiert, !label.isEmpty {
             return label
@@ -147,7 +147,7 @@ struct LinkRegel: Regel {
     }
 }
 
-/// Regel „Tabellenköpfe“: Datentabellen haben Kopfzellen (WCAG 1.3.1).
+/// Rule „Tabellenköpfe“: data tables have header cells (WCAG 1.3.1).
 struct TabellenRegel: Regel {
     let id = RegelID.tabellen
 
@@ -158,7 +158,7 @@ struct TabellenRegel: Regel {
     }
 }
 
-/// Regel „Tabellen mit Namen“: Datentabellen haben eine Beschriftung (WCAG 1.3.1). Nur ein Hinweis (ADR 0057).
+/// Rule „Tabellen mit Namen“: data tables have a caption (WCAG 1.3.1). Only a hint (ADR 0057).
 struct TabellenNamenRegel: Regel {
     let id = RegelID.tabellenNamen
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -180,7 +180,7 @@ struct TabellenNamenRegel: Regel {
     }
 }
 
-/// Regel „Bewegung“: Animationen respektieren reduzierte Bewegung (WCAG 2.2.2, 2.3.3).
+/// Rule „Bewegung“: animations respect reduced motion (WCAG 2.2.2, 2.3.3).
 struct BewegungRegel: Regel {
     let id = RegelID.bewegung
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -201,7 +201,7 @@ struct BewegungRegel: Regel {
             befunde.append(befund(slide, L("Blinkender Text (<blink>) lässt sich nicht anhalten. Verwende statischen Text."), stufe: .verstoss))
         }
 
-        // Bewegung ist ein Hinweis (ADR 0040): Im Vortrag kann das Publikum sie nicht abschalten.
+        // Motion is a hint (ADR 0040): in a talk the audience cannot turn it off.
         let css = (fragment.elemente("style").map(\.text) + fragment.alleElemente.compactMap { $0.attribut("style") })
             .joined(separator: "\n")
         if css.contains(Self.bewegung) || css.localizedCaseInsensitiveContains("@keyframes") {
@@ -212,9 +212,9 @@ struct BewegungRegel: Regel {
     }
 }
 
-/// Regel „Hintergrund“: Der Hintergrund einer Folie ist eine eigene Eigenschaft (ADR 0012). Ein Hintergrundbild geht auf jeder Folie;
-/// den Kontrast sichern Kasten oder Schleier (ADR 0015).
-/// Bei Farbe und Verlauf muss eine Schriftfarbengruppe des Themes an jeder Stelle reichen.
+/// Rule „Hintergrund“: the background of a slide is a property of its own (ADR 0012). A background image works on every slide;
+/// a box or veil secures the contrast (ADR 0015).
+/// For color and gradient, a font color group of the Theme must suffice at every point.
 struct HintergrundRegel: Regel {
     let id = RegelID.hintergrund
 
@@ -244,8 +244,8 @@ struct HintergrundRegel: Regel {
     }
 }
 
-/// Regel „Videos“: Videos genau nach WCAG 2.1 AA (ADR 0014) – Bedienelemente, kein Start mit Ton,
-/// mit Ton Untertitel und Angabe zur Audiodeskription, ohne Ton eine Beschreibung.
+/// Rule „Videos“: videos exactly per WCAG 2.1 AA (ADR 0014) – controls, no autoplay with sound,
+/// with sound captions and a statement on audio description, without sound a description.
 struct VideoRegel: Regel {
     let id = RegelID.video
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -288,7 +288,7 @@ struct VideoRegel: Regel {
     }
 }
 
-/// Regel „Folienart“: Die Folienart ist eine Eigenschaft der Folie; ihre Hülle gehört nicht ins HTML (ADR 0016).
+/// Rule „Folienart“: the Folienart is a property of the slide; its wrapper does not belong in the HTML (ADR 0016).
 struct FolienartRegel: Regel {
     let id = RegelID.folienart
     var standardStufe: Befund.Stufe { .zuPruefen }
@@ -302,9 +302,9 @@ struct FolienartRegel: Regel {
     }
 }
 
-/// Regel „Text auf Bild“: Text auf einem unveränderten Hintergrundbild – ohne Abschwächen und ohne Kasten – bekommt immer einen
-/// Hinweis, den Kontrast selbst zu prüfen (ADR 0029): Die App sieht nur ein Raster des Bildes, nicht Verläufe, Schatten oder
-/// die Stelle, an der der Text steht. Der Hinweis nennt keinen Wert. Die App schaltet nie still um.
+/// Rule „Text auf Bild“: text on an unmodified background image – without dimming and without a box – always gets a
+/// hint to check the contrast yourself (ADR 0029): the app sees only a grid of the image, not gradients, shadows or
+/// the spot where the text sits. The hint names no value. The app never switches silently.
 struct TextAufBildRegel: Regel {
     let id = RegelID.textAufBild
     var standardStufe: Befund.Stufe { .zuPruefen }

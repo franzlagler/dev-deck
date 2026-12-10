@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Gestaltungsschema")
+@Suite("Design scheme")
 struct GestaltungsSchemaTests {
     @Test func namenSindEindeutigUndStandardwerteGueltig() {
         let namen = GestaltungsSchema.optionen.map(\.name)
@@ -11,7 +11,7 @@ struct GestaltungsSchemaTests {
             #expect(option.auswahl.contains { $0.wert == option.standardwert }, "\(option.name)")
             #expect(option.auswahl.count >= 2, "\(option.name)")
         }
-        // Freie Zeichen bleiben die Ausnahme: nur das Aufzählungszeichen der Agenda.
+        // Free characters remain the exception: only the agenda's bullet.
         #expect(GestaltungsSchema.optionen.filter { $0.maxZeichen != nil }.map(\.name) == ["agenda-marker"])
     }
 
@@ -23,11 +23,11 @@ struct GestaltungsSchemaTests {
     }
 }
 
-@Suite("Gestaltung im Theme")
+@Suite("Design in the Theme")
 struct GestaltungImThemeTests {
     @Test func fehlendeOderUngueltigeWerteNutzenDenStandard() {
         let theme = Theme(name: "T", gestaltung: ["section-background": "pink", "title-align": "start"])
-        // Hintergrund: Standard ist Farbe – bei der Section der Akzent, bei der Titelfolie die Hintergrundfarbe (ADR 0012).
+        // Background: the default is color – for Section the accent, for the title slide the background color (ADR 0012).
         #expect(theme.gestaltung("section-background") == "color")
         #expect(theme.eigenerHintergrund("section-background") == .farbe("var(--color-accent)"))
         #expect(theme.gestaltung("title-align") == "start")
@@ -58,7 +58,7 @@ struct GestaltungImThemeTests {
     }
 }
 
-@Suite("Gestaltung als CSS")
+@Suite("Design as CSS")
 struct GestaltungCSSTests {
     private func css(_ werte: [String: String] = [:]) -> String {
         Gestaltung.css(fuer: Theme(name: "T", gestaltung: werte))
@@ -70,7 +70,7 @@ struct GestaltungCSSTests {
             #expect(option?.auswahl.map(\.wert) == ["theme", "400", "500", "600", "700", "800"])
             #expect(option?.standardwert == "theme")
         }
-        // Standard: die Stärke der Überschriften aus dem Theme, kein eigener Wert im CSS.
+        // Default: the weight of the headings from the Theme, no own value in the CSS.
         #expect(!css([:]).contains(".title-slide h2 { font-weight"))
         #expect(css(["title-weight": "400"]).contains(".title-slide h2 { font-weight: 400; }"))
         #expect(css(["section-weight": "800"]).contains(".section h2 { font-weight: 800; }"))
@@ -137,14 +137,14 @@ struct GestaltungCSSTests {
     }
 
     @Test func zweiSpalten() {
-        // Der Abstand ist fest (ADR 0047): ein gespeicherter Wert wird ignoriert.
+        // The gap is fixed (ADR 0047): a stored value is ignored.
         #expect(!css(["split-gap": "wide"]).contains("gap: calc(var(--space-gap) * 1.5)"))
         #expect(css(["split-gap": "wide"]).contains("gap: var(--space-gap);"))
         #expect(!css().contains("border-left"))
     }
 
     @Test func spaltenOhneTrennlinie() throws {
-        // Die Trennlinie zwischen Spalten gibt es nicht mehr; ältere Themes verlieren die Einstellung beim Laden.
+        // The divider line between columns no longer exists; older Themes lose the setting on loading.
         #expect(GestaltungsSchema.option("split-divider") == nil)
         #expect(!css(["split-divider": "on"]).contains("::before { content: \"\"; position: absolute; top: 0; bottom: 0; left: calc("))
         let json = ##"{"name":"Alt","kennung":"k","gestaltung":{"split-divider":"on","split-gap":"wide"}}"##
@@ -163,7 +163,7 @@ struct GestaltungCSSTests {
         let alle = GestaltungsSchema.optionen.flatMap { option in option.auswahl.map { (option.name, $0.wert) } }
         for (name, wert) in alle {
             let stil = css([name: wert])
-            // Auch Farbe und Verlauf als Hintergrund einer Vorlage nutzen ohne eigene Farben nur Token-Verweise (ADR 0012).
+            // Color and gradient as the background of a Vorlage also use only Token references without their own colors (ADR 0012).
             #expect(TokenFarbenRegel.farbliterale(inCSS: stil).isEmpty, "\(name)=\(wert)")
             #expect(!stil.contains("transform"), "\(name)=\(wert)")
             #expect(!stil.contains("animation"), "\(name)=\(wert)")
@@ -176,7 +176,7 @@ struct GestaltungCSSTests {
         let deck = Deck(sprache: "de", slides: [slide], theme: theme)
         let dokument = FolienGeruest.dokument(fuer: slide, in: deck)
         #expect(dokument.contains("align-items: flex-start; text-align: left"))
-        // Die Gestaltung kommt nach dem Grundstil und gewinnt damit.
+        // The design comes after the base style and thus wins.
         #expect(dokument.range(of: ".title-slide { background")!.lowerBound > dokument.range(of: "section[aria-roledescription] {")!.lowerBound)
         #expect(HTMLExport.stil(theme).contains("align-items: flex-start; text-align: left"))
     }
@@ -187,7 +187,7 @@ struct GestaltungCSSTests {
     }
 }
 
-@Suite("Kontrast der Gestaltung")
+@Suite("Contrast of the design")
 struct GestaltungKontrastTests {
     private func befunde(_ werte: [String: String], farben: [String: String] = [:]) -> [Befund] {
         let theme = Theme(name: "T", werte: farben, gestaltung: werte)
@@ -198,7 +198,7 @@ struct GestaltungKontrastTests {
         for option in GestaltungsSchema.optionen {
             for wahl in option.auswahl {
                 let gefunden = befunde([option.name: wahl.wert])
-                // Dachzeile in Akzentfarbe auf Akzentfläche ist die einzige unlesbare Einzelwahl im Standard.
+                // Dachzeile in accent color on an accent area is the only unreadable single choice in the default.
                 if option.name == "section-kicker-color", wahl.wert == "accent" { continue }
                 #expect(gefunden.isEmpty, "\(option.name)=\(wahl.wert): \(gefunden.map(\.meldung))")
             }
@@ -218,7 +218,7 @@ struct GestaltungKontrastTests {
 
     @Test func agendaNummernInAkzentWerdenGeprueft() {
         let hell = ["color-accent": "#d0d8ff"]
-        #expect(befunde([:], farben: hell).isEmpty == false)  // on-accent auf hellem Akzent
+        #expect(befunde([:], farben: hell).isEmpty == false)  // on-accent on a light accent
         let nummern = befunde(["agenda-number-color": "accent"], farben: ["color-accent": "#9db0ff", "color-on-accent": "#000000"])
         #expect(nummern.contains { $0.meldung.contains("Agenda") })
     }
@@ -230,7 +230,7 @@ struct GestaltungKontrastTests {
     }
 }
 
-@Suite("Agent sieht die Gestaltung")
+@Suite("Agent sees the design")
 struct AgentGestaltungTests {
     @Test func themeLesenNenntGestaltung() {
         var deck = Deck(sprache: "de", slides: [], theme: Theme(name: "T", gestaltung: ["agenda-numbers": "dash"]))
@@ -240,7 +240,7 @@ struct AgentGestaltungTests {
     }
 }
 
-@Suite("Musterfolien der Gestaltung")
+@Suite("Sample slides of the design")
 struct GestaltungMusterfolienTests {
     @Test func jederBereichHatEineMusterfolieOhneBefunde() {
         for bereich in GestaltungsSchema.bereiche {

@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Die Größen im Theme-Editor zeigen, was sie bewirken: alle Stufen in echter Größe, von oben nach unten, mit ihrer Verwendung –
-/// auf einer Folie, wenn sie passt, sonst auf zwei. Dazu die Codegröße.
-@Suite("Anzeige der Größen")
+/// The sizes in the Theme editor show what they do: all steps at true size, from top to bottom, with their use –
+/// on one slide if it fits, otherwise on two. Plus the code size.
+@Suite("Display of sizes")
 struct GroessenAnzeigeTests {
     private func theme(basis: String = "40px", verhaeltnis: String = "1.25", code: String = "0.8") -> Theme {
         Theme(name: "T", werte: ["size-base": basis, "size-scale": verhaeltnis, "size-code": code])
@@ -46,7 +46,7 @@ struct GroessenAnzeigeTests {
     @Test func langeStufenBekommenKuerzereTexteWennDieBreiteNichtReicht() throws {
         let ausgewogen = try #require(folien(theme()).first).html
         let kraeftig = try #require(folien(theme(verhaeltnis: "1.5")).first).html
-        // Bei 1,25 steht „42 % weniger“, bei 1,5 passt nur die Zahl allein.
+        // At 1.25 it says „42 % weniger“, at 1.5 only the number alone fits.
         #expect(ausgewogen.contains("42 % weniger"))
         #expect(!kraeftig.contains("weniger") && kraeftig.contains("42 %"))
     }
@@ -56,10 +56,10 @@ struct GroessenAnzeigeTests {
         for rolle in ["Große Zahl", "Titelfolie", "Folientitel", "Überschrift", "Untertitel", "Text", "Quelle"] {
             #expect(html.contains(rolle), "\(rolle)")
         }
-        // Links steht die Stufe über der Verwendung, rechtsbündig und mittig zur Zeile.
+        // On the left the step sits above the use, right-aligned and centered on the row.
         for stufe in Groessenstufe.allCases { #expect(html.contains(">\(stufe.rawValue)</strong><br>"), "\(stufe)") }
         #expect(html.contains("align-items: center") && html.contains("text-align: right"))
-        // Eine einzige Linie trennt die linke Spalte vom Text, über die ganze Höhe – kein Rand je Zeile, der abbräche.
+        // A single line separates the left column from the text, over the whole height – no border per row that would break off.
         #expect(html.components(separatedBy: "linear-gradient(var(--color-box-border)").count == 2)
         #expect(!html.contains("border-right"))
         #expect(!html.contains("margin-bottom"))
@@ -67,7 +67,7 @@ struct GroessenAnzeigeTests {
 
     @Test func codegroesseMitUntergrenze() {
         #expect(theme().codegroesse.px == 32 && !theme().codegroesse.amMinimum)
-        // Bei kleiner Grundgröße greift die Untergrenze von 24 px.
+        // With a small base size the lower limit of 24 px applies.
         let klein = theme(basis: "30px", code: "0.6").codegroesse
         #expect(klein.px == 24 && klein.amMinimum)
     }

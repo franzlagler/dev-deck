@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Balken- und Donutdiagramme: Die Quelle ist eine Tabelle, das Gerüst zeichnet das SVG (ADR 0042).
-@Suite("Diagramme")
+/// Bar and donut charts: the source is a table, the scaffold draws the SVG (ADR 0042).
+@Suite("Charts")
 struct DiagrammeTests {
     private let balken = """
     <table class="chart-bar">
@@ -36,7 +36,7 @@ struct DiagrammeTests {
 
     private func anzahl(_ teil: String, in text: String) -> Int { text.components(separatedBy: teil).count - 1 }
 
-    // MARK: Zahlen und Skala
+    // MARK: Numbers and scale
 
     @Test func zahlenNachSprache() {
         #expect(Diagramme.zahl("1.234,5", sprache: "de") == 1234.5)
@@ -57,7 +57,7 @@ struct DiagrammeTests {
         #expect(Diagramme.skala(minimum: 0, maximum: 0).marken.count >= 2)
     }
 
-    // MARK: Daten
+    // MARK: Data
 
     @Test func tabelleWirdGelesen() throws {
         let daten = try #require(Diagramme.daten(aus: HTMLFragment(zweiReihen).wurzel.kinder("table")[0], sprache: "de"))
@@ -72,7 +72,7 @@ struct DiagrammeTests {
         #expect(Diagramme.daten(aus: HTMLFragment(kaputt).wurzel.kinder("table")[0], sprache: "de") == nil)
     }
 
-    // MARK: Darstellung
+    // MARK: Presentation
 
     @Test func balkenWerdenGezeichnetUndTabelleVersteckt() {
         let html = Diagramme.bereite(balken)
@@ -102,7 +102,7 @@ struct DiagrammeTests {
     }
 
     @Test func liniendiagrammGibtEsVorerstNicht() {
-        // ADR 0044: Eine Tabelle mit chart-line bleibt eine gewöhnliche Tabelle.
+        // ADR 0044: A table with chart-line remains an ordinary table.
         let tabelle = balken.replacingOccurrences(of: "chart-bar", with: "chart-line")
         #expect(Diagramme.bereite(tabelle) == tabelle)
         #expect(!Klassen.katalog.map(\.name).contains("chart-line"))
@@ -111,7 +111,7 @@ struct DiagrammeTests {
     }
 
     @Test func balkenHabenAbgerundeteEnden() {
-        // Der Radius kommt aus dem Theme; kleiner als die halbe Balkenbreite.
+        // The radius comes from the Theme; smaller than half the bar width.
         let rund = Diagramme.bereite(balken, radius: 12)
         let eckig = Diagramme.bereite(balken, radius: 0)
         #expect(rund.contains(" A 12.0 12.0 "))
@@ -122,7 +122,7 @@ struct DiagrammeTests {
     @Test func donutSegmenteFolgenDemRadius() {
         let rund = Diagramme.bereite(donut, radius: 12)
         let eckig = Diagramme.bereite(donut, radius: 0)
-        // Runde Ecken sind echte Bögen im Pfad; der Rahmen kommt aus dem Stylesheet, nicht aus einer Kontur im Pfad.
+        // Rounded corners are real arcs in the path; the border comes from the stylesheet, not from a stroke in the path.
         #expect(rund.contains(" A 12.0 12.0 0 0 1 "))
         #expect(!eckig.contains(" A 12.0 12.0 "))
         #expect(!rund.contains("stroke"))
@@ -130,7 +130,7 @@ struct DiagrammeTests {
     }
 
     @Test func nulllinieLiegtUeberDenBalken() {
-        // Bei 0 liegt nur die dickere Nulllinie, und sie wird nach den Balken gezeichnet.
+        // At 0 only the thicker zero line is drawn, and it is drawn after the bars.
         for art in [balken, balken.replacingOccurrences(of: "chart-bar", with: "chart-bar-horizontal")] {
             let html = Diagramme.bereite(art)
             #expect(anzahl("class=\"nulllinie\"", in: html) == 1)
@@ -153,12 +153,12 @@ struct DiagrammeTests {
             return String(h[h.range(of: #"class="titel""#)!.lowerBound...].prefix(100))
         }
         func mit(_ klasse: String, in html: String) -> String { html.replacingOccurrences(of: "<caption>", with: #"<caption class="\#(klasse)">"#) }
-        // Die Lage richtet sich nach der Breite der Zeichnung: Balken füllen die Folie, der Donut ist schmaler.
+        // The position depends on the width of the drawing: bars fill the slide, the donut is narrower.
         func breite(_ quelle: String) -> Double {
             let rest = Diagramme.bereite(quelle).components(separatedBy: #"viewBox="0 0 "#)[1]
             return Double(rest.prefix { $0.isNumber })!
         }
-        // Beim Donut sitzt „mittig“ auf der Mitte des Rings, nicht der Zeichnung (siehe donutBeschriftungSitztMittigUeberDemRing).
+        // For the donut, „mittig“ sits on the center of the ring, not of the drawing (see donutBeschriftungSitztMittigUeberDemRing).
         for quelle in [balken, balken.replacingOccurrences(of: "chart-bar", with: "chart-bar-horizontal")] {
             let b = breite(quelle)
             #expect(titel(quelle).contains(#"x="0""#), "links ist der Standard")
@@ -170,15 +170,15 @@ struct DiagrammeTests {
         }
     }
 
-    /// Mit `push-center` steht die Beschriftung des Donuts mittig über dem Ring, nicht mittig über der Zeichnung: Die Beschriftungen der
-    /// Segmente links und rechts sind verschieden breit, die Mitte der Zeichnung liegt dann neben der Mitte des Rings.
+    /// With `push-center` the donut's label sits centered over the ring, not centered over the drawing: the labels of the
+    /// segments on the left and right differ in width, so the center of the drawing lies next to the center of the ring.
     @Test func donutBeschriftungSitztMittigUeberDemRing() throws {
         func zahl(_ html: String, nach marke: String) -> Double? {
             guard let r = html.range(of: marke) else { return nil }
             return Double(html[r.upperBound...].prefix { $0.isNumber || $0 == "." })
         }
         func quelle(_ titel: String) -> String {
-            // Alpha steht rechts vom Ring, der lange Name links: Die Zeichnung ist links und rechts verschieden breit.
+            // Alpha sits to the right of the ring, the long name on the left: the drawing is different in width on the left and right.
             """
             <table class="chart-donut">
               <caption class="push-center">\(titel)</caption>
@@ -199,7 +199,7 @@ struct DiagrammeTests {
         #expect(titelX - titelBreite / 2 >= 0 && titelX + titelBreite / 2 <= breite, "bleibt in der Zeichnung")
         #expect(html.contains(#"text-anchor="middle""#))
 
-        // Eine Beschriftung, die breiter ist als der Platz links vom Ring, rutscht nach rechts, statt abgeschnitten zu werden.
+        // A label that is wider than the space left of the ring shifts to the right instead of being truncated.
         let lang = "Anteile der Segmente am Gesamtvolumen im letzten Jahr"
         let breit = Diagramme.bereite(quelle(lang))
         let breitX = try #require(zahl(breit, nach: #"class="titel" x=""#))
@@ -213,12 +213,12 @@ struct DiagrammeTests {
             .replacingOccurrences(of: "</table>", with: "  <caption>Umsatz je Quartal</caption>\n</table>")
         let html = Diagramme.bereite(unten)
         #expect(html.contains("Umsatz je Quartal</text>"))
-        // Unter dem Diagramm: außerhalb der Zeichenfläche (y über 620), oben bleibt Platz für die Werte.
+        // Below the chart: outside the drawing area (y above 620), space remains at the top for the values.
         let titel = String(html[html.range(of: #"class="titel""#)!.lowerBound...].prefix(100))
         let y = Double(titel.components(separatedBy: #"y=""#)[1].prefix { $0 != "\"" })!
         #expect(y > 620)
         #expect(html.contains(#"viewBox="0 0 1728 680""#))
-        // Oben steht die Beschriftung weiter bei y 40.
+        // At the top the label stays at y 40.
         let oben = Diagramme.bereite(balken)
         #expect(oben.contains(#"class="titel" x="0" y="40""#))
     }
@@ -227,19 +227,19 @@ struct DiagrammeTests {
         let html = Diagramme.bereite(balken.replacingOccurrences(of: "<caption>", with: #"<caption class="push-bottom">"#))
         let titel = String(html[html.range(of: #"class="titel""#)!.lowerBound...].prefix(100))
         #expect(Double(titel.components(separatedBy: #"y=""#)[1].prefix { $0 != "\"" })! > 620)
-        // Zusammen mit push-center: unten und mittig.
+        // Together with push-center: bottom and centered.
         let mitte = Diagramme.bereite(balken.replacingOccurrences(of: "<caption>", with: #"<caption class="push-bottom push-center">"#))
         #expect(mitte.contains(#"text-anchor="middle""#) && mitte.contains(#"viewBox="0 0 1728 680""#))
     }
 
     @Test func anordnungsklassenGehenAufDasDiagrammUeber() {
-        // push-bottom und push-right wirken auf das sichtbare Diagramm, nicht auf die versteckte Tabelle.
+        // push-bottom and push-right act on the visible chart, not on the hidden table.
         let html = Diagramme.bereite(balken.replacingOccurrences(of: #"class="chart-bar""#, with: #"class="chart-bar push-bottom push-right""#))
         #expect(html.hasPrefix(#"<div class="chart push-bottom push-right">"#))
         #expect(html.contains(#"<table class="chart-bar visually-hidden">"#))
-        // Ohne weitere Klassen bleibt es beim bisherigen Aufbau.
+        // Without further classes the previous structure remains.
         #expect(Diagramme.bereite(balken).hasPrefix(#"<div class="chart">"#))
-        // Das Stylesheet überschreibt den oberen Außenrand nicht: sonst wirkte margin-top: auto nicht.
+        // The stylesheet does not override the top outer margin: otherwise margin-top: auto would have no effect.
         #expect(FolienGeruest.folienStil.contains(".chart { margin-bottom: var(--space-block); }"))
         #expect(!FolienGeruest.folienStil.contains(".chart { margin: 0 0 var(--space-block); }"))
     }
@@ -249,20 +249,20 @@ struct DiagrammeTests {
             let rest = text[text.range(of: "\(attribut)=\"")!.upperBound...]
             return Double(rest.prefix { $0 != "\"" })!
         }
-        // Senkrechte Balken: Die Achsenbeschriftung rückt mit kurzen Zahlen nahe an den Titel, nicht auf 150.
+        // Vertical bars: with short numbers the axis label moves close to the title, not to 150.
         let balkenHtml = Diagramme.bereite(balken)
         let gitter = String(balkenHtml[balkenHtml.range(of: #"class="gitter""#)!.lowerBound...])
         #expect(zahlAttribut("x1", in: gitter) < 120)
         #expect(zahlAttribut("x1", in: gitter) >= 60)
-        // Waagerecht: Die Kategorienamen bestimmen die Breite.
+        // Horizontal: the category names determine the width.
         let waagerecht = Diagramme.bereite(balken.replacingOccurrences(of: "chart-bar", with: "chart-bar-horizontal"))
         let nulllinie = String(waagerecht[waagerecht.range(of: #"class="nulllinie""#)!.lowerBound...])
         #expect(zahlAttribut("x1", in: nulllinie) == 90)
-        // Auch beim Donut steht die Beschriftung standardmäßig links (verschiebbar, siehe unten).
+        // For the donut too the label is on the left by default (movable, see below).
         let donutHtml = Diagramme.bereite(donut)
         let titel = String(donutHtml[donutHtml.range(of: #"class="titel""#)!.lowerBound...].prefix(120))
         #expect(titel.contains(#"x="0""#) && !titel.contains("text-anchor"))
-        // Balken: der Titel steht links.
+        // Bars: the title is on the left.
         #expect(balkenHtml.contains(#"class="titel" x="0""#))
     }
 
@@ -290,7 +290,7 @@ struct DiagrammeTests {
     }
 
     @Test func nulllinieHatKeineHilfslinieDarunter() {
-        // Bei 0 liegt nur die dickere Nulllinie, nicht zusätzlich eine Hilfslinie.
+        // At 0 only the thicker zero line is drawn, not additionally a guide line.
         let html = Diagramme.bereite(balken)
         #expect(anzahl("class=\"nulllinie\"", in: html) == 1)
         #expect(!html.contains("class=\"gitter\" x1=\"") || !html.contains(">0</text>") || anzahl("class=\"gitter\"", in: html) == anzahl("class=\"achse\"", in: html) - 5)
@@ -306,15 +306,15 @@ struct DiagrammeTests {
     </table>
     """
 
-    /// Der Gesamtwert ist ein Wert, kein Stil: Er steht in der `<tfoot>`-Zeile der Tabelle (Beschriftung und Text frei gewählt).
+    /// The total is a value, not a style: it sits in the table's `<tfoot>` row (label and text freely chosen).
     @Test func donutZeigtDenGesamtwertAusDerFusszeile() {
         let html = Diagramme.bereite(donutMitSumme)
         #expect(html.contains(#"class="summe""#) && html.contains(">20 Mio. €</text>"))
         #expect(html.contains(#"class="achse""#) && html.contains(">Gesamt</text>"))
-        // Die Fußzeile ist keine Kategorie: zwei Segmente, die Summe der Anteile bleibt 12 + 8.
+        // The footer row is not a category: two segments, the sum of the shares remains 12 + 8.
         #expect(anzahl(#"class="segment""#, in: html) == 2)
         #expect(html.contains("Nord 60 %") && html.contains("Süd 40 %"))
-        // Die Tabelle mit der Fußzeile bleibt für Screenreader erhalten.
+        // The table with the footer row is preserved for screen readers.
         #expect(html.contains("<tfoot>"))
     }
 
@@ -330,8 +330,8 @@ struct DiagrammeTests {
         #expect(!html.contains(">Summe</text>"))
     }
 
-    /// Der Donut ist so breit wie Ring und Beschriftungen, nicht so breit wie die Folie: Er sitzt links unter der Beschriftung und
-    /// lässt sich mit push-center oder push-right verschieben.
+    /// The donut is as wide as ring and labels, not as wide as the slide: it sits on the left under the label and
+    /// can be moved with push-center or push-right.
     @Test func donutIstSchmalUndSitztLinks() throws {
         let html = Diagramme.bereite(donut)
         let rest = try #require(html.components(separatedBy: #"viewBox="0 0 "#).dropFirst().first)
@@ -341,7 +341,7 @@ struct DiagrammeTests {
         #expect(html.contains(#"class="titel" x="0""#))
         let mitte = Diagramme.bereite(donut.replacingOccurrences(of: #"class="chart-donut""#, with: #"class="chart-donut push-center""#))
         #expect(mitte.contains(#"<div class="chart push-center">"#))
-        // Balken füllen weiter die Breite.
+        // Bars still fill the width.
         #expect(!Diagramme.bereite(balken).contains("max-width: 100%\""))
     }
 
@@ -390,7 +390,7 @@ struct DiagrammeTests {
         for muster in [".chart", ".chart svg", ".chart :is(.bar, .segment, .legende)", ".chart .nulllinie"] { #expect(stil.contains(muster), "\(muster)") }
     }
 
-    // MARK: Regel „Diagramme“
+    // MARK: Rule „Diagramme“
 
     @Test func quelleOhneBefunde() {
         for quelle in [balken, zweiReihen, donut] {
@@ -418,7 +418,7 @@ struct DiagrammeTests {
         #expect(befunde.contains { $0.regel == .tabellen && $0.stufe == .verstoss })
     }
 
-    // MARK: Galerie
+    // MARK: Gallery
 
     @Test func elementeInDerGalerie() {
         let neu: [FolienElement] = [.balkendiagramm, .donutdiagramm]
@@ -443,7 +443,7 @@ struct DiagrammeTests {
         }
     }
 
-    // MARK: Donut: Beschriftung und Inhalt bündig
+    // MARK: Donut: label and content flush
 
     private let donutLang = """
     <table class="chart-donut">
@@ -454,7 +454,7 @@ struct DiagrammeTests {
     </table>
     """
 
-    /// Alle Wertbeschriftungen des Donuts: x, Ankerseite und die Breite, auf die der Text gesetzt ist.
+    /// All value labels of the donut: x, anchor side and the width the text is set to.
     private func donutBeschriftungen(_ html: String) -> [(x: Double, ende: Bool, laenge: Double)] {
         html.components(separatedBy: "<text class=\"wert").dropFirst().compactMap { teil in
             let kopf = String(teil.prefix(while: { $0 != ">" }))
@@ -466,7 +466,7 @@ struct DiagrammeTests {
     }
 
     @Test func linkeBeschriftungSetztDenTextAufEineFesteBreite() {
-        // Die Breite des Textes hängt an der Schrift; mit textLength steht sie fest, und die linke Kante stimmt immer.
+        // The width of the text depends on the font; with textLength it is fixed, and the left edge is always right.
         let html = Diagramme.bereite(donutLang)
         let beschriftungen = donutBeschriftungen(html)
         #expect(beschriftungen.count == 2)
@@ -474,17 +474,17 @@ struct DiagrammeTests {
     }
 
     @Test func donutBeginntBuendigMitDerBeschriftung() {
-        // Ganz links in der Zeichnung steht entweder der Ring oder eine Wertbeschriftung – genau am Rand, nie davor und nie mit Abstand.
+        // Leftmost in the drawing sits either the ring or a value label – exactly at the edge, never before it and never with a gap.
         let html = Diagramme.bereite(donutLang)
         let links = donutBeschriftungen(html).filter(\.ende).map { $0.x - $0.laenge }
         #expect(!links.isEmpty)
         #expect(abs((links.min() ?? 99) - 2) < 0.6, "\(links)")
-        // Der Titel steht bei x=0 und ist höchstens ein paar Pixel entfernt.
+        // The title sits at x=0 and is at most a few pixels away.
         #expect(html.contains(#"class="titel" x="0""#))
     }
 
     @Test func titelGibtNichtMehrBreiteAlsNoetig() {
-        // Die Zeichnung ist so breit wie ihr Inhalt, damit push-center und push-right den Donut an den richtigen Rand setzen.
+        // The drawing is as wide as its content, so that push-center and push-right put the donut at the right edge.
         let html = Diagramme.bereite(donutLang)
         let breite = Double(html.components(separatedBy: "viewBox=\"0 0 ").dropFirst().first?.prefix(while: { $0 != " " }) ?? "") ?? 0
         #expect(breite > 400 && breite < 900, "\(breite)")

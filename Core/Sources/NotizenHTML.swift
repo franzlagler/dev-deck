@@ -1,8 +1,8 @@
 import Foundation
 
-/// Wandelt Speaker Notes (einfaches Markdown) in HTML: Absätze, Zeilenumbrüche, Listen, fett, kursiv.
-/// Code gibt es in Notizen nicht; Backticks bleiben Text.
-/// Alles andere wird maskiert, eigenes HTML in Notizen erscheint als Text.
+/// Converts speaker notes (simple Markdown) to HTML: paragraphs, line breaks, lists, bold, italic.
+/// There is no code in notes; backticks stay text.
+/// Everything else is escaped; custom HTML in notes appears as text.
 public enum NotizenHTML {
     public static func html(_ notizen: String) -> String {
         let text = notizen.replacingOccurrences(of: "\r\n", with: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -21,7 +21,7 @@ public enum NotizenHTML {
         return "<p>" + zeilen.map(inline).joined(separator: "<br>") + "</p>"
     }
 
-    /// Ein Listenpunkt: Ebene (zwei Leerzeichen je Ebene), nummeriert oder nicht, Inhalt.
+    /// A list item: level (two spaces per level), numbered or not, content.
     struct Punkt { let ebene: Int; let nummeriert: Bool; let inhalt: String }
 
     static func listenpunkt(_ zeile: String) -> Punkt? {
@@ -29,7 +29,7 @@ public enum NotizenHTML {
         return Punkt(ebene: t.1.count / 2, nummeriert: t.2 != nil, inhalt: String(t.3))
     }
 
-    /// Liste ab `i`; tiefere Punkte werden zur Unterliste des vorigen Punkts.
+    /// List from `i`; deeper items become the sublist of the previous item.
     private static func liste(_ punkte: [Punkt], _ i: inout Int, ebene: Int) -> String {
         let tag = punkte[i].nummeriert ? "ol" : "ul"
         var html = "<\(tag)>"

@@ -1,10 +1,10 @@
 import Foundation
 
-/// Strukturelle Änderungen an einem Deck. Jede Methode ist eine fachliche Operation;
-/// die App macht jede davon als einen Schritt rückgängig.
+/// Structural changes to a deck. Each method is a domain operation;
+/// the app makes each of them undoable as one step.
 extension Deck {
-    /// Legt eine neue Slide mit Folientitel an, direkt nach `bezug` oder am Ende.
-    /// - Returns: die ID der neuen Slide.
+    /// Creates a new slide with a Folientitel, directly after `bezug` or at the end.
+    /// - Returns: the ID of the new slide.
     @discardableResult
     public mutating func neueSlide(nach bezug: Slide.ID?) -> Slide.ID {
         let id = freieSlideID()
@@ -21,8 +21,8 @@ extension Deck {
         slides.removeAll { $0.id == id }
     }
 
-    /// Verschiebt die Slides an den Positionen `quellen` vor die Position `ziel`
-    /// (gleiche Semantik wie Drag & Drop in einer Liste).
+    /// Moves the slides at the positions `quellen` before the position `ziel`
+    /// (same semantics as drag and drop in a list).
     public mutating func verschiebeSlides(von quellen: IndexSet, nach ziel: Int) {
         let bewegt = quellen.map { slides[$0] }
         let zielNachEntfernen = ziel - quellen.count { $0 < ziel }
@@ -32,7 +32,7 @@ extension Deck {
         slides.insert(contentsOf: bewegt, at: zielNachEntfernen)
     }
 
-    /// Rückt eine Slide um `schritte` Positionen; über den Rand hinaus passiert nichts.
+    /// Moves a slide by `schritte` positions; beyond the edge nothing happens.
     public mutating func rueckeSlide(_ id: Slide.ID, um schritte: Int) {
         guard let index = slides.firstIndex(where: { $0.id == id }) else { return }
         let ziel = index + schritte

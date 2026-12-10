@@ -1,18 +1,18 @@
 import Foundation
 
-/// Der Ablauf eines Vortrags: aktuelle Folie und Schritt der Code-Hervorhebung.
-/// „Weiter“ durchläuft zuerst die Schritte einer Folie, dann die nächste Folie;
-/// „Zurück“ zeigt die vorherige Folie in ihrem letzten Schritt.
+/// The course of a talk: current slide and step of code highlighting.
+/// „Weiter“ first runs through the steps of a slide, then the next slide;
+/// „Zurück“ shows the previous slide at its last step.
 public struct Vortrag: Equatable, Sendable {
     public private(set) var deck: Deck
-    /// Index der aktuellen Folie (ab 0).
+    /// Index of the current slide (from 0).
     public private(set) var folie = 0
-    /// Schritt der Code-Hervorhebung (0 = keine Hervorhebung).
+    /// Step of code highlighting (0 = no highlighting).
     public private(set) var schritt = 0
 
     public init(deck: Deck) { self.deck = deck }
 
-    /// Übernimmt Änderungen am Deck während des Vortrags und hält die Position gültig.
+    /// Takes over changes to the deck during the talk and keeps the position valid.
     public mutating func aktualisiere(_ neu: Deck) {
         deck = neu
         folie = min(folie, max(0, deck.slides.count - 1))
@@ -21,7 +21,7 @@ public struct Vortrag: Equatable, Sendable {
 
     public var aktuelleSlide: Slide? { deck.slides.indices.contains(folie) ? deck.slides[folie] : nil }
 
-    /// Index der nächsten Folie; `nil` auf der letzten.
+    /// Index of the next slide; `nil` on the last one.
     public var naechsteFolie: Int? { folie + 1 < deck.slides.count ? folie + 1 : nil }
 
     public func anzahlSchritte(_ index: Int) -> Int {
@@ -44,16 +44,16 @@ public struct Vortrag: Equatable, Sendable {
 
     public mutating func letzte() { folie = max(0, deck.slides.count - 1); schritt = 0 }
 
-    /// Springt zu Folie Nummer `nummer` (ab 1); ungültige Nummern ändern nichts.
+    /// Jumps to slide number `nummer` (from 1); invalid numbers change nothing.
     public mutating func springe(zuFolie nummer: Int) {
         guard (1...max(1, deck.slides.count)).contains(nummer), !deck.slides.isEmpty else { return }
         folie = nummer - 1
         schritt = 0
     }
 
-    /// Ansage für VoiceOver beim Wechsel.
+    /// Announcement for VoiceOver on change.
     public var ansage: String {
-        // Ansage der App für den Vortragenden: in der App-Sprache.
+        // Announcement by the app for the presenter: in the app language.
         guard let slide = aktuelleSlide else { return L("Keine Folien") }
         if schritt > 0 {
             let schritte = CodeSchritte.schritte(in: slide)
@@ -64,20 +64,20 @@ public struct Vortrag: Equatable, Sendable {
         return L("Folie \(String(folie + 1)) von \(String(deck.slides.count))") + titel
     }
 
-    /// Verstöße, Verweisfehler und Schrittfehler – für die Warnung vor dem Start. „Hinweis“ warnt nicht (ADR 0031).
+    /// Violations, reference errors and step errors – for the warning before the start. „Hinweis“ does not warn (ADR 0031).
     public static func offeneProbleme(in deck: Deck) -> Int {
         offeneProbleme(in: deck, befunde: Regelwerk.standard.pruefe(deck))
     }
 
-    /// Wie `offeneProbleme(in:)`, mit schon berechneten Befunden des Decks (z. B. aus dem `BefundeSpeicher`):
-    /// Die Prüfung der ganzen Folien läuft dann nicht noch einmal.
+    /// Like `offeneProbleme(in:)`, with already computed Befunde of the deck (e.g. from the `BefundeSpeicher`):
+    /// The check of the whole slides then does not run again.
     public static func offeneProbleme(in deck: Deck, befunde: [Befund]) -> Int {
         befunde.verstoesse.count
             + Verweispruefung.pruefe(deck).count
             + deck.slides.reduce(0) { $0 + CodeSchritte.fehler(in: $1).count }
     }
 
-    /// Befunde, die der Nutzer selbst prüfen muss.
+    /// Befunde the user has to check themselves.
     public static func zuPruefen(in deck: Deck) -> Int {
         zuPruefen(befunde: Regelwerk.standard.pruefe(deck))
     }

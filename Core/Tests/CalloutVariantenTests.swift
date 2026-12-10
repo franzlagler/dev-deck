@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Getönte Callouts: die Bezeichnung steckt im Symbol, das die App davorsetzt (ADR 0026).
-@Suite("Callout-Varianten")
+/// Tinted callouts: the label is part of the symbol that the app prepends (ADR 0026).
+@Suite("Callout variants")
 struct CalloutVariantenTests {
     private func dokument(_ html: String, sprache: String = "de") -> String {
         let slide = Slide(id: "s", html: "<h2>T</h2>" + html)
@@ -12,12 +12,12 @@ struct CalloutVariantenTests {
 
     @Test func regel14GibtEsNichtMehr() {
         #expect(!RegelID.allCases.map(\.rawValue).contains("14"))
-        // Ein Callout ohne Bezeichnung ist kein Befund – die App setzt sie selbst.
+        // A callout without a label is not a Befund – the app adds it itself.
         #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: #"<h2>T</h2><div class="callout-warning"><p>Vorsicht mit dem Cache.</p></div>"#)).isEmpty)
     }
 
     @Test func einElementMitDialog() {
-        // Ein Eintrag „Callout“; die Variante wählt man im Dialog (wie beim Code-Block).
+        // One entry „Callout“; the variant is chosen in the dialog (as with the code block).
         #expect(FolienElement.callout.name == "Callout")
         #expect(FolienElement.callout.gruppe == "Bausteine")
         #expect(FolienElement.callout.brauchtDialog)
@@ -46,7 +46,7 @@ struct CalloutVariantenTests {
     }
 
     @Test func textWieInDenNotizen() {
-        // Der Editor im Dialog schreibt Markdown wie die Notizen: Absätze, Listen, fett, kursiv.
+        // The editor in the dialog writes Markdown like the notes: paragraphs, lists, bold, italic.
         let de = Deck(sprache: "de", slides: [])
         #expect(FolienElement.callout(.info, text: "**Neu** in *Swift 6*\n\n- Typed throws\n- Sendable-Prüfung", in: de)
                 == "<div class=\"callout-info\">\n  <p><strong>Neu</strong> in <em>Swift 6</em></p>\n  <ul><li>Typed throws</li><li>Sendable-Prüfung</li></ul>\n</div>")
@@ -64,7 +64,7 @@ struct CalloutVariantenTests {
     }
 
     @Test func nurEchteCalloutsBekommenEinSymbol() {
-        // Andere Klassen, neutrale Callouts und Code bleiben unberührt.
+        // Other classes, neutral callouts and code remain untouched.
         for html in [#"<div class="callout"><p>x</p></div>"#, #"<div class="my-callout-info"><p>x</p></div>"#,
                      #"<pre><code>&lt;div class="callout-info"&gt;</code></pre>"#] {
             #expect(!dokument(html).contains("callout-symbol\""), "\(html)")
@@ -77,7 +77,7 @@ struct CalloutVariantenTests {
 
     @Test func gestaltungAusTokens() {
         let stil = FolienGeruest.folienStil
-        // Der Streifen ist ein innerer Schatten: Er folgt dem Eckenradius des Themes auf allen vier Ecken.
+        // The stripe is an inner shadow: it follows the Theme's corner radius on all four corners.
         #expect(stil.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) { color: var(--color-text); border-radius: var(--radius);"))
         #expect(!stil.contains("border-left: 8px solid;"))
         #expect(stil.contains("@media (forced-colors: active) { :is(.callout-info, .callout-success, .callout-warning, .callout-error) { border: 1px solid CanvasText; border-left-width: 4px; } }"))
@@ -96,7 +96,7 @@ struct CalloutVariantenTests {
             #expect(stil.contains(".callout-\(v) > .callout-symbol { background: var(--color-\(v)); -webkit-mask: url(\"data:image/svg+xml,"), "\(v)")
         }
         #expect(!stil.contains(".callout-info::before"))
-        // Im Kontrastmodus bliebe die Fläche sonst leer: Das Symbol zeigt dann die Variante in der Textfarbe des Systems.
+        // In contrast mode the area would otherwise stay empty: the symbol then shows the variant in the system's text color.
         #expect(stil.contains("@media (forced-colors: active) { :is(.callout-info, .callout-success, .callout-warning, .callout-error) > .callout-symbol { forced-color-adjust: none; background: CanvasText; } }"))
     }
 
@@ -113,14 +113,14 @@ struct CalloutVariantenTests {
     }
 }
 
-/// Eine Klasse je Variante (ADR 0023).
-@Suite("Callout als eine Klasse")
+/// One class per variant (ADR 0023).
+@Suite("Callout as one class")
 struct CalloutEineKlasseTests {
     @Test func alteKombinationWirdBeimOeffnenUebernommen() {
         #expect(Klassen.migriert(#"<div class="callout warning"><p>x</p></div>"#) == #"<div class="callout-warning"><p>x</p></div>"#)
         #expect(Klassen.migriert(#"<div class="info callout"><p>x</p></div>"#) == #"<div class="callout-info"><p>x</p></div>"#)
         #expect(Klassen.migriert(#"<div class="box callout success"><p>x</p></div>"#) == #"<div class="box callout-success"><p>x</p></div>"#)
-        // Neutrales callout ohne Variante bleibt; Varianten allein (ohne callout) auch.
+        // A neutral callout without a variant stays; variants alone (without callout) too.
         #expect(Klassen.migriert(#"<div class="callout"><p>x</p></div>"#) == #"<div class="callout"><p>x</p></div>"#)
         #expect(Klassen.migriert(#"<li class="info">x</li>"#) == #"<li class="info">x</li>"#)
     }
@@ -132,14 +132,14 @@ struct CalloutEineKlasseTests {
     }
 
     @Test func bisherigeBezeichnungEntfaellt() {
-        // Sonst hörte man sie doppelt: einmal vom Symbol, einmal im Text (ADR 0026).
+        // Otherwise it would be heard twice: once from the symbol, once in the text (ADR 0026).
         #expect(Klassen.migriert(#"<div class="callout-warning"><p><strong>Warnung:</strong> Cache leeren</p></div>"#)
                 == #"<div class="callout-warning"><p>Cache leeren</p></div>"#)
         #expect(Klassen.migriert(#"<div class="callout-error">\#n  <p><b>Error</b> Build failed</p>\#n</div>"#)
                 == "<div class=\"callout-error\">\n  <p>Build failed</p>\n</div>")
         #expect(Klassen.migriert(#"<div class="callout warning"><p><strong>Warning:</strong> x</p></div>"#)
                 == #"<div class="callout-warning"><p>x</p></div>"#)
-        // Eine andere Hervorhebung am Anfang bleibt, ebenso eine Bezeichnung einer anderen Variante.
+        // Another highlight at the start stays, as does a label of another variant.
         #expect(Klassen.migriert(#"<div class="callout-info"><p><strong>Neu:</strong> x</p></div>"#)
                 == #"<div class="callout-info"><p><strong>Neu:</strong> x</p></div>"#)
         #expect(Klassen.migriert(#"<div class="callout-info"><p><strong>Fehler:</strong> x</p></div>"#)

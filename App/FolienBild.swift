@@ -6,11 +6,11 @@ import WebKit
 
 private let protokoll = Logger(subsystem: "com.example.devdeck", category: "Vorschau")
 
-/// Kleine Vorschau einer Folie als Bild (Seitenleiste, Galerien, „Als Nächstes“).
+/// Small preview of a slide as an image (sidebar, galleries, "Als Nächstes").
 ///
-/// Warum kein WKWebView direkt: Bei sehr kleinem `pageZoom` hebt WebKit Text auf eine Mindestschriftgröße an –
-/// Kästen werden zu breit und der Inhalt läuft aus der Folie. Deshalb wird die Folie in halber Größe gerendert,
-/// wo jede Schrift über dieser Grenze liegt, und als Bild verkleinert.
+/// Why not a WKWebView directly: At a very small `pageZoom`, WebKit raises text to a minimum font size –
+/// boxes become too wide and the content runs out of the slide. That is why the slide is rendered at half size,
+/// where every font is above this limit, and scaled down as an image.
 struct FolienBild: View {
     let html: String
     let medien: [String: Data]
@@ -23,9 +23,9 @@ struct FolienBild: View {
         let angezeigt = FolienBilder.shared.zwischengespeichert(schluessel) ?? bild
         ZStack {
             if let angezeigt {
-                // Als Overlay auf einer flexiblen Fläche: Ein skalierbares Bild meldet sonst seine volle Größe
-                // (960 × 540) als Wunschgröße, und Popover wie die Vorlagen-Galerie wachsen, sobald die
-                // Vorschauen zwischengespeichert sind.
+                // As an overlay on a flexible surface: A scalable image otherwise reports its full size
+                // (960 × 540) as its preferred size, and popovers like the Vorlagen gallery grow as soon as the
+                // previews are cached.
                 Color.clear.overlay { Image(nsImage: angezeigt).resizable().interpolation(.high) }
             } else {
                 Rectangle().fill(.quaternary)
@@ -38,12 +38,12 @@ struct FolienBild: View {
     }
 }
 
-/// Rendert Folien nacheinander in einer unsichtbaren WebView und merkt sich die Bilder.
+/// Renders slides one after another in an invisible WebView and remembers the images.
 @MainActor
 final class FolienBilder: NSObject, WKNavigationDelegate {
     static let shared = FolienBilder()
 
-    /// Halbe Foliengröße: Schrift bleibt über WebKits Mindestgröße, das Bild ist scharf genug für Vorschauen.
+    /// Half slide size: Text stays above WebKit's minimum size, the image is sharp enough for previews.
     private static let groesse = CGSize(width: FolienGeruest.breite / 2, height: FolienGeruest.hoehe / 2)
 
     private let cache = NSCache<NSString, NSImage>()
@@ -71,7 +71,7 @@ final class FolienBilder: NSObject, WKNavigationDelegate {
         cache.object(forKey: schluessel as NSString)
     }
 
-    /// Bild der Folie; Anfragen werden der Reihe nach abgearbeitet.
+    /// Image of the slide; requests are processed in order.
     func bild(html: String, medien: [String: Data]) async -> NSImage? {
         let schluessel = Self.schluessel(html: html, medien: medien)
         if let fertig = zwischengespeichert(schluessel) { return fertig }

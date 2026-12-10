@@ -5,25 +5,25 @@ public enum ThemeBibliothekFehler: Error, Equatable {
     case unbekannt(String)
 }
 
-/// Wie die Theme-Kopie eines Decks zur Bibliothek steht.
+/// How a deck's Theme copy relates to the library.
 public enum ThemeStatus: Equatable, Sendable {
     case aktuell
-    /// Die Bibliothek hat eine neuere Version dieses Themes.
+    /// The library has a newer version of this Theme.
     case updateVerfuegbar(Theme)
-    /// Das Theme gibt es in der Bibliothek nicht (fremdes Deck oder gelöscht).
+    /// The Theme does not exist in the library (another deck's or deleted).
     case nichtInBibliothek
 }
 
-/// Die app-weite Sammlung der Themes. „Standard“ gehört fest dazu und wird nicht gespeichert.
+/// The app-wide collection of Themes. „Standard“ is a fixed part of it and is not stored.
 public struct ThemeBibliothek: Equatable, Sendable, Codable {
     public static let standardKennung = "standard"
 
-    /// Eigene Themes, ohne „Standard“.
+    /// Own Themes, without „Standard“.
     public private(set) var themes: [Theme] = []
 
     public init() {}
 
-    /// Alle Themes: die festen (Hell, Dunkel), dann die eigenen.
+    /// All Themes: the fixed ones (Hell, Dunkel), then the own ones.
     public var alle: [Theme] { Self.fest + themes }
 
     public func theme(_ kennung: String) -> Theme? {
@@ -47,7 +47,7 @@ public struct ThemeBibliothek: Equatable, Sendable, Codable {
         return kopie
     }
 
-    /// Speichert eine bearbeitete Fassung; die Version steigt.
+    /// Saves an edited version; the version rises.
     public mutating func speichere(_ theme: Theme) throws {
         guard !Self.istFest(theme.kennung) else { throw ThemeBibliothekFehler.standardUnveraenderlich }
         guard let index = themes.firstIndex(where: { $0.kennung == theme.kennung }) else {
@@ -70,13 +70,13 @@ public struct ThemeBibliothek: Equatable, Sendable, Codable {
         themes.removeAll { $0.kennung == kennung }
     }
 
-    /// Übernimmt ein Theme aus einem Deck unverändert (z. B. von einer Kollegin), sofern es noch fehlt.
+    /// Adopts a Theme from a deck unchanged (e.g. from a colleague), provided it is still missing.
     public mutating func uebernimm(_ theme: Theme) {
         guard self.theme(theme.kennung) == nil else { return }
         themes.append(theme)
     }
 
-    /// Bilder eines Themes beim Laden aus dem Speicher setzen – ohne neue Version, denn sie sind nicht neu (ADR 0028).
+    /// Set a Theme's images from storage on load – without a new version, since they are not new (ADR 0028).
     public mutating func setzeGeladeneBilder(_ bilder: [String: Data], fuer kennung: String) {
         guard let index = themes.firstIndex(where: { $0.kennung == kennung }) else { return }
         themes[index].bilder = bilder
@@ -89,10 +89,10 @@ public struct ThemeBibliothek: Equatable, Sendable, Codable {
 }
 
 extension Theme {
-    /// Karte eines Themes in Galerie und Auswahl: Schriftproben in Titel-, Fließtext- und Code-Schrift, darunter
-    /// Akzent, Text, Fläche und zwei Syntaxfarben als überlappende Kreise. Gerendert mit dem echten Stylesheet;
-    /// Hintergrund und Bild sind die einer gewöhnlichen Folie, ein Platzhalterbild zeigt sie nicht.
-    /// Der Name steht unter der Karte.
+    /// Card of a Theme in gallery and picker: font samples in title, running text and code font, below them
+    /// accent, text, surface and two syntax colors as overlapping circles. Rendered with the real stylesheet;
+    /// background and image are those of an ordinary slide, a placeholder image does not show them.
+    /// The name sits below the card.
     public static var galeriefolie: Slide {
         let kreise = Self.galeriefarben.map { #"<span style="background: var(--\#($0))"></span>"# }.joined()
         return Slide(id: "galerie", html: """
@@ -115,6 +115,6 @@ extension Theme {
         """)
     }
 
-    /// Farben der Galerie-Karte, in dieser Reihenfolge.
+    /// Colors of the gallery card, in this order.
     static let galeriefarben = ["color-accent", "color-text", "color-surface", "syntax-keyword", "syntax-string"]
 }

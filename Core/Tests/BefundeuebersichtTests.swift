@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Befundeübersicht")
+@Suite("Befunde overview")
 struct BefundeuebersichtTests {
     private let deck = Deck(sprache: "de", slides: [
         Slide(id: "a", html: "<h2>Eins</h2>"),

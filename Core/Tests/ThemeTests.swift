@@ -46,7 +46,7 @@ struct TokenSchemaTests {
         #expect(TokenSchema.kontrastpaare.contains { $0.vordergrund == "color-heading" && $0.minimum == 3 })
         #expect(TokenSchema.kontrastpaare.contains { $0.vordergrund == "color-on-accent" && $0.hintergrund == "color-accent" && $0.minimum == 4.5 })
         for syntax in ["syntax-keyword", "syntax-string", "syntax-number", "syntax-function", "syntax-comment"] {
-            // Code steht auf eigenem Hintergrund (der ohne eigenen Wert die Fläche übernimmt).
+            // Code sits on a background of its own (which takes the surface when it has no value of its own).
             #expect(TokenSchema.kontrastpaare.contains { $0.vordergrund == syntax && $0.hintergrund == "color-code-background" && $0.minimum == 4.5 }, "\(syntax)")
         }
     }
@@ -57,7 +57,7 @@ struct TokenSchemaTests {
         #expect(farbe.pruefe("blau") != nil)
         let groesse = TokenSchema.token("size-base")!
         #expect(groesse.pruefe("40px") == nil)
-        #expect(groesse.pruefe("20px") != nil)      // unter 24px
+        #expect(groesse.pruefe("20px") != nil)      // below 24px
         #expect(groesse.pruefe("2em") != nil)
         let radius = TokenSchema.token("radius")!
         #expect(radius.pruefe("0px") == nil)
@@ -66,7 +66,7 @@ struct TokenSchemaTests {
         let schrift = TokenSchema.token("font-body")!
         #expect(schrift.pruefe("Inter, sans-serif") == nil)
         #expect(schrift.pruefe("  ") != nil)
-        #expect(schrift.pruefe("x; color: red") != nil) // kein CSS-Einschleusen
+        #expect(schrift.pruefe("x; color: red") != nil) // no CSS injection
     }
 }
 

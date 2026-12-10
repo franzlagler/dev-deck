@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Der Eintrag für Dev Deck in `claude_desktop_config.json`: andere Einträge und Einstellungen bleiben unberührt.
-@Suite("Konfiguration von Claude Desktop")
+/// The entry for Dev Deck in `claude_desktop_config.json`: other entries and settings remain untouched.
+@Suite("Claude Desktop configuration")
 struct ClaudeDesktopKonfigurationTests {
     private func json(_ daten: Data) throws -> [String: Any] { try #require(JSONSerialization.jsonObject(with: daten) as? [String: Any]) }
     private let befehl = "/Users/jemand/.devdeck/devdeck-mcp"

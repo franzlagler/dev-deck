@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Der Server im echten Netz, angesprochen über 127.0.0.1 (ADR 0020).
-@Suite("Fernbedienung über das Netz", .serialized)
+/// The server on the real network, addressed via 127.0.0.1 (ADR 0020).
+@Suite("Remote control over the network", .serialized)
 struct FernbedienungServerTests {
     final class Protokoll: @unchecked Sendable {
         private let sperre = NSLock()

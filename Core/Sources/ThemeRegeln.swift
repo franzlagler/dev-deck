@@ -1,7 +1,7 @@
 import Foundation
 
-/// Regel „Kontrast im Theme“: Die Farb-Tokens des Themes halten ihren Mindestkontrast ein (WCAG 1.4.3).
-/// In Version 1 wird nur das Theme geprüft; zusammen mit Regel „Farben aus dem Theme“ gilt das für jede Slide.
+/// Rule „Kontrast im Theme“: the color Tokens of the Theme keep their minimum contrast (WCAG 1.4.3).
+/// In version 1 only the Theme is checked; together with the rule „Farben aus dem Theme“ this holds for every slide.
 struct KontrastRegel: Regel {
     let id = RegelID.kontrast
 
@@ -26,9 +26,9 @@ struct KontrastRegel: Regel {
     }
 }
 
-/// Regel „Farben aus dem Theme“: Farben in Slides kommen bevorzugt aus Theme-Tokens, damit die Kontrastprüfung des Themes für die
-/// ganze Slide gilt. Feste Farben sind ein Hinweis (ADR 0040). Geprüft werden CSS (Blöcke und style-Attribute) und Farbattribute in Inline-SVG;
-/// Medien (Bilddateien) nicht.
+/// Rule „Farben aus dem Theme“: colors in slides preferably come from Theme Tokens so that the Theme's contrast check holds for the
+/// whole slide. Fixed colors are a hint (ADR 0040). Checked are CSS (blocks and style attributes) and color attributes in inline SVG;
+/// media (image files) are not.
 struct TokenFarbenRegel: Regel {
     let id = RegelID.tokenFarben
 
@@ -53,13 +53,13 @@ struct TokenFarbenRegel: Regel {
             }
         }
 
-        // Feste Farben sind ein Hinweis, nie ein Verstoß (ADR 0040): Die App kann ihren Kontrast nicht sichern.
+        // Fixed colors are a hint, never a violation (ADR 0040): the app cannot secure their contrast.
         guard !gefunden.isEmpty else { return [] }
         let beispiele = Array(Set(gefunden)).sorted().prefix(3).map { "„\($0)“" }.joined(separator: ", ")
         return [befund(slide, L("Feste Farben in der Slide (\(beispiele)). Ihren Kontrast kann die App nicht sichern. Besser sind Farben aus dem Theme: Klassen wie muted oder box und <mark> zum Hervorheben."), stufe: .zuPruefen)]
     }
 
-    // MARK: Erkennung
+    // MARK: Detection
 
     static let svgFarbattribute = ["fill", "stroke", "stop-color", "flood-color", "lighting-color", "color"]
 
@@ -67,7 +67,7 @@ struct TokenFarbenRegel: Regel {
         "transparent", "currentcolor", "inherit", "initial", "unset", "revert", "revert-layer", "none",
     ]
 
-    /// Farbliterale in Deklarationen eines CSS-Texts.
+    /// Color literals in declarations of a CSS text.
     static func farbliterale(inCSS css: String) -> [String] {
         let bereinigt = entferneKommentareTexteUndURLs(css)
         var ergebnis: [String] = []
@@ -80,7 +80,7 @@ struct TokenFarbenRegel: Regel {
         return ergebnis
     }
 
-    /// Farbliterale in einem einzelnen Wert. Namen wie „red“ zählen nur bei Farbeigenschaften.
+    /// Color literals in a single value. Names like „red“ count only for color properties.
     static func literale(inWert wert: String, farbEigenschaft: Bool) -> [String] {
         var ergebnis: [String] = []
         for treffer in wert.matches(of: /#[0-9a-fA-F]{3,8}\b/) {
@@ -109,7 +109,7 @@ struct TokenFarbenRegel: Regel {
         "text-decoration", "column-rule", "caret", "accent", "scrollbar",
     ]
 
-    /// CSS-Farbnamen (CSS Color Module Level 4).
+    /// CSS color names (CSS Color Module Level 4).
     static let benannteFarben: Set<String> = [
         "aliceblue", "antiquewhite", "aqua", "aquamarine", "azure", "beige", "bisque", "black", "blanchedalmond",
         "blue", "blueviolet", "brown", "burlywood", "cadetblue", "chartreuse", "chocolate", "coral",

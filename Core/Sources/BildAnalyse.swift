@@ -2,16 +2,16 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-/// Leuchtdichten eines Bildes (ADR 0029), auf höchstens 320 px verkleinert: fein genug, dass Text oder Muster im Bild
-/// nicht zu einem mittleren Grau verschwimmen. Die ungünstigsten 2 % der Pixel gelten als Rauschen.
+/// Luminances of an image (ADR 0029), downscaled to at most 320 px: fine enough that text or patterns in the image
+/// do not blur into a medium gray. The worst 2 % of pixels count as noise.
 public struct BildRaster: Sendable {
     public let breite: Int
     public let hoehe: Int
-    /// Relative Leuchtdichte nach WCAG je Zelle, zeilenweise von oben links.
+    /// Relative luminance per WCAG for each cell, row by row from the top left.
     public let leuchtdichten: [Double]
 
-    /// Anteil der Fläche im Bereich (Anteile 0…1, y von oben), auf dem eine Farbe mindestens diesen Kontrast hat.
-    /// Bei Bildern mit hellen und dunklen Zonen sagt das mehr als der schlechteste Punkt.
+    /// Share of the area in the region (fractions 0…1, y from the top) on which a color has at least this contrast.
+    /// For images with light and dark zones this says more than the worst point.
     public func lesbarerAnteil(_ farbe: Farbe, ab kontrast: Double = 4.5, x0: Double, y0: Double, x1: Double, y1: Double) -> Double {
         let l = farbe.leuchtdichte
         let xs = max(0, Int((x0 * Double(breite)).rounded(.down)))..<min(breite, Int((x1 * Double(breite)).rounded(.up)))
@@ -27,13 +27,13 @@ public struct BildRaster: Sendable {
         return alle == 0 ? 0 : Double(gut) / Double(alle)
     }
 
-    /// Schlechtester Kontrast einer Farbe gegen das Bild im Bereich (Anteile 0…1, y von oben), ohne die ungünstigsten
-    /// 2 % der Pixel (Rauschen, einzelne Glanzpunkte).
+    /// Worst contrast of a color against the image in the region (fractions 0…1, y from the top), excluding the worst
+    /// 2 % of pixels (noise, isolated highlights).
     public func schlechtesterKontrast(_ farbe: Farbe, x0: Double, y0: Double, x1: Double, y1: Double) -> Double {
         let l = farbe.leuchtdichte
         let xs = max(0, Int((x0 * Double(breite)).rounded(.down)))..<min(breite, Int((x1 * Double(breite)).rounded(.up)))
         let ys = max(0, Int((y0 * Double(hoehe)).rounded(.down)))..<min(hoehe, Int((y1 * Double(hoehe)).rounded(.up)))
-        // Kontraste in Stufen von 0,05 zählen statt zu sortieren: schnell auch für große Bereiche.
+        // Count contrasts in steps of 0.05 instead of sorting: fast even for large regions.
         var stufen = [Int](repeating: 0, count: 421)
         var anzahl = 0
         for y in ys {
@@ -56,13 +56,13 @@ public struct BildRaster: Sendable {
 }
 
 public enum BildAnalyse {
-    /// Höchstens so viele Zellen an der längeren Seite.
+    /// At most this many cells along the longer side.
     static let zellen = 320
 
     private static let sperre = NSLock()
     nonisolated(unsafe) private static var zwischenspeicher: [Int: BildRaster] = [:]
 
-    /// Raster eines Bildes; `nil`, wenn es sich nicht lesen lässt. Ergebnisse werden je Bild zwischengespeichert.
+    /// Grid of an image; `nil` if it cannot be read. Results are cached per image.
     public static func raster(_ daten: Data) -> BildRaster? {
         let schluessel = daten.count ^ daten.prefix(256).hashValue ^ daten.suffix(256).hashValue
         sperre.lock()
@@ -94,8 +94,8 @@ public enum BildAnalyse {
     }
 }
 
-/// Textfarbe auf einem unveränderten Hintergrundbild (ADR 0029): die hellere oder dunklere von Text- und
-/// Hintergrundfarbe des Themes, oder automatisch die, die auf dem Bild besser abschneidet.
+/// Text color on an unchanged background image (ADR 0029): the lighter or darker of the Theme's text and
+/// background color, or automatically the one that does better on the image.
 public enum BildTextfarbe: String, Codable, CaseIterable, Sendable {
     case automatisch = "auto", hell = "light", dunkel = "dark"
 

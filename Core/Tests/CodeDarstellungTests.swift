@@ -1,8 +1,8 @@
 import Testing
 @testable import DevDeckCore
 
-/// Dateiname, Zeilennummern und Diff bei Code-Blöcken.
-@Suite("Code-Darstellung")
+/// File name, line numbers and diff for code blocks.
+@Suite("Code display")
 struct CodeDarstellungTests {
     private func hervorgehoben(_ html: String) -> String { CodeBlock.hebeHervor(in: html) }
 

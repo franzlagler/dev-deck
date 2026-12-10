@@ -32,7 +32,7 @@ struct MediumTextalternativeTests {
 
     @Test func ohneTextalternativeMeldetRegel3() {
         let html = deck().bildHTML(fuerMedium: "logo.png")
-        // Ohne Textalternative bleibt alt weg – Regel „Textalternativen“ fordert sie ein (alt="" hieße „dekorativ“).
+        // Without a text alternative alt is omitted – the rule „Textalternativen“ requires it (alt="" would mean „dekorativ“).
         #expect(html == #"<img src="medien/logo.png">"#)
         #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>S</h2>" + html)).map(\.regel) == [.textalternative])
     }

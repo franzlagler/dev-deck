@@ -2,14 +2,14 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Mitgelieferte Schriften (ADR 0078): Inter und JetBrains Mono, damit jede Installation dasselbe Bild liefert.
+/// Bundled fonts (ADR 0078): Inter and JetBrains Mono, so that every installation renders the same.
 @Suite("Mitgelieferte Schriften")
 struct SchriftenTests {
     @Test func dieDateienSindImPaket() {
         for name in ["Inter.ttf", "JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf", "JetBrainsMono-Italic.ttf"] {
             #expect((Schriften.alle["schriften/\(name)"]?.count ?? 0) > 100_000, "\(name)")
         }
-        // Lizenztexte liegen daneben (SIL Open Font License).
+        // The license texts sit next to them (SIL Open Font License).
         for lizenz in ["OFL-Inter", "OFL-JetBrainsMono"] {
             let url = Bundle.module.url(forResource: lizenz, withExtension: "txt", subdirectory: "schriften")
             #expect(url != nil, "\(lizenz)")

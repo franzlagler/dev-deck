@@ -1,8 +1,8 @@
 import Foundation
 
-/// Merkt sich die Befunde jeder Folie, solange sich die Folie nicht ändert: Beim Tippen wird nur die geänderte Folie neu
-/// geprüft statt des ganzen Decks. Die Regeln einer Folie hängen nur von der Folie selbst ab; die Regeln des Decks
-/// (Theme, Reihenfolge, Sprache) laufen jedes Mal, sie sind billig.
+/// Remembers the Befunde of each slide as long as the slide does not change: while typing, only the changed slide is checked
+/// again instead of the whole deck. The rules of a slide depend only on the slide itself; the rules of the deck
+/// (Theme, order, language) run every time, they are cheap.
 public final class BefundeSpeicher: @unchecked Sendable {
     private let schloss = NSLock()
     private var proFolie: [String: (folie: Slide, befunde: [Befund])] = [:]

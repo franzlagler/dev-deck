@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Code-Schritte")
+@Suite("Code steps")
 struct CodeSchritteTests {
     @Test func angabeLesen() throws {
         let s = try CodeSchritte.lies("2 | 3-5 | 7, 9")
@@ -69,7 +69,7 @@ struct CodeSchritteTests {
     }
 }
 
-@Suite("Code-Schritte im Gerüst")
+@Suite("Code steps in the scaffold")
 struct CodeSchritteGeruestTests {
     private let html = """
     <h2>T</h2>
@@ -102,7 +102,7 @@ struct CodeSchritteGeruestTests {
     @Test func zeilenTextBleibtErhaltenUndSpansSindAusgeglichen() {
         let zeilen = zeilenAus(dokument(schritt: 1))
         #expect(zeilen.map(\.text) == ["/* Kommentar", "über zwei Zeilen */", "let x = 1"])
-        // Der Kommentar wird pro Zeile geschlossen und wieder geöffnet.
+        // The comment is closed and reopened on each line.
         #expect(zeilen[0].html.contains("hljs-comment") && zeilen[1].html.contains("hljs-comment"))
     }
 
@@ -114,14 +114,14 @@ struct CodeSchritteGeruestTests {
     }
 
     @Test func aufeinanderfolgendeZeilenHabenEinenDurchgehendenBalken() {
-        // Zeilen 3 und 4 hervorgehoben: ein Balken, der erst an der letzten Zeile endet und nur dort unten abgerundet ist.
+        // Lines 3 and 4 highlighted: one bar that ends only at the last line and is rounded only there at the bottom.
         let d = dokument(schritt: 1)
         #expect(d.contains(".line.highlighted:has(+ .line.highlighted)::before { bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }"))
         #expect(d.contains(".line.highlighted + .line.highlighted::before { top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }"))
     }
 
     @Test func balkenSitztImInnenabstandMitRadiusDesThemes() {
-        // Der Balken liegt im Innenabstand des Code-Blocks, nicht am Rand: Ein dicker Rahmen oder ein Rahmen in Akzent verschluckt ihn so nicht.
+        // The bar lies in the padding of the code block, not at the edge: so a thick border or an accent border does not swallow it.
         let d = dokument(schritt: 1)
         #expect(d.contains(".line { display: block; margin: 0 -0.8em; padding: 0 0.8em; min-height: 1.4em; position: relative; }"))
         #expect(d.contains(#".line.highlighted::before { content: ""; position: absolute; left: 0.2em; top: 0.1em; bottom: 0.1em; width: min(calc(var(--line-width) * 2.5), 0.35em); border-radius: min(var(--radius-small), 0.175em); background: var(--color-accent); }"#))
@@ -129,7 +129,7 @@ struct CodeSchritteGeruestTests {
         #expect(!d.contains("inset 6px 0 0"))
     }
 
-    /// Liest die Zeilen-Spans aus dem gerenderten Dokument.
+    /// Reads the line spans from the rendered document.
     private func zeilenAus(_ dokument: String) -> [(text: String, hervorgehoben: Bool, html: String)] {
         HTMLFragment(dokument).alleElemente
             .filter { $0.name == "span" && ($0.attribut("class") ?? "").split(separator: " ").contains("line") }

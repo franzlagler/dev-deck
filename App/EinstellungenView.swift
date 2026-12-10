@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 
-/// Öffnet die Theme-Bibliothek: im Deck-Fenster als Modal, ohne Deck als eigenes Fenster.
+/// Opens the Theme library: in the deck window as a modal, without a deck as its own window.
 struct ThemesVerwaltenAktion {
     let ausfuehren: () -> Void
     func callAsFunction() { ausfuehren() }
@@ -13,23 +13,23 @@ extension EnvironmentValues {
     @Entry var themesVerwalten: ThemesVerwaltenAktion? = nil
 }
 
-/// Die Theme-Bibliothek. Im Deck-Fenster ein schwebendes Modal fester Größe – fast die ganze
-/// Höhe, aber deutlich schmaler; ohne offenes Deck ein gewöhnliches Fenster. Zuerst eine Galerie der Themes,
-/// ein Klick öffnet den Editor, „‹ Themes“ führt zurück. Esc geht im Editor zurück und schließt in der Galerie.
+/// The Theme library. In the deck window a floating modal of fixed size – almost the full
+/// height, but considerably narrower; without an open deck an ordinary window. First a gallery of the Themes,
+/// a click opens the editor, "‹ Themes" leads back. Esc goes back in the editor and closes in the gallery.
 struct ThemeVerwaltung: View {
     static let fensterID = "themes"
 
-    /// Fast die ganze Höhe, aber deutlich schmaler: etwa die halbe Breite, 720–1100 pt.
+    /// Almost the full height, but considerably narrower: about half the width, 720–1100 pt.
     static func groesse(fuer flaeche: CGSize) -> CGSize {
         CGSize(width: min(max(flaeche.width * 0.55, 720), 1100, flaeche.width - 40), height: flaeche.height - 40)
     }
 
-    /// Schwebend über dem Deck-Fenster oder fensterfüllend.
+    /// Floating over the deck window or filling the window.
     let modal: Bool
     let schliessen: () -> Void
 
     @State private var speicher = ThemeBibliothekSpeicher.shared
-    /// Geöffnetes Theme; `nil` = Galerie.
+    /// Opened Theme; `nil` = gallery.
     @State private var geoeffnet: String?
     @State private var loeschen: Theme?
     @State private var umbenennen: Theme?
@@ -49,7 +49,7 @@ struct ThemeVerwaltung: View {
                 GeometryReader { geo in
                     let groesse = Self.groesse(fuer: geo.size)
                     ZStack {
-                        // Das Abdunkeln übernimmt das Deck-Fenster; ein Klick neben die Fläche schließt wie bei einem Popover.
+                        // The dimming is handled by the deck window; a click beside the surface closes it as with a popover.
                         Color.clear
                             .contentShape(.rect)
                             .onTapGesture { schliessen() }
@@ -106,7 +106,7 @@ struct ThemeVerwaltung: View {
         }
     }
 
-    /// Entwicklermodus (ADR 0060): Das mitgelieferte Theme ist änderbar; die Änderungen bleiben, auch wenn der Modus ausgeschaltet wird.
+    /// Developer mode (ADR 0060): The bundled Theme is editable; the changes remain even if the mode is switched off.
     private func entwicklerleiste(_ theme: Theme) -> some View {
         HStack(spacing: 12) {
             Label("Entwicklermodus: Änderungen gelten für dieses mitgelieferte Theme", systemImage: "hammer")
@@ -126,7 +126,7 @@ struct ThemeVerwaltung: View {
         .background(.orange.opacity(0.12))
     }
 
-    /// Kopfzeile statt Titelleiste: zurück, Titel, schließen.
+    /// Header row instead of title bar: back, title, close.
     private var kopf: some View {
         ZStack {
             Text(theme?.name ?? String(localized: "Themes"))
@@ -160,7 +160,7 @@ struct ThemeVerwaltung: View {
         umbenennen = theme
     }
 
-    /// Übernimmt den neuen Namen; leer oder unverändert bleibt alles, wie es war.
+    /// Takes over the new name; if empty or unchanged, everything stays as it was.
     private func benenneUm() {
         defer { umbenennen = nil }
         guard let theme = umbenennen else { return }
@@ -169,7 +169,7 @@ struct ThemeVerwaltung: View {
         speicher.aendere { try $0.benenne(theme.kennung, in: name) }
     }
 
-    /// Jede Änderung im Editor wird sofort in der Bibliothek gespeichert (neue Version).
+    /// Every change in the editor is saved immediately in the library (new version).
     private func bindung(fuer theme: Theme) -> Binding<Theme> {
         Binding(get: { _ = speicher.aenderungsZaehler; return speicher.bibliothek.theme(theme.kennung) ?? theme },
                 set: { neu in
@@ -178,7 +178,7 @@ struct ThemeVerwaltung: View {
     }
 }
 
-/// Galerie der Theme-Bibliothek: Karten mit großer Vorschau, „Mitgeliefert“ und „Eigene“, dazu eine Karte für ein neues Theme.
+/// Gallery of the Theme library: cards with a large preview, "Mitgeliefert" and "Eigene", plus a card for a new Theme.
 private struct ThemeGalerieSeite: View {
     let oeffne: (Theme) -> Void
     let umbenennen: (Theme) -> Void
@@ -260,7 +260,7 @@ private struct ThemeGalerieSeite: View {
     }
 }
 
-/// Menü Format → Themes verwalten …: im vordersten Deck als Modal, ohne Deck als Fenster.
+/// Menu Format → Themes verwalten …: in the frontmost deck as a modal, without a deck as a window.
 struct ThemesVerwaltenBefehl: View {
     @Environment(\.openWindow) private var oeffneFenster
     @FocusedValue(\.deckAktionen) private var aktionen
@@ -273,7 +273,7 @@ struct ThemesVerwaltenBefehl: View {
     }
 }
 
-/// Die Theme-Bibliothek als eigenes Fenster, wenn kein Deck offen ist.
+/// The Theme library as its own window when no deck is open.
 struct ThemeFenster: View {
     @Environment(\.dismissWindow) private var schliesseFenster
 

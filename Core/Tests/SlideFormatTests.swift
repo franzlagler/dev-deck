@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Eine gerahmte Folie überschreibt einzelne Gestaltungsoptionen des Themes (ADR 0054).
+/// A framed slide overrides individual design options of the Theme (ADR 0054).
 @Suite("Format der Folie")
 struct SlideFormatTests {
     private let titel = Slide(id: "t", html: "<h2>Titel</h2>", folienart: .titelfolie)
@@ -42,20 +42,20 @@ struct SlideFormatTests {
         }
     }
 
-    // MARK: Theme der Folie
+    // MARK: Theme of the slide
 
     @Test func dasThemeDerFolieHatDieUeberschreibungen() {
         let folie = mit(titel, ["title-align": "start"])
         #expect(Theme.standard.gestaltung("title-align") == "center")
         #expect(Theme.standard.fuer(folie).gestaltung("title-align") == "start")
-        // Das Theme des Decks bleibt unverändert; andere Optionen auch.
+        // The deck's Theme stays unchanged; other options too.
         #expect(Theme.standard.fuer(folie).gestaltung("title-size") == Theme.standard.gestaltung("title-size"))
     }
 
     @Test func ungueltigesWirdIgnoriert() {
-        let folie = mit(titel, ["title-align": "diagonal",            // Wert nicht in der Auswahl
-                                "agenda-direction": "horizontal",     // andere Folienart
-                                "title-background": "image",          // Hintergrund ist eine eigene Eigenschaft
+        let folie = mit(titel, ["title-align": "diagonal",            // value not in the selection
+                                "agenda-direction": "horizontal",     // other Folienart
+                                "title-background": "image",          // background is a property of its own
                                 "gibt-es-nicht": "x"])
         #expect(Theme.standard.fuer(folie) == Theme.standard)
     }

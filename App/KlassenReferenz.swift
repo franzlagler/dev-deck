@@ -3,7 +3,7 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Theme des zuletzt aktiven Deck-Fensters – damit die Klassen-Referenz Beispiele so zeigt, wie sie im Deck aussehen.
+/// Theme of the most recently active deck window – so that the class reference shows examples as they look in the deck.
 @MainActor
 @Observable
 final class ZuletztAktivesDeck {
@@ -11,12 +11,12 @@ final class ZuletztAktivesDeck {
     var theme: Theme = ThemeBibliothek.hell
 }
 
-/// Klassen-Referenz (Hilfe ▸ Klassen-Referenz): alle Klassen zum Nachschlagen, nach Gruppen, mit Suche,
-/// Beschreibung, HTML-Beispiel und Vorschau im Theme des aktuellen Decks. Quelle ist derselbe Katalog
-/// wie für die Vorschläge im HTML-Feld.
+/// Class reference (Help ▸ Klassen-Referenz): all classes to look up, by group, with search,
+/// description, HTML example and preview in the Theme of the current deck. The source is the same catalog
+/// as for the suggestions in the HTML field.
 struct KlassenReferenz: View {
     static let fensterID = "klassen"
-    /// Öffnet die Referenz von Stellen ohne SwiftUI-Umgebung (z. B. die Vorschlagsliste).
+    /// Opens the reference from places without a SwiftUI environment (e.g. the suggestion list).
     @MainActor static var oeffnen: (() -> Void)?
 
     @State private var suche = ""
@@ -25,7 +25,7 @@ struct KlassenReferenz: View {
 
     private var katalog: [KlassenEintrag] { Klassen.katalog }
 
-    /// Gruppen in Katalog-Reihenfolge, je mit dem Symbol ihrer Token-Gruppe.
+    /// Groups in catalog order, each with the symbol of its Token group.
     private var gruppen: [(name: String, symbol: String)] {
         var gesehen = Set<String>()
         return katalog.compactMap { e in
@@ -68,14 +68,14 @@ struct KlassenReferenz: View {
     }
 }
 
-/// Eine Klasse: Name, Gruppe, Beschreibung, Beispiel zum Kopieren und Vorschau im Theme.
+/// A class: name, group, description, example to copy and preview in the Theme.
 private struct KlassenKarte: View {
     let eintrag: KlassenEintrag
     let theme: Theme
     @State private var kopiert = false
 
     var body: some View {
-        // Text und Vorschau stehen senkrecht mittig zueinander.
+        // Text and preview are vertically centered relative to each other.
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
@@ -108,7 +108,7 @@ private struct KlassenKarte: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let schema = Klassen.schema(fuer: eintrag.name) {
-                // Ein Schema statt einer Folie im Theme. Es folgt dem hellen oder dunklen Erscheinungsbild der App.
+                // A scheme instead of a slide in the Theme. It follows the app's light or dark appearance.
                 KlassenSchemaVorschau(schema: schema)
                     .frame(width: 220)
                     .folienRahmen()
@@ -128,9 +128,9 @@ private struct KlassenKarte: View {
     }
 }
 
-/// Abstrakte Vorschau einer Klasse (ADR 0051): graue Flächen für Titel und Text, was die Klasse bewirkt in der Akzentfarbe
-/// bzw. als Kasten, Hinweis oder Diagrammteil. Die Farben sind die des Systems und wechseln mit dem hellen und dunklen
-/// Erscheinungsbild der App.
+/// Abstract preview of a class (ADR 0051): gray areas for title and text, what the class does in the accent color
+/// or as a box, notice or part of a diagram. The colors are the system's and change with the light and dark
+/// appearance of the app.
 struct KlassenSchemaVorschau: View {
     let schema: KlassenSchema
 
@@ -157,7 +157,7 @@ struct KlassenSchemaVorschau: View {
                     weg.move(to: von)
                     weg.addLine(to: bis)
                     if f.form == .pfeil {
-                        // Pfeilspitze: zwei kurze Striche, rückwärts am Ende.
+                        // Arrowhead: two short strokes, backwards at the end.
                         let winkel = atan2(bis.y - von.y, bis.x - von.x), laenge: CGFloat = 4.5
                         for abweichung in [CGFloat.pi / 7, -CGFloat.pi / 7] {
                             weg.move(to: bis)
@@ -216,7 +216,7 @@ struct KlassenSchemaVorschau: View {
     }
 }
 
-/// Hilfe ▸ Klassen nachschlagen (⌥⌘R).
+/// Look up Hilfe ▸ Klassen (⌥⌘R).
 struct KlassenReferenzBefehl: View {
     @Environment(\.openWindow) private var oeffneFenster
 

@@ -1,38 +1,38 @@
 import Foundation
 
-/// Themes, die fest zur App gehören – nicht änderbar, aber duplizierbar (ADR 0025).
-/// Ein fertiges Theme wird hier eingetragen; seine Kennung bleibt dauerhaft gleich, und wer es ändert,
-/// erhöht `version`, damit Decks das Update angeboten bekommen. Jedes muss ohne Kontrast-Befund durchkommen
-/// (Test „Mitgelieferte Themes“).
+/// Themes that are built into the app – not editable, but duplicable (ADR 0025).
+/// A finished Theme is registered here; its identifier stays the same permanently, and whoever changes it
+/// increments `version`, so decks are offered the update. Each must pass without a contrast Befund
+/// (test „Mitgelieferte Themes“).
 extension ThemeBibliothek {
-    /// Feste Themes neben „Hell“, das die Kennung des früheren „Standard“ trägt.
+    /// Fixed Themes alongside „Hell“, which carries the identifier of the former „Standard“.
     public static let mitgeliefert: [Theme] = [dunkel, usecase, terminal, studio, weich, signal]
 
-    /// Hell, dann die mitgelieferten, genau wie im Quelltext.
+    /// „Hell“, then the bundled ones, exactly as in the source code.
     public static var festeOriginale: [Theme] { [hell] + mitgeliefert }
 
-    /// Alle festen Themes: Hell, dann die mitgelieferten, mit den Änderungen des Entwicklermodus (ADR 0060).
+    /// All fixed Themes: „Hell“, then the bundled ones, with the changes of developer mode (ADR 0060).
     public static var fest: [Theme] {
         let aenderungen = ThemeUeberschreibungen.aktuell
         return festeOriginale.map { aenderungen.angewandt(auf: $0) }
     }
 
-    /// Die festen Themes lassen sich weder ändern noch löschen.
+    /// The fixed Themes can be neither changed nor deleted.
     public static func istFest(_ kennung: String) -> Bool {
         kennung == standardKennung || mitgeliefert.contains { $0.kennung == kennung }
     }
 }
 
 extension Theme {
-    /// Name in der Oberfläche: Feste Themes werden übersetzt („Hell“ → „Light“), eigene heißen, wie man sie nennt.
+    /// Name in the interface: fixed Themes are translated („Hell“ → „Light“), custom ones are called what they are named.
     public var anzeigename: String {
         ThemeBibliothek.istFest(kennung) ? Lokalisierung.anzeige(name) : name
     }
 }
 
 extension ThemeBibliothek {
-    /// Gemeinsamer Aufbau von Hell und Dunkel im Stil eines Code-Editors: Inter und JetBrains Mono, Titel unten links,
-    /// Section und Statement in 2xl, Statement mittig, Agenda mit Zahlen 1. 2. in Akzentfarbe, Kästen, Callouts und Code-Blöcke ohne Rahmen (die Fläche grenzt ab), Callouts mit Streifen, Linien 2 px.
+    /// Shared structure of Hell and Dunkel in the style of a code editor: Inter and JetBrains Mono, title at bottom left,
+    /// Section and Statement in 2xl, Statement centered, Agenda with numbers 1. 2. in accent color, boxes, callouts and code blocks without border (the surface delimits), callouts with stripe, lines 2 px.
     private static let editorStil: [String: String] = [
         "font-heading": inter,
         "font-body": inter,
@@ -69,8 +69,8 @@ extension ThemeBibliothek {
         return t
     }
 
-    /// Hell: Weiß, fast schwarzer Text, Systemblau (eine Spur dunkler für weiße Schrift), Syntaxfarben eines hellen
-    /// Editors. Trägt die Kennung des früheren „Standard“.
+    /// Hell: white, almost black text, system blue (a touch darker for white text), syntax colors of a light
+    /// editor. Carries the identifier of the former „Standard“.
     public static let hell = editorTheme("Hell", kennung: standardKennung, version: 1, gestaltung: ["chart-grid": "dots", "agenda-number-size": "md"], farben: [
         "shadow-offset": "0px",
         "space-box-x": "32px", "space-box-y": "16px",
@@ -85,15 +85,15 @@ extension ThemeBibliothek {
         "color-success": "#248a3d", "color-success-surface": "#f0f9f2",
         "color-warning": "#a85f00", "color-warning-surface": "#fff8eb",
         "color-error": "#d70015", "color-error-surface": "#fff2f2",
-        // Diagramm-Reihen 2 bis 6 (Reihe 1 ist der Akzent): auseinanderzuhalten auch bei Rot-Grün-Schwäche (ADR 0069).
+        // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
         "color-chart-2": "#a95f1e", "color-chart-3": "#0f5236", "color-chart-4": "#b21f81", "color-chart-5": "#52450f", "color-chart-6": "#16647e",
     ])
 
-    /// Dunkel: Anthrazit, Systemblau als Fläche mit weißer Schrift, hellere Links, Syntaxfarben eines dunklen
-    /// Editors (für 4,5 : 1 leicht aufgehellt). Trägt die Kennung des früheren „Editor“.
+    /// Dunkel: anthracite, system blue as a surface with white text, lighter links, syntax colors of a dark
+    /// editor (slightly lightened for 4.5 : 1). Carries the identifier of the former „Editor“.
     public static let dunkel = editorTheme("Dunkel", kennung: "editor", version: 1, gestaltung: [
         "title-size": "2xl", "chart-grid": "dots", "agenda-number-size": "md",
-        // Das Akzentblau trägt weiße Schrift (Fläche) und erreicht auf Anthrazit nur 3,5 : 1; Zahlen sind Text und brauchen 4,5 : 1.
+        // The accent blue carries white text (surface) and reaches only 3.5 : 1 on anthracite; numbers are text and need 4.5 : 1.
         "agenda-number-color": "heading",
     ], farben: [
         "color-background": "#1f1f24", "color-surface": "#2c2c31", "color-text": "#dfdfe0",
@@ -107,19 +107,19 @@ extension ThemeBibliothek {
         "color-success": "#30d158", "color-success-surface": "#1a2a20",
         "color-warning": "#ffd60a", "color-warning-surface": "#2a2618",
         "color-error": "#ff453a", "color-error-surface": "#2e1d1f",
-        // Diagramm-Reihen 2 bis 6 (Reihe 1 ist der Akzent): auseinanderzuhalten auch bei Rot-Grün-Schwäche (ADR 0069).
+        // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
         "color-chart-2": "#ecbc93", "color-chart-3": "#1ca05e", "color-chart-4": "#f2b5de", "color-chart-5": "#a0861c", "color-chart-6": "#2194ba",
     ])
 }
 
 extension ThemeBibliothek {
-    /// Mitgelieferte Schriften (ADR 0078, `Schriften`): Inter für Überschriften und Text, JetBrains Mono für Code.
+    /// Bundled fonts (ADR 0078, `Schriften`): Inter for headings and text, JetBrains Mono for code.
     private static let inter = "\"Inter\", system-ui, -apple-system, sans-serif"
     private static let mono = "\"JetBrains Mono\", ui-monospace, Menlo, monospace"
 
-    /// Use Case: sehr schlicht, ein leicht gelblicher Grund, fette serifenlose Schrift in SF Pro, Tinte für alles. Akzente setzen
-    /// dicke Rahmen (6 px) und ein harter Schatten (ADR 0074) statt Farben. Für Fallstudien, Architektur-Reviews und Vorträge,
-    /// die Fälle durchgehen.
+    /// Use case: very plain, a slightly yellowish ground, bold sans-serif type in SF Pro, ink for everything. Accents are set
+    /// by thick borders (6 px) and a hard shadow (ADR 0074) instead of colors. For case studies, architecture reviews and talks
+    /// that walk through cases.
     public static let usecase: Theme = {
         var t = Theme(name: "Use Case", werte: [
             "font-heading": inter,
@@ -144,7 +144,7 @@ extension ThemeBibliothek {
             "color-success": "#1f5a2c", "color-success-surface": "#fbf4d6",
             "color-warning": "#7a4f00", "color-warning-surface": "#fbf4d6",
             "color-error": "#8f2217", "color-error-surface": "#fbf4d6",
-            // Diagramm-Reihen 2 bis 6 (Reihe 1 ist der Akzent): auseinanderzuhalten auch bei Rot-Grün-Schwäche (ADR 0069).
+            // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#16537e", "color-chart-3": "#0d4a2b", "color-chart-4": "#9421ba", "color-chart-5": "#52410f", "color-chart-6": "#157565",
         ], gestaltung: [
             "title-background": "color", "title-align": "start", "title-valign": "bottom", "title-size": "3xl",
@@ -164,8 +164,8 @@ extension ThemeBibliothek {
         return t
     }()
 
-    /// Terminal: neutrales Schwarz, Grün nur als Akzent, Titel in SF Mono, Fließtext in SF Pro für Lesbarkeit.
-    /// Agenda mit „❯“ wie eine Eingabeaufforderung. Für Live-Coding und einen spielerischen Ton.
+    /// Terminal: neutral black, green only as accent, titles in SF Mono, body text in SF Pro for readability.
+    /// Agenda with „❯“ like a prompt. For live coding and a playful tone.
     public static let terminal: Theme = {
         var t = Theme(name: "Terminal", werte: [
             "font-heading": mono, "font-body": inter, "font-code": mono,
@@ -187,7 +187,7 @@ extension ThemeBibliothek {
             "color-success": "#5fd38a", "color-success-surface": "#13221a",
             "color-warning": "#e6c07b", "color-warning-surface": "#241f12",
             "color-error": "#ff6b6b", "color-error-surface": "#2a1416",
-            // Diagramm-Reihen 2 bis 6 (Reihe 1 ist der Akzent): auseinanderzuhalten auch bei Rot-Grün-Schwäche (ADR 0069).
+            // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#3c7fdd", "color-chart-3": "#d47725", "color-chart-4": "#efa4d6", "color-chart-5": "#987f1b", "color-chart-6": "#d693ec",
         ], gestaltung: [
             "title-background": "color", "title-align": "start", "title-valign": "bottom", "title-size": "3xl",
@@ -202,7 +202,7 @@ extension ThemeBibliothek {
         t.hintergruende = [
             "statement-background": .farbe("var(--color-background)"),
         ]
-        // Titelfolie und Section zeigen dasselbe Bild, unverändert; die App prüft den Text darauf (ADR 0029, 0053).
+        // Titelfolie and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
         t.gestaltungswerte["title-background"] = "image"; t.gestaltungswerte["section-background"] = "image"
         t.gestaltungswerte["title-image-soften"] = "off"; t.gestaltungswerte["section-image-soften"] = "off"
         let bild = mitgeliefertesBild("terminal-titel")
@@ -212,15 +212,15 @@ extension ThemeBibliothek {
 }
 
 extension ThemeBibliothek {
-    /// Ein Hintergrundbild, das zur App gehört (JPEG in `Resources/theme-bilder`).
+    /// A background image that belongs to the app (JPEG in `Resources/theme-bilder`).
     static func mitgeliefertesBild(_ name: String) -> Data {
         guard let url = Bundle.module.url(forResource: name, withExtension: "jpg", subdirectory: "theme-bilder"),
               let daten = try? Data(contentsOf: url) else { preconditionFailure("Hintergrundbild \(name) fehlt im Paket") }
         return daten
     }
 
-    /// Studio: helles Warmgrau, viel Weißraum, sehr große, eng gesetzte Titel in SF Pro Display, ein kräftiges Blau
-    /// als Akzent; Kästen nur als Fläche, ohne Rahmen. Für Fallstudien, Portfolios und Designsysteme.
+    /// Studio: light warm gray, lots of white space, very large, tightly set titles in SF Pro Display, a strong blue
+    /// as accent; boxes only as surface, without border. For case studies, portfolios and design systems.
     public static let studio: Theme = {
         var t = Theme(name: "Studio", werte: [
             "font-heading": inter,
@@ -243,7 +243,7 @@ extension ThemeBibliothek {
             "color-success": "#17703a", "color-success-surface": "#ecf5ef",
             "color-warning": "#9a5200", "color-warning-surface": "#fbf1e3",
             "color-error": "#c0262d", "color-error-surface": "#fbecec",
-            // Diagramm-Reihen 2 bis 6 (Reihe 1 ist der Akzent): auseinanderzuhalten auch bei Rot-Grün-Schwäche (ADR 0069).
+            // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#a05a1c", "color-chart-3": "#0d4a30", "color-chart-4": "#a01c74", "color-chart-5": "#4a3e0d", "color-chart-6": "#155d75",
         ], gestaltung: [
             "title-background": "color", "title-align": "start", "title-valign": "bottom", "title-size": "4xl",
@@ -258,7 +258,7 @@ extension ThemeBibliothek {
         t.hintergruende = [
             "statement-background": .farbe("var(--color-background)"),
         ]
-        // Titelfolie und Section zeigen dasselbe Bild, unverändert; die App prüft den Text darauf (ADR 0029, 0053).
+        // Titelfolie and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
         t.gestaltungswerte["title-background"] = "image"; t.gestaltungswerte["section-background"] = "image"
         t.gestaltungswerte["title-image-soften"] = "off"; t.gestaltungswerte["section-image-soften"] = "off"
         let bild = mitgeliefertesBild("studio-titel")
@@ -266,8 +266,8 @@ extension ThemeBibliothek {
         return t
     }()
 
-    /// Weich: zartes Lavendel, Titel in SF Pro Rounded, große Radien, Kästen als Pastellflächen ohne Rahmen.
-    /// Freundlich und modern, für Produkt- und UX-Präsentationen.
+    /// Weich: delicate lavender, titles in SF Pro Rounded, large radii, boxes as pastel surfaces without border.
+    /// Friendly and modern, for product and UX presentations.
     public static let weich: Theme = {
         var t = Theme(name: "Weich", werte: [
             "font-heading": inter,
@@ -290,7 +290,7 @@ extension ThemeBibliothek {
             "color-success": "#1b6f4a", "color-success-surface": "#e6f6ee",
             "color-warning": "#a14a00", "color-warning-surface": "#fff1e2",
             "color-error": "#c22f4f", "color-error-surface": "#ffe9ee",
-            // Diagramm-Reihen 2 bis 6 (Reihe 1 ist der Akzent): auseinanderzuhalten auch bei Rot-Grün-Schwäche (ADR 0069).
+            // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#7e4616", "color-chart-3": "#0d4a35", "color-chart-4": "#cc246a", "color-chart-5": "#4a3e0d", "color-chart-6": "#13476c",
         ], gestaltung: [
             "title-background": "gradient", "title-align": "center", "title-valign": "middle", "title-size": "3xl",
@@ -302,7 +302,7 @@ extension ThemeBibliothek {
             "agenda-numbers": "decimal", "agenda-number-color": "accent", "agenda-number-font": "text",
             "split-gap": "normal",
         ], kennung: "weich", version: 1)
-        // Kräftig in den Farben des Themes: Akzent zu Info, diagonal. Die Schrift darauf wählt die App (ADR 0012).
+        // Vivid in the colors of the Theme: accent to info, diagonal. The app chooses the text on it (ADR 0012).
         let kraeftigerVerlauf = Hintergrund.verlauf("var(--color-accent)", "var(--color-info)", richtung: .diagonal)
         t.hintergruende = [
             "title-background": kraeftigerVerlauf,
@@ -312,9 +312,9 @@ extension ThemeBibliothek {
         return t
     }()
 
-    /// Signal: bläulich-weißer Grund, tiefes Schwarz, kräftiges Blau als Akzent, 10 px dicke Rahmen und Linien, Inter Tight
-    /// für Überschriften und JetBrains Mono für Code. Entstanden aus einem eigenen Theme (ADR 0079). Titelfolie und Section
-    /// beginnen oben links.
+    /// Signal: bluish-white ground, deep black, strong blue as accent, 10 px thick borders and lines, Inter Tight
+    /// for headings and JetBrains Mono for code. Derived from a custom Theme (ADR 0079). Titelfolie and Section
+    /// start at the top left.
     public static let signal: Theme = {
         var t = Theme(name: "Signal", werte: [
             "font-heading": "\"Inter Tight\", \"Inter\", system-ui, -apple-system, sans-serif",
@@ -334,7 +334,7 @@ extension ThemeBibliothek {
             "color-code-border": "#111111",
             "syntax-keyword": "#2624f9", "syntax-string": "#0a6e37", "syntax-number": "#a34700",
             "syntax-function": "#6b21c8", "syntax-comment": "#5b6070",
-            // Diagramm-Reihen 2 bis 6 (Reihe 1 ist der Akzent): auseinanderzuhalten auch bei Rot-Grün-Schwäche (ADR 0069).
+            // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#a95f1e", "color-chart-3": "#0f5236", "color-chart-4": "#b21f81", "color-chart-5": "#52450f", "color-chart-6": "#16647e",
         ], gestaltung: [
             "title-background": "color", "title-align": "start", "title-valign": "top", "title-size": "2xl",
@@ -351,7 +351,7 @@ extension ThemeBibliothek {
             "section-background": .farbe("var(--color-background)"),
             "statement-background": .farbe("var(--color-background)"),
         ]
-        // Titelfolie und Section zeigen dasselbe Wellenbild, unverändert und mit heller Schrift; die App prüft den Text darauf (ADR 0029, 0053).
+        // Titelfolie and Section show the same wave image, unchanged and with light text; the app checks the text on it (ADR 0029, 0053).
         t.gestaltungswerte["title-background"] = "image"; t.gestaltungswerte["section-background"] = "image"
         t.gestaltungswerte["title-image-soften"] = "off"; t.gestaltungswerte["section-image-soften"] = "off"
         t.gestaltungswerte["title-image-color"] = "light"; t.gestaltungswerte["section-image-color"] = "light"

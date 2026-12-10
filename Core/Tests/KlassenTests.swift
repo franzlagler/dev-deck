@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Englische Klassen")
+@Suite("English classes")
 struct KlassenTests {
     @Test func alteKlassenWerdenUmbenannt() {
         let alt = #"<ol class="ablauf senkrecht"><li class="akzent">A</li></ol><ul class="gruppe"><li>B</li></ul><ul class="hierarchie"><li>C</li></ul><div class="kasten">D</div>"#
@@ -40,7 +40,7 @@ struct KlassenTests {
         #expect(Klassen.migriert(#"<img src="medien/a.png" alt="" role="presentation">"#) == #"<img src="medien/a.png" alt="">"#)
         #expect(Klassen.migriert(#"<img class="background" src="medien/a.png" alt="" role="presentation">"#)
                 == #"<img class="background" src="medien/a.png" alt="">"#)
-        // Mit Textalternative oder bei anderen Elementen bleibt alles, wie es ist.
+        // With a text alternative or on other elements everything stays as it is.
         #expect(Klassen.migriert(#"<img src="a.png" alt="Logo">"#) == #"<img src="a.png" alt="Logo">"#)
         #expect(Klassen.migriert(#"<table role="presentation"><tr><td>A</td></tr></table>"#) == #"<table role="presentation"><tr><td>A</td></tr></table>"#)
     }
@@ -86,14 +86,14 @@ struct KlassenTests {
     }
 }
 
-/// Eine Klasse je Variante, Hervorheben mit `<mark>` (ADR 0024).
-@Suite("Eine Klasse je Variante")
+/// One class per variant, highlighting with `<mark>` (ADR 0024).
+@Suite("One class per variant")
 struct EineKlasseJeVarianteTests {
     @Test func spaltenMitAnteilen() {
         #expect(Klassen.migriert(#"<div class="columns wide-left">x</div>"#) == #"<div class="columns-2-1">x</div>"#)
         #expect(Klassen.migriert(#"<div class="wide-right columns push-bottom">x</div>"#) == #"<div class="columns-1-2 push-bottom">x</div>"#)
         #expect(Klassen.migriert(#"<div class="columns">x</div>"#) == #"<div class="columns">x</div>"#)
-        // Ohne columns hatten die Zusätze keine Wirkung; sie bleiben als eigene Klassen.
+        // Without columns the additions had no effect; they remain as separate classes.
         #expect(Klassen.migriert(#"<div class="wide-left">x</div>"#) == #"<div class="wide-left">x</div>"#)
     }
 
@@ -102,7 +102,7 @@ struct EineKlasseJeVarianteTests {
         #expect(Klassen.migriert(#"<ol class="flow vertical">"#) == #"<ol class="flow-vertical">"#)
         #expect(Klassen.migriert(#"<ol class="vertical flow size-lg">"#) == #"<ol class="flow-vertical size-lg">"#)
         #expect(Klassen.migriert(#"<ul class="group">"#) == #"<ul class="group-horizontal">"#)
-        // Neue Namen bleiben, wie sie sind.
+        // New names stay as they are.
         for neu in ["flow-horizontal", "flow-vertical", "group-horizontal", "group-vertical", "columns-2-1", "columns-1-2"] {
             #expect(Klassen.migriert(#"<ul class="\#(neu)">"#) == #"<ul class="\#(neu)">"#, "\(neu)")
         }
@@ -112,18 +112,18 @@ struct EineKlasseJeVarianteTests {
     @Test func hervorgehobenerEintragBekommtMark() {
         #expect(Klassen.migriert(#"<ol class="flow"><li>A</li><li class="accent">B</li></ol>"#)
                 == #"<ol class="flow-horizontal"><li>A</li><li><mark>B</mark></li></ol>"#)
-        // Weitere Klassen bleiben; Leerraum steht außerhalb von mark.
+        // Further classes stay; whitespace sits outside mark.
         #expect(Klassen.migriert("<li class=\"accent muted\">\n  B <code>x</code>\n</li>")
                 == "<li class=\"muted\">\n  <mark>B <code>x</code></mark>\n</li>")
-        // In einer Hierarchie nur der Text vor der Unterliste – er wird zum Knoten.
+        // In a hierarchy only the text before the sublist – it becomes the node.
         #expect(Klassen.migriert(#"<ul class="hierarchy"><li class="akzent">Wurzel<ul><li>Kind</li></ul></li></ul>"#)
                 == #"<ul class="hierarchy"><li><mark>Wurzel</mark><ul><li>Kind</li></ul></li></ul>"#)
-        // Ohne Text bleibt nur die Klasse weg.
+        // Without text only the class is dropped.
         #expect(Klassen.migriert(#"<li class="accent"></li>"#) == "<li></li>")
     }
 
     @Test func blockinhaltBekommtKeinMark() {
-        // mark darf nur Text umschließen; ein Absatz im Eintrag verliert die Hervorhebung.
+        // mark may only wrap text; a paragraph in the entry loses the highlight.
         #expect(Klassen.migriert(#"<li class="accent"><p>A</p></li>"#) == "<li><p>A</p></li>")
     }
 

@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Fernbedienung im lokalen Netz (ADR 0020): Anfragen, Kopplung, Zustand und Seite.
-@Suite("Fernbedienung")
+/// Remote control on the local network (ADR 0020): requests, pairing, state and page.
+@Suite("Remote control")
 struct FernbedienungTests {
     private func anfrage(_ text: String) -> HTTPAnfrage? {
         if case .fertig(let a, _) = HTTPAnfrage.lies(Data(text.utf8)) { return a }
@@ -30,7 +30,7 @@ struct FernbedienungTests {
         #expect(HTTPAnfrage.lies(Data("GET / HTTP/1.1\r\nHost: m\r\n".utf8)) == .unvollstaendig)
         #expect(HTTPAnfrage.lies(Data("POST /b HTTP/1.1\r\nContent-Length: 5\r\n\r\nab".utf8)) == .unvollstaendig)
         #expect(HTTPAnfrage.lies(Data("Quatsch\r\n\r\n".utf8)) == .ungueltig)
-        // Zu große Anfragen werden nicht gepuffert.
+        // Requests that are too large are not buffered.
         #expect(HTTPAnfrage.lies(Data(("GET / HTTP/1.1\r\nX: " + String(repeating: "a", count: 20_000)).utf8)) == .ungueltig)
     }
 
@@ -44,7 +44,7 @@ struct FernbedienungTests {
         #expect(text.hasSuffix("\r\n\r\nhi"))
     }
 
-    // MARK: Kopplung und Wege
+    // MARK: Pairing and routes
 
     @Test func neueKopplungHatZufaelligesToken() {
         let a = Fernbedienung.Kopplung(pin: "4829"), b = Fernbedienung.Kopplung(pin: "4829")
@@ -82,12 +82,12 @@ struct FernbedienungTests {
         #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=weiter HTTP/1.1\r\n\r\n")), kopplung: &k) == .befehl(.weiter))
         #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=zurueck HTTP/1.1\r\n\r\n")), kopplung: &k) == .befehl(.zurueck))
         #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .befehl(.beenden))
-        // Die Seite kann nur vor, zurück und den Vortrag beenden (kompakt, ADR 0020).
+        // The page can only go forward, back and end the talk (compact, ADR 0020).
         for unbekannt in ["schwarz", "loeschen"] {
             #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=\(unbekannt) HTTP/1.1\r\n\r\n")), kopplung: &k) == .nichtGefunden)
         }
         #expect(Fernbedienung.route(try #require(anfrage("GET /bild/aktuell?t=\(t) HTTP/1.1\r\n\r\n")), kopplung: &k) == .nichtGefunden)
-        // Befehle nur per POST: ein vorgeladener Link darf nichts auslösen.
+        // Commands only via POST: a prefetched link must not trigger anything.
         #expect(Fernbedienung.route(try #require(anfrage("GET /befehl?t=\(t)&b=weiter HTTP/1.1\r\n\r\n")), kopplung: &k) == .falscheMethode)
         #expect(Fernbedienung.route(try #require(anfrage("GET /x?t=\(t) HTTP/1.1\r\n\r\n")), kopplung: &k) == .nichtGefunden)
     }
@@ -100,7 +100,7 @@ struct FernbedienungTests {
     @Test func pinLiefertToken() {
         var k = kopplung()
         #expect(Fernbedienung.route(koppeln("0000"), kopplung: &k) == .koppeln(nil))
-        // Leerzeichen, die der Ziffernblock oder das Einfügen mitbringt, zählen nicht.
+        // Spaces that the numeric keypad or pasting brings along do not count.
         #expect(Fernbedienung.route(koppeln("48+29+"), kopplung: &k) == .koppeln(k.token))
     }
 
@@ -110,7 +110,7 @@ struct FernbedienungTests {
         #expect(Fernbedienung.route(koppeln("4829"), kopplung: &k) == .gesperrt)
     }
 
-    // MARK: Zustand
+    // MARK: State
 
     @Test func zustandNurPositionUndZeit() throws {
         let deck = Deck(sprache: "de", slides: [
@@ -125,7 +125,7 @@ struct FernbedienungTests {
         z = Fernbedienung.Zustand(vortrag: v, beginn: .now, zielzeitMinuten: 0)
         #expect(z.folie == 2)
         #expect(z.ansage == v.ansage)
-        // Weder Notizen noch Folieninhalt gehen über das unverschlüsselte Netz.
+        // Neither notes nor slide content go over the unencrypted network.
         let json = String(decoding: Fernbedienung.json(z), as: UTF8.self)
         #expect(!json.contains("Geheime"))
         let schluessel = try #require(try JSONSerialization.jsonObject(with: Fernbedienung.json(z)) as? [String: Any]).keys.sorted()
@@ -141,30 +141,30 @@ struct FernbedienungTests {
         #expect(!text.dropLast(2).contains("\n"))
     }
 
-    // MARK: Seite
+    // MARK: Page
 
     @Test func seiteIstBarrierefreiUndOhneFremdeQuellen() {
         let seite = Lokalisierung.$ueberschrieben.withValue("de") { Fernbedienung.seite }
         #expect(seite.contains(#"<html lang="de">"#))
         #expect(seite.contains(#"<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">"#))
         #expect(seite.contains(#"aria-live="polite""#))
-        // Runde Tasten mit Pfeil; der Name steht für VoiceOver im Knopf.
+        // Round keys with an arrow; the name is in the button for VoiceOver.
         #expect(seite.contains(#"<button type="button" class="rund zurueck" data-befehl="zurueck">"#))
         #expect(seite.contains(#"<button type="button" class="rund weiter" data-befehl="weiter">"#))
         #expect(seite.contains(#"<span class="visually-hidden">Zurück</span>"#))
         #expect(seite.contains(#"<span id="weiter-text" class="visually-hidden">Weiter</span>"#))
-        // Großer Zähler „3 / 12“ fürs Auge, „Folie 3 von 12“ für VoiceOver.
+        // Large counter „3 / 12“ for the eye, „Folie 3 von 12“ for VoiceOver.
         #expect(seite.contains(#"<span id="zaehler" class="zaehler" aria-hidden="true">"#))
         #expect(seite.contains(#"<span id="position-text" class="visually-hidden">"#))
-        // Eine echte Eingabe für VoiceOver und Einfügen; die vier Kästen sind nur Darstellung.
+        // One real input for VoiceOver and pasting; the four boxes are presentation only.
         #expect(seite.contains(#"<input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="pin-hinweis kopplungsfehler" required>"#))
         #expect(seite.contains(#"<label for="pin">PIN</label>"#))
         #expect(seite.contains(#"<div class="kaesten" aria-hidden="true"><span></span><span></span><span></span><span></span></div>"#))
-        // Kompakt: keine Bilder, keine Notizen.
+        // Compact: no images, no notes.
         #expect(!seite.contains("<img"))
         #expect(!seite.contains("notizen"))
         #expect(seite.contains(#"<script src="fernbedienung.js"></script>"#))
-        // Keine Inline-Skripte (CSP) und keine Quellen außerhalb des Macs.
+        // No inline scripts (CSP) and no sources outside the Mac.
         #expect(!seite.contains("<script>"))
         #expect(!seite.contains("http://") && !seite.contains("https://"))
         #expect(!Fernbedienung.skript.contains("http://") && !Fernbedienung.skript.contains("https://"))
@@ -175,22 +175,22 @@ struct FernbedienungTests {
         let t = k.token
         #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .verboten)
         #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=falsch&b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .verboten)
-        // Ein vorgeladener Link darf den Vortrag nicht beenden.
+        // A prefetched link must not end the talk.
         #expect(Fernbedienung.route(try #require(anfrage("GET /befehl?t=\(t)&b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .falscheMethode)
     }
 
     @Test func seiteHatEinenDrawerZumBeendenMitCountdown() {
         let seite = Lokalisierung.$ueberschrieben.withValue("de") { Fernbedienung.seite }
-        // Ein kleiner Knopf, immer da; er öffnet den Drawer von unten.
+        // A small button, always there; it opens the drawer from the bottom.
         #expect(seite.contains(#"<button type="button" class="beenden" id="beenden-oeffnen">Vortrag beenden</button>"#))
         #expect(seite.contains(#"<div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-titel" hidden>"#))
         #expect(seite.contains(#"id="drawer-titel""#) && seite.contains(#"<div id="drawer-balken" class="balken" aria-hidden="true">"#))
-        // Abbrechen ist die Hauptaktion und bekommt den Fokus; „Jetzt beenden“ gilt sofort.
+        // Cancel is the main action and gets the focus; „Jetzt beenden“ applies immediately.
         #expect(seite.contains(#"<button type="button" class="haupt" id="drawer-abbrechen">Abbrechen</button>"#))
         #expect(seite.contains(#"<button type="button" id="drawer-jetzt">Jetzt beenden</button>"#))
-        // Nach dem Ende: eine Meldung statt einer Verbindung, die sich vergeblich wiederherstellt.
+        // After the end: a message instead of a connection that tries in vain to reconnect.
         #expect(seite.contains(#"<section id="ende" hidden"#) && seite.contains("Vortrag beendet."))
-        // Auf der letzten Folie wird die große Taste zum Beenden.
+        // On the last slide the large key becomes the end key.
         #expect(seite.contains(#"class="rund weiter" data-befehl="weiter""#))
         #expect(seite.contains(#"<span id="weiter-text" class="visually-hidden">Weiter</span>"#))
     }
@@ -199,16 +199,16 @@ struct FernbedienungTests {
         let skript = Fernbedienung.skript
         #expect(skript.contains("const sekunden = 6"))
         #expect(skript.contains(#"befehl("beenden")"#))
-        // Esc bricht ab; der Fokus kehrt zum Knopf zurück, der den Drawer geöffnet hat.
+        // Esc cancels; the focus returns to the button that opened the drawer.
         #expect(skript.contains(#""Escape""#))
-        // VoiceOver hört beim Öffnen einmal, was passiert, und nicht jede Sekunde.
+        // On opening, VoiceOver hears once what is happening, and not every second.
         #expect(skript.contains("sage(setze(texte.beendenAnsage"))
         #expect(Fernbedienung.texte.keys.contains("beendenTitel") && Fernbedienung.texte.keys.contains("beendenAnsage"))
         #expect(Fernbedienung.texte.keys.contains("beendet") && Fernbedienung.texte.keys.contains("beendenKurz"))
     }
 
     @Test func zurueckIstAufDerErstenFolieGesperrt() {
-        // Auf der ersten Folie (und bei nur einer) gibt es kein Zurück: Die Taste bleibt sichtbar, ist aber gesperrt.
+        // On the first slide (and with only one) there is no back: the key stays visible but is disabled.
         let skript = Fernbedienung.skript
         #expect(skript.contains(#"document.querySelector(".rund.zurueck").disabled = z.folie <= 1"#))
         #expect(Fernbedienung.stil.contains(".rund:disabled"))
@@ -237,12 +237,12 @@ struct FernbedienungTests {
         #expect(stil.contains("prefers-color-scheme: dark"))
         #expect(stil.contains("env(safe-area-inset-bottom)"))
         #expect(stil.contains("min-height: 44px"))
-        // Rückmeldung beim Drücken; ohne Bewegung, wenn reduzierte Bewegung gewünscht ist.
+        // Feedback on press; without motion when reduced motion is requested.
         #expect(stil.contains(".rund:active"))
         #expect(stil.contains("prefers-reduced-motion: reduce"))
-        // Füllt den Bildschirm ohne Scrollen, auch quer und auf dem iPad.
+        // Fills the screen without scrolling, also in landscape and on the iPad.
         #expect(stil.contains("100dvh"))
-        // Unter 16 px zoomt Safari beim Tippen in die Seite.
+        // Below 16 px Safari zooms in when tapping into the page.
         #expect(stil.contains("#pin { font-size: 16px"))
     }
 }

@@ -1,8 +1,8 @@
 import DevDeckCore
 import SwiftUI
 
-/// Dialog „Code-Block einfügen“: Sprache wählen, Code unverändert einfügen (wird maskiert) und
-/// optional Schritte der Code-Hervorhebung festlegen – Zeilen markieren, „Auswahl als Schritt“.
+/// Dialog "Code-Block einfügen": choose language, insert code unchanged (it is escaped) and
+/// optionally define steps of the code highlighting – mark lines, "Auswahl als Schritt".
 struct CodeBlockDialog: View {
     let einfuegen: (String) -> Void
     @Environment(\.dismiss) private var schliessen
@@ -16,7 +16,7 @@ struct CodeBlockDialog: View {
     @State private var angabe = ""
     @State private var angabeFehler: String?
 
-    /// Gängige Sprachen (highlight.js-Name, Anzeigename); „“ = ohne Hervorhebung.
+    /// Common languages (highlight.js name, display name); "" = without highlighting.
     static let sprachen: [(String, String)] = [
         ("swift", "Swift"), ("kotlin", "Kotlin"), ("typescript", "TypeScript"), ("javascript", "JavaScript"),
         ("python", "Python"), ("java", "Java"), ("go", "Go"), ("rust", "Rust"), ("csharp", "C#"),
@@ -26,7 +26,7 @@ struct CodeBlockDialog: View {
 
     private var zeilen: [String] { code.components(separatedBy: "\n") }
 
-    /// Zeilen, die zu keinem Code mehr passen (z. B. nach Kürzen des Codes).
+    /// Lines that no longer match any code (e.g. after shortening the code).
     private var schritteGueltig: Bool { schritte.allSatisfy { $0.allSatisfy { $0 <= zeilen.count } } }
 
     var body: some View {
@@ -88,7 +88,7 @@ struct CodeBlockDialog: View {
         .onChange(of: schritte) { _, neu in angabe = CodeSchritte.angabe(neu); angabeFehler = nil }
     }
 
-    // MARK: Zeilen
+    // MARK: Lines
 
     private var zeilenListe: some View {
         List(selection: $zeilenAuswahl) {
@@ -119,7 +119,7 @@ struct CodeBlockDialog: View {
         return schritte[index].contains(zeile)
     }
 
-    // MARK: Schritte
+    // MARK: Steps
 
     private var schrittListe: some View {
         VStack(alignment: .leading, spacing: 8) {

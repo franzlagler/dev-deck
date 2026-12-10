@@ -1,8 +1,8 @@
 import Foundation
 
-/// Rückt HTML nach seiner Verschachtelung ein – mehr nicht (ADR 0036): Zeilen werden weder umbrochen noch zusammengefügt,
-/// nichts wird ergänzt oder repariert. Geändert wird allein der Leerraum am Zeilenanfang, zwei Leerzeichen je Ebene.
-/// In `<pre>`, `<style>`, `<script>`, `<textarea>`, in Kommentaren und in Tags über mehrere Zeilen bleibt alles, wie es ist.
+/// Indents HTML according to its nesting – nothing more (ADR 0036): lines are neither wrapped nor joined,
+/// nothing is added or repaired. Only the whitespace at the line start changes, two spaces per level.
+/// In `<pre>`, `<style>`, `<script>`, `<textarea>`, in comments and in tags spanning several lines everything stays as it is.
 public enum HTMLFormat {
     private static let leere: Set<String> = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
                                              "source", "track", "wbr"]
@@ -12,7 +12,7 @@ public enum HTMLFormat {
         var stapel: [String] = []
         var rohElement: String?
         var imKommentar = false
-        /// Ein Tag, das in einer früheren Zeile begann und noch nicht geschlossen ist.
+        /// A tag that began in an earlier line and is not yet closed.
         var offenesTag: (name: String, schliessend: Bool, anfangsAnfuehrung: Character?)?
     }
 
@@ -21,7 +21,7 @@ public enum HTMLFormat {
         var ergebnis: [String] = []
         for zeile in html.split(separator: "\n", omittingEmptySubsequences: false) {
             var zeichen = Array(zeile)
-            // Zeilen mitten in einem Kommentar, Tag oder Rohtext bleiben unverändert.
+            // Lines in the middle of a comment, tag or raw text remain unchanged.
             let unveraenderlich = z.imKommentar || z.offenesTag != nil
                 || (z.rohElement != nil && !beginntMitSchliessendemTag(zeichen, name: z.rohElement!))
             if unveraenderlich {
@@ -45,8 +45,8 @@ public enum HTMLFormat {
         return text.hasPrefix("</\(name)")
     }
 
-    /// Schließende Tags am Zeilenanfang (und ein `<li>` auf ein offenes `<li>`) wirken schon auf die Einrückung der Zeile.
-    /// Gibt die Position hinter den verarbeiteten schließenden Tags zurück.
+    /// Closing tags at the line start (and a `<li>` after an open `<li>`) already affect the indentation of the line.
+    /// Returns the position after the processed closing tags.
     private static func fuehrendeTags(_ zeichen: [Character], _ z: inout Zustand) -> Int {
         var i = 0
         while let tag = tag(in: zeichen, bei: i), tag.schliessend {
@@ -59,7 +59,7 @@ public enum HTMLFormat {
 
     private struct Tag { let name: String; let schliessend: Bool; let ende: Int }
 
-    /// Ein vollständiges Tag, das an Position `i` beginnt und in dieser Zeile endet.
+    /// A complete tag that begins at position `i` and ends in this line.
     private static func tag(in zeichen: [Character], bei i: Int) -> Tag? {
         guard i < zeichen.count, zeichen[i] == "<" else { return nil }
         var j = i + 1
@@ -73,7 +73,7 @@ public enum HTMLFormat {
         return Tag(name: name, schliessend: schliessend, ende: ende.position + 1)
     }
 
-    /// Position von `>`, das das Tag beendet (Anführungszeichen beachten); `nil`, wenn die Zeile vorher endet.
+    /// Position of `>` that ends the tag (respecting quotes); `nil` if the line ends before.
     private static func tagEnde(_ zeichen: [Character], ab i: Int, anfuehrung: Character?) -> (position: Int, selbstschliessend: Bool)? {
         var anfuehrung = anfuehrung
         var j = i
@@ -92,7 +92,7 @@ public enum HTMLFormat {
         stapel.removeSubrange(index...)
     }
 
-    /// `<li>` schließt ein offenes `<li>` usw., auch ohne schließendes Tag.
+    /// `<li>` closes an open `<li>` etc., even without a closing tag.
     private static func schliesseAutomatisch(vor name: String, _ stapel: inout [String]) {
         let gruppen: [String: Set<String>] = ["li": ["li"], "dt": ["dt", "dd"], "dd": ["dt", "dd"],
                                               "td": ["td", "th"], "th": ["td", "th"], "tr": ["td", "th", "tr"], "option": ["option"]]
@@ -100,10 +100,10 @@ public enum HTMLFormat {
         while let letztes = stapel.last, zu.contains(letztes) { stapel.removeLast() }
     }
 
-    /// Liest eine Zeile ab `ab` und führt Stapel, Kommentar-, Roh- und Tag-Zustand nach.
+    /// Reads a line from `ab` and updates stack, comment, raw and tag state.
     private static func scanne(_ zeichen: [Character], ab start: Int, _ z: inout Zustand) {
         var i = start
-        // Ein Tag aus einer früheren Zeile zu Ende lesen.
+        // Finish reading a tag from an earlier line.
         if let offen = z.offenesTag {
             guard let ende = tagEnde(zeichen, ab: 0, anfuehrung: offen.anfangsAnfuehrung) else { return }
             z.offenesTag = nil
@@ -148,7 +148,7 @@ public enum HTMLFormat {
         }
     }
 
-    /// Das Anführungszeichen, das am Zeilenende noch offen ist.
+    /// The quote that is still open at the line end.
     private static func offeneAnfuehrung(_ zeichen: [Character], ab i: Int) -> Character? {
         var a: Character?
         for c in zeichen[i...] { if let x = a { if c == x { a = nil } } else if c == "\"" || c == "'" { a = c } }

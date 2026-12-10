@@ -2,13 +2,13 @@ import DevDeckCore
 import AppKit
 import SwiftUI
 
-/// Natives Textfeld für das HTML einer Slide, mit Syntaxhervorhebung in eigenen, Xcode-artigen Farben
-/// für hell und dunkel – unabhängig vom Deck-Theme. Undo, Suchen und VoiceOver bleiben die des Systems.
+/// Native text field for a slide's HTML, with syntax highlighting in its own Xcode-like colors
+/// for light and dark – independent of the deck Theme. Undo, search and VoiceOver remain those of the system.
 struct HTMLEditorFeld: NSViewRepresentable {
     @Binding var text: String
-    /// Kennung des bearbeiteten Inhalts (z. B. Slide-ID), um einen Wechsel zu erkennen.
+    /// Identifier of the edited content (e.g. slide ID), to detect a change.
     let kennung: String
-    /// Merkt die Cursorposition je Slide und setzt sie nach dem Einfügen eines Elements.
+    /// Remembers the cursor position per slide and sets it after an element is inserted.
     var editor: EditorZustand?
     @AppStorage(Einstellung.editorSchriftgroesse) private var schriftgroesse = 13.0
 
@@ -44,8 +44,8 @@ struct HTMLEditorFeld: NSViewRepresentable {
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
-        // SwiftUI verwendet dasselbe Textfeld beim Wechsel der Slide weiter – die Bindung muss mitwandern,
-        // sonst landen Eingaben in der zuvor angezeigten Slide.
+        // SwiftUI keeps using the same text field when the slide changes – the binding has to move along,
+        // otherwise input ends up in the previously shown slide.
         let andereSlide = context.coordinator.kennung != kennung
         context.coordinator.text = $text
         context.coordinator.kennung = kennung
@@ -59,12 +59,12 @@ struct HTMLEditorFeld: NSViewRepresentable {
             context.coordinator.faerbe(textView)
         }
         if andereSlide {
-            // Undo des Feldes gehört zur vorherigen Slide.
+            // The field's undo belongs to the previous slide.
             textView.undoManager?.removeAllActions(withTarget: textView)
             if let speicher = textView.textStorage { textView.undoManager?.removeAllActions(withTarget: speicher) }
         }
         guard textView.string != text else { return }
-        // Andere Slide oder Änderung von außen (z. B. durch den Agent): Text ersetzen, Auswahl möglichst behalten.
+        // Different slide or change from outside (e.g. by the agent): replace text, keep the selection if possible.
         let auswahl = textView.selectedRange()
         textView.string = text
         let laenge = (text as NSString).length
@@ -85,8 +85,8 @@ struct HTMLEditorFeld: NSViewRepresentable {
             self.editor = editor
         }
 
-        /// Nur Cursorbewegungen durch den Nutzer zählen – nicht das Setzen beim Wechsel der Slide.
-        /// Klassen-Vorschläge in `class="…"`, wie in VS Code oder Xcode.
+        /// Only cursor movements by the user count – not the setting on slide change.
+        /// Class suggestions in `class="…"`, as in VS Code or Xcode.
         let vorschlaege = KlassenVorschlaege()
 
         func textDidEndEditing(_ notification: Notification) {
@@ -94,14 +94,14 @@ struct HTMLEditorFeld: NSViewRepresentable {
         }
 
         func textViewDidChangeSelection(_ notification: Notification) {
-            // Wandert der Cursor aus dem Attribut, schließt die Liste; sonst passt sie sich an.
+            // If the cursor leaves the attribute, the list closes; otherwise it adapts.
             if vorschlaege.sichtbar, let textView = notification.object as? NSTextView { vorschlaege.aktualisiere(textView) }
             guard let textView = notification.object as? NSTextView,
                   textView.window?.firstResponder === textView else { return }
             editor?.cursor[kennung] = textView.selectedRange().location
         }
 
-        /// „HTML einrücken“: der ganze Text als eine Bearbeitung, damit Undo, Cursor und VoiceOver stimmen.
+        /// "HTML einrücken": the whole text as one edit so that undo, cursor and VoiceOver are right.
         private func rueckeEin(_ textView: NSTextView) {
             guard editor?.einrueckenAnfrage == kennung, textView.string == text.wrappedValue else { return }
             editor?.einrueckenAnfrage = nil
@@ -118,7 +118,7 @@ struct HTMLEditorFeld: NSViewRepresentable {
             AccessibilityNotification.Announcement(String(localized: "HTML eingerückt")).post()
         }
 
-        /// Position des Anfangs der Zeile `zeile` (nullbasiert), damit der Cursor in der Zeile bleibt.
+        /// Position of the start of line `zeile` (zero-based) so that the cursor stays in the line.
         private static func anfang(von zeile: Int, in text: String) -> Int {
             var position = 0
             for (index, teil) in (text as NSString).components(separatedBy: "\n").enumerated() {
@@ -128,7 +128,7 @@ struct HTMLEditorFeld: NSViewRepresentable {
             return (text as NSString).length
         }
 
-        /// Nach dem Einfügen: Cursor hinter das Element, Feld fokussieren, hinscrollen.
+        /// After insertion: cursor after the element, focus the field, scroll there.
         func erfuelleAnfrage(_ textView: NSTextView) {
             rueckeEin(textView)
             guard let anfrage = editor?.anfrage, anfrage.slideID == kennung,
@@ -142,11 +142,11 @@ struct HTMLEditorFeld: NSViewRepresentable {
             }
         }
 
-        // MARK: Einrückung (zwei Leerzeichen je Ebene)
+        // MARK: Indentation (two spaces per level)
 
-        /// Return, Tab und Umschalt-Tab rücken ein bzw. aus. Ctrl-Tab verlässt das Feld wie gewohnt.
+        /// Return, Tab and Shift-Tab indent and outdent respectively. Ctrl-Tab leaves the field as usual.
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            // Offene Vorschlagsliste zuerst: Pfeile, Return, Tab, Esc; ⌥Esc öffnet sie.
+            // Open suggestion list first: arrows, Return, Tab, Esc; ⌥Esc opens it.
             if vorschlaege.behandle(selector, in: textView) { return true }
             let text = textView.string, auswahl = textView.selectedRange()
             let bearbeitung: Einrueckung.Bearbeitung? = switch selector {
@@ -156,15 +156,15 @@ struct HTMLEditorFeld: NSViewRepresentable {
             default: nil
             }
             guard let bearbeitung else {
-                // Tab auf leeren Zeilen: nichts tun. Umschalt-Tab ohne Einzug wechselt wie gewohnt zum vorigen
-                // Bedienelement – so bleibt neben Ctrl-Tab ein zweiter Weg aus dem Feld.
+                // Tab on empty lines: do nothing. Shift-Tab without indentation moves to the previous
+                // control as usual – so there is a second way out of the field besides Ctrl-Tab.
                 return selector == #selector(NSResponder.insertTab(_:))
             }
             wende(bearbeitung, an: textView)
             return true
         }
 
-        /// `</` am Zeilenanfang rückt das schließende Tag eine Ebene aus.
+        /// `</` at the start of a line outdents the closing tag by one level.
         func textView(_ textView: NSTextView, shouldChangeTextIn bereich: NSRange, replacementString ersatz: String?) -> Bool {
             guard !wendetAn, let ersatz,
                   let bearbeitung = Einrueckung.eingabe(ersatz, in: textView.string, auswahl: bereich) else { return true }
@@ -174,7 +174,7 @@ struct HTMLEditorFeld: NSViewRepresentable {
 
         private var wendetAn = false
 
-        /// Als ein Schritt rückgängig zu machen, mit Benachrichtigung an VoiceOver und die Bindung.
+        /// Undoable as one step, with notification to VoiceOver and the binding.
         private func wende(_ b: Einrueckung.Bearbeitung, an textView: NSTextView) {
             wendetAn = true
             defer { wendetAn = false }
@@ -195,7 +195,7 @@ struct HTMLEditorFeld: NSViewRepresentable {
         func faerbe(_ textView: NSTextView) {
             guard let speicher = textView.textStorage else { return }
             let gesamt = NSRange(location: 0, length: speicher.length)
-            // Tolerante Zerlegung: erkennt auch halbfertige Tags beim Tippen.
+            // Tolerant parsing: also recognizes half-finished tags while typing.
             let bereiche = HTMLEditorZerlegung.bereiche(fuer: speicher.string)
             speicher.beginEditing()
             speicher.setAttributes(EditorFarben.grundattribute(groesse), range: gesamt)
@@ -212,11 +212,11 @@ struct HTMLEditorFeld: NSViewRepresentable {
     }
 }
 
-/// Feste Editorfarben nach Art von Xcode, je für hell, dunkel und erhöhten Kontrast.
-/// Alle Farben erreichen auf dem Editor-Hintergrund mindestens 4.5 : 1.
+/// Fixed editor colors in the style of Xcode, each for light, dark and increased contrast.
+/// All colors reach at least 4.5 : 1 on the editor background.
 @MainActor
 enum EditorFarben {
-    /// Schriftgröße aus den Einstellungen (Editor ▸ Schriftgröße).
+    /// Font size from the settings (Editor ▸ Schriftgröße).
     static func schrift(_ groesse: Double) -> NSFont {
         NSFont.monospacedSystemFont(ofSize: groesse, weight: .regular)
     }
@@ -231,14 +231,14 @@ enum EditorFarben {
 
     static let kursiv: Set<String> = ["hljs-comment"]
 
-    /// hell, dunkel, hell mit erhöhtem Kontrast, dunkel mit erhöhtem Kontrast
+    /// light, dark, light with increased contrast, dark with increased contrast
     private static let paletten: [String: (UInt32, UInt32, UInt32, UInt32)] = [
-        "name": (0x9b2393, 0xfc5fa3, 0x7a1a73, 0xff8ac0),       // Tag-Namen, Schlüsselwörter
-        "attr": (0x0f68a0, 0x67b7d1, 0x0a4f7a, 0x92d4ea),       // Attribute, Eigenschaften
-        "string": (0xc41a16, 0xfc6a5d, 0x9a1411, 0xff9a90),     // Attributwerte, Texte
-        "number": (0x1c00cf, 0xd0bf69, 0x150099, 0xe6d78e),     // Zahlen, Entities
-        "comment": (0x5d6c79, 0x8d9ba7, 0x45515c, 0xb2bec8),    // Kommentare
-        "satz": (0x6c6c70, 0x9a9aa0, 0x4f4f54, 0xc0c0c6),       // spitze Klammern, Doctype
+        "name": (0x9b2393, 0xfc5fa3, 0x7a1a73, 0xff8ac0),       // Tag names, keywords
+        "attr": (0x0f68a0, 0x67b7d1, 0x0a4f7a, 0x92d4ea),       // Attributes, properties
+        "string": (0xc41a16, 0xfc6a5d, 0x9a1411, 0xff9a90),     // Attribute values, text
+        "number": (0x1c00cf, 0xd0bf69, 0x150099, 0xe6d78e),     // Numbers, entities
+        "comment": (0x5d6c79, 0x8d9ba7, 0x45515c, 0xb2bec8),    // Comments
+        "satz": (0x6c6c70, 0x9a9aa0, 0x4f4f54, 0xc0c0c6),       // angle brackets, doctype
     ]
 
     private static let zuordnung: [String: String] = [

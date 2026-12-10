@@ -1,20 +1,20 @@
 import DevDeckCore
 import SwiftUI
 
-/// Reiter „Befunde“ im Inspektor (ADR 0031): Verstöße oben, dann „Hinweis“, dann Verweis- und Schrittfehler der Folie,
-/// zuletzt die Befunde, die das ganze Deck betreffen. Stufe in Farbe, Symbol und Wort – nie nur Farbe.
+/// "Befunde" tab in the inspector (ADR 0031): violations on top, then "Hinweis", then reference and step errors of the slide,
+/// last the Befunde that concern the whole deck. Level in color, symbol and word – never color alone.
 struct BefundePanel: View {
     let folienTitel: String
     let befunde: [Befund]
     let verweisfehler: [Verweisfehler]
     let schrittfehler: [Schrittfehler]
-    /// Wechselt zur Gesamtübersicht.
+    /// Switches to the overall overview.
     let zeigeUebersicht: () -> Void
-    /// Öffnet den Reiter „Hintergrund“, wo die Lesbarkeit eingestellt wird.
+    /// Opens the "Hintergrund" tab, where legibility is set.
     let zeigeHintergrund: () -> Void
     @Environment(\.openWindow) private var oeffneFenster
 
-    /// Öffnet die Regelseite, auf Wunsch an einer bestimmten Regel.
+    /// Opens the rules page, on request at a specific rule.
     private func zeigeRegel(_ kennung: String?) {
         RegelnZiel.shared.regel = kennung
         oeffneFenster(id: RegelnReferenz.fensterID)
@@ -97,7 +97,7 @@ struct BefundePanel: View {
                 Image(systemName: symbol).foregroundStyle(farbe).font(.headline).accessibilityHidden(true)
                 titel.font(.headline)
                 Spacer(minLength: 8)
-                // Zähler wie in der Folienleiste: rot mit weißer, orange mit schwarzer Zahl.
+                // Counter as in the slide bar: red with a white number, orange with a black number.
                 Text("\(anzahl)")
                     .font(.callout.weight(.semibold)).monospacedDigit()
                     .foregroundStyle(zaehlerSchrift)
@@ -130,7 +130,7 @@ struct BefundePanel: View {
     }
 }
 
-/// Gesamtübersicht im Reiter „Befunde“: Zähler, Folien mit Befunden und Befunde des ganzen Decks.
+/// Overall overview in the "Befunde" tab: counter, slides with Befunde and Befunde of the whole deck.
 struct BefundeUebersicht: View {
     let uebersicht: Befundeuebersicht
     let aktuelleSlide: Slide.ID?
@@ -190,7 +190,7 @@ struct BefundeUebersicht: View {
         .accessibilityLabel("Befunde im Deck")
     }
 
-    /// Zähler in der Farbe der Stufe: getönte Fläche, Rand und Symbol – Text bleibt in Primärfarbe, damit der Kontrast hält.
+    /// Counter in the color of the level: tinted surface, border and symbol – text stays in the primary color so that contrast holds.
     private func zaehler(_ anzahl: Int, _ text: Text, _ farbe: Color, symbol: String?) -> some View {
         let aktiv = anzahl > 0 && symbol != nil
         return VStack(alignment: .leading, spacing: 0) {

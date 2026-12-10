@@ -1,9 +1,9 @@
 import Foundation
 
-/// Tolerante Zerlegung von HTML für die Einfärbung im Editor. Anders als highlight.js versteht sie
-/// halbfertige Eingaben: `<h2` ohne `>`, offene Attributwerte und offene Kommentare werden sofort erkannt.
-/// Inhalte von `<style>` und `<script>` färbt highlight.js als CSS bzw. JavaScript.
-/// Bereiche sind UTF-16-basiert (wie NSString/NSTextView) und nutzen die highlight.js-Klassennamen.
+/// Tolerant decomposition of HTML for syntax coloring in the editor. Unlike highlight.js, it understands
+/// half-finished input: `<h2` without `>`, open attribute values and open comments are recognized immediately.
+/// Contents of `<style>` and `<script>` are colored by highlight.js as CSS and JavaScript respectively.
+/// Ranges are UTF-16-based (like NSString/NSTextView) and use the highlight.js class names.
 public enum HTMLEditorZerlegung {
     public static func bereiche(fuer text: String,
                                 hervorhebung: SyntaxHervorhebung = .shared) -> [SyntaxHervorhebung.Bereich] {
@@ -43,14 +43,14 @@ public enum HTMLEditorZerlegung {
         while i < z.count {
             let c = z[i]
 
-            // Kommentar, auch offen bis zum Ende.
+            // Comment, also open until the end.
             if beginntMit("<!--", bei: i) {
                 let ende = finde("-->", ab: i + 4).map { $0 + 3 } ?? z.count
                 merke(i, ende, "hljs-comment")
                 i = ende
                 continue
             }
-            // Doctype und andere Deklarationen.
+            // Doctype and other declarations.
             if beginntMit("<!", bei: i) {
                 var ende = i + 2
                 while ende < z.count, z[ende] != groesser, z[ende] != kleiner { ende += 1 }
@@ -59,15 +59,15 @@ public enum HTMLEditorZerlegung {
                 i = ende
                 continue
             }
-            // Einzelnes „<“ (z. B. gerade getippt, vor Zeilenende oder einem weiteren Tag): sofort färben.
-            // Nur „<“ mit folgendem Leerzeichen gilt als Text (a < b).
+            // A lone „<“ (e.g. just typed, before end of line or another tag): color immediately.
+            // Only „<“ followed by a space counts as text (a < b).
             if c == kleiner, i + 1 < z.count, !istBuchstabe(z[i + 1]), z[i + 1] != schraeg,
                z[i + 1] != 32, z[i + 1] != 9 {
                 merke(i, i + 1, "hljs-tag")
                 i += 1
                 continue
             }
-            // Tag: „<“ gefolgt von Buchstabe, „/“ oder dem Textende.
+            // Tag: „<“ followed by a letter, „/“ or the end of the text.
             if c == kleiner, i + 1 >= z.count || istBuchstabe(z[i + 1]) || z[i + 1] == schraeg {
                 let start = i
                 i += 1
@@ -86,7 +86,7 @@ public enum HTMLEditorZerlegung {
                     if istLeer(a) { i += 1; continue }
                     if a == groesser { merke(i, i + 1, "hljs-tag"); i += 1; geschlossen = true; break attribute }
                     if a == schraeg, i + 1 < z.count, z[i + 1] == groesser { merke(i, i + 2, "hljs-tag"); i += 2; break attribute }
-                    if a == kleiner { break attribute } // neues Tag beginnt, dieses war unvollständig
+                    if a == kleiner { break attribute } // a new tag begins, this one was incomplete
                     if a == gleich {
                         i += 1
                         while i < z.count, z[i] == 32 || z[i] == 9 { i += 1 }
@@ -99,7 +99,7 @@ public enum HTMLEditorZerlegung {
                             let zu = i < z.count && z[i] == quote
                             if zu { i += 1 }
                             merke(wertStart, i, "hljs-string")
-                            // Offener Wert am Zeilenende: das Tag ist unfertig, die nächste Zeile ist anderer Inhalt.
+                            // Open value at end of line: the tag is unfinished, the next line is different content.
                             if !zu { break attribute }
                         } else {
                             let wertStart = i
@@ -114,7 +114,7 @@ public enum HTMLEditorZerlegung {
                     if i == attrStart { i += 1 } else { merke(attrStart, i, "hljs-attr") }
                 }
 
-                // Inhalt von <style>/<script> als CSS bzw. JavaScript färben.
+                // Color the content of <style>/<script> as CSS and JavaScript respectively.
                 if geschlossen, !schliessend, name == "style" || name == "script" {
                     let inhaltStart = i
                     let inhaltEnde = finde("</\(name)", ab: i, ohneGrossKlein: true) ?? z.count
@@ -129,7 +129,7 @@ public enum HTMLEditorZerlegung {
                 }
                 continue
             }
-            // Entities wie &lt; &amp; &#8212; &#x2014;
+            // Entities such as &lt; &amp; &#8212; &#x2014;
             if c == und {
                 var e = i + 1
                 if e < z.count, z[e] == 35 { // #

@@ -2,11 +2,11 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Klassen-Vorschläge im HTML-Editor: Katalog aller Klassen und was an der Cursorstelle passt.
-@Suite("Klassen-Vorschläge")
+/// Class suggestions in the HTML editor: catalog of all classes and what fits at the cursor position.
+@Suite("Class suggestions")
 struct KlassenKatalogTests {
     @Test func katalogPasstZumStylesheet() {
-        // Jede Klasse im Katalog gibt es im Gerüst oder in der Gestaltung – keine verschwundenen Vorschläge.
+        // Every class in the catalog exists in the scaffold or in the design – no vanished suggestions.
         let stil = FolienGeruest.folienStil + Gestaltung.css(fuer: .standard)
         for eintrag in Klassen.katalog {
             #expect(stil.contains(".\(eintrag.name)"), "\(eintrag.name)")
@@ -14,13 +14,13 @@ struct KlassenKatalogTests {
         }
         let namen = Klassen.katalog.map(\.name)
         #expect(Set(namen).count == namen.count)
-        // Interne Hüllen der Folienart sind keine Vorschläge (ADR 0016).
+        // Internal wrappers of the Folienart are not suggestions (ADR 0016).
         for intern in ["title-slide", "section", "statement"] { #expect(!namen.contains(intern), "\(intern)") }
         for stufe in Groessenstufe.allCases { #expect(namen.contains(stufe.klasse)) }
     }
 
     @Test func gruppeHatDieTokenGruppeDesThemes() {
-        // Die Vorschlagsliste zeigt das Symbol der Token-Gruppe im Theme-Editor.
+        // The suggestion list shows the symbol of the Token group in the Theme editor.
         func gruppe(_ name: String) -> TokenGruppe? { Klassen.katalog.first { $0.name == name }?.tokenGruppe }
         #expect(gruppe("size-xl") == .groessen)
         #expect(gruppe("muted") == .schrift)
@@ -79,13 +79,13 @@ struct KlassenKatalogTests {
         #expect(automatisch(#"<p class="|">"#) == nil)
         #expect(automatisch(#"<p class="muted |">"#) == nil)
         #expect(automatisch(#"<p class="muted b|">"#) == ["box"])
-        // Von Hand (⌥Esc) auch ohne Zeichen.
+        // By hand (⌥Esc) even without characters.
         #expect(vorschlaege(#"<p class="muted |">"#) != nil)
     }
 }
 
-/// Klassen-Referenz: jedes Beispiel ist gültiges, barrierefreies HTML.
-@Suite("Klassen-Referenz")
+/// Class reference: every example is valid, accessible HTML.
+@Suite("Class reference")
 struct KlassenReferenzTests {
     @Test(arguments: Klassen.katalog.map(\.name))
     func beispielOhneBefunde(_ name: String) throws {

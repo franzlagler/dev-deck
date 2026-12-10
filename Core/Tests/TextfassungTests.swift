@@ -32,7 +32,7 @@ struct TextfassungTests {
         #expect(text.contains("<h1>Willkommen</h1>"))
         #expect(text.contains("<h2>Folie 1: Willkommen</h2>"))
         #expect(text.contains("<h2>Folie 2: Code</h2>"))
-        // Die h2 der Slide steckt in der Folienüberschrift, die weiteren Ebenen bleiben (ADR 0035).
+        // The h2 of the slide ends up in the slide heading, the further levels remain (ADR 0035).
         #expect(text.contains("<h3>Ziel</h3>"))
         #expect(text.components(separatedBy: "<h1>").count == 2)
     }
@@ -45,7 +45,7 @@ struct TextfassungTests {
         let text = html()
         #expect(text.contains("<p>Bild: Logo der Firma</p>"))
         #expect(!text.contains("<img"))
-        #expect(text.contains("<p>Text  weiter</p>"))  // dekoratives Bild fällt weg
+        #expect(text.contains("<p>Text  weiter</p>"))  // decorative image is dropped
     }
 
     @Test func svgWirdZuSeinemTitel() {
@@ -94,7 +94,7 @@ struct TextfassungTests {
         #expect(!html(mitNotizen: false).contains("Begrüßen"))
         let mit = html(mitNotizen: true)
         #expect(mit.contains("<h3>Speaker Notes</h3>\n<p>Begrüßen</p>"))
-        #expect(mit.components(separatedBy: "Speaker Notes").count == 2)  // leere Notizen erzeugen keinen Abschnitt
+        #expect(mit.components(separatedBy: "Speaker Notes").count == 2)  // empty notes produce no section
     }
 
     @Test func folienInLesereihenfolge() {

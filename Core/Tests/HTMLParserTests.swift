@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("HTML-Parser")
+@Suite("HTML parser")
 struct HTMLParserTests {
     @Test func liestVerschachtelteElementeInDokumentreihenfolge() {
         let f = HTMLFragment("<h1>A</h1><div><h2>B</h2><p>C</p></div><h2>D</h2>")

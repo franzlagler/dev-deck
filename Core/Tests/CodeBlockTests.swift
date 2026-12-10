@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Code-Blöcke im Gerüst")
+@Suite("Code blocks in the scaffold")
 struct CodeBlockGeruestTests {
     private func dokument(_ html: String) -> String {
         let deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>T</h2>" + html)])
@@ -50,7 +50,7 @@ struct CodeBlockGeruestTests {
     }
 }
 
-@Suite("Code-Block-Baustein")
+@Suite("Code block Baustein")
 struct CodeBlockBausteinTests {
     @Test func maskiertCodeUndSetztSprache() {
         let block = CodeBlock.html(code: "if a < b && c > d {}", sprache: "swift")
@@ -67,7 +67,7 @@ struct CodeBlockBausteinTests {
     }
 }
 
-@Suite("Code-Block-Baustein mit Schritten")
+@Suite("Code block Baustein with steps")
 struct CodeBlockSchritteTests {
     @Test func schritteWerdenAlsAttributGeschrieben() {
         let block = CodeBlock.html(code: "a\nb\nc", sprache: "swift", schritte: [[1], [2, 3]])

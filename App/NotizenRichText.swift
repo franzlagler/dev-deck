@@ -1,9 +1,9 @@
 import AppKit
 import DevDeckCore
 
-/// Umrechnung zwischen den Zeilen der Notizen (Fachlogik, gespeichert als Markdown) und formatiertem Text
-/// für das Keynote-artige Notizfeld: Fett und Kursiv als Schrift, Listen als echte Textlisten (TextKit 1,
-/// Marke als „\t•\t“ im Text wie in TextEdit). Regieanweisungen bleiben gewöhnlicher Text.
+/// Conversion between the lines of the notes (domain logic, stored as Markdown) and formatted text
+/// for the Keynote-like notes field: bold and italic as font, lists as real text lists (TextKit 1,
+/// marker as "\t•\t" in the text as in TextEdit). Stage directions remain ordinary text.
 enum NotizenRichText {
     typealias Zeile = NotizenMarkdown.Zeile
     typealias Lauf = NotizenMarkdown.Lauf
@@ -16,7 +16,7 @@ enum NotizenRichText {
         return kursiv ? NSFontManager.shared.convert(basis, toHaveTrait: .italicFontMask) : basis
     }
 
-    /// Wie im Markdown: „-“ für Aufzählungen auf jeder Ebene, „1.“ für nummerierte Listen.
+    /// As in Markdown: "-" for bullet lists on every level, "1." for numbered lists.
     static let strich = NSTextList.MarkerFormat(rawValue: "-")
     static let nummer = NSTextList.MarkerFormat(rawValue: "{decimal}.")
 
@@ -24,7 +24,7 @@ enum NotizenRichText {
         punkt.nummeriert ? nummer : strich
     }
 
-    /// Absatzstil eines Listenpunkts: Marke und Text eingerückt je Ebene.
+    /// Paragraph style of a list item: marker and text indented per level.
     static func stil(listen: [NSTextList]) -> NSParagraphStyle {
         let stil = NSMutableParagraphStyle()
         stil.paragraphSpacing = 2
@@ -38,7 +38,7 @@ enum NotizenRichText {
         return stil
     }
 
-    // MARK: Zeilen → Text
+    // MARK: Lines → text
 
     static func attributiert(_ zeilen: [Zeile]) -> NSAttributedString {
         let ergebnis = NSMutableAttributedString()
@@ -47,7 +47,7 @@ enum NotizenRichText {
         for (index, zeile) in zeilen.enumerated() {
             var marke = ""
             if let punkt = zeile.liste {
-                // Zusammenhängende Punkte teilen sich ihre Listen – sonst zählt die Nummerierung neu.
+                // Contiguous items share their lists – otherwise the numbering restarts.
                 if listen.count > punkt.ebene + 1 {
                     listen.removeLast(listen.count - punkt.ebene - 1)
                     nummern.removeLast(nummern.count - punkt.ebene - 1)
@@ -81,7 +81,7 @@ enum NotizenRichText {
         return ergebnis
     }
 
-    // MARK: Text → Zeilen
+    // MARK: Text → lines
 
     static func zeilen(aus text: NSAttributedString) -> [Zeile] {
         let s = text.string as NSString
@@ -95,7 +95,7 @@ enum NotizenRichText {
             ergebnis.append(zeile(text, inhalt))
             ort = NSMaxRange(absatz)
         }
-        // Ein abschließender Umbruch zählt nicht: Die Textansicht hängt beim Fortsetzen einer Liste am Ende selbst einen an.
+        // A trailing line break does not count: The text view appends one itself at the end when continuing a list.
         return ergebnis
     }
 
@@ -107,7 +107,7 @@ enum NotizenRichText {
         if let stil = text.attribute(.paragraphStyle, at: stilOrt, effectiveRange: nil) as? NSParagraphStyle,
            let letzte = stil.textLists.last {
             liste = .init(ebene: stil.textLists.count - 1, nummeriert: letzte.isOrdered)
-            // Die Marke „\t…\t“ steht im Text; sie gehört nicht zum Inhalt.
+            // The marker "\t…\t" is in the text; it is not part of the content.
             let zeilentext = s.substring(with: bereich)
             if let marke = zeilentext.firstMatch(of: /^\t[^\t\n]*\t/) {
                 let laenge = (String(marke.0) as NSString).length
@@ -126,11 +126,11 @@ enum NotizenRichText {
         return Zeile(liste: liste, laeufe: laeufe)
     }
 
-    /// Markdown → formatierter Text und zurück, für Vergleiche beim Aktualisieren.
+    /// Markdown → formatted text and back, for comparisons when updating.
     static func text(aus markdown: String) -> NSAttributedString { attributiert(NotizenMarkdown.zeilen(aus: markdown)) }
     static func markdown(aus text: NSAttributedString) -> String { NotizenMarkdown.markdown(aus: zeilen(aus: text)) }
 
-    /// Gleicher Inhalt? Abschließende Umbrüche zählen nicht.
+    /// Same content? Trailing line breaks do not count.
     static func gleich(_ text: NSAttributedString, _ markdown: String) -> Bool {
         func ohneEnde(_ s: String) -> Substring { s.reversed().drop { $0 == "\n" }.reversed().map(String.init).joined()[...] }
         return ohneEnde(self.markdown(aus: text)) == ohneEnde(markdown)

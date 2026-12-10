@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Was der Agent darf, stuft der Nutzer in den Einstellungen ein: nur lesen, bearbeiten oder auch löschen.
-@Suite("Rechte des Agenten")
+/// What the agent may do is rated by the user in the settings: read only, edit, or also delete.
+@Suite("Agent permissions")
 struct AgentRechteTests {
     private func deck() -> Deck { Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>"), Slide(id: "b", html: "<h2>B</h2>")]) }
 
@@ -28,7 +28,7 @@ struct AgentRechteTests {
             #expect(e.istFehler && e.inhalt["fehler"]?.text == "nicht_erlaubt", "\(name)")
         }
         #expect(d == vorher)
-        // Lesen geht.
+        // Reading is allowed.
         #expect(!w.fuehreAus(name: "slide_lesen", eingabe: ["slide_id": "a"], deck: &d, rechte: .lesen).istFehler)
     }
 
@@ -38,7 +38,7 @@ struct AgentRechteTests {
         #expect(e.istFehler && e.inhalt["fehler"]?.text == "nicht_erlaubt")
         #expect(d.slides.count == 2)
         #expect(e.inhalt["meldung"]?.text?.lowercased().contains("löschen") == true)
-        // Bearbeiten selbst geht.
+        // Editing itself is allowed.
         #expect(!w.fuehreAus(name: "sprache_setzen", eingabe: ["sprache": "en"], deck: &d, rechte: .bearbeiten).istFehler)
         #expect(d.sprache == "en")
     }
@@ -50,7 +50,7 @@ struct AgentRechteTests {
     }
 
     @Test func ohneAngabeGiltVoll() {
-        // Die Fachlogik selbst ist nicht eingeschränkt; die App reicht die Einstellung des Nutzers durch.
+        // The business logic itself is not restricted; the app passes the user's setting through.
         var d = deck(); var w = AgentWerkzeuge()
         #expect(!w.fuehreAus(name: "slide_loeschen", eingabe: ["slide_id": "a"], deck: &d).istFehler)
     }

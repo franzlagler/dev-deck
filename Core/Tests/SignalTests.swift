@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-/// Signal: aus dem eigenen Theme gleichen Namens ein festes Theme (ADR 0079).
+/// Signal: a built-in Theme made from the custom Theme of the same name (ADR 0079).
 @Suite("Signal")
 struct SignalTests {
     @Test func inDerBibliothekNachWeich() {
@@ -35,7 +35,7 @@ struct SignalTests {
         #expect(s.gestaltung("title-background") == "image" && s.gestaltung("title-image-soften") == "off")
         #expect(s.gestaltung("title-image-color") == "light")
         #expect((s.bilder["title-background"]?.count ?? 0) > 100_000)
-        // Die Section steht auf demselben Bild wie die Titelfolie.
+        // The Section sits on the same image as the Titelfolie.
         #expect(s.gestaltung("section-background") == "image" && s.gestaltung("section-image-color") == "light")
         #expect(s.bilder["section-background"] == s.bilder["title-background"])
     }

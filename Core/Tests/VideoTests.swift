@@ -20,7 +20,7 @@ struct VideoRegelTests {
         let gefunden = befunde(#"<video src="medien/demo.mp4" controls data-audio-description="not-needed"></video>"#)
         #expect(gefunden.count == 1)
         #expect(gefunden.first?.meldung.contains("Untertitel") == true)
-        // Untertitel einer anderen Art (z. B. subtitles) reichen nicht.
+        // Subtitles of another kind (e.g. subtitles) are not enough.
         #expect(befunde(#"<video src="medien/demo.mp4" controls data-audio-description="not-needed"><track kind="subtitles" src="medien/demo.vtt"></video>"#).count == 1)
     }
 
@@ -160,7 +160,7 @@ struct VideoExportTests {
     }
 
     @Test func folienwechselHaeltVideosAn() {
-        // Ein Video auf einer verlassenen Folie darf nicht unsichtbar weiterlaufen.
+        // A video on a slide that has been left must not keep playing invisibly.
         #expect(skript.contains(#"for (const v of document.querySelectorAll("video")) v.pause();"#))
     }
 

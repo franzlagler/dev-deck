@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-/// Feinabstimmung der mitgelieferten Themes aus dem Entwicklermodus (ADR 0060), dauerhaft im Quelltext.
+/// Fine-tuning of the built-in Themes from developer mode (ADR 0060), permanently in the source code.
 @Suite("Übernommene Feinabstimmung")
 struct ThemeUebernahmeTests {
     @Test func hellUndDunkelAgendaZahlenMd() {

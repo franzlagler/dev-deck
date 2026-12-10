@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Hell und Dunkel: das Paar der festen Themes im Stil eines Code-Editors (ADR 0025).
-@Suite("Hell und Dunkel")
+/// Light and Dark: the pair of fixed Themes in the style of a code editor (ADR 0025).
+@Suite("Light and Dark")
 struct HellUndDunkelTests {
     @Test func ersetzenStandardUndEditor() {
         let bibliothek = ThemeBibliothek()
@@ -14,7 +14,7 @@ struct HellUndDunkelTests {
 
     @Test func einPaarMitGleicherGestaltung() {
         let hell = ThemeBibliothek.hell, dunkel = ThemeBibliothek.dunkel
-        // Gleich bis auf die Farbe der Agenda-Zahlen (Das Akzentblau reicht auf Anthrazit nicht für Text, 3,5 : 1), die Titelgröße und die Form der Hilfslinien.
+        // Equal except for the color of the agenda numbers (the accent blue is not enough for text on anthracite, 3.5 : 1), the title size and the shape of the guide lines.
         let verschieden: Set<String> = ["agenda-number-color", "title-size", "chart-grid"]
         #expect(hell.gestaltungswerte.filter { !verschieden.contains($0.key) } == dunkel.gestaltungswerte.filter { !verschieden.contains($0.key) })
         #expect(hell.gestaltung("agenda-number-color") == "accent" && dunkel.gestaltung("agenda-number-color") == "heading")
@@ -25,7 +25,7 @@ struct HellUndDunkelTests {
         #expect(hell.gestaltung("statement-align") == "center")
         for theme in [hell, dunkel] {
             #expect(theme.wert("callout-style") == "stripe", "\(theme.name)")
-            // Kein Rahmen um Kästen, Callouts und Code-Blöcke: Die Fläche grenzt allein ab. Die Linien der Strukturen bleiben 2 px.
+            // No border around boxes, callouts and code blocks: the area alone delimits. The lines of the structures stay 2 px.
             #expect(theme.wert("border-width") == "0px", "\(theme.name)")
             #expect(theme.wert("code-border-width") == "0px", "\(theme.name)")
             #expect(theme.wert("line-width") == "2px", "\(theme.name)")
@@ -37,7 +37,7 @@ struct HellUndDunkelTests {
         let hell = ThemeBibliothek.hell, dunkel = ThemeBibliothek.dunkel
         #expect(hell.wert("color-background") == "#ffffff" && hell.wert("color-accent") == "#0064d2")
         #expect(dunkel.wert("color-background") == "#1f1f24")
-        // Systemblau, eine Spur dunkler für weiße Schrift; Links heller für den dunklen Grund.
+        // System blue, a touch darker for white text; links lighter for the dark ground.
         #expect(dunkel.wert("color-accent") == "#0071e3" && dunkel.wert("color-on-accent") == "#ffffff")
         #expect(dunkel.wert("color-link") == "#5aa9ff")
         #expect(!hell.istDunkel && dunkel.istDunkel)
@@ -45,13 +45,13 @@ struct HellUndDunkelTests {
     }
 
     @Test func werteStehenImThemeNichtImSchema() {
-        // Jeder Farbwert steht im Theme: Ändert sich ein Standardwert des Schemas, bleiben Hell und Dunkel gleich.
+        // Every color value is in the Theme: if a default value of the scheme changes, Light and Dark stay the same.
         for theme in [ThemeBibliothek.hell, ThemeBibliothek.dunkel] {
             for token in TokenSchema.tokens where token.art == .farbe && token.erbtVon == nil {
                 #expect(theme.werte[token.name] != nil, "\(theme.name): \(token.name)")
             }
         }
-        // Das Schema selbst bleibt unverändert.
+        // The scheme itself remains unchanged.
         #expect(Theme.standard.wert("color-accent") == TokenSchema.token("color-accent")?.standardwert)
     }
 
@@ -59,15 +59,15 @@ struct HellUndDunkelTests {
         Lokalisierung.$ueberschrieben.withValue("en") {
             #expect(ThemeBibliothek.hell.anzeigename == "Light")
             #expect(ThemeBibliothek.dunkel.anzeigename == "Dark")
-            // Eigene Themes heißen, wie man sie genannt hat.
+            // Custom Themes are named as they were called.
             #expect(Theme(name: "Hell").anzeigename == "Hell")
         }
     }
 }
 
-/// Karte der Theme-Galerie: Schriftproben in Titel-, Fließtext- und Code-Schrift, darunter die Farben des Themes als
-/// überlappende Kreise – alles mit dem echten Stylesheet. Der Name steht unter der Karte, nicht darauf.
-@Suite("Galerie-Karte")
+/// Card of the Theme gallery: type samples in title, body and code fonts, below them the colors of the Theme as
+/// overlapping circles – all with the real stylesheet. The name sits under the card, not on it.
+@Suite("Gallery card")
 struct GaleriefolieTests {
     @Test func schriftprobeInDerTitelschrift() {
         #expect(Theme.galeriefolie.folientitel == "Aa Bb Cc")
@@ -85,14 +85,14 @@ struct GaleriefolieTests {
         for token in ["color-accent", "color-text", "color-surface", "syntax-keyword", "syntax-string"] {
             #expect(html.contains("var(--\(token))"), "\(token)")
         }
-        // Die Kreise sind Schmuck; der Name unter der Karte sagt, welches Theme es ist.
+        // The circles are decoration; the name under the card says which Theme it is.
         #expect(html.contains(#"aria-hidden="true""#))
     }
 
     @Test func kreiseMitKontur() {
-        // 1 pt in der Galerie: Karten sind dort gut 200 pt breit, die Folie 1920 px – also 8 px auf der Folie. In der
-        // Textfarbe: dunkel auf hellen Themes, hell auf dunklen.
-        // Sonst verschwindet die Fläche, wenn sie fast die Farbe des Hintergrunds hat.
+        // 1 pt in the gallery: cards there are a good 200 pt wide, the slide 1920 px – so 8 px on the slide. In the
+        // text color: dark on light Themes, light on dark ones.
+        // Otherwise the area disappears when it has almost the color of the background.
         let html = Theme.galeriefolie.html
         #expect(html.contains("box-shadow: inset 0 0 0 8px var(--color-text)"))
     }

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Hintergrundbild")
+@Suite("Background image")
 struct HintergrundbildTests {
     private let bild = #"<img class="background" src="medien/welle.png" alt="">"#
 
@@ -14,7 +14,7 @@ struct HintergrundbildTests {
         var deck = Deck(sprache: "de", slides: [])
         deck.fuegeMediumHinzu(dateiname: "welle.png", daten: Data([1]))
         deck.setzeTextalternative(Textalternative(text: "Wellen"), fuerMedium: "welle.png")
-        // Immer dekorativ, auch wenn das Medium eine Textalternative hat.
+        // Always decorative, even if the medium has a text alternative.
         #expect(deck.hintergrundHTML(fuerMedium: "welle.png") == bild)
     }
 
@@ -28,7 +28,7 @@ struct HintergrundbildTests {
     }
 
     @Test func auchAufGewoehnlichenFolien() {
-        // Seit ADR 0015: Bild auf jeder Folienart, Kontrast über den Schleier.
+        // Since ADR 0015: image on every Folienart, contrast via the veil.
         #expect(befunde(slide("<h2>Normale Folie</h2><p>Text</p>", .bild("welle.png"))).isEmpty)
     }
 
@@ -53,14 +53,14 @@ struct HintergrundbildTests {
     }
 }
 
-@Suite("Text auf Hintergrundbild")
+@Suite("Text on background image")
 struct TextAufHintergrundbildTests {
     private func css(_ werte: [String: String] = [:], farben: [String: String] = [:]) -> String {
         Gestaltung.css(fuer: Theme(name: "T", werte: farben, gestaltung: werte))
     }
 
     @Test func schleierMitBerechneterDeckkraft() {
-        // Abgeschwächt ist der Standard (ADR 0029): Schleier in der Fläche der Vorlage, nur ohne data-image-plain.
+        // Dimmed is the default (ADR 0029): veil in the area of the Vorlage, only without data-image-plain.
         let theme = Theme(name: "T")
         let deckkraft = Gestaltung.schleierDeckkraft(fuer: theme, flaeche: "accent")
         let stil = Gestaltung.css(fuer: theme)
@@ -69,7 +69,7 @@ struct TextAufHintergrundbildTests {
         #expect(stil.contains("section[aria-roledescription]:has(> img.background) > .section > * { position: relative; }"))
     }
 
-    /// Mischt die Flächenfarbe mit Deckkraft über Weiß bzw. Schwarz – wie der Browser in sRGB.
+    /// Blends the area color with opacity over white or black – like the browser in sRGB.
     private func mischung(_ flaeche: Farbe, _ deckkraft: Double, ueber bild: Int) -> Farbe {
         func k(_ f: Int) -> Int { Int((deckkraft * Double(f) + (1 - deckkraft) * Double(bild)).rounded()) }
         return Farbe(rot: k(flaeche.rot), gruen: k(flaeche.gruen), blau: k(flaeche.blau))
@@ -91,7 +91,7 @@ struct TextAufHintergrundbildTests {
     }
 
     @Test func schleierNichtStaerkerAlsNoetig() {
-        // Weiß auf dem Standard-Akzent schafft 4,5 : 1 deutlich vor voller Deckung.
+        // White on the default accent reaches 4.5 : 1 well before full opacity.
         #expect(Double(Gestaltung.schleierDeckkraft(fuer: .standard, flaeche: "accent"))! < 0.9)
     }
 
@@ -131,7 +131,7 @@ struct TextAufHintergrundbildTests {
     }
 }
 
-@Suite("Hintergrundbild setzen")
+@Suite("Set background image")
 struct HintergrundSetzenTests {
     private func deck(_ html: String) -> Deck {
         var d = Deck(sprache: "de", slides: [Slide(id: "s", html: html)])

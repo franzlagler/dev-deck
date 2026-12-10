@@ -1,8 +1,8 @@
 import Testing
 @testable import DevDeckCore
 
-/// Wo steht die Einrichtung des Agents? Der Statuskopf in den Einstellungen sagt es in einem Satz (ADR 0059).
-@Suite("Status der Agent-Einrichtung")
+/// Where does the agent setup stand? The status header in the settings says so in one sentence (ADR 0059).
+@Suite("Status of the agent setup")
 struct AgentEinrichtungTests {
     private func status(_ helfer: AgentEinrichtung.Helfer = .bereit, laeuft: Bool = true, verbunden: Bool = false) -> AgentEinrichtung.Status {
         AgentEinrichtung.status(helfer: helfer, anbindungLaeuft: laeuft, verbunden: verbunden)

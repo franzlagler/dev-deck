@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Zyklus, Matrix, Pyramide und Vergleich: Bausteine aus Listen und Tabellen (ADR 0041).
+/// Cycle, matrix, pyramid and comparison: Bausteine made of lists and tables (ADR 0041).
 @Suite("Neue Bausteine")
 struct NeueBausteineTests {
     private let de = Deck(sprache: "de", slides: [])
@@ -80,20 +80,20 @@ struct NeueBausteineTests {
         for muster in [".cycle", ".pyramid", ".matrix", ".comparison", ".cycle::after", ":nth-last-child(2)"] {
             #expect(stil.contains(muster), "\(muster)")
         }
-        // Als Kästen im Theme: Hintergrund und Rahmen gelten auch für sie.
+        // As boxes in the Theme: background and border apply to them too.
         #expect(Klassen.kastenListenSelektor.contains(".cycle"))
         #expect(Klassen.kastenListenSelektor.contains(".pyramid"))
-        // Ihre Listen zeichnen keine eigenen Aufzählungszeichen.
+        // Their lists do not draw bullets of their own.
         #expect(stil.contains(".pyramid, .agenda") || stil.contains(".cycle, .pyramid"))
     }
 
     @Test func allePfeileSindDerselbeGezeichneteBlockpfeil() {
-        // Ein Pfeil für alles: nachgezeichnet nach dem fetten Systempfeil (Schaft 0,119 em, Spitze 0,62 em breit), als Fläche mit clip-path.
-        // Flow waagerecht und senkrecht, die Pfeile im Zyklus und sein Rückweg teilen sich Strichstärke (--strich) und Spitze (--halb).
+        // One arrow for everything: traced after the bold system arrow (shaft 0.119 em, tip 0.62 em wide), as a shape with clip-path.
+        // Flow horizontal and vertical, the arrows in the cycle and its return path share stroke width (--strich) and tip (--halb).
         let stil = FolienGeruest.folienStil
         #expect(stil.contains("--strich: 0.12em") && stil.contains("--halb: 0.31em"))
         #expect(!stil.contains("--kopf") && !stil.contains("--flanke") && !stil.contains("--breite"))
-        // Waagerecht (Flow und Zyklus), senkrecht (Flow) und nach oben (Rückweg): je ein Polygon aus Schaft und offener Spitze.
+        // Horizontal (flow and cycle), vertical (flow) and upward (return path): one polygon each made of shaft and open tip.
         let v = "calc(var(--strich) * 1.4142)"
         #expect(stil.contains("clip-path: polygon(0 calc(var(--halb) - var(--strich) / 2), calc(100% - \(v) - var(--strich) / 2) calc(var(--halb) - var(--strich) / 2), calc(100% - \(v) - var(--halb)) 0, calc(100% - var(--halb)) 0, 100% var(--halb), calc(100% - var(--halb)) calc(2 * var(--halb)), calc(100% - \(v) - var(--halb)) calc(2 * var(--halb)), calc(100% - \(v) - var(--strich) / 2) calc(var(--halb) + var(--strich) / 2), 0 calc(var(--halb) + var(--strich) / 2));"))
         #expect(stil.contains("clip-path: polygon(calc(var(--halb) - var(--strich) / 2) 0, calc(var(--halb) - var(--strich) / 2) calc(100% - \(v) - var(--strich) / 2), 0 calc(100% - \(v) - var(--halb)), 0 calc(100% - var(--halb)), var(--halb) 100%, calc(2 * var(--halb)) calc(100% - var(--halb)), calc(2 * var(--halb)) calc(100% - \(v) - var(--halb)), calc(var(--halb) + var(--strich) / 2) calc(100% - \(v) - var(--strich) / 2), calc(var(--halb) + var(--strich) / 2) 0);"))
@@ -102,27 +102,27 @@ struct NeueBausteineTests {
     }
 
     @Test func zyklusRueckwegLiegtMitSchaftAufDerLinie() {
-        // Der Schaft des Rückweg-Pfeils und die Linie haben dieselbe Mitte (--mitte) und Stärke (--strich): Sie können nicht gegeneinander
-        // verrutschen. Die Linie ist ein innerer Schatten, kein Rahmen: WebKit rundet Rahmen auf ganze Pixel ab.
+        // The shaft of the return-path arrow and the line have the same center (--mitte) and width (--strich): they cannot drift
+        // apart. The line is an inner shadow, not a border: WebKit rounds borders to whole pixels.
         let stil = FolienGeruest.folienStil
         #expect(stil.contains("left: calc(var(--mitte) - var(--halb)); width: calc(2 * var(--halb));"))
         #expect(stil.contains("box-shadow: inset 0 0 0 var(--strich) var(--color-border)"))
         #expect(stil.contains("clip-path: inset(var(--strich) 0 0 0)"))
-        // Platz unter den Kästen; die Pfeile zwischen den Kästen bleiben mittig im Kasten, mit Rahmen im Versatz.
+        // Space below the boxes; the arrows between the boxes stay centered in the box, with the border as offset.
         #expect(stil.contains("padding-bottom: calc(var(--space-block) * 1.6 + 1em)"))
         #expect(stil.contains("left: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand))"))
     }
 
     @Test func zyklusKaestenBleibenGleichBreit() {
-        // Die Mitte des ersten Kastens wird aus der Zahl der Kästen berechnet. Ein langes Wort darf einen Kasten nicht breiter machen,
-        // sonst liegen Rückweg und Pfeil neben seiner Mitte: Die Kästen schrumpfen unter ihren Inhalt und brechen das Wort.
+        // The center of the first box is calculated from the number of boxes. A long word must not make a box wider,
+        // otherwise return path and arrow lie beside its center: the boxes shrink below their content and break the word.
         let stil = FolienGeruest.folienStil
         #expect(stil.contains(".cycle > li { flex: 1; min-width: 0; overflow-wrap: anywhere; position: relative; }"))
     }
 
     @Test func zyklusLinieLiegtUnterDerMitteDerKaesten() {
-        // Die Linie des Rückwegs ist mit ihrer Mitte (nicht mit ihrem Rand) unter dem ersten und dem letzten Kasten ausgerichtet. Die Mitte
-        // eines Kastens ergibt sich aus der Zahl der Kästen: (Breite − Lücken) / n / 2.
+        // The line of the return path is aligned with its center (not its edge) under the first and the last box. The center
+        // of a box results from the number of boxes: (width − gaps) / n / 2.
         let stil = FolienGeruest.folienStil
         #expect(stil.contains("--mitte: calc((100% - (var(--n) - 1) * var(--space-gap)) / var(--n) / 2)"))
         #expect(stil.contains("left: calc(var(--mitte) - var(--strich) / 2); right: calc(var(--mitte) - var(--strich) / 2)"))
@@ -131,8 +131,8 @@ struct NeueBausteineTests {
     }
 
     @Test func pfeileZwischenKaestenSitzenMittigInDerLuecke() {
-        // `left` und `top` einer absolut gesetzten Pfeilfläche beziehen sich auf die Innenkante des Kastens (hinter dem Rahmen), die Lücke
-        // beginnt aber an dessen Außenkante: Ohne den Rahmen im Versatz sitzt der Pfeil bei dickem Rahmen verschoben.
+        // `left` and `top` of an absolutely positioned arrow shape refer to the inner edge of the box (behind the border), but the gap
+        // starts at its outer edge: without the border as offset the arrow sits shifted when the border is thick.
         let stil = FolienGeruest.folienStil
         #expect(stil.contains("left: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand)); width: calc(var(--space-gap) - 2 * var(--abstand));"))
         #expect(stil.contains("top: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand) + var(--shadow-offset)); height: calc(var(--space-gap) - 2 * var(--abstand) - var(--shadow-offset));"))

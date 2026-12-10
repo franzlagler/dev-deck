@@ -6,7 +6,7 @@ import Testing
 struct ThemeBibliothekTests {
     @Test func standardIstImmerDaUndUnveraenderlich() {
         var b = ThemeBibliothek()
-        // „Hell“ trägt die Kennung des früheren „Standard“ (ADR 0025).
+        // „Hell“ carries the identifier of the former „Standard“ (ADR 0025).
         #expect(b.alle.first == ThemeBibliothek.hell)
         #expect(ThemeBibliothek.hell.kennung == ThemeBibliothek.standardKennung)
         var geaendert = ThemeBibliothek.hell

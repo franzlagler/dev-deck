@@ -1,9 +1,9 @@
 import Foundation
 
-/// Vorlage: das Gerüst einer ganzen neuen Slide – Folienart und Inhalt. Nach dem Einfügen ist der Inhalt gewöhnliches HTML.
-/// Jede Vorlage erzeugt eine Slide ohne Befunde; Platzhalter folgen der Sprache des Decks.
+/// Vorlage: the scaffold of an entire new slide – Folienart and content. After insertion the content is ordinary HTML.
+/// Every Vorlage produces a slide without Befunde; placeholders follow the deck's language.
 public enum Vorlage: String, CaseIterable, Sendable {
-    /// Reihenfolge der Galerie: erst die gerahmten Folien, dann die freien; Leer als Rückfallebene zuletzt (ADR 0047).
+    /// Gallery order: first the framed slides, then the free ones; Leer as a fallback last (ADR 0047).
     case titelfolie, agenda, section, statement, vollbild, leer
 
     public var name: String { Lokalisierung.anzeige(quellName) }
@@ -19,10 +19,10 @@ public enum Vorlage: String, CaseIterable, Sendable {
         }
     }
 
-    /// Braucht beim Anlegen ein Bild aus den Medien (ADR 0027): Die App fragt danach, statt einen Platzhalter einzusetzen.
+    /// Needs an image from the media on creation (ADR 0027): the app asks for it instead of inserting a placeholder.
     public var brauchtBild: Bool { self == .vollbild }
 
-    /// Folienart der neuen Slide (ADR 0016).
+    /// Folienart of the new slide (ADR 0016).
     public var folienart: Folienart {
         switch self {
         case .titelfolie: .titelfolie
@@ -34,11 +34,11 @@ public enum Vorlage: String, CaseIterable, Sendable {
         }
     }
 
-    /// Gerahmt: Das Theme legt das Layout fest (Titelfolie, Agenda, Section, Statement); sonst frei (ADR 0047).
+    /// Framed: the Theme determines the layout (Titelfolie, Agenda, Section, Statement); otherwise free (ADR 0047).
     public var gerahmt: Bool { folienart != .standard }
 
-    /// Titel und Untertitel als Gruppe: immer dabei in Leer, Zwei Spalten und Agenda. Die Titelfolie hat ihren Untertitel
-    /// in der eigenen Gruppe, Statement und Section haben keinen.
+    /// Title and subtitle as a group: always included in Leer, Zwei Spalten and Agenda. The Titelfolie has its subtitle
+    /// in its own group, Statement and Section have none.
     private var hatUntertitel: Bool {
         switch self {
         case .leer, .agenda: true
@@ -46,8 +46,8 @@ public enum Vorlage: String, CaseIterable, Sendable {
         }
     }
 
-    /// - Parameter mitUntertitel: Titel und Untertitel als `<hgroup>` mit einem `<p>` nach dem Titel – kein `<h2>`,
-    ///   damit der Untertitel keine eigene Überschrift wird.
+    /// - Parameter mitUntertitel: title and subtitle as `<hgroup>` with a `<p>` after the title – no `<h2>`,
+    ///   so that the subtitle does not become a heading of its own.
     public func html(in deck: Deck) -> String {
         let t = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
         func kopf(_ h1: String) -> String {
@@ -86,14 +86,14 @@ public enum Vorlage: String, CaseIterable, Sendable {
             </ol>
             """
         case .vollbild:
-            // Für die Galerie mit dem Beispielbild; angelegt wird eine Vollbild-Folie mit `Vorlage.vollbild(…)`.
+            // For the gallery with the sample image; the slide is created as a full-screen slide with `Vorlage.vollbild(…)`.
             let bild = #"<img src="\#(Self.platzhalterbild(in: deck.theme))" alt="\#(t.beispielbild)">"#
             return Self.vollbildHTML(titel: t.unsichtbarerTitel, bild: bild, unterschrift: t.unterschrift)
         }
     }
 
-    /// Vollbild-Folie (ADR 0027): Titel nur für Screenreader, das Bild mit seiner Textalternative aus dem Medium,
-    /// eine Bildunterschrift (falls vorhanden) im Kasten. Ohne eigenen Titel ein Platzhalter in der Sprache des Decks.
+    /// Full-screen slide (ADR 0027): title for screen readers only, the image with its text alternative from the medium,
+    /// a caption (if present) in the box. Without its own title a placeholder in the deck's language.
     public static func vollbild(titel: String, medium: String, unterschrift: String, in deck: Deck) -> String {
         let t = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
         let eigenerTitel = titel.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -108,8 +108,8 @@ public enum Vorlage: String, CaseIterable, Sendable {
         return html + "\n</figure>"
     }
 
-    /// Platzhalterbild der Vollbild-Vorschau: eine Berglandschaft in Tönen aus Nebentext und Hintergrund des Themes – kein
-    /// buntes Beispielbild, das zu keinem Theme passt. Nur für die Galerie; angelegt wird die Folie mit einem Medium (ADR 0027).
+    /// Placeholder image of the full-screen preview: a mountain landscape in tones of secondary text and background of the Theme – not a
+    /// colorful sample image that fits no Theme. Only for the gallery; the slide is created with a medium (ADR 0027).
     static func platzhalterbild(in theme: Theme) -> String {
         let vorn = Farbe(css: theme.wert("color-text-muted")) ?? Farbe(rot: 110, gruen: 110, blau: 115)
         let hinten = Farbe(css: theme.wert("color-background")) ?? Farbe(rot: 255, gruen: 255, blau: 255)
@@ -128,7 +128,7 @@ public enum Vorlage: String, CaseIterable, Sendable {
         return "data:image/svg+xml;charset=utf-8," + kodiert
     }
 
-    /// Slides der Folienart Section, in Deck-Reihenfolge.
+    /// Slides of the Folienart Section, in deck order.
     static func sections(in deck: Deck) -> [Slide] {
         deck.slides.filter { $0.wirksameFolienart == .section }
     }
@@ -143,7 +143,7 @@ private struct Platzhalter {
     var unterschrift: String { deutsch ? "Bildunterschrift" : "Caption" }
     var praesentation: String { deutsch ? "Titel der Präsentation" : "Presentation title" }
     var untertitel: String { deutsch ? "Untertitel" : "Subtitle" }
-    /// Unterzeile eines Agenda-Punkts: Jeder Punkt hat von Anfang an eine, damit man sie findet und löschen kann.
+    /// Subline of an agenda item: every item has one from the start so that you can find and delete it.
     var unterzeile: String { deutsch ? "Unterzeile" : "Subline" }
     var aussage: String { deutsch ? "Eine Aussage oder Frage" : "A statement or question" }
     var nachsatz: String { deutsch ? "Optionaler Nachsatz" : "Optional follow-up" }
@@ -153,8 +153,8 @@ private struct Platzhalter {
 }
 
 extension Deck {
-    /// Legt eine Slide aus einer Vorlage nach `bezug` an (ohne Bezug am Ende) und gibt ihre ID zurück.
-    /// Neue Vollbild-Folie mit einem Bild aus den Medien (ADR 0027).
+    /// Creates a slide from a Vorlage after `bezug` (at the end without a reference) and returns its ID.
+    /// New full-screen slide with an image from the media (ADR 0027).
     public mutating func neueVollbildSlide(nach bezug: Slide.ID?, titel: String, medium: String, unterschrift: String) -> Slide.ID {
         let html = Vorlage.vollbild(titel: titel, medium: medium, unterschrift: unterschrift, in: self)
         let id = neueSlide(nach: bezug)

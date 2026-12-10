@@ -2,7 +2,7 @@ import CoreGraphics
 import Testing
 @testable import DevDeckCore
 
-@Suite("Folien-Gerüst")
+@Suite("Slide scaffold")
 struct FolienGeruestTests {
     let deck = Deck(sprache: "de", slides: [
         Slide(id: "a", html: "<h2>Erste</h2>"),
@@ -25,8 +25,8 @@ struct FolienGeruestTests {
         #expect(html.contains("<h2>Erste</h2>"))
     }
 
-    /// Regression: Skalierung per CSS-`transform` verschob die Folie aus dem sichtbaren Bereich
-    /// (schwarze Vorschau). Skaliert wird ausschließlich über den Zoom der Darstellung.
+    /// Regression: scaling via CSS `transform` shifted the slide out of the visible area
+    /// (black preview). Scaling happens exclusively via the zoom of the view.
     @Test func gerustSkaliertNichtSelbst() {
         let html = FolienGeruest.dokument(fuer: deck.slides[0], in: deck)
         #expect(!html.contains("transform"))
@@ -35,9 +35,9 @@ struct FolienGeruestTests {
 
     @Test func zoomPasstFolieInDieVerfuegbareFlaeche() {
         #expect(FolienGeruest.zoom(fuer: CGSize(width: 960, height: 540)) == 0.5)
-        // Zu breite Fläche: Höhe begrenzt.
+        // Area too wide: height limits.
         #expect(FolienGeruest.zoom(fuer: CGSize(width: 3000, height: 540)) == 0.5)
-        // Zu hohe Fläche: Breite begrenzt.
+        // Area too tall: width limits.
         #expect(FolienGeruest.zoom(fuer: CGSize(width: 480, height: 2000)) == 0.25)
     }
 
@@ -52,7 +52,7 @@ struct FolienGeruestTests {
     }
 }
 
-@Suite("Folien-Gerüst mit Theme")
+@Suite("Slide scaffold with Theme")
 struct FolienGeruestThemeTests {
     @Test func enthaeltThemeVariablenUndNutztSie() {
         let deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")],
@@ -67,11 +67,11 @@ struct FolienGeruestThemeTests {
         #expect(html.contains("var(--space-gap)"))
         #expect(html.contains("border-radius: var(--radius)"))
         #expect(html.contains("border-radius: var(--radius-small)"))
-        #expect(!html.contains("#fff;"))   // keine festen Farben mehr im Gerüst
+        #expect(!html.contains("#fff;"))   // no fixed colors in the scaffold anymore
     }
 }
 
-@Suite("Agent-Werkzeug theme_lesen")
+@Suite("Agent tool theme_lesen")
 struct ThemeLesenTests {
     @Test func liefertTokensUndKontraste() {
         var deck = Deck(sprache: "de", slides: [], theme: Theme(name: "Firma", werte: ["color-text": "#999999"]))
@@ -81,7 +81,7 @@ struct ThemeLesenTests {
         #expect(e.inhalt["name"]?.text == "Firma")
         let text = e.inhalt["tokens"]?.liste?.first { $0["name"]?.text == "--color-text" }
         #expect(text?["wert"]?.text == "#999999")
-        // Tokens sind intern (ADR 0019): keine Verwendung als var(--…) mehr.
+        // Tokens are internal (ADR 0019): no longer used as var(--…).
         #expect(text?["verwendung"] == nil)
         let paar = e.inhalt["kontrastpaare"]?.liste?.first { $0["vordergrund"]?.text == "--color-text" }
         #expect(paar?["erfuellt"]?.bool == false)

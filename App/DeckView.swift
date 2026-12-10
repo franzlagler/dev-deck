@@ -2,56 +2,56 @@ import DevDeckCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Was in der Seitenleiste ausgewählt ist.
+/// What is selected in the sidebar.
 enum SeitenleistenAuswahl: Hashable {
     case slide(Slide.ID)
 }
 
-/// Hauptfenster eines Decks: links die Folien als Vorschaubilder, in der Mitte die Bearbeitung,
-/// rechts ausklappbar die Medien.
+/// Main window of a deck: on the left the slides as thumbnails, in the middle the editing,
+/// on the right the collapsible media.
 struct DeckView: View {
     @Binding var deck: Deck
-    /// Gesicherte Deck-Datei für „Teilen“; `nil`, solange das Deck nie gesichert wurde.
+    /// Saved deck file for "Teilen"; `nil` as long as the deck was never saved.
     var dateiURL: URL? = nil
     @State private var auswahl: SeitenleistenAuswahl?
-    /// Reiter „Befunde“: Gesamtübersicht statt der Befunde der Folie. Eine neue Folienauswahl schaltet zurück.
+    /// "Befunde" tab: overall overview instead of the slide's Befunde. A new slide selection switches back.
     @State private var befundeGesamt = false
-    /// Zuletzt ausgewählte Slide – Bezug für neue Slides und den Start des Vortrags.
+    /// Most recently selected slide – reference for new slides and the start of the talk.
     @State private var letzteSlide: Slide.ID?
-    /// Ist der Medien-Bereich rechts ausgeklappt?
-    /// Inspektor rechts: Notizen, Hintergrund und Medien der Folie.
+    /// Is the media area on the right expanded?
+    /// Inspector on the right: notes, background and media of the slide.
     @SceneStorage("inspektorOffen") private var inspektorOffen = false
     @SceneStorage("inspektorTeil") private var inspektorTeil = InspektorTeil.befunde
     @State private var codeBlockDialog = false
-    /// Einfügen von Elementen an der Cursorposition (Scheibe 18).
+    /// Inserting elements at the cursor position (Scheibe 18).
     @State private var editor = EditorZustand()
     @State private var elementGalerie = false
-    @State private var bildDialog: Bool?   // true = mit Bildunterschrift
+    @State private var bildDialog: Bool?   // true = with caption
     @State private var videoDialog = false
     @State private var tabellenDialog = false
     @State private var calloutDialog = false
-    /// Theme-Bibliothek als Modal über diesem Fenster.
+    /// Theme library as a modal over this window.
     @State private var themesOffen = false
-    /// Einfügen ▸ Medium hinzufügen: öffnet den Medien-Bereich und dort die Dateiauswahl.
+    /// Einfügen ▸ Medium hinzufügen: opens the media area and there the file picker.
     @State private var medienImport = false
-    /// Teilen ▸ Kopie senden … (Format wählen, dann Mail, Nachrichten, AirDrop …)
+    /// Teilen ▸ Kopie senden … (choose format, then Mail, Messages, AirDrop …)
     @State private var kopieSenden = false
     @State private var praesentierenWarnung = false
-    /// Anzahl offener Probleme beim Start des Vortrags – nur für die Meldung der Warnung; sie wird nicht bei jedem Neuaufbau berechnet.
+    /// Number of open problems when the talk starts – only for the warning message; it is not computed on every rebuild.
     @State private var offeneProblemeBeimStart = 0
-    /// Offene Vorlagen-Galerie und die Slide, nach der die neue eingefügt wird.
+    /// Open Vorlagen gallery and the slide after which the new one is inserted.
     @State private var vorlagenGalerie = false
-    /// Vorlage „Vollbild“ gewählt: erst das Bild wählen, dann entsteht die Folie (ADR 0027).
+    /// Vorlage "Vollbild" chosen: first choose the image, then the slide is created (ADR 0027).
     @State private var vollbildDialog = false
     @State private var vorlagenBezug: Slide.ID?
     @State private var agentFenster: DeckFenster?
-    /// Was der Agent gerade tut – für Rahmen, Hinweis und Ansage (Einstellung „Fenster markieren“).
+    /// What the agent is doing right now – for frame, note and announcement (setting "Fenster markieren").
     @State private var agentHinweis: AgentHinweis?
     @AppStorage(Einstellung.agentMarkierung) private var agentMarkierung = true
     @Environment(\.controlActiveState) private var fensterZustand
     @Environment(\.openWindow) private var oeffneFenster
 
-    /// Merkt die Befunde jeder Folie: Beim Tippen wird nur die geänderte Folie neu geprüft, nicht das ganze Deck.
+    /// Remembers the Befunde of each slide: While typing, only the changed slide is re-checked, not the whole deck.
     @State private var befundeSpeicher = BefundeSpeicher()
     private var befunde: [Befund] { befundeSpeicher.pruefe(deck) }
     private var verweisfehler: [Verweisfehler] { Verweispruefung.pruefe(deck) }
@@ -73,7 +73,7 @@ struct DeckView: View {
         mitDialogen(fenster)
     }
 
-    /// Fensteraufbau: Folien, Bearbeitung, Medien, Werkzeugleiste und Agent-Markierung.
+    /// Window structure: slides, editing, media, toolbar and agent marker.
     private var fenster: some View {
         NavigationSplitView {
             Seitenleiste(deck: $deck, auswahl: $auswahl, zielSlide: zielSlide, neueSlide: neueSlide(nach:),
@@ -91,7 +91,7 @@ struct DeckView: View {
                 .inspectorColumnWidth(min: 280, ideal: 340, max: 460)
         }
         .toolbar { werkzeugleiste }
-        // Die Theme-Verwaltung liegt im Fenster, nicht als Sheet: Leiste und Inhalt dahinter sind gesperrt, solange sie offen ist.
+        // The Theme management lives in the window, not as a sheet: Toolbar and content behind it are locked while it is open.
         .disabled(themesOffen)
         .overlay { if agentMarkierung, agentHinweis != nil { AgentRahmen() } }
         .overlay(alignment: .bottom) {
@@ -101,12 +101,12 @@ struct DeckView: View {
         .overlay { Abdunklung(sichtbar: modalOffen) }
     }
 
-    /// Ein Dialog (Sheet) oder die Theme-Verwaltung ist offen: Das Deck-Fenster dahinter wird abgedunkelt, wie bei Keynote.
+    /// A dialog (sheet) or the Theme management is open: The deck window behind it is dimmed, as in Keynote.
     private var modalOffen: Bool {
         codeBlockDialog || bildDialog != nil || vollbildDialog || kopieSenden || tabellenDialog || calloutDialog || videoDialog || themesOffen
     }
 
-    /// Dialoge, Exporte und Lebenszyklus – getrennt, damit der Compiler den Aufbau in vertretbarer Zeit prüft.
+    /// Dialogs, exports and lifecycle – separated so that the compiler checks the structure in a reasonable time.
     private func mitDialogen(_ inhalt: some View) -> some View {
         inhalt
         .alert("Trotzdem präsentieren?", isPresented: $praesentierenWarnung) {
@@ -165,7 +165,7 @@ struct DeckView: View {
         }
         .onChange(of: fensterZustand) { _, zustand in
             if zustand == .key, let agentFenster { MCPAnbindung.shared.aktiviere(agentFenster.id) }
-            // Die Klassen-Referenz zeigt Beispiele im Theme des aktiven Decks.
+            // The class reference shows examples in the Theme of the active deck.
             if zustand == .key { ZuletztAktivesDeck.shared.theme = deck.theme }
         }
         .onChange(of: deck.theme) { _, neu in
@@ -174,7 +174,7 @@ struct DeckView: View {
         .onChange(of: auswahl) { alt, neu in
             if case .slide(let id) = neu { letzteSlide = id }
             befundeGesamt = false
-            // Einstellung „HTML beim Verlassen der Folie einrücken“: die Folie, die man verlässt, nach ihrer Verschachtelung einrücken.
+            // Setting "HTML beim Verlassen der Folie einrücken": indent the slide being left according to its nesting.
             if Einstellung.einrueckenBeimVerlassen, alt != neu, case .slide(let verlassen)? = alt,
                let index = deck.slides.firstIndex(where: { $0.id == verlassen }) {
                 let eingerueckt = HTMLFormat.einruecken(deck.slides[index].html)
@@ -203,7 +203,7 @@ struct DeckView: View {
         }
     }
 
-    /// Alles, was die Werkzeugleiste kann, auch für die Menüleiste (mit denselben Kurzbefehlen dort).
+    /// Everything the toolbar can do, also for the menu bar (with the same shortcuts there).
     private var aktionen: DeckAktionen {
         DeckAktionen(
             hatFolien: !deck.slides.isEmpty,
@@ -236,7 +236,7 @@ struct DeckView: View {
         if offeneProblemeBeimStart > 0 { praesentierenWarnung = true } else { praesentiere() }
     }
 
-    /// Löscht die Zielfolie und wählt danach die benachbarte aus.
+    /// Deletes the target slide and then selects the neighboring one.
     private func loescheZielFolie() {
         guard let id = zielSlide, let index = deck.slides.firstIndex(where: { $0.id == id }) else { return }
         deck.loescheSlide(id)
@@ -244,13 +244,13 @@ struct DeckView: View {
         auswahl = nachbar.map { .slide($0) }
     }
 
-    /// Ausgewählte Folie: Jede kann ein Hintergrundbild haben (ADR 0015).
+    /// Selected slide: Each one can have a background image (ADR 0015).
     private func zeigeInspektor(_ teil: InspektorTeil) {
         inspektorTeil = teil
         inspektorOffen = true
     }
 
-    /// Inspektor: Notizen, Hintergrund oder Medien – gewählt über die Knöpfe ganz rechts in der Symbolleiste.
+    /// Inspector: notes, background or media – chosen via the buttons at the far right of the toolbar.
     private var inspektor: some View {
         VStack(spacing: 0) {
             switch inspektorTeil {
@@ -279,7 +279,7 @@ struct DeckView: View {
                     if inspektorTeil == .notizen {
                         NotizenEditor(notizen: $deck.slides[index].notizen, kennung: deck.slides[index].id)
                     } else {
-                        // Format der Folie (ADR 0054); der Hintergrund ist seine letzte Gruppe.
+                        // Format of the slide (ADR 0054); the background is its last group.
                         FormatBereich(deck: deck, slide: $deck.slides[index],
                                       mediumHinzufuegen: { zeigeInspektor(.medien); medienImport = true })
                     }
@@ -292,7 +292,7 @@ struct DeckView: View {
 
     private func setzeHintergrund(_ hintergrund: Hintergrund, fuer id: Slide.ID) {
         var neu = hintergrund
-        // Die gewählte Darstellung (Füllen oder Einpassen) bleibt beim Wechsel des Bildes.
+        // The chosen presentation (fill or fit) is kept when the image changes.
         if let bisher = deck.slides.first(where: { $0.id == id })?.hintergrund, bisher.art == .bild {
             neu.darstellung = bisher.darstellung
         }
@@ -300,7 +300,7 @@ struct DeckView: View {
         AccessibilityNotification.Announcement(String(localized: "Hintergrundbild \(neu.medium ?? "") gesetzt")).post()
     }
 
-    /// Element aus der Galerie: direkt einfügen oder den passenden Dialog öffnen.
+    /// Element from the gallery: insert directly or open the matching dialog.
     private func waehle(_ element: FolienElement) {
         switch element {
         case .bild: bildDialog = false
@@ -313,8 +313,8 @@ struct DeckView: View {
         }
     }
 
-    /// Fügt HTML an der zuletzt gesetzten Cursorposition der Slide ein (ohne Cursor am Ende),
-    /// setzt den Cursor dahinter und zeigt das HTML-Feld.
+    /// Inserts HTML at the slide's most recently set cursor position (at the end if there is no cursor),
+    /// puts the cursor after it and shows the HTML field.
     private func fuegeEin(_ html: String) {
         guard let id = zielSlide, let slide = deck.slides.first(where: { $0.id == id }) else { return }
         let ergebnis = Einfuegen.fuegeEin(html, in: slide.html, cursor: editor.cursor[id])
@@ -324,14 +324,14 @@ struct DeckView: View {
         deck.setzeHTML(ergebnis.html, fuer: id)
     }
 
-    /// Neue Slides entstehen nur aus einer Vorlage: öffnet die Galerie.
+    /// New slides are only created from a Vorlage: opens the gallery.
     private func neueSlide(nach bezug: Slide.ID?) {
         vorlagenBezug = bezug
         vorlagenGalerie = true
     }
 
-    /// Werkzeugleiste: links die Folie, dann Inhalt & Gestaltung, dann Ausgabe, rechts die Medien.
-    /// Kurzbefehle stehen in der Menüleiste (DeckBefehle), damit sie nicht doppelt belegt sind.
+    /// Toolbar: on the left the slide, then content & design, then output, on the right the media.
+    /// Shortcuts are in the menu bar (DeckBefehle) so that they are not bound twice.
     @ToolbarContentBuilder
     private var werkzeugleiste: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
@@ -351,7 +351,7 @@ struct DeckView: View {
             }
         }
 
-        // Mitte: alles zum Bauen, Vorführen und Weitergeben.
+        // Middle: everything for building, presenting and sharing.
         ToolbarItemGroup(placement: .principal) {
             Button("Einfügen", systemImage: "plus.square.on.square") {
                 elementGalerie = true
@@ -361,7 +361,7 @@ struct DeckView: View {
             .popover(isPresented: $elementGalerie, arrowEdge: .bottom) {
                 ElementGalerie(deck: deck) { element in
                     elementGalerie = false
-                    // Dialoge erst nach dem Schließen des Popovers öffnen.
+                    // Open dialogs only after the popover has closed.
                     DispatchQueue.main.async { waehle(element) }
                 }
             }
@@ -374,7 +374,7 @@ struct DeckView: View {
                 .help("Als HTML oder PDF sichern oder per Mail, Nachrichten, AirDrop senden")
         }
 
-        // Ganz rechts, wie bei Keynote: Jeder Knopf zeigt seinen Teil im Inspektor; nochmals klicken blendet ihn aus.
+        // At the far right, as in Keynote: Each button shows its part in the inspector; clicking again hides it.
         ToolbarItemGroup(placement: .primaryAction) {
             ForEach(InspektorTeil.allCases, id: \.self) { teil in
                 Toggle(isOn: Binding(get: { inspektorOffen && inspektorTeil == teil },
@@ -387,14 +387,14 @@ struct DeckView: View {
         }
     }
 
-    /// Knopf „Befunde“: Symbol für Barrierefreiheit mit Zähler für das ganze Deck – rot bei Verstößen, orange bei
-    /// „Hinweis“ (ADR 0031, 0039). Der Zähler ist nur Schmuck; für VoiceOver und als Tooltip nennt der Titel die Stufe in Worten.
+    /// "Befunde" button: accessibility symbol with a counter for the whole deck – red for violations, orange for
+    /// "Hinweis" (ADR 0031, 0039). The counter is decoration only; for VoiceOver and as a tooltip the title names the level in words.
     private var befundeKnopf: some View {
-        // Aus den zwischengespeicherten Befunden: Der Knopf wird bei jedem Neuaufbau gezeichnet.
+        // From the cached Befunde: The button is drawn on every rebuild.
         let alleBefunde = befunde
         let verstoesse = Vortrag.offeneProbleme(in: deck, befunde: alleBefunde)
         let zuPruefen = Vortrag.zuPruefen(befunde: alleBefunde)
-        // Ein rotes Badge mit allen Befunden, wie bei Zählern üblich; die Stufen nennt der Titel (und der Reiter) in Worten.
+        // A red badge with all Befunde, as is usual for counters; the title (and the tab) name the levels in words.
         let anzahl = verstoesse + zuPruefen
         let teile = [
             verstoesse == 0 ? nil : (verstoesse == 1 ? String(localized: "1 Verstoß") : String(localized: "\(verstoesse) Verstöße")),
@@ -426,8 +426,8 @@ struct DeckView: View {
         Praesentation.starte(deck: { bindung.wrappedValue }, abFolie: start)
     }
 
-    /// Macht dieses Deck für den Agent erreichbar. Er liest und schreibt immer den aktuellen Stand,
-    /// damit der Nutzer gleichzeitig weiterarbeiten kann (ADR 0002, 0005).
+    /// Makes this deck reachable for the agent. It always reads and writes the current state,
+    /// so that the user can keep working at the same time (ADR 0002, 0005).
     private func meldeBeimAgent() {
         guard agentFenster == nil else { return }
         let bindung = $deck
@@ -445,7 +445,7 @@ struct DeckView: View {
             if veraendert, UserDefaults.standard.object(forKey: Einstellung.agentMarkierung) as? Bool ?? true {
                 AccessibilityNotification.Announcement(String(localized: "Claude: \(text)")).post()
             }
-            // Hinweis verschwindet kurz nach der letzten Aktivität.
+            // The note disappears shortly after the last activity.
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(3))
                 if hinweisBindung.wrappedValue?.id == hinweis.id { hinweisBindung.wrappedValue = nil }
@@ -457,20 +457,20 @@ struct DeckView: View {
     }
 }
 
-// MARK: - Seitenleiste
+// MARK: - Sidebar
 
 private struct Seitenleiste: View {
     @Binding var deck: Deck
     @Binding var auswahl: SeitenleistenAuswahl?
     let zielSlide: Slide.ID?
-    /// Öffnet die Vorlagen-Galerie für eine neue Slide nach der angegebenen.
+    /// Opens the Vorlagen gallery for a new slide after the given one.
     let neueSlide: (Slide.ID?) -> Void
     let befunde: [Befund]
     let verweisfehler: [Verweisfehler]
-    /// Beim Öffnen hat die Folienliste den Fokus: Die Auswahl erscheint in der Akzentfarbe, und die Pfeiltasten wirken sofort.
+    /// On opening, the slide list has focus: The selection appears in the accent color, and the arrow keys work immediately.
     @FocusState private var listeFokussiert: Bool
 
-    /// Deck-Befunde, die nicht das Theme betreffen (z. B. Sprache) – Kontrast zeigt der Theme-Hinweisbalken.
+    /// Deck Befunde that do not concern the Theme (e.g. language) – contrast is shown by the Theme notice bar.
     private var deckBefunde: [Befund] { befunde.filter { $0.betrifftDeck && $0.regel != .kontrast } }
 
     var body: some View {
@@ -515,7 +515,7 @@ private struct Seitenleiste: View {
         }
     }
 
-    /// Löscht eine Slide und wählt danach die benachbarte aus.
+    /// Deletes a slide and then selects the neighboring one.
     private func loescheSlide(_ id: Slide.ID) {
         guard let index = deck.slides.firstIndex(where: { $0.id == id }) else { return }
         deck.loescheSlide(id)
@@ -526,12 +526,12 @@ private struct Seitenleiste: View {
     }
 }
 
-/// Eine Folie in der Seitenleiste: Nummer und Vorschaubild wie bei Keynote, Hinweise als Abzeichen.
+/// A slide in the sidebar: number and thumbnail as in Keynote, notices as badges.
 private struct FolienZeile: View {
     let nummer: Int
     let slide: Slide
     let deck: Deck
-    /// Nachgewiesene Verstöße (rot) und Befunde „Hinweis“ (orange) – getrennt, mit eigenem Symbol (ADR 0031).
+    /// Proven violations (red) and Befunde "Hinweis" (orange) – separate, with their own symbol (ADR 0031).
     let verstoesse: Int
     let zuPruefen: Int
     let verweisfehlerAnzahl: Int
@@ -595,9 +595,9 @@ private struct FolienZeile: View {
     }
 }
 
-// MARK: - Bearbeitung einer Slide
+// MARK: - Editing a slide
 
-/// Teile des Inspektors rechts.
+/// Parts of the inspector on the right.
 enum InspektorTeil: String, CaseIterable {
     case befunde, notizen, hintergrund, medien
 
@@ -645,7 +645,7 @@ private struct SlideBearbeitung: View {
     let setzeHintergrund: (String) -> Void
     let mediumHinzufuegen: () -> Void
     @State private var vorschauZiel = false
-    /// Schritt der Code-Hervorhebung in der Vorschau; 0 = keine Hervorhebung.
+    /// Step of the code highlighting in the preview; 0 = no highlighting.
     @State private var schritt = 0
 
     private var schritte: [CodeSchritte.Schritt] { CodeSchritte.schritte(in: slide) }
@@ -653,8 +653,8 @@ private struct SlideBearbeitung: View {
     var body: some View {
         VSplitView {
             VStack(spacing: 0) {
-                // Die Leiste behält ihren Platz auch ohne Schritte: Sonst schrumpft die Vorschau beim Wechsel auf eine Code-Folie
-                // erst und wird danach neu gezeichnet.
+                // The bar keeps its place even without steps: Otherwise the preview shrinks when switching to a code slide
+                // first and is only redrawn afterwards.
                 schrittLeiste
                     .opacity(schritte.isEmpty ? 0 : 1)
                     .accessibilityHidden(schritte.isEmpty)
@@ -665,8 +665,8 @@ private struct SlideBearbeitung: View {
                               hervorhebung: schritt >= 1 && schritt <= schritte.count ? schritte[schritt - 1] : nil)
                     .aspectRatio(CGFloat(FolienGeruest.breite) / CGFloat(FolienGeruest.hoehe),
                                  contentMode: .fit)
-                    // Abgerundete Ecken, gleichmäßige Kante und weicher Schatten, damit sich eine helle Folie vom Fenster abhebt
-                    // (nur im Editor, nicht beim Präsentieren).
+                    // Rounded corners, even edge and soft shadow so that a light slide stands out from the window
+                    // (only in the editor, not while presenting).
                     .clipShape(.rect(cornerRadius: 6))
                     .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1).allowsHitTesting(false) }
                     .shadow(color: .black.opacity(0.14), radius: 10, y: 3)
@@ -682,7 +682,7 @@ private struct SlideBearbeitung: View {
                                 .allowsHitTesting(false)
                         }
                     }
-                    // Medium aus dem Medien-Bereich auf die Vorschau ziehen: Hintergrundbild der Folie.
+                    // Drag a medium from the media area onto the preview: background image of the slide.
                     .dropDestination(for: String.self) { inhalte, _ in
                         guard                               let name = inhalte.first.flatMap(Self.medium(aus:)), deck.medien[name] != nil else { return false }
                         setzeHintergrund(name)
@@ -692,12 +692,12 @@ private struct SlideBearbeitung: View {
             }
             .frame(maxWidth: .infinity, minHeight: 180)
 
-            // Das HTML steht immer unter der Vorschau; Notizen und Hintergrund sind im Inspektor.
+            // The HTML is always below the preview; notes and background are in the inspector.
             HTMLEditorFeld(text: $slide.html, kennung: slide.id, editor: editor)
                 .clipShape(.rect(cornerRadius: 6))
                 .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.separator) }
                 .overlay(alignment: .topTrailing) {
-                    // Rückt das HTML nach seiner Verschachtelung ein – ändert sonst nichts (ADR 0036).
+                    // Indents the HTML according to its nesting – changes nothing else (ADR 0036).
                     Button("HTML einrücken", systemImage: "increase.indent") { editor.einrueckenAnfrage = slide.id }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.bordered)
@@ -714,7 +714,7 @@ private struct SlideBearbeitung: View {
         .onChange(of: schritte.count) { _, anzahl in schritt = min(schritt, anzahl) }
     }
 
-    /// Schritte der Code-Hervorhebung durchklicken; jeder Schritt wird für VoiceOver angesagt.
+    /// Click through the steps of the code highlighting; each step is announced for VoiceOver.
     private var schrittLeiste: some View {
         HStack {
             Button("Vorheriger Schritt", systemImage: "chevron.left") { gehe(zu: schritt - 1) }
@@ -743,19 +743,19 @@ private struct SlideBearbeitung: View {
     }
 }
 
-// MARK: - Agent-Aktivität
+// MARK: - Agent activity
 
-/// Was der Agent zuletzt getan hat; nie nur Farbe: Rahmen, Text und Ansage zusammen.
+/// What the agent did last; never color alone: frame, text and announcement together.
 struct AgentHinweis: Equatable {
     let id = UUID()
     let text: String
     let veraendert: Bool
 }
 
-/// Blau der Fenstermarkierung. Dunkel genug, dass weißer Text in der Pille mindestens 4,5 : 1 erreicht (WCAG 1.4.3).
+/// Blue of the window marker. Dark enough that white text in the pill reaches at least 4.5 : 1 (WCAG 1.4.3).
 private let agentBlau = Color(red: 0.0, green: 0.31, blue: 0.80)
 
-/// Farbiger Rahmen um das Fenster, solange der Agent arbeitet.
+/// Colored frame around the window while the agent is working.
 private struct AgentRahmen: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 12)
@@ -766,7 +766,7 @@ private struct AgentRahmen: View {
     }
 }
 
-/// Text zur Aktivität, z. B. „Claude: Folie 3 geändert“.
+/// Text for the activity, e.g. "Claude: Folie 3 geändert".
 private struct AgentPille: View {
     let hinweis: AgentHinweis
 
@@ -783,7 +783,7 @@ private struct AgentPille: View {
 }
 
 extension SlideBearbeitung {
-    /// Medium aus gezogenem Bild-HTML (`<img src="medien/…">`).
+    /// Medium from dragged image HTML (`<img src="medien/…">`).
     static func medium(aus html: String) -> String? {
         guard let treffer = html.firstMatch(of: /src="(medien\/[^"]+)"/) else { return nil }
         return Verweispruefung.mediumName(aus: htmlDekodiertOeffentlich(String(treffer.1)))
@@ -794,7 +794,7 @@ extension SlideBearbeitung {
     }
 }
 
-/// Schleier über dem Fenster hinter einem Dialog. Er fängt keine Klicks ab (das Sheet sperrt sie ohnehin) und ist für VoiceOver unsichtbar.
+/// Veil over the window behind a dialog. It does not intercept clicks (the sheet blocks them anyway) and is invisible to VoiceOver.
 private struct Abdunklung: View {
     let sichtbar: Bool
     @Environment(\.colorScheme) private var farbschema

@@ -10,7 +10,7 @@ struct TypoSkalaTests {
         #expect(skala.standardwert == "1.333")
         for gueltig in ["1.2", "1.25", "1.333", "1.5"] { #expect(skala.pruefe(gueltig) == nil, "\(gueltig)") }
         for ungueltig in ["1.3", "2", "1", "x", ""] { #expect(skala.pruefe(ungueltig) != nil, "\(ungueltig)") }
-        // Nach der Wirkung benannt, nicht nach musikalischen Intervallen (ADR 0018).
+        // Named after the effect, not after musical intervals (ADR 0018).
         #expect(TypoSkala.verhaeltnisse.map(\.name) == ["Dezent", "Ausgewogen", "Deutlich", "Kräftig"])
     }
 
@@ -52,12 +52,12 @@ struct TypoSkalaTests {
         #expect(css.contains("--size-2xl: 62.5px;"))
         #expect(css.contains("--size-3xl: 78.1px;"))
         #expect(css.contains("--size-4xl: 97.7px;"))
-        // Keine Größe gehört zu einem Element (ADR 0018).
+        // No size belongs to an element (ADR 0018).
         for alt in ["--size-text", "--size-h1", "--size-h2", "--size-h3"] { #expect(!css.contains(alt), "\(alt)") }
     }
 
     @Test func alteEinzelgroessenWerdenUmgerechnet() throws {
-        // Standard von früher: Text 40, Folientitel 88 → (88/40)^(1/3) ≈ 1,30 → nächstes Verhältnis 1,333.
+        // Former default: text 40, Folientitel 88 → (88/40)^(1/3) ≈ 1.30 → nearest ratio 1.333.
         let json = #"{"name":"Alt","kennung":"k","werte":{"size-text":"36px","size-h1":"80px","size-h2":"56px","size-h3":"44px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.werte["size-base"] == "36px")
@@ -75,7 +75,7 @@ struct TypoSkalaTests {
         let json = #"{"name":"Alt","kennung":"k","werte":{"size-text":"44px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.werte["size-base"] == "44px")
-        // Früherer Standardtitel 88px zu 44px → 2^(1/3) ≈ 1,26 → 1,25.
+        // Former default title 88px to 44px → 2^(1/3) ≈ 1.26 → 1.25.
         #expect(theme.werte["size-scale"] == "1.25")
     }
 
@@ -83,7 +83,7 @@ struct TypoSkalaTests {
         var deck = Deck(sprache: "de", slides: [])
         var w = AgentWerkzeuge()
         let ergebnis = w.fuehreAus(name: "theme_lesen", eingabe: [:], deck: &deck)
-        // Slides gestalten über Klassen (ADR 0019): der Agent sieht die Größenklassen mit ihren Pixelwerten.
+        // Slides are styled via classes (ADR 0019): the agent sees the size classes with their pixel values.
         let groessen = ergebnis.inhalt["groessenklassen"]
         #expect(groessen?["size-2xl"]?.text == "94.8px")
         #expect(groessen?["size-md"]?.text == "40px")
@@ -99,7 +99,7 @@ struct MitwachsenTests {
     }
 
     @Test func untertitelDerTitelfolieWaechstMit() {
-        // Standard 3xl → Untertitel md (eine Spur kleiner als zuvor); jede Stufe mehr beim Titel hebt ihn um eine Stufe, nie unter md.
+        // Default 3xl → subtitle md (one notch smaller than before); each step more for the title raises it by one step, never below md.
         #expect(css().contains(".title-slide hgroup > p { font-size: var(--size-md); }"))
         #expect(css(["title-size": "4xl"]).contains(".title-slide hgroup > p { font-size: var(--size-lg); }"))
         #expect(css(["title-size": "2xl"]).contains(".title-slide hgroup > p { font-size: var(--size-md); }"))
@@ -115,12 +115,12 @@ struct MitwachsenTests {
 
     @Test func untertitelGewoehnlicherFolienWaechstMitDemFolientitel() {
         #expect(css().contains("section[aria-roledescription] > hgroup > p { font-size: var(--size-md); }"))
-        // Auch mit einem gespeicherten Wert gilt die feste Größe (ADR 0047).
+        // The fixed size applies even with a stored value (ADR 0047).
         #expect(css(["content-title-size": "3xl"]).contains("section[aria-roledescription] > hgroup > p { font-size: var(--size-md); }"))
     }
 
     @Test func verschachtelteListenSindImmerKleiner() {
-        // Fest vorgegeben (ADR 0047): je Ebene eine Stufe kleiner, auch wenn ein älteres Theme „gleich groß“ gespeichert hat.
+        // Fixed (ADR 0047): one step smaller per level, even if an older Theme saved „gleich groß“.
         for werte in [[:], ["nested-lists": "same"]] {
             #expect(css(werte).contains("li > ul, li > ol { font-size: max(24px, calc(1em / var(--size-scale))); }"))
         }
@@ -166,7 +166,7 @@ struct GroessenklassenTests {
         for stufe in Groessenstufe.allCases {
             #expect(stil.contains(".\(stufe.klasse) { font-size: var(\(stufe.token)) !important;"), "\(stufe.rawValue)")
         }
-        // Große Stufen bekommen die Zeilenhöhe der Überschriften, kleine die des Fließtexts.
+        // Large steps get the line height of the headings, small ones that of body text.
         #expect(stil.contains(".size-md { font-size: var(--size-md) !important; line-height: var(--line-height-text) !important; }"))
         #expect(stil.contains(".size-2xl { font-size: var(--size-2xl) !important; line-height: var(--line-height-heading) !important; }"))
     }
@@ -183,7 +183,7 @@ struct GroessenklassenTests {
     @Test func fruehereGroessenInSlidesWerdenUmbenannt() {
         let alt = #"<p style="font-size: var(--size-h2)">A</p><style>.x { font-size: var(--size-h1); } .y { font-size: var(--size-text); }</style><h4 style="font-size:var(--size-h3)">B</h4>"#
         #expect(Klassen.migriert(alt) == #"<p style="font-size: var(--size-xl)">A</p><style>.x { font-size: var(--size-2xl); } .y { font-size: var(--size-md); }</style><h4 style="font-size:var(--size-lg)">B</h4>"#)
-        // In Text und Code bleibt alles, wie es ist.
+        // In text and code everything stays as it is.
         let code = "<pre><code class=\"language-css\">h1 { font-size: var(--size-h1); }</code></pre>"
         #expect(Klassen.migriert(code) == code)
     }
@@ -192,7 +192,7 @@ struct GroessenklassenTests {
         let prompt = AgentKontext.systemPrompt
         #expect(prompt.contains(#"class="size-2xl""#))
         #expect(!prompt.contains("size-h1"))
-        // Tokens sind intern (ADR 0019): Die Vorgaben nennen keine var(--…) für Slides.
+        // Tokens are internal (ADR 0019): the guidelines name no var(--…) for slides.
         #expect(!prompt.contains("var(--"))
     }
 }

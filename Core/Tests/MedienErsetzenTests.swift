@@ -67,7 +67,7 @@ struct MedienErsetzenTests {
     }
 
     @Test func andereBildendungWirdAbgelehnt() {
-        // Der Name bleibt, also muss auch das Format bleiben: Ein SVG unter „logo.png“ würde nicht mehr angezeigt.
+        // The name stays, so the format must stay too: an SVG under „logo.png“ would no longer be displayed.
         var deck = deck()
         #expect(throws: MedienFehler.andereArt) {
             try deck.ersetzeMedium("logo.png", durch: Data([5]), dateiname: "foto.svg")

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Vollbild: ein Bild über die ganze Folie, als Inhalt mit Textalternative (ADR 0027).
+/// Vollbild: an image across the whole slide, as content with a text alternative (ADR 0027).
 @Suite("Vollbild")
 struct VollbildTests {
     private func deck(sprache: String = "de") -> Deck {
@@ -35,7 +35,7 @@ struct VollbildTests {
     @Test func ohneUnterschriftKeinFigcaption() {
         let html = Vorlage.vollbild(titel: "", medium: "moodboard.png", unterschrift: "  ", in: deck(sprache: "en"))
         #expect(!html.contains("figcaption"))
-        // Ohne eigenen Titel ein Platzhalter in der Sprache des Decks.
+        // Without a title of its own a placeholder in the deck's language.
         #expect(html.hasPrefix(#"<h2 class="visually-hidden">Hidden title</h2>"#))
     }
 
@@ -49,14 +49,14 @@ struct VollbildTests {
         var d = deck()
         let id = d.neueVollbildSlide(nach: nil, titel: "Moodboard", medium: "moodboard.png", unterschrift: "")
         let slide = try #require(d.slides.first { $0.id == id })
-        // Die Folienart Vollbild trägt das Layout, im HTML steht keine Klasse (ADR 0050).
+        // The Folienart Vollbild carries the layout, there is no class in the HTML (ADR 0050).
         #expect(slide.html.contains("<figure>") && !slide.html.contains("fullscreen"))
         #expect(slide.folientitel == "Moodboard")
         #expect(slide.folienart == .vollbild)
     }
 
     @Test func galerieVorschauOhneMedium() {
-        // Die Galerie zeigt die Vorlage mit einer Berglandschaft in den Farben des Themes – ohne Befund (kein buntes Beispielbild).
+        // The gallery shows the Vorlage with a mountain landscape in the Theme's colors – without a Befund (no colorful sample image).
         var theme = Theme.standard
         theme.werte["color-text-muted"] = "#000000"
         theme.werte["color-background"] = "#ffffff"
@@ -73,7 +73,7 @@ struct VollbildTests {
         let stil = FolienGeruest.folienStil
         #expect(stil.contains("section[aria-roledescription] > figure.fullscreen { position: absolute; inset: 0; margin: 0; }"))
         #expect(stil.contains("section[aria-roledescription] > figure.fullscreen > img { width: 100%; height: 100%; max-width: none; object-fit: cover; }"))
-        // Die Unterschrift steht im Kasten in geprüften Farben, nie direkt auf dem Bild.
+        // The caption sits in the box in checked colors, never directly on the image.
         #expect(stil.contains("section[aria-roledescription] > figure.fullscreen > figcaption { position: absolute; left: var(--space-slide); bottom: var(--space-slide); max-width: 60%; background: var(--color-background); color: var(--color-text);"))
     }
 
@@ -94,7 +94,7 @@ struct VollbildTests {
         let html = "<h2 class=\"visually-hidden\">T</h2>\n<figure>\n  <img src=\"medien/moodboard.png\" alt=\"x\">\n</figure>"
         let slide = Slide(id: "s", html: html, folienart: .vollbild)
         #expect(FolienGeruest.dokument(fuer: slide, in: Deck(sprache: "de", slides: [slide])).contains(#"<figure class="fullscreen">"#))
-        // Auf einer freien Folie bleibt dieselbe Figur eine gewöhnliche Figur.
+        // On a free slide the same figure remains an ordinary figure.
         let frei = Slide(id: "f", html: html)
         #expect(!FolienGeruest.dokument(fuer: frei, in: Deck(sprache: "de", slides: [frei])).contains(#"<figure class="fullscreen">"#))
     }

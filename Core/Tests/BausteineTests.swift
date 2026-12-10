@@ -1,14 +1,14 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Bausteine im Gerüst")
+@Suite("Bausteine in the scaffold")
 struct BausteineTests {
     private func dokument(_ html: String) -> String {
         let slide = Slide(id: "s", html: "<h2>T</h2>" + html)
         return FolienGeruest.dokument(fuer: slide, in: Deck(sprache: "de", slides: [slide]))
     }
 
-    // MARK: Ablauf
+    // MARK: Flow
 
     @Test func ablaufBehaeltListenansage() {
         let html = dokument(#"<ol class="flow-horizontal"><li>A</li><li>B</li></ol>"#)
@@ -22,7 +22,7 @@ struct BausteineTests {
     }
 
     @Test func pfeileSindFuerScreenreaderStumm() {
-        // Die Pfeile sind gezeichnete Flächen ohne Text: Es gibt nichts, was ein Screenreader vorlesen könnte.
+        // The arrows are drawn shapes without text: there is nothing a screen reader could read out.
         let html = dokument("")
         #expect(!html.contains(#"content: "→""#))
         #expect(!html.contains(#"content: "↓""#))
@@ -38,12 +38,12 @@ struct BausteineTests {
     }
 
     @Test func jedeListeBehaeltIhreListenansage() {
-        // Eigene Aufzählungszeichen statt list-style: WebKit braucht dann role="list" für die Ansage.
+        // Custom bullets instead of list-style: WebKit then needs role="list" for the announcement.
         #expect(dokument("<ul><li>A</li></ul>").contains(#"<ul role="list"><li>A</li></ul>"#))
         #expect(dokument("<ol><li>A</li></ol>").contains(#"<ol role="list"><li>A</li></ol>"#))
     }
 
-    // MARK: Hierarchie
+    // MARK: Hierarchy
 
     @Test func hierarchieVerpacktTexteInKnoten() {
         let html = dokument("<ul class=\"hierarchy\"><li>App<ul><li>Core</li><li>Helfer</li></ul></li></ul>")
@@ -62,7 +62,7 @@ struct BausteineTests {
         #expect(fragment.wurzel.text == HTMLFragment(original).wurzel.text)
     }
 
-    // MARK: Gestaltung
+    // MARK: Styling
 
     @Test func gestaltungNutztBestehendeTokens() {
         let html = dokument("")
@@ -85,7 +85,7 @@ struct BausteineTests {
         #expect(Regelwerk.standard.pruefe(slide).isEmpty)
     }
 
-    // MARK: Hervorheben (ADR 0024)
+    // MARK: Highlight (ADR 0024)
 
     @Test func ganzerTextInMarkHebtDenKastenHervor() {
         #expect(dokument(#"<ol class="flow-horizontal"><li>A</li><li><mark>B</mark></li></ol>"#)
@@ -107,13 +107,13 @@ struct BausteineTests {
         let stil = FolienGeruest.folienStil
         #expect(stil.contains("mark { background: var(--color-accent); color: var(--color-on-accent);"))
         #expect(stil.contains(":is(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical) > li[data-highlight], .hierarchy li[data-highlight] > .node {"))
-        // Im hervorgehobenen Kasten trägt mark keine zweite Fläche.
+        // In the highlighted box, mark carries no second area.
         #expect(stil.contains("> .node) mark { background: none; color: inherit; padding: 0; }"))
         #expect(!stil.contains(".accent"))
     }
 
     @Test func textImKastenBleibtImFluss() {
-        // Kein Flex im Kasten: Sonst wird jedes Inline-Element (mark, strong, code) zu einem eigenen Block.
+        // No flex in the box: otherwise every inline element (mark, strong, code) becomes its own block.
         let stil = FolienGeruest.folienStil
         #expect(stil.contains(":is(.flow-horizontal, .flow-vertical) > li { flex: 1; position: relative; align-content: center; text-align: center; }"))
         #expect(stil.contains(":is(.group-horizontal, .group-vertical) > li { align-content: center; text-align: center; }"))

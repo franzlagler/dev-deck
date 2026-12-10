@@ -6,10 +6,10 @@ extension UTType {
     static let devDeck = UTType(exportedAs: "com.example.devdeck.deck", conformingTo: .package)
 }
 
-/// Vom Theme-Auswähler für das nächste neue Deck gesetzt.
+/// Set by the Theme picker for the next new deck.
 enum GewaehltesTheme { nonisolated(unsafe) static var wert: Theme? }
 
-/// Bindet ein Deck an das Dokumentmodell von macOS (Öffnen, Speichern, Autosave).
+/// Binds a deck to the macOS document model (open, save, autosave).
 struct DeckDocument: FileDocument {
     static let readableContentTypes: [UTType] = [.devDeck]
     static let writableContentTypes: [UTType] = [.devDeck]
@@ -20,11 +20,11 @@ struct DeckDocument: FileDocument {
         self.deck = deck
     }
 
-    /// Neues Deck mit dem Theme aus den Einstellungen. Die Sprache ist die der App (ADR 0013); sie gehört zum Deck und wird
-    /// beim Export gewählt.
+    /// New deck with the Theme from the settings. The language is that of the app (ADR 0013); it belongs to the deck and is
+    /// chosen on export.
     static func neuesDeck() -> Deck {
         let sprache = Bundle.main.preferredLocalizations.first ?? "de"
-        // Das Theme aus der Auswahl „Neue Präsentation“ gilt genau einmal, danach wieder das aus den Einstellungen.
+        // The Theme from the "Neue Präsentation" picker applies exactly once, afterwards the one from the settings again.
         if let gewaehlt = GewaehltesTheme.wert {
             GewaehltesTheme.wert = nil
             return .neu(sprache: sprache, theme: gewaehlt)

@@ -1,38 +1,38 @@
 import Foundation
 
-/// Klassen und `data-*`-Attribute in Slides. Die Namen sind englisch, damit sie sich wie gewohntes HTML und CSS lesen.
+/// Classes and `data-*` attributes in slides. The names are English so that they read like familiar HTML and CSS.
 public enum Klassen {
-    /// Frühere Klassennamen → heutige: deutsche Namen und das Vokabular vor ADR 0016. Beim Öffnen eines Decks übernommen.
+    /// Earlier class names → current ones: German names and the vocabulary before ADR 0016. Applied when opening a deck.
     static let umbenannt = [
         "ablauf": "flow", "senkrecht": "vertical", "gruppe": "group", "hierarchie": "hierarchy",
         "kasten": "box", "akzent": "", "spalten": "columns", "kacheln": "columns",
         "gedaempft": "muted", "flaeche": "box", "hinweis": "callout",
-        // Schlankes Klassensystem (ADR 0016)
+        // Lean class system (ADR 0016)
         "split-50-50": "columns", "split-33-66": "columns-1-2", "split-66-33": "columns-2-1",
         "tiles": "columns", "surface": "box",
-        // Untertitel ergeben sich aus der Struktur (ADR 0022).
+        // Subtitles result from the structure (ADR 0022).
         "subtitle": "",
-        // Hervorheben mit <mark> statt Klasse (ADR 0024); hervorgehobene Einträge übernimmt `mitMarkierung`.
+        // Highlighting with <mark> instead of a class (ADR 0024); highlighted entries are taken over by `mitMarkierung`.
         "accent": "",
     ]
 
-    /// Alle Spalten-Klassen (ADR 0024) als CSS-Selektor.
+    /// All column classes (ADR 0024) as a CSS selector.
     public static let spaltenSelektor = ":is(.columns, .columns-2-1, .columns-1-2)"
-    /// Alle Klassen für Kästen aus Listen: Ablauf und Gruppe (ADR 0024).
+    /// All classes for boxes from lists: flow and group (ADR 0024).
     public static let kastenListenSelektor = ":is(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid)"
     static let spaltenKlassen: Set<String> = ["columns", "columns-2-1", "columns-1-2"]
 
-    /// Frühere deutsche Attributnamen → englische.
+    /// Earlier German attribute names → English ones.
     static let umbenannteAttribute = ["data-schritte": "data-steps"]
 
-    /// Benennt frühere Klassen und Attribute um – nur in echten Tags, nie in Text oder maskiertem Code.
-    /// Eigene Klassen bleiben unverändert.
+    /// Renames earlier classes and attributes – only in real tags, never in text or escaped code.
+    /// Own classes remain unchanged.
     static func migriert(_ html: String) -> String {
         let html = ohneCalloutBezeichnung(mitMarkierung(mitGroessenstufen(html)))
         guard html.contains("class=") || html.contains("data-schritte") || html.contains("role=\"presentation\"") else { return html }
         return html.replacing(/<[a-zA-Z][^<>]*>/) { tag in
             var neu = String(tag.0)
-            // Überflüssig: <img alt=""> hat nach HTML bereits die Rolle presentation.
+            // Redundant: <img alt=""> already has the role presentation per HTML.
             if neu.hasPrefix("<img"), neu.contains(#" alt="""#) {
                 neu = neu.replacingOccurrences(of: #" role="presentation""#, with: "")
             }
@@ -40,18 +40,18 @@ public enum Klassen {
                 neu = neu.replacing(Regex<Substring>(verbatim: " \(alt)="), with: " \(ersatz)=")
             }
             return neu.replacing(/(\s+)class=(["'])([^"']*)\2/) { treffer in
-                // Umbenennen; eine Klasse mit leerem Ersatz fällt weg (z. B. `subtitle`, ADR 0022).
+                // Rename; a class with an empty replacement is dropped (e.g. `subtitle`, ADR 0022).
                 var teile = treffer.3.split(separator: " ", omittingEmptySubsequences: false).compactMap { teil -> String? in
                     let ersatz = umbenannt[String(teil)] ?? String(teil)
                     return ersatz.isEmpty && !teil.isEmpty ? nil : ersatz
                 }
-                // callout + Variante → eine Klasse an der Stelle von callout (ADR 0023).
+                // callout + variant → one class in place of callout (ADR 0023).
                 if let callout = teile.firstIndex(of: "callout"),
                    let variante = teile.firstIndex(where: { ["info", "success", "warning", "error"].contains($0) }) {
                     teile[callout] = "callout-\(teile[variante])"
                     teile.remove(at: variante)
                 }
-                // Eine Klasse je Variante (ADR 0024).
+                // One class per variant (ADR 0024).
                 if let spalten = teile.firstIndex(of: "columns"),
                    let anteil = teile.firstIndex(where: { $0 == "wide-left" || $0 == "wide-right" }) {
                     teile[spalten] = teile[anteil] == "wide-left" ? "columns-2-1" : "columns-1-2"
@@ -67,16 +67,16 @@ public enum Klassen {
                 }
                 if let gruppe = teile.firstIndex(of: "group") { teile[gruppe] = "group-horizontal" }
                 let klassen = teile.joined(separator: " ")
-                // Ist nichts übrig, verschwindet das Attribut ganz.
+                // If nothing is left, the attribute disappears entirely.
                 if klassen.trimmingCharacters(in: .whitespaces).isEmpty && !treffer.3.isEmpty { return "" }
                 return "\(treffer.1)class=\(treffer.2)\(klassen)\(treffer.2)"
             }
         }
     }
 
-    /// Frühere sichtbare Bezeichnung am Anfang eines Callouts (`<strong>Warnung:</strong>`) entfällt – die App setzt sie
-    /// mit dem Symbol davor (ADR 0026). Nur eine Bezeichnung der eigenen Variante, auf Deutsch oder Englisch.
-    /// Läuft nach der Umbenennung der Klassen, damit auch `callout warning` erkannt wird.
+    /// Earlier visible label at the start of a callout (`<strong>Warnung:</strong>`) is dropped – the app puts it
+    /// in front with the symbol (ADR 0026). Only a label of the callout's own variant, in German or English.
+    /// Runs after the renaming of the classes, so that `callout warning` is also recognized.
     static func ohneCalloutBezeichnung(_ html: String) -> String {
         guard html.contains("callout") else { return html }
         let mitKlassen = html.contains("callout-") ? html : html
@@ -90,8 +90,8 @@ public enum Klassen {
         }
     }
 
-    /// Früher hervorgehobene Einträge (`<li class="accent">`) → Text in `<mark>` (ADR 0024). Die Klasse selbst
-    /// entfernt danach die Umbenennung. Nur Text kommt in `<mark>`; bei Absätzen o. Ä. entfällt die Hervorhebung.
+    /// Earlier highlighted entries (`<li class="accent">`) → text in `<mark>` (ADR 0024). The class itself is
+    /// removed afterwards by the renaming. Only text goes into `<mark>`; for paragraphs etc. the highlighting is dropped.
     static func mitMarkierung(_ html: String) -> String {
         guard html.contains("accent") || html.contains("akzent") else { return html }
         return html.replacing(/(<li\b[^<>]*>)(.*?)(?=<ul\b|<ol\b|<\/li>|<li\b|$)/.dotMatchesNewlines()) { treffer in
@@ -106,7 +106,7 @@ public enum Klassen {
         }
     }
 
-    /// Frühere Größen-Tokens (`--size-h1` …) → Größenstufen (ADR 0018): nur in Tags und `<style>`, nie in Text oder Code.
+    /// Earlier size tokens (`--size-h1` …) → size steps (ADR 0018): only in tags and `<style>`, never in text or code.
     static func mitGroessenstufen(_ html: String) -> String {
         guard html.contains("--size-") else { return html }
         func ersetze(_ teil: String) -> String {
@@ -118,22 +118,22 @@ public enum Klassen {
     }
 }
 
-// MARK: - Vorschläge im HTML-Editor
+// MARK: - Suggestions in the HTML editor
 
-/// Eine Klasse für die Vorschlagsliste: Name, Gruppe und was sie bewirkt (beides in der App-Sprache).
+/// A class for the suggestion list: name, group and what it does (both in the app language).
 public struct KlassenEintrag: Equatable, Sendable {
     public let name: String
     public let gruppe: String
     public let beschreibung: String
-    /// Die Token-Gruppe im Theme-Editor, die diese Klasse gestaltet – für ein gemeinsames Symbol.
+    /// The token group in the Theme editor that styles this class – for a shared symbol.
     public let tokenGruppe: TokenGruppe
-    /// Kurzes HTML-Beispiel für die Klassen-Referenz, Text in der App-Sprache.
+    /// Short HTML example for the class reference, text in the app language.
     public let beispiel: String
 }
 
 extension Klassen {
-    /// Alle Klassen, die Slides verwenden (ADR 0016, 0018, 0019) – nach Gruppen geordnet. Die Hüllen der Folienart
-    /// (`title-slide`, `section`, `statement`) gehören nicht dazu; sie setzt die App selbst.
+    /// All classes that slides use (ADR 0016, 0018, 0019) – ordered by groups. The wrappers of the Folienart
+    /// (`title-slide`, `section`, `statement`) are not included; the app sets them itself.
     public static var katalog: [KlassenEintrag] {
         let anordnung = "Anordnung", flaechen = "Flächen", bausteine = "Bausteine", text = "Text", groessen = "Größen"
         let tokenGruppen: [String: TokenGruppe] = [anordnung: .abstaende, flaechen: .kaesten, bausteine: .kaesten,
@@ -179,7 +179,7 @@ extension Klassen {
         }
     }
 
-    /// Beispiel-HTML einer Klasse; die Texte folgen der App-Sprache.
+    /// Example HTML of a class; the texts follow the app language.
     static func beispiel(fuer name: String) -> String {
         func w(_ text: String) -> String { Lokalisierung.anzeige(text) }
         func spalten(_ klasse: String) -> String {
@@ -234,20 +234,20 @@ extension Klassen {
         }
     }
 
-    /// Folie für die Vorschau eines Beispiels: mit dem Klassennamen als Titel, falls das Beispiel keinen hat.
+    /// Slide for the preview of an example: with the class name as title if the example has none.
     public static func beispielfolie(_ eintrag: KlassenEintrag) -> Slide {
         let html = eintrag.beispiel.contains("<h2") ? eintrag.beispiel : "<h2>\(eintrag.name)</h2>\n" + eintrag.beispiel
         return Slide(id: "beispiel-\(eintrag.name)", html: html)
     }
 
-    /// Vorschläge an der Cursorstelle: nur im Wert eines `class`-Attributs eines Tags. `bereich` ist das bisher
-    /// getippte Wort (wird beim Übernehmen ersetzt); Klassen, die schon im Attribut stehen, fehlen.
-    /// - Parameter automatisch: beim Tippen – dann erst, wenn das aktuelle Wort mindestens ein Zeichen hat
-    ///   (`class="a "` zeigt nichts, `class="a b"` schon). Von Hand (⌥Esc) auch ohne.
+    /// Suggestions at the cursor position: only in the value of a `class` attribute of a tag. `bereich` is the word typed so
+    /// far (replaced on accepting); classes already in the attribute are omitted.
+    /// - Parameter automatisch: while typing – then only once the current word has at least one character
+    ///   (`class="a "` shows nothing, `class="a b"` does). By hand (⌥Esc) also without.
     public static func vorschlaege(in text: String, cursor: Int, automatisch: Bool = false) -> (bereich: NSRange, eintraege: [KlassenEintrag])? {
         let s = text as NSString
         guard cursor <= s.length else { return nil }
-        // Nur ein Fenster vor dem Cursor ansehen: Ein Tag ist nie so lang, und jeder Tastendruck bleibt billig.
+        // Look only at a window before the cursor: a tag is never that long, and every keystroke stays cheap.
         let fenster = max(0, cursor - 4000)
         let davor = s.substring(with: NSRange(location: fenster, length: cursor - fenster)) as NSString
         let auf = davor.range(of: "<", options: .backwards).location
@@ -259,7 +259,7 @@ extension Klassen {
         let wertDavor = String(treffer.2)
         let praefix = String(wertDavor.split(separator: " ", omittingEmptySubsequences: false).last ?? "")
         if automatisch && praefix.isEmpty { return nil }
-        // Rest des Attributs bis zum schließenden Anführungszeichen.
+        // Rest of the attribute up to the closing quote.
         let danach = s.substring(from: cursor)
         let wertDanach = String(danach.prefix { $0 != anfuehrung && $0 != ">" })
         let vorhanden = Set((wertDavor.dropLast(praefix.count) + " " + wertDanach).split(separator: " ").map(String.init))
@@ -269,16 +269,16 @@ extension Klassen {
         return (bereich, eintraege)
     }
 
-    // MARK: Abstrakte Vorschau
+    // MARK: Abstract preview
 
-    /// Schema einer Klasse für die Klassen-Referenz: Flächen einer Folie, deren Lage und Art zeigen, was die Klasse tut
-    /// (ADR 0051). `nil` für Namen, die nicht im Katalog stehen.
+    /// Schema of a class for the class reference: surfaces of a slide whose position and kind show what the class does
+    /// (ADR 0051). `nil` for names that are not in the catalog.
     public static func schema(fuer name: String) -> KlassenSchema? {
         typealias F = KlassenSchema.Flaeche
         func f(_ x: Double, _ y: Double, _ b: Double, _ h: Double, _ art: KlassenSchema.Art, _ form: KlassenSchema.Form = .rechteck) -> F {
             F(x: x, y: y, breite: b, hoehe: h, art: art, form: form)
         }
-        // Titel oben in jeder Folie gleich, grau zum Einordnen.
+        // Title at the top of every slide the same, gray for orientation.
         let titel = [f(0.08, 0.10, 0.40, 0.06, .inhalt)]
         let text = titel + [f(0.08, 0.24, 0.70, 0.05, .inhalt)]
         func spalten(_ links: Double, _ rechts: Double) -> [F] {
@@ -389,30 +389,30 @@ extension Klassen {
     }
 }
 
-/// Abstrakte Vorschau einer Klasse: Flächen in Anteilen der Folie (0 bis 1).
+/// Abstract preview of a class: surfaces in fractions of the slide (0 to 1).
 public struct KlassenSchema: Equatable, Sendable {
     public enum Ton: Equatable, Sendable { case info, erfolg, warnung, fehler }
 
     public enum Art: Equatable, Sendable {
-        /// Titel, Text: zum Einordnen, grau.
+        /// Title, text: for orientation, gray.
         case inhalt
-        /// Blasser als Text: Nebentext, Diagrammteile.
+        /// Paler than text: secondary text, chart parts.
         case gedaempft
-        /// Das Element, das die Klasse bewegt oder teilt: in Akzentfarbe.
+        /// The element that the class moves or divides: in accent color.
         case betont
-        /// Kasten mit Rahmen.
+        /// Box with border.
         case kasten
-        /// Der Bereich, in dem etwas landet, oder eine Hervorhebung: gestrichelter Rahmen.
+        /// The area where something lands, or a highlight: dashed border.
         case ziel
-        /// Getönte Fläche und Streifen eines Hinweises in der Farbe seiner Variante.
+        /// Tinted surface and stripe of a note in the color of its variant.
         case hinweis(Ton)
         case streifen(Ton)
-        /// Linien und Pfeile.
+        /// Lines and arrows.
         case strich
-        /// Für Screenreader da, nicht sichtbar: gestrichelt mit durchgestrichenem Auge.
+        /// There for screen readers, not visible: dashed with a struck-through eye.
         case unsichtbar
 
-        /// Was die Klasse bewirkt, im Unterschied zum bloßen Einordnen (Titel, Text, Achsen).
+        /// What the class does, as opposed to mere orientation (title, text, axes).
         public var hervorgehoben: Bool {
             switch self {
             case .inhalt, .strich: false
@@ -423,9 +423,9 @@ public struct KlassenSchema: Equatable, Sendable {
 
     public enum Form: Equatable, Sendable {
         case rechteck, kreis
-        /// Ringstück eines Donuts von … bis … (Umdrehungen, 0 = oben).
+        /// Ring segment of a donut from … to … (revolutions, 0 = top).
         case ring(von: Double, bis: Double)
-        /// Linie bzw. Pfeil von (x, y) um (breite, hoehe) – eines davon darf null oder negativ sein.
+        /// Line or arrow from (x, y) by (breite, hoehe) – one of them may be zero or negative.
         case linie, pfeil
     }
 

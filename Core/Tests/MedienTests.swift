@@ -97,7 +97,7 @@ struct VerweisfehlerTests {
 
     @Test func prozentkodierteVerweiseWerdenAufgeloest() {
         var d = Deck(sprache: "de", slides: [])
-        d.medien["a b.png"] = Data([0]) // z. B. von außen ins Package gelegt
+        d.medien["a b.png"] = Data([0]) // e.g. placed into the package from outside
         d.slides = [Slide(id: "s", html: #"<img src="medien/a%20b.png" alt="A">"#)]
         #expect(Verweispruefung.pruefe(d).isEmpty)
     }

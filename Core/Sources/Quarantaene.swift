@@ -1,7 +1,7 @@
 import Foundation
 
-/// Die Quarantäne-Markierung von macOS (`com.apple.quarantine`). Die Sandbox setzt sie auf jede Datei, die die App schreibt;
-/// ein so kopiertes Hilfsprogramm startet nicht („Operation not permitted“). Die App darf sie selbst nicht entfernen (ADR 0058).
+/// The macOS quarantine flag (`com.apple.quarantine`). The sandbox sets it on every file the app writes;
+/// a helper tool copied that way does not start („Operation not permitted“). The app may not remove it itself (ADR 0058).
 public enum Quarantaene {
     static let attribut = "com.apple.quarantine"
 
@@ -9,13 +9,13 @@ public enum Quarantaene {
         getxattr(pfad, attribut, nil, 0, 0, 0) >= 0
     }
 
-    /// Entfernt die Markierung; in der Sandbox der App schlägt das fehl.
+    /// Removes the flag; this fails in the app's sandbox.
     @discardableResult
     public static func entferne(_ pfad: String) -> Bool {
         removexattr(pfad, attribut, 0) == 0
     }
 
-    /// Der Befehl, den die Person im Terminal ausführt.
+    /// The command the person runs in the Terminal.
     public static func befehl(fuer pfad: String) -> String {
         "xattr -d \(attribut) \"\(pfad)\""
     }

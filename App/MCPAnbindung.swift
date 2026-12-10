@@ -5,16 +5,16 @@ import OSLog
 
 private let protokoll = Logger(subsystem: "com.example.devdeck", category: "MCP")
 
-/// Ein geöffnetes Deck-Fenster, auf das der Agent zugreifen kann.
+/// An open deck window that the agent can access.
 @MainActor
 final class DeckFenster {
     let id = UUID()
     var lesen: () -> Deck
     var schreiben: (Deck) -> Void
     var auswahl: () -> Slide.ID?
-    /// Was der Agent in diesem Deck zuletzt gelesen hat (Grundlage für Schreibkonflikte).
+    /// What the agent last read in this deck (basis for write conflicts).
     var werkzeuge = AgentWerkzeuge()
-    /// Meldet dem Fenster jeden Werkzeugaufruf: Beschreibung und ob das Deck verändert wurde.
+    /// Reports every tool call to the window: description and whether the deck was changed.
     var aktivitaet: (_ text: String, _ veraendert: Bool) -> Void = { _, _ in }
 
     init(lesen: @escaping () -> Deck, schreiben: @escaping (Deck) -> Void, auswahl: @escaping () -> Slide.ID?) {
@@ -24,18 +24,18 @@ final class DeckFenster {
     }
 }
 
-/// Nimmt Werkzeugaufrufe von `devdeck-mcp` entgegen und führt sie auf dem aktiven Deck aus.
-/// Läuft nur, wenn der Agent-Zugriff in den Einstellungen erlaubt ist.
+/// Accepts tool calls from `devdeck-mcp` and executes them on the active deck.
+/// Runs only if agent access is allowed in the settings.
 @MainActor
 @Observable
 final class MCPAnbindung {
     static let shared = MCPAnbindung()
 
     @ObservationIgnored private var fenster: [UUID: DeckFenster] = [:]
-    /// Zuletzt aktives Deck-Fenster – das aktive Deck für den Agent.
+    /// Most recently active deck window – the active deck for the agent.
     @ObservationIgnored private var aktivesFenster: UUID?
     @ObservationIgnored private var server: SocketServer?
-    /// Port der laufenden Verbindung; `nil`, wenn aus.
+    /// Port of the running connection; `nil` when off.
     private(set) var port: UInt16?
 
     func starte() {
@@ -59,7 +59,7 @@ final class MCPAnbindung {
         }
     }
 
-    /// Beendet die Verbindung und löscht die Verbindungsdaten – ohne Erlaubnis kommt kein Agent heran.
+    /// Ends the connection and deletes the connection data – without permission no agent gets through.
     func stoppe() {
         server?.beende()
         server = nil
@@ -108,7 +108,7 @@ final class MCPAnbindung {
         return ergebnis
     }
 
-    /// Echtes Benutzerverzeichnis; in der Sandbox liefert `NSHomeDirectory()` den Container.
+    /// Real user directory; in the sandbox `NSHomeDirectory()` returns the container.
     static func heimverzeichnis() -> String {
         if let eintrag = getpwuid(getuid()), let pfad = eintrag.pointee.pw_dir {
             return String(cString: pfad)

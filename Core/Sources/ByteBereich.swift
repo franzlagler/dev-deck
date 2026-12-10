@@ -1,10 +1,10 @@
 import Foundation
 import UniformTypeIdentifiers
 
-/// Auswertung von HTTP-`Range`-Anfragen für das Medien-Schema der App: WebKit lädt Videos stückweise (ADR 0014).
+/// Evaluation of HTTP `Range` requests for the app's media scheme: WebKit loads videos piece by piece (ADR 0014).
 public enum ByteBereich {
-    /// Bereich aus einem Kopf wie `bytes=0-1`, `bytes=90-` oder `bytes=-10`; `nil`, wenn er nicht erfüllbar ist.
-    /// Mehrere Bereiche auf einmal unterstützt das Schema nicht.
+    /// Range from a header like `bytes=0-1`, `bytes=90-` or `bytes=-10`; `nil` if it cannot be satisfied.
+    /// The scheme does not support several ranges at once.
     public static func lies(_ kopf: String, gesamt: Int) -> Range<Int>? {
         guard gesamt > 0, kopf.hasPrefix("bytes="), !kopf.contains(",") else { return nil }
         let teile = kopf.dropFirst(6).split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false)
@@ -25,12 +25,12 @@ public enum ByteBereich {
         }
     }
 
-    /// Wert für `Content-Range` einer Teilantwort.
+    /// Value for `Content-Range` of a partial response.
     public static func contentRange(_ bereich: Range<Int>, gesamt: Int) -> String {
         "bytes \(bereich.lowerBound)-\(bereich.upperBound - 1)/\(gesamt)"
     }
 
-    /// MIME-Typ eines Mediums; Untertitel-Dateien kennt das System nicht überall.
+    /// MIME type of a medium; the system does not know subtitle files everywhere.
     public static func mimeTyp(fuer name: String) -> String {
         let endung = (name as NSString).pathExtension.lowercased()
         if endung == "vtt" { return "text/vtt" }
@@ -39,7 +39,7 @@ public enum ByteBereich {
 }
 
 extension Deck {
-    /// Name des Standbilds, das die App beim Hinzufügen eines Videos erzeugt.
+    /// Name of the still image the app creates when adding a video.
     public static func standbildName(fuerVideo name: String) -> String {
         (name as NSString).deletingPathExtension + "-standbild.jpg"
     }

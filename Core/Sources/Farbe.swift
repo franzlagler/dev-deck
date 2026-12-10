@@ -1,6 +1,6 @@
 import Foundation
 
-/// Eine deckende sRGB-Farbe, wie sie Farb-Tokens eines Themes haben.
+/// An opaque sRGB color, like the color tokens of a Theme.
 public struct Farbe: Equatable, Hashable, Sendable {
     public let rot: Int
     public let gruen: Int
@@ -12,8 +12,8 @@ public struct Farbe: Equatable, Hashable, Sendable {
         self.blau = blau
     }
 
-    /// Liest `#rgb`, `#rrggbb` und `rgb(r, g, b)` bzw. `rgb(r g b)`. Andere Formen gelten als ungültig,
-    /// damit der Kontrast jedes Farb-Tokens eindeutig berechenbar bleibt.
+    /// Reads `#rgb`, `#rrggbb` and `rgb(r, g, b)` or `rgb(r g b)`. Other forms are invalid,
+    /// so that the contrast of every color token can be computed unambiguously.
     public init?(css: String) {
         let text = css.trimmingCharacters(in: .whitespaces).lowercased()
         if text.hasPrefix("#") {
@@ -43,7 +43,7 @@ public struct Farbe: Equatable, Hashable, Sendable {
         String(format: "#%02x%02x%02x", rot, gruen, blau)
     }
 
-    /// Relative Leuchtdichte nach WCAG 2.1.
+    /// Relative luminance according to WCAG 2.1.
     public var leuchtdichte: Double {
         func kanal(_ wert: Int) -> Double {
             let c = Double(wert) / 255
@@ -52,7 +52,7 @@ public struct Farbe: Equatable, Hashable, Sendable {
         return 0.2126 * kanal(rot) + 0.7152 * kanal(gruen) + 0.0722 * kanal(blau)
     }
 
-    /// Kontrastverhältnis nach WCAG 2.1, zwischen 1 und 21.
+    /// Contrast ratio according to WCAG 2.1, between 1 and 21.
     public func kontrast(zu andere: Farbe) -> Double {
         let (hell, dunkel) = (max(leuchtdichte, andere.leuchtdichte), min(leuchtdichte, andere.leuchtdichte))
         return (hell + 0.05) / (dunkel + 0.05)

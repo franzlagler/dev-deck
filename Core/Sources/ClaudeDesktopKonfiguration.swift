@@ -1,13 +1,13 @@
 import Foundation
 
-/// Der Eintrag für Dev Deck in `claude_desktop_config.json` unter „mcpServers“. Die Datei gehört Claude Desktop und anderen
-/// Servern: Alles andere bleibt, wie es ist; was sich nicht lesen lässt, wird nie überschrieben.
+/// The entry for Dev Deck in `claude_desktop_config.json` under „mcpServers“. The file belongs to Claude Desktop and other
+/// servers: everything else stays as it is; what cannot be read is never overwritten.
 public enum ClaudeDesktopKonfiguration {
     public static let name = "dev-deck"
 
     public struct Fehler: Error, Equatable, Sendable { public let meldung: String }
 
-    /// Die Datei mit dem Eintrag. `nil` oder leer gilt als neue Datei.
+    /// The file with the entry. `nil` or empty counts as a new file.
     public static func mitEintrag(in daten: Data?, befehl: String) throws -> Data {
         var wurzel = try lies(daten)
         var server = wurzel["mcpServers"] as? [String: Any] ?? [:]
@@ -16,7 +16,7 @@ public enum ClaudeDesktopKonfiguration {
         return try schreibe(wurzel)
     }
 
-    /// Die Datei ohne den Eintrag von Dev Deck.
+    /// The file without the Dev Deck entry.
     public static func ohneEintrag(in daten: Data) throws -> Data {
         var wurzel = try lies(daten)
         var server = wurzel["mcpServers"] as? [String: Any] ?? [:]

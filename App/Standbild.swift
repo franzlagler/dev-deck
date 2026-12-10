@@ -2,7 +2,7 @@ import AVFoundation
 import AppKit
 import DevDeckCore
 
-/// Erzeugt das Standbild eines Videos: das erste Bild als JPEG (ADR 0014).
+/// Creates the still image of a video: the first frame as JPEG (ADR 0014).
 enum Standbild {
     static func erzeuge(aus daten: Data, endung: String) async -> Data? {
         let datei = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).\(endung)")
@@ -14,7 +14,7 @@ enum Standbild {
         return NSBitmapImageRep(cgImage: bild).representation(using: .jpeg, properties: [.compressionFactor: 0.85])
     }
 
-    /// Ein selbst gewähltes Bild als JPEG – so behält das Standbild seinen Namen und Folien ihren Verweis.
+    /// A self-chosen image as JPEG – so the still image keeps its name and slides keep their reference.
     static func jpeg(aus daten: Data) -> Data? {
         guard let bild = NSImage(data: daten),
               let cg = bild.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }

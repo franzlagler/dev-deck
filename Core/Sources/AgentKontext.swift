@@ -1,6 +1,6 @@
 import Foundation
 
-/// Was der Agent zu Beginn jeder Chat-Nachricht über das aktive Deck erfährt, und seine festen Vorgaben.
+/// What the agent learns about the active deck at the start of each chat message, and its fixed instructions.
 public enum AgentKontext {
     public static let systemPrompt = """
     Diese Werkzeuge verbinden dich mit Dev Deck, einer macOS-App, mit der Developer barrierefreie Präsentationen in HTML und CSS erstellen. Du veränderst das Deck im vordersten Dev-Deck-Fenster (das aktive Deck) ausschließlich über diese Werkzeuge; der Nutzer sieht jede Änderung sofort in der App.
@@ -39,7 +39,7 @@ public enum AgentKontext {
     Antworte in der Sprache des Nutzers, kurz und sachlich. Fasse am Ende in ein, zwei Sätzen zusammen, was du geändert hast.
     """
 
-    /// Kontext zum aktiven Deck als JSON-Text.
+    /// Context about the active deck as JSON text.
     public static func nachricht(fuer deck: Deck, ausgewaehlteSlide: Slide.ID?) -> String {
         let befunde = Regelwerk.standard.pruefe(deck)
         let verweise = Verweispruefung.pruefe(deck)

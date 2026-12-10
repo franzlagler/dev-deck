@@ -1,12 +1,12 @@
 import Foundation
 
-// Fernbedienung im lokalen Netz (ADR 0020): Ein Gerät mit Browser steuert den Vortrag.
-// Hier liegt alles, was sich ohne Netz prüfen lässt – Anfragen lesen, Wege, Kopplung, Zustand und Seite.
-// Der Server (`FernbedienungServer`) verbindet es mit dem Netz.
+// Remote control on the local network (ADR 0020): a device with a browser controls the talk.
+// Everything that can be tested without a network lives here – reading requests, routes, pairing, state and page.
+// The server (`FernbedienungServer`) connects it to the network.
 
 // MARK: - HTTP
 
-/// Eine HTTP/1.1-Anfrage, so weit die Fernbedienung sie braucht.
+/// An HTTP/1.1 request, as far as the Fernbedienung needs it.
 public struct HTTPAnfrage: Equatable, Sendable {
     public let methode: String
     public let pfad: String
@@ -25,10 +25,10 @@ public struct HTTPAnfrage: Equatable, Sendable {
 
     public func kopf(_ name: String) -> String? { koepfe[name.lowercased()] }
 
-    /// Felder eines Formulars (`application/x-www-form-urlencoded`).
+    /// Fields of a form (`application/x-www-form-urlencoded`).
     public var formular: [String: String] { Self.felder(String(decoding: koerper, as: UTF8.self)) }
 
-    /// Liest eine Anfrage vom Anfang der Daten; wartet, bis Kopf und Körper vollständig sind.
+    /// Reads a request from the start of the data; waits until head and body are complete.
     public static func lies(_ daten: Data) -> Ergebnis {
         let trenner = Data("\r\n\r\n".utf8)
         guard let ende = daten.range(of: trenner) else {
@@ -69,7 +69,7 @@ public struct HTTPAnfrage: Equatable, Sendable {
     }
 }
 
-/// Eine Antwort; jede schließt die Verbindung (außer dem Ereignisstrom).
+/// A response; each one closes the connection (except the event stream).
 public struct HTTPAntwort: Sendable {
     public var status: Int
     public var typ: String
@@ -84,7 +84,7 @@ public struct HTTPAntwort: Sendable {
     static let statusText = [200: "OK", 204: "No Content", 400: "Bad Request", 403: "Forbidden", 404: "Not Found",
                              405: "Method Not Allowed", 429: "Too Many Requests", 503: "Service Unavailable"]
 
-    /// Nur Quellen vom Mac selbst, keine Einbettung in fremde Seiten.
+    /// Only sources from the Mac itself, no embedding in foreign pages.
     static let sicherheitskoepfe = [
         "Cache-Control: no-store",
         "Content-Security-Policy: default-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'",
@@ -99,7 +99,7 @@ public struct HTTPAntwort: Sendable {
         return Data(kopf.utf8) + inhalt
     }
 
-    /// Kopf des Ereignisstroms (Server-Sent Events); danach folgen Ereignisse, bis eine Seite trennt.
+    /// Head of the event stream (Server-Sent Events); events follow until a page disconnects.
     public static var ereignisstromKopf: Data {
         Data(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: keep-alive\r\n"
               + sicherheitskoepfe.map { $0 + "\r\n" }.joined() + "\r\n").utf8)
@@ -109,12 +109,12 @@ public struct HTTPAntwort: Sendable {
 // MARK: - Fernbedienung
 
 public enum Fernbedienung {
-    /// Die Seite kann vor, zurück und den Vortrag beenden – kompakt, und nichts vom Inhalt geht übers Netz.
+    /// The page can go forward, back and end the talk – compact, and none of the content goes over the network.
     public enum Befehl: String, Equatable, Sendable { case weiter, zurueck, beenden }
 
     public enum Route: Equatable, Sendable {
         case seite, skript, stil
-        /// Antwort auf die PIN: das Token oder `nil` bei falscher PIN.
+        /// Response to the PIN: the token, or `nil` for a wrong PIN.
         case koppeln(String?)
         case gesperrt
         case zustand, ereignisse
@@ -122,18 +122,18 @@ public enum Fernbedienung {
         case verboten, nichtGefunden, falscheMethode
     }
 
-    /// Neue zufällige PIN; die App erzeugt sie selbst (ADR 0020).
+    /// New random PIN; the app generates it itself (ADR 0020).
     public static func neuePIN() -> String {
         var zufall = SystemRandomNumberGenerator()
         return String(format: "%04d", Int.random(in: 0..<10_000, using: &zufall))
     }
 
-    /// Eine PIN hat genau vier Ziffern (ADR 0020).
+    /// A PIN has exactly four digits (ADR 0020).
     public static func pinGueltig(_ pin: String) -> Bool {
         pin.count == 4 && pin.unicodeScalars.allSatisfy { ("0"..."9").contains($0) }
     }
 
-    /// Kopplung eines Vortrags: die PIN aus den Einstellungen und ein Token, das nur für diesen Vortrag gilt.
+    /// Pairing of a talk: the PIN from the settings and a token that is valid only for this talk.
     public struct Kopplung: Sendable {
         public let token: String
         let pin: String
@@ -157,14 +157,14 @@ public enum Fernbedienung {
         }
     }
 
-    /// Vergleich in konstanter Zeit, damit die Antwortzeit nichts über das Geheimnis verrät.
+    /// Comparison in constant time, so the response time reveals nothing about the secret.
     static func gleich(_ a: String, _ b: String) -> Bool {
         let x = Array(a.utf8), y = Array(b.utf8)
         guard x.count == y.count else { return false }
         return zip(x, y).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
     }
 
-    /// Ordnet eine Anfrage einem Weg zu. Ohne gültiges Token gibt es nur die Seite und die PIN-Eingabe.
+    /// Maps a request to a route. Without a valid token, there is only the page and the PIN entry.
     public static func route(_ anfrage: HTTPAnfrage, kopplung: inout Kopplung) -> Route {
         let get = anfrage.methode == "GET", post = anfrage.methode == "POST"
         switch anfrage.pfad {
@@ -185,24 +185,24 @@ public enum Fernbedienung {
         case "/zustand": return get ? .zustand : .falscheMethode
         case "/ereignisse": return get ? .ereignisse : .falscheMethode
         case "/befehl":
-            // Nur per POST: ein vorgeladener Link darf nichts auslösen.
+            // Only via POST: a prefetched link must not trigger anything.
             guard post else { return .falscheMethode }
             return anfrage.query["b"].flatMap(Befehl.init(rawValue:)).map(Route.befehl) ?? .nichtGefunden
         default: return .nichtGefunden
         }
     }
 
-    // MARK: Zustand
+    // MARK: State
 
-    /// Was die Seite vom Vortrag zeigt: Position und Zeit. Weder Notizen noch Folieninhalt –
-    /// die Verbindung ist nicht verschlüsselt (ADR 0020).
+    /// What the page shows of the talk: position and time. Neither notes nor slide content –
+    /// the connection is not encrypted (ADR 0020).
     public struct Zustand: Codable, Equatable, Sendable {
-        /// Nummer der Folie (ab 1).
+        /// Number of the slide (starting at 1).
         public let folie: Int
         public let anzahl: Int
-        /// Ansage für VoiceOver beim Wechsel, wie auf dem Mac.
+        /// Announcement for VoiceOver on change, as on the Mac.
         public let ansage: String
-        /// Beginn des Vortrags in Sekunden seit 1970.
+        /// Start of the talk in seconds since 1970.
         public let beginn: Double
         public let zielzeitMinuten: Int
 
@@ -221,17 +221,17 @@ public enum Fernbedienung {
         return (try? encoder.encode(zustand)) ?? Data("{}".utf8)
     }
 
-    /// Ein Ereignis im Strom: eine Zeile JSON.
+    /// An event in the stream: one line of JSON.
     public static func ereignis(_ zustand: Zustand) -> Data {
         Data("data: ".utf8) + json(zustand) + Data("\n\n".utf8)
     }
 
-    /// Hält die Verbindung offen, ohne etwas anzuzeigen.
+    /// Keeps the connection open without displaying anything.
     public static let lebenszeichen = Data(":\n\n".utf8)
 
-    // MARK: Seite
+    // MARK: Page
 
-    /// Texte der Seite in der Sprache der App; `{1}` und `{2}` setzt das Skript ein.
+    /// Texts of the page in the app language; `{1}` and `{2}` are filled in by the script.
     public static var texte: [String: String] {
         [
             "position": L("Folie \("{1}") von \("{2}")"),
@@ -252,14 +252,14 @@ public enum Fernbedienung {
 
     private static func m(_ text: String) -> String { FolienGeruest.maskiert(text) }
 
-    /// Pfeil als eingebettetes SVG – keine Schrift und keine Datei von außen.
+    /// Arrow as an embedded SVG – no font and no external file.
     private static func pfeil(_ pfad: String) -> String {
         #"<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="\#(pfad)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"#
     }
 
     public static var seite: String {
         let sprache = String(Lokalisierung.sprache.prefix(2)).lowercased()
-        // JSON im HTML: „<“ maskieren, damit kein </script> den Block beendet.
+        // JSON in the HTML: escape "<" so that no </script> ends the block.
         let texteJSON = (try? JSONSerialization.data(withJSONObject: texte, options: [.sortedKeys]))
             .map { String(decoding: $0, as: UTF8.self).replacingOccurrences(of: "<", with: "\\u003c") } ?? "{}"
         return """
@@ -328,7 +328,7 @@ public enum Fernbedienung {
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    /* Folgt der Textgröße des Geräts (Dynamic Type). */
+    /* Follows the device's text size (Dynamic Type). */
     html { font: -apple-system-body; -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--grund); color: var(--text); font-family: -apple-system, system-ui, sans-serif; }
     main { min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
@@ -338,7 +338,7 @@ public enum Fernbedienung {
     button { font: inherit; min-height: 44px; border-radius: 16px; border: 2px solid var(--rand); background: var(--flaeche); color: var(--text); }
     button:focus-visible { outline: 4px solid var(--akzent); outline-offset: 2px; }
 
-    /* Kopplung: PIN in vier Kästen, darunter eine echte Eingabe (VoiceOver, Einfügen). */
+    /* Pairing: PIN in four boxes, below them a real input (VoiceOver, paste). */
     #kopplung { margin: auto 0; display: grid; gap: 12px; justify-items: center; text-align: center; }
     #kopplung h1 { font-size: 1.4em; margin: 0 0 8px; }
     form { display: grid; gap: 8px; justify-items: center; }
@@ -349,12 +349,12 @@ public enum Fernbedienung {
     .kaesten span { height: 68px; display: grid; place-items: center; font-size: 2em; font-weight: 600;
       border: 2px solid var(--rand); border-radius: 12px; background: var(--flaeche); font-variant-numeric: tabular-nums; }
     .pin-feld:focus-within .kaesten span.aktiv { border-color: var(--akzent); box-shadow: 0 0 0 2px var(--akzent); }
-    /* Unsichtbar über den Kästen; unter 16 px zoomt Safari beim Tippen in die Seite. */
+    /* Invisible over the boxes; below 16 px Safari zooms into the page when typing. */
     #pin { font-size: 16px; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; caret-color: transparent; }
     .fehler:empty, .status:empty { display: none; }
     .fehler { margin: 8px 0 0; color: var(--warnung); font-weight: 600; }
 
-    /* Steuerung: großer Zähler und Zeiten in der Mitte, runde Tasten darunter im Bereich des Daumens. */
+    /* Control: large counter and times in the middle, round buttons below in the thumb's reach. */
     #steuerung { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
     .status { margin: 0; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--rand); background: var(--flaeche); }
     .anzeige { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
@@ -372,13 +372,13 @@ public enum Fernbedienung {
     .rund.zurueck { width: calc(var(--gross) * 0.62); height: calc(var(--gross) * 0.62); }
     .rund:active:not(:disabled) { transform: scale(0.92); filter: brightness(0.85); }
     .rund:disabled { opacity: 0.4; }
-    /* Auf der letzten Folie zeigt die große Taste „Beenden“ statt des Pfeils. */
+    /* On the last slide the large button shows „Beenden“ instead of the arrow. */
     .rund.weiter svg + svg, .rund.weiter.ende svg:first-of-type { display: none; }
     .rund.weiter.ende svg + svg { display: block; }
     .beenden { align-self: center; padding: 0 20px; color: var(--neben); border-width: 1px; }
     #ende { flex: 1; display: grid; place-items: center; text-align: center; }
     #ende h1 { font-size: 1.6em; margin: 0; }
-    /* Drawer von unten: Balken läuft ab, Abbrechen ist die Hauptaktion. */
+    /* Drawer from below: the bar runs down, Cancel is the main action. */
     .drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--flaeche); border-top: 2px solid var(--rand);
       border-radius: 20px 20px 0 0; padding: 28px max(20px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 28px)
       max(20px, env(safe-area-inset-left)); display: grid; gap: 20px; animation: drawer-hoch 0.22s ease-out; }
@@ -390,7 +390,7 @@ public enum Fernbedienung {
     .drawer-tasten button { min-height: 68px; font-weight: 600; }
     .drawer-tasten .haupt { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
     @media (prefers-reduced-motion: reduce) { .rund { transition: none; } .rund:active { transform: none; } .drawer { animation: none; } }
-    /* Quer: Anzeige links, Tasten rechts. */
+    /* Landscape: display on the left, buttons on the right. */
     @media (orientation: landscape) and (max-height: 500px) {
       #steuerung { flex-direction: row; align-items: center; }
       .anzeige { flex: 1; }
@@ -473,7 +473,7 @@ public enum Fernbedienung {
         gesamt.textContent = ` / ${z.anzahl}`;
         zaehler.append(gesamt);
         $("position-text").textContent = setze(texte.position, z.folie, z.anzahl);
-        // Auf der letzten Folie führt die große Taste zum Beenden statt weiter.
+        // On the last slide the large button ends the talk instead of moving on.
         const letzte = z.folie >= z.anzahl;
         document.querySelector(".rund.weiter").classList.toggle("ende", letzte);
         document.querySelector(".rund.zurueck").disabled = z.folie <= 1;
@@ -489,7 +489,7 @@ public enum Fernbedienung {
         quelle.onmessage = (e) => zeige(JSON.parse(e.data));
         quelle.onerror = async () => {
           $("status").textContent = texte.getrennt;
-          // Gilt das Token nicht mehr (neuer Vortrag), muss die PIN erneut her.
+          // If the token is no longer valid (new talk), the PIN must be entered again.
           try {
             const antwort = await fetch(`/zustand?t=${token}`, { cache: "no-store" });
             if (antwort.status === 403) { merke(null); zeigeKopplung(texte.neuKoppeln); }
@@ -506,7 +506,7 @@ public enum Fernbedienung {
         } catch { $("status").textContent = texte.getrennt; return false; }
       }
 
-      // Drawer von unten: Der Vortrag endet nach dem Countdown von selbst, „Abbrechen“ hält ihn auf.
+      // Drawer from below: the talk ends by itself after the countdown, „Abbrechen“ stops it.
       function oeffneDrawer(von) {
         if (!$("drawer").hidden || beendet) return;
         fokusZurueck = von;
@@ -565,7 +565,7 @@ public enum Fernbedienung {
         sendet = false;
       }
 
-      // Nur Ziffern; nach der vierten wird sofort verbunden.
+      // Digits only; after the fourth one it connects immediately.
       pin.addEventListener("input", () => {
         pin.value = pin.value.replace(/\D/g, "").slice(0, 4);
         $("kopplungsfehler").textContent = "";
@@ -585,7 +585,7 @@ public enum Fernbedienung {
       $("drawer-abbrechen").addEventListener("click", schliesseDrawer);
       $("drawer-jetzt").addEventListener("click", beendeJetzt);
 
-      // Mit Tastatur (z. B. Bluetooth am iPad): Pfeile wie auf dem Mac.
+      // With a keyboard (e.g. Bluetooth on the iPad): arrows as on the Mac.
       document.addEventListener("keydown", (e) => {
         if (!$("drawer").hidden) { if (e.key === "Escape") { schliesseDrawer(); e.preventDefault(); } return; }
         if (e.target.closest("input") || e.altKey || e.ctrlKey || e.metaKey) return;

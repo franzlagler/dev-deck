@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Folien beginnen bei `<h2>`; die `<h1>` gehört der Seite im HTML-Export (ADR 0035).
+/// Slides start at `<h2>`; the `<h1>` belongs to the page in the HTML export (ADR 0035).
 @Suite("Überschriftenebenen: h2 für Folien")
 struct UeberschriftenEbenenTests {
-    // MARK: Übernahme älterer Decks
+    // MARK: Adopting older decks
 
     @Test func aeltereFolieRuecktEineEbeneTiefer() {
         #expect(Ueberschriften.uebernimm("<h1>Titel</h1><h2>Teil</h2><h3 class=\"x\">Unter</h3>")
@@ -16,7 +16,7 @@ struct UeberschriftenEbenenTests {
     @Test func neueFolienBleibenUnveraendert() {
         let neu = "<h2>Titel</h2><h3>Teil</h3>"
         #expect(Ueberschriften.uebernimm(neu) == neu)
-        // Wiederholbar: Nach der Übernahme gibt es keine <h1> mehr.
+        // Repeatable: after the adoption there is no <h1> any more.
         let einmal = Ueberschriften.uebernimm("<h1>Titel</h1><h2>Teil</h2>")
         #expect(Ueberschriften.uebernimm(einmal) == einmal)
     }
@@ -31,7 +31,7 @@ struct UeberschriftenEbenenTests {
         let geladen = try Deck(package: alt.package())
         #expect(geladen.slides[0].html == "<h2>Alt</h2><h3>Teil</h3>")
         #expect(geladen.slides[0].folientitel == "Alt")
-        // Ein zweites Öffnen verschiebt nichts mehr.
+        // Opening a second time shifts nothing any more.
         #expect(try Deck(package: geladen.package()).slides[0].html == "<h2>Alt</h2><h3>Teil</h3>")
     }
 

@@ -1,12 +1,12 @@
 import Foundation
 
-/// Mitgelieferte Schriften (ADR 0078): Inter und Inter Tight (Signal) für Überschriften und Text, JetBrains Mono für Code.
-/// Beide stehen unter der SIL Open Font License; die Lizenztexte liegen neben den Dateien und im Export.
-/// Jede Installation zeigt so dasselbe Bild, auch Export und PDF.
+/// Bundled fonts (ADR 0078): Inter and Inter Tight (Signal) for headings and text, JetBrains Mono for code.
+/// Both are under the SIL Open Font License; the license texts sit next to the files and in the export.
+/// Every installation thus shows the same picture, including export and PDF.
 public enum Schriften {
     static let verzeichnis = Deck.schriftenOrdner
 
-    /// Dateien unter ihrem Verweis (`schriften/<Name>`), für Vorschau, Präsentation, PDF und Export.
+    /// Files under their reference (`schriften/<Name>`), for preview, presentation, PDF and export.
     public static let alle: [String: Data] = {
         var daten: [String: Data] = [:]
         for datei in ["Inter.ttf", "InterTight.ttf", "JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf", "JetBrainsMono-Italic.ttf",
@@ -19,7 +19,7 @@ public enum Schriften {
         return daten
     }()
 
-    /// `@font-face`-Regeln; die Adressen sind relativ zur Seite (Export) bzw. zum Medien-Schema der Vorschau.
+    /// `@font-face` rules; the addresses are relative to the page (export) or to the media scheme of the preview.
     static let fontFace = [
         #"@font-face { font-family: "Inter"; src: url("schriften/Inter.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }"#,
         #"@font-face { font-family: "Inter Tight"; src: url("schriften/InterTight.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }"#,

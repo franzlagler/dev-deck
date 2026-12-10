@@ -1,7 +1,7 @@
 import Foundation
 
-/// Element: ein Stück HTML, das man über „Einfügen“ an der Cursorposition einer Slide einsetzt –
-/// mit barrierefreiem Markup und Platzhaltern. Nach dem Einfügen gewöhnliches HTML.
+/// Element: a piece of HTML inserted via „Einfügen“ at the cursor position of a slide –
+/// with accessible markup and placeholders. After insertion it is ordinary HTML.
 public enum FolienElement: String, CaseIterable, Sendable {
     case liste, nummerierteListe, beschreibungsliste, zitat, bild, bildMitUnterschrift, video, tabelle, codeBlock
     case balkendiagramm, donutdiagramm
@@ -9,7 +9,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
 
     public static let gruppen = ["Text", "Medien", "Daten", "Bausteine", "Anordnung"]
 
-    /// Name einer Gruppe in der App-Sprache; `gruppen` und `gruppe` bleiben deutsche Kennungen.
+    /// Name of a group in the app language; `gruppen` and `gruppe` remain German identifiers.
     public static func gruppenName(_ gruppe: String) -> String { Lokalisierung.anzeige(gruppe) }
 
     public var name: String { Lokalisierung.anzeige(quellName) }
@@ -50,7 +50,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Kurze Beschreibung in der Liste unter dem Namen.
+    /// Short description in the list below the name.
     public var beschreibung: String { Lokalisierung.anzeige(quellBeschreibung) }
 
     private var quellBeschreibung: String {
@@ -79,7 +79,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Hinweis in der Galerie, z. B. wie man eine Variante bekommt.
+    /// Hint in the gallery, e.g. how to get a variant.
     public var hinweis: String? { quellHinweis.map(Lokalisierung.anzeige) }
 
     private var quellHinweis: String? {
@@ -90,7 +90,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Bild, Tabelle und Code-Block brauchen Angaben, sonst entstünde ein Befund oder nichts Sinnvolles.
+    /// Image, table and code block need input, otherwise a Befund or nothing useful would result.
     public var brauchtDialog: Bool {
         switch self {
         case .bild, .bildMitUnterschrift, .video, .tabelle, .codeBlock, .callout: true
@@ -98,7 +98,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Zusätzliche Suchwörter, auch englisch, damit „table“ oder „img“ zum Ziel führen.
+    /// Additional search words, also English, so that „table“ or „img“ lead to the target.
     private var suchwoerter: String {
         switch self {
         case .liste: "aufzählung list ul bullet"
@@ -125,7 +125,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Elemente, deren Name oder Suchwörter mit allen eingegebenen Wörtern beginnen.
+    /// Elements whose name or search words begin with all entered words.
     public static func suche(_ eingabe: String) -> [FolienElement] {
         let anfragen = eingabe.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
         guard !anfragen.isEmpty else { return allCases }
@@ -138,7 +138,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
 
     // MARK: HTML
 
-    /// HTML der Elemente ohne Dialog; `nil` bei Bild, Tabelle und Code-Block.
+    /// HTML of the elements without a dialog; `nil` for image, table and code block.
     public func html(in deck: Deck) -> String? {
         let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
         switch self {
@@ -216,7 +216,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Quelle eines Diagramms (ADR 0042): Tabelle mit Beschriftung, Kopfzeile und Kopfspalte.
+    /// Source of a chart (ADR 0042): table with caption, header row and header column.
     private func diagrammTabelle(_ klasse: String, _ titel: String, reihen: [String], zeilen: [(String, [Int])]) -> String {
         var html = "<table class=\"\(klasse)\">\n  <caption>\(titel)</caption>\n  <tr>\n    <td></td>\n"
         for reihe in reihen { html += "    <th scope=\"col\">\(reihe)</th>\n" }
@@ -229,7 +229,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         return html + "</table>"
     }
 
-    /// Tabelle mit Kopfzellen (`scope`) und optionaler Beschriftung; 1–20 Zeilen, 1–10 Spalten.
+    /// Table with header cells (`scope`) and optional caption; 1–20 rows, 1–10 columns.
     public static func tabelle(zeilen: Int, spalten: Int, beschriftung: String, kopfzeile: Bool, kopfspalte: Bool,
                                in deck: Deck) -> String {
         let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
@@ -252,9 +252,9 @@ public enum FolienElement: String, CaseIterable, Sendable {
         return html + "</table>"
     }
 
-    /// Callout der gewählten Variante – ohne Bezeichnung: Die setzt die App mit dem Symbol davor (ADR 0026).
-    /// Der Text kommt aus dem gleichen Editor wie die Notizen (Markdown: Absätze, Listen, fett, kursiv; alles andere
-    /// maskiert). Ohne eigenen Text ein Platzhalter.
+    /// Callout of the chosen variant – without a label: the app sets it with the icon in front (ADR 0026).
+    /// The text comes from the same editor as the notes (Markdown: paragraphs, lists, bold, italic; everything else
+    /// escaped). A placeholder without its own text.
     public static func callout(_ variante: CalloutVariante, text: String, in deck: Deck) -> String {
         let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
         let eigener = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -263,7 +263,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
         return "<div class=\"callout-\(variante.rawValue)\">\n\(eingerueckt)\n</div>"
     }
 
-    /// Bild mit Bildunterschrift; Textalternative aus dem Medium.
+    /// Image with caption; text alternative from the medium.
     public static func bildMitUnterschrift(medium: String, unterschrift: String, in deck: Deck) -> String {
         let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
         let text = unterschrift.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -271,7 +271,7 @@ public enum FolienElement: String, CaseIterable, Sendable {
     }
 }
 
-/// Variante eines Callouts; der Rohwert ist die Klasse im HTML.
+/// Variant of a callout; the raw value is the class in the HTML.
 public enum CalloutVariante: String, CaseIterable, Sendable {
     case info, erfolg = "success", warnung = "warning", fehler = "error"
 
@@ -285,7 +285,7 @@ public enum CalloutVariante: String, CaseIterable, Sendable {
         return Lokalisierung.anzeige(name)
     }
 
-    /// Bezeichnung in der Sprache eines Decks – für das Symbol, das die App vor den Callout setzt (ADR 0026).
+    /// Label in the language of a deck – for the icon the app puts in front of the callout (ADR 0026).
     public func bezeichnung(sprache: String) -> String {
         let p = Platzhalter(deutsch: sprache.lowercased().hasPrefix("de"))
         return switch self {
@@ -296,7 +296,7 @@ public enum CalloutVariante: String, CaseIterable, Sendable {
         }
     }
 
-    /// Bezeichnungen in allen Sprachen der App – zum Erkennen einer früheren sichtbaren Bezeichnung.
+    /// Labels in all app languages – to recognize an earlier visible label.
     static var bekannteBezeichnungen: [CalloutVariante: [String]] {
         Dictionary(uniqueKeysWithValues: allCases.map { ($0, [$0.bezeichnung(sprache: "de"), $0.bezeichnung(sprache: "en")]) })
     }
@@ -359,16 +359,16 @@ private struct Platzhalter {
     var unterschrift: String { t("Bildunterschrift", "Caption") }
 }
 
-/// Fügt HTML an einer Cursorposition (UTF-16, wie NSTextView) in das HTML einer Slide ein:
-/// in eigener Zeile, eingerückt wie die Umgebung, nie mitten in ein Tag oder einen Code-Block.
+/// Inserts HTML at a cursor position (UTF-16, like NSTextView) into the HTML of a slide:
+/// on its own line, indented like the surroundings, never in the middle of a tag or a code block.
 public enum Einfuegen {
     public struct Ergebnis: Equatable, Sendable {
         public let html: String
-        /// Position direkt hinter dem eingefügten Element.
+        /// Position directly after the inserted element.
         public let cursor: Int
     }
 
-    /// - Parameter cursor: zuletzt gesetzte Cursorposition; `nil` fügt am Ende ein.
+    /// - Parameter cursor: last set cursor position; `nil` inserts at the end.
     public static func fuegeEin(_ element: String, in html: String, cursor: Int?) -> Ergebnis {
         let text = html as NSString
         let laenge = text.length
@@ -384,11 +384,11 @@ public enum Einfuegen {
             return r.location == NSNotFound ? nil : r.location
         }
 
-        // Im Code-Block: hinter </pre>.
+        // In a code block: after </pre>.
         if let pre = letztes("<pre", vor: pos), pre > (letztes("</pre>", vor: pos) ?? -1) {
             pos = naechstes("</pre>", ab: pos).map { $0 + 6 } ?? laenge
         }
-        // Im Tag: hinter dessen >.
+        // In a tag: after its >.
         if let auf = letztes("<", vor: pos), auf > (letztes(">", vor: pos) ?? -1) {
             pos = naechstes(">", ab: pos).map { $0 + 1 } ?? laenge
         }
@@ -409,12 +409,12 @@ public enum Einfuegen {
         let davor = text.substring(with: NSRange(location: zeilenAnfang, length: pos - zeilenAnfang))
 
         if davor.allSatisfy({ $0 == " " || $0 == "\t" }) && pos < zeilenEnde {
-            // Am Zeilenanfang: vor der Zeile einfügen, mit ihrem Einzug.
+            // At the line start: insert before the line, with its indentation.
             let neu = eingerueckt(einzug(ab: zeilenAnfang))
             let ergebnis = text.replacingCharacters(in: NSRange(location: zeilenAnfang, length: 0), with: neu + "\n")
             return Ergebnis(html: ergebnis, cursor: zeilenAnfang + (neu as NSString).length)
         }
-        // Sonst hinter der Zeile, eingerückt wie sie oder wie die folgende Zeile, falls diese tiefer liegt.
+        // Otherwise after the line, indented like it or like the following line if that one is deeper.
         let hier = einzug(ab: zeilenAnfang)
         let folgende = zeilenEnde < laenge ? einzug(ab: zeilenEnde + 1) : ""
         let neu = "\n" + eingerueckt(folgende.count > hier.count ? folgende : hier)

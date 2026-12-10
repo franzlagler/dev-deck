@@ -3,22 +3,22 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Speaker Notes im Inspektor, wie bei Keynote: formatierter Text ohne sichtbare Markdown-Zeichen, mit schmaler
-/// Leiste (Fett, Kursiv, Liste, nummerierte Liste). „- “ oder „1. “ am Zeilenanfang wird zur echten Liste,
-/// Return setzt sie fort, Tab rückt ein. Gespeichert wird weiter Markdown (Agent, Presenter-Ansicht, Export).
+/// Speaker Notes in the inspector, as in Keynote: formatted text without visible Markdown characters, with a narrow
+/// toolbar (bold, italic, list, numbered list). "- " or "1. " at the start of a line becomes a real list,
+/// Return continues it, Tab indents. Markdown is still what gets stored (agent, presenter view, export).
 struct NotizenEditor: View {
     @Binding var notizen: String
-    /// Kennung der Folie, um einen Wechsel zu erkennen.
+    /// Identifier of the slide, to detect a change.
     let kennung: String
-    /// Hinweis im leeren Feld.
+    /// Hint in the empty field.
     var platzhalter: LocalizedStringKey = "Notizen für den Vortrag – nur in der Presenter-Ansicht sichtbar."
-    /// Name des Felds für VoiceOver.
+    /// Name of the field for VoiceOver.
     var beschriftung = String(localized: "Speaker Notes, nur für den Vortragenden")
-    /// Regieanweisungen wie [Pause] hervorheben – nur in Notizen, nicht z. B. im Text eines Callouts.
+    /// Highlight stage directions like [Pause] – only in notes, not e.g. in the text of a callout.
     var mitRegie = true
-    /// Abstand um den Editor; im Inspektor 12, in Dialogen 0.
+    /// Padding around the editor; 12 in the inspector, 0 in dialogs.
     var rand: CGFloat = 12
-    /// Beim Öffnen gleich bereit zum Tippen (z. B. im Callout-Dialog).
+    /// Ready for typing right away on opening (e.g. in the callout dialog).
     var fokussiert = false
     @State private var steuerung = NotizenSteuerung()
 
@@ -66,7 +66,7 @@ struct NotizenEditor: View {
 
 enum Schriftmerkmal { case fett, kursiv }
 
-/// Verbindet die Leiste mit dem Textfeld.
+/// Connects the toolbar to the text field.
 @MainActor
 @Observable
 final class NotizenSteuerung {
@@ -86,7 +86,7 @@ final class NotizenSteuerung {
     }
 }
 
-/// Textfeld: ⌘B und ⌘I, solange es den Fokus hat; Einfügen nur als reiner Text (Formatierung kommt aus der Leiste).
+/// Text field: ⌘B and ⌘I while it has focus; paste only as plain text (formatting comes from the toolbar).
 final class NotizenTextView: NSTextView {
     var tastenkuerzel: ((String) -> Bool)?
 
@@ -116,7 +116,7 @@ struct NotizenTextFeld: NSViewRepresentable {
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
         let textView = NotizenTextView(frame: NSRect(origin: .zero, size: scrollView.contentSize))
-        _ = textView.layoutManager // TextKit 1: Listen mit Marke im Text wie in TextEdit
+        _ = textView.layoutManager // TextKit 1: lists with a marker in the text as in TextEdit
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.autoresizingMask = [.width]
@@ -168,7 +168,7 @@ struct NotizenTextFeld: NSViewRepresentable {
             textView.undoManager?.removeAllActions(withTarget: speicher)
         }
         guard andereFolie || !NotizenRichText.gleich(speicher, text) else { return }
-        // Andere Folie oder Änderung von außen (z. B. durch den Agent).
+        // Different slide or change from outside (e.g. by the agent).
         let auswahl = textView.selectedRange()
         speicher.setAttributedString(NotizenRichText.text(aus: text))
         textView.setSelectedRange(NSRange(location: andereFolie ? 0 : min(auswahl.location, speicher.length), length: 0))
@@ -193,7 +193,7 @@ struct NotizenTextFeld: NSViewRepresentable {
             self.mitRegie = mitRegie
         }
 
-        /// Tab und Umschalt-Tab in Listen selbst behandeln – sonst wählt die Textansicht eigene Zeichen (⁃).
+        /// Handle Tab and Shift-Tab in lists ourselves – otherwise the text view picks its own characters (⁃).
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
             let tiefer: Int
             switch selector {
@@ -211,9 +211,9 @@ struct NotizenTextFeld: NSViewRepresentable {
             if !wandeltUm { erkenneListe(in: textView) }
         }
 
-        // MARK: Schrift
+        // MARK: Font
 
-        /// Fett oder kursiv für die Auswahl ein oder aus; ohne Auswahl für das, was man als Nächstes tippt.
+        /// Turn bold or italic on or off for the selection; without a selection, for what is typed next.
         func schalte(_ merkmal: Schriftmerkmal, in textView: NSTextView) {
             guard let speicher = textView.textStorage else { return }
             let auswahl = textView.selectedRange()
@@ -249,14 +249,14 @@ struct NotizenTextFeld: NSViewRepresentable {
             textView.setSelectedRange(auswahl)
         }
 
-        // MARK: Listen
+        // MARK: Lists
 
-        /// Zeile, in der eine Position liegt (gezählt an Umbrüchen).
+        /// Line in which a position lies (counted by line breaks).
         private func zeilenIndex(_ s: NSString, _ ort: Int) -> Int {
             s.substring(to: min(ort, s.length)).reduce(0) { $1 == "\n" ? $0 + 1 : $0 }
         }
 
-        /// Anfang der Zeile `index` im Text.
+        /// Start of line `index` in the text.
         private func zeilenAnfang(_ s: NSString, _ index: Int) -> Int {
             var ort = 0, zeile = 0
             while zeile < index, ort < s.length {
@@ -266,7 +266,7 @@ struct NotizenTextFeld: NSViewRepresentable {
             return ort
         }
 
-        /// Liste für die berührten Zeilen ein oder aus.
+        /// Turn the list on or off for the touched lines.
         func schalteListe(nummeriert: Bool, in textView: NSTextView) {
             guard let speicher = textView.textStorage else { return }
             var zeilen = NotizenRichText.zeilen(aus: speicher)
@@ -282,7 +282,7 @@ struct NotizenTextFeld: NSViewRepresentable {
             ersetze(textView, durch: zeilen, cursorZeile: bis, amEnde: true)
         }
 
-        /// Listenpunkte der Auswahl eine Ebene tiefer oder höher; `false`, wenn die Zeile kein Listenpunkt ist.
+        /// List items of the selection one level deeper or higher; `false` if the line is not a list item.
         private func verschiebeEbene(um tiefer: Int, in textView: NSTextView) -> Bool {
             guard let speicher = textView.textStorage else { return false }
             var zeilen = NotizenRichText.zeilen(aus: speicher)
@@ -291,10 +291,10 @@ struct NotizenTextFeld: NSViewRepresentable {
             let von = min(zeilenIndex(s, auswahl.location), zeilen.count - 1)
             let bis = min(zeilenIndex(s, max(auswahl.location, NSMaxRange(auswahl) - (auswahl.length > 0 ? 1 : 0))), zeilen.count - 1)
             guard von <= bis, zeilen.indices.contains(von), zeilen[von...bis].allSatisfy({ $0.liste != nil }) else { return false }
-            // Unterpunkt nur unter einem Punkt; nicht über die erste Ebene hinaus nach oben.
+            // Sub-item only under an item; not upward beyond the first level.
             if tiefer > 0, von == 0 || zeilen[von - 1].liste == nil { return true }
             if tiefer < 0, zeilen[von...bis].allSatisfy({ $0.liste?.ebene == 0 }) { return true }
-            // Cursor bleibt an seiner Stelle im Inhalt.
+            // Cursor stays at its place in the content.
             let anfang = zeilenAnfang(s, von)
             var ende = anfang
             while ende < s.length, s.character(at: ende) != 10 { ende += 1 }
@@ -310,7 +310,7 @@ struct NotizenTextFeld: NSViewRepresentable {
             return true
         }
 
-        /// „- “, „* “ oder „1. “ am Zeilenanfang getippt: die Zeile wird zur Liste.
+        /// "- ", "* " or "1. " typed at the start of a line: the line becomes a list.
         private func erkenneListe(in textView: NSTextView) {
             guard let speicher = textView.textStorage, speicher.length > 0 else { return }
             let s = speicher.string as NSString
@@ -325,7 +325,7 @@ struct NotizenTextFeld: NSViewRepresentable {
             var zeilen = NotizenRichText.zeilen(aus: speicher)
             let index = zeilenIndex(s, zeile.location)
             guard zeilen.indices.contains(index) else { return }
-            // Das getippte Zeichen samt Leerzeichen gehört nicht zum Inhalt.
+            // The typed character together with the space is not part of the content.
             var weg = davor.count
             zeilen[index].laeufe = zeilen[index].laeufe.compactMap { lauf in
                 guard weg > 0 else { return lauf }
@@ -342,7 +342,7 @@ struct NotizenTextFeld: NSViewRepresentable {
             }
         }
 
-        /// Ersetzt den ganzen Text (mit Undo) und setzt den Cursor in die Zeile – ans Ende oder hinter die Marke.
+        /// Replaces the whole text (with undo) and puts the cursor in the line – at the end or after the marker.
         private func ersetze(_ textView: NSTextView, durch zeilen: [NotizenMarkdown.Zeile], cursorZeile: Int, amEnde: Bool,
                              versatz: Int = 0) {
             guard let speicher = textView.textStorage else { return }
@@ -368,9 +368,9 @@ struct NotizenTextFeld: NSViewRepresentable {
             textView.typingAttributes = tippen
         }
 
-        // MARK: Regieanweisungen
+        // MARK: Stage directions
 
-        /// Marken für [Pause] & Co.: nur Darstellung (vorübergehende Attribute), nicht Teil des Texts.
+        /// Markers for [Pause] & co.: presentation only (temporary attributes), not part of the text.
         func hebeRegieHervor(_ textView: NSTextView) {
             guard mitRegie, let layout = textView.layoutManager, let speicher = textView.textStorage else { return }
             let alles = NSRange(location: 0, length: speicher.length)

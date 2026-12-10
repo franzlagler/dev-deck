@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Hintergrund einer Folie")
+@Suite("Background of a slide")
 struct HintergrundTests {
     private let titel = "<h2>Start</h2>"
 
@@ -15,7 +15,7 @@ struct HintergrundTests {
         Regelwerk.standard.pruefe(deck).filter { $0.regel == .hintergrund }
     }
 
-    // MARK: Speichern
+    // MARK: Saving
 
     @Test func wirdImPackageGespeichert() throws {
         var d = deck(.verlauf("#0b2e59", "#0b5cad", richtung: .diagonal))
@@ -38,7 +38,7 @@ struct HintergrundTests {
         #expect(geladen.slides[0].hintergrund == .bild("welle.png"))
     }
 
-    // MARK: Farbe und Verlauf
+    // MARK: Color and gradient
 
     @Test func farbenWerdenVereinheitlicht() {
         #expect(Hintergrund.farbe("#ABC").farben == ["#aabbcc"])
@@ -77,7 +77,7 @@ struct HintergrundTests {
     }
 
     @Test func verlaufWirdAnJederStelleGeprueft() {
-        // Beide Enden für sich hätten genug Kontrast, nur nicht mit derselben Schrift.
+        // Both ends on their own would have enough contrast, just not with the same text.
         let h = Hintergrund.verlauf("#ffffff", "#000000")
         let proben = h.proben(fuer: .standard)
         #expect(proben.count > 20)
@@ -109,7 +109,7 @@ struct HintergrundTests {
         #expect(befunde(deck(h, theme: dunkel)).count == 1)
     }
 
-    // MARK: Theme-Farben als Verweis
+    // MARK: Theme colors as a reference
 
     @Test func themeFarbeBleibtEinVerweis() {
         let h = Hintergrund.farbe("var(--color-accent)")
@@ -127,7 +127,7 @@ struct HintergrundTests {
     }
 
     @Test func folienCSSLoestVerweiseAuf() {
-        // Die Folie definiert Schrift-Tokens um; der Hintergrund muss deshalb als fester Wert stehen.
+        // The slide redefines text Tokens; the background must therefore be a fixed value.
         let d = deck(.verlauf("var(--color-heading)", "var(--color-accent)"))
         #expect(Hintergrund.css(fuer: d).contains("background: linear-gradient(to bottom, \(Theme.standard.wert("color-heading")), \(Theme.standard.wert("color-accent")));"))
     }
@@ -138,7 +138,7 @@ struct HintergrundTests {
         #expect(befunde(deck(.farbe("var(--space-gap)"))).count == 1)
     }
 
-    // MARK: Gerüst
+    // MARK: Scaffold
 
     @Test func geruestSetztDenHintergrundDerFolie() {
         let d = deck(.farbe("#fff8e1"))
@@ -157,7 +157,7 @@ struct HintergrundTests {
         let css = Hintergrund.css(fuer: deck(.farbe("#101820")))
         let auf = Theme.standard.wert("color-on-accent")
         #expect(css.contains(#"section[data-background="1"] { background: #101820; --color-text: \#(auf); --color-text-muted: \#(auf); --color-heading: \#(auf); --color-link: \#(auf); --color-border: \#(auf); }"#))
-        // Flächen auf der Folie behalten ihre geprüften Theme-Farben.
+        // Areas on the slide keep their checked Theme colors.
         #expect(css.contains(#"section[data-background="1"] :is(.box, :is(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid) > li, .hierarchy .node, .matrix td, pre, th, :not(pre) > code, :is(.callout-info, .callout-success, .callout-warning, .callout-error)) { --color-text: \#(Theme.standard.wert("color-text"));"#))
     }
 
@@ -197,7 +197,7 @@ struct HintergrundTests {
     }
 }
 
-@Suite("Agent setzt den Hintergrund")
+@Suite("Agent sets the background")
 struct AgentHintergrundTests {
     private func deck() -> Deck {
         var d = Deck(sprache: "de", slides: [

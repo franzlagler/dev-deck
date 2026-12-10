@@ -1,4 +1,4 @@
-/// Ein Element des geparsten Slide-Fragments.
+/// An element of the parsed slide fragment.
 final class HTMLElement {
     let name: String
     let attribute: [String: String]
@@ -13,26 +13,26 @@ final class HTMLElement {
         attribute[name.lowercased()]
     }
 
-    /// Direkte Kindelemente mit dem angegebenen Tag-Namen.
+    /// Direct child elements with the given tag name.
     func kinder(_ tag: String) -> [HTMLElement] {
         kinderKnoten.compactMap {
             if case .element(let e) = $0, e.name == tag.lowercased() { e } else { nil }
         }
     }
 
-    /// Alle Nachfahren in Dokumentreihenfolge.
+    /// All descendants in document order.
     var alleNachfahren: [HTMLElement] {
         kinderKnoten.flatMap { knoten -> [HTMLElement] in
             if case .element(let e) = knoten { [e] + e.alleNachfahren } else { [] }
         }
     }
 
-    /// Nachfahren mit dem angegebenen Tag-Namen in Dokumentreihenfolge.
+    /// Descendants with the given tag name in document order.
     func nachfahren(_ tag: String) -> [HTMLElement] {
         alleNachfahren.filter { $0.name == tag.lowercased() }
     }
 
-    /// Gesamter enthaltener Text.
+    /// All contained text.
     var text: String {
         kinderKnoten.map {
             switch $0 {
@@ -42,10 +42,10 @@ final class HTMLElement {
         }.joined()
     }
 
-    /// Enthaltener Text mit zusammengefassten Leerzeichen.
+    /// Contained text with collapsed whitespace.
     var normalisierterText: String { text.normalisiert }
 
-    /// Ob das Element ausdrücklich als dekorativ bzw. für Hilfstechnologien unsichtbar markiert ist.
+    /// Whether the element is explicitly marked as decorative or invisible to assistive technologies.
     var istAusdruecklichDekorativ: Bool {
         let rolle = attribut("role")?.lowercased()
         return rolle == "presentation" || rolle == "none" || attribut("aria-hidden")?.lowercased() == "true"
@@ -57,10 +57,10 @@ enum HTMLKnoten {
     case text(String)
 }
 
-/// Ein geparstes Slide-Fragment.
+/// A parsed slide fragment.
 ///
-/// Bewusst ein eigener, toleranter Parser: Der HTML-Modus von `XMLDocument` verwirft u. a. `<svg>`
-/// vollständig, wodurch Regeln ins Leere prüfen würden. WebKit ist im Core tabu (ADR 0004).
+/// Deliberately a tolerant parser of its own: the HTML mode of `XMLDocument` discards, among other things, `<svg>`
+/// entirely, which would make rules check nothing. WebKit is taboo in the Core (ADR 0004).
 struct HTMLFragment {
     let wurzel: HTMLElement
 
@@ -76,13 +76,13 @@ struct HTMLFragment {
 }
 
 extension String {
-    /// Zusammengefasste Leerzeichen, ohne Rand.
+    /// Collapsed whitespace, without edges.
     var normalisiert: String {
         split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 }
 
-/// Dekodiert HTML-Entitäten (`&lt;`, `&amp;`, `&#65;` …) in einem Text.
+/// Decodes HTML entities (`&lt;`, `&amp;`, `&#65;` …) in a text.
 func htmlDekodiert(_ text: String) -> String {
     HTMLParser.dekodiere(text)
 }
@@ -125,8 +125,8 @@ private final class HTMLParser {
         text = ""
     }
 
-    /// Liest an `pos` ein Tag, einen Kommentar oder eine Deklaration.
-    /// Gibt `nil` zurück, wenn dort kein Tag beginnt (das `<` ist dann Text).
+    /// Reads a tag, comment or declaration at `pos`.
+    /// Returns `nil` if no tag begins there (the `<` is then text).
     private func versucheTag() -> (() -> Void)? {
         let start = pos
         if beginntMit("<!--") {
@@ -176,8 +176,8 @@ private final class HTMLParser {
         stapel.append(element)
     }
 
-    /// Schließt das zuletzt geöffnete Element mit diesem Namen samt allem, was darin noch offen ist.
-    /// Unpassende End-Tags werden ignoriert.
+    /// Closes the most recently opened element with this name, along with everything still open inside it.
+    /// Unmatched end tags are ignored.
     private func schliesse(_ name: String) {
         guard let index = stapel.lastIndex(where: { $0.name == name }), index > 0 else { return }
         stapel.removeSubrange(index...)
@@ -272,7 +272,7 @@ private final class HTMLParser {
         return nil
     }
 
-    // MARK: Entitäten
+    // MARK: Entities
 
     private static let benannteEntitaeten: [String: String] = [
         "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{00A0}",

@@ -1,14 +1,14 @@
 import Foundation
 
-/// Diagramme: Balken und Donut (ADR 0042, Liniendiagramm vorerst zurückgenommen: ADR 0044). Die Quelle ist eine gewöhnliche Tabelle mit `<caption>` und
-/// Kopfzellen; beim Anzeigen und im Export zeichnet das Gerüst daraus ein SVG in den Farben des Themes und blendet die
-/// Tabelle nur visuell aus – für Screenreader bleibt sie die Textalternative, das SVG ist für sie ausgeblendet.
-/// Die Slide selbst enthält weder SVG noch Farben.
+/// Charts: bars and donut (ADR 0042, line chart withdrawn for now: ADR 0044). The source is an ordinary table with `<caption>` and
+/// header cells; on display and in the export the scaffold draws an SVG from it in the colors of the Theme and hides the
+/// table only visually – for screen readers it remains the text alternative, the SVG is hidden from them.
+/// The slide itself contains neither SVG nor colors.
 public enum Diagramme {
-    /// Geschätzte Breite eines Textes in Zeichnungseinheiten (Schrift 32 px).
+    /// Estimated width of a text in drawing units (font 32 px).
     static func textBreite(_ text: String, fett: Bool) -> Double { Zeichner.textBreite(text, fett: fett) }
 
-    /// Klasse der Tabelle = Art des Diagramms (eine Klasse je Variante, ADR 0024).
+    /// Class of the table = kind of chart (one class per variant, ADR 0024).
     enum Art: String, CaseIterable {
         case balken = "chart-bar", balkenWaagerecht = "chart-bar-horizontal", balkenGestapelt = "chart-bar-stacked"
         case donut = "chart-donut"
@@ -19,7 +19,7 @@ public enum Diagramme {
         let werte: [Double]
     }
 
-    /// Wo die Beschriftung steht: links (Standard), mittig oder rechts (Klasse push-center bzw. push-right an der `<caption>`).
+    /// Where the label sits: left (default), centered or right (class push-center or push-right on the `<caption>`).
     enum TitelLage: Equatable { case links, mitte, rechts }
 
     struct Gesamt: Equatable {
@@ -29,12 +29,12 @@ public enum Diagramme {
 
     struct Daten: Equatable {
         let titel: String
-        /// Steht die `<caption>` nach den Zeilen oder hat sie `push-bottom`, erscheint die Beschriftung unter dem Diagramm.
+        /// If the `<caption>` comes after the rows or has `push-bottom`, the label appears below the chart.
         var titelUnten = false
         var titelLage = TitelLage.links
         let kategorien: [String]
         let reihen: [Reihe]
-        /// Gesamtwert des Donuts aus der `<tfoot>`-Zeile: Beschriftung (Zeilenkopf) und Wert als Text, frei gewählt. `nil` ohne Fußzeile.
+        /// Total value of the donut from the `<tfoot>` row: label (row header) and value as text, freely chosen. `nil` without a footer row.
         var gesamt: Gesamt? = nil
         var alleWerte: [Double] { reihen.flatMap(\.werte) }
     }
@@ -45,9 +45,9 @@ public enum Diagramme {
         var maximum: Double { marken.last ?? 1 }
     }
 
-    // MARK: Zahlen und Skala
+    // MARK: Numbers and scale
 
-    /// Liest eine Zahl in der Schreibweise der Sprache des Decks („1.234,5“ oder „1,234.5“); `%` und Währungen fallen weg.
+    /// Reads a number in the notation of the deck language („1.234,5“ or „1,234.5“); `%` and currencies are dropped.
     static func zahl(_ text: String, sprache: String) -> Double? {
         var t = text.filter { !$0.isWhitespace && $0 != "\u{00A0}" }
         for zeichen in ["%", "€", "$", "£"] { t = t.replacingOccurrences(of: zeichen, with: "") }
@@ -68,7 +68,7 @@ public enum Diagramme {
         return Double(t)
     }
 
-    /// Runde Achsenmarken mit etwa fünf Schritten; schließt die Null ein.
+    /// Round axis ticks with about five steps; includes zero.
     static func skala(minimum: Double, maximum: Double) -> Skala {
         let unten = min(minimum, 0), oben = max(maximum, 0)
         let spanne = oben - unten
@@ -82,15 +82,15 @@ public enum Diagramme {
         return Skala(marken: (0...anzahl).map { ((start + Double($0) * schritt) * 1_000_000).rounded() / 1_000_000 })
     }
 
-    // MARK: Daten
+    // MARK: Data
 
     static func art(von tabelle: HTMLElement) -> Art? {
         let klassen = (tabelle.attribut("class") ?? "").split(separator: " ").map(String.init)
         return Art.allCases.first { klassen.contains($0.rawValue) }
     }
 
-    /// Erste Zeile: Eckzelle und Namen der Reihen; jede weitere Zeile: Name der Kategorie und je Reihe eine Zahl.
-    /// `nil`, wenn die Tabelle sich nicht als Diagramm lesen lässt.
+    /// First row: corner cell and names of the series; each further row: name of the category and one number per series.
+    /// `nil` if the table cannot be read as a chart.
     static func daten(aus tabelle: HTMLElement, sprache: String) -> Daten? {
         func zellen(_ zeile: HTMLElement) -> [HTMLElement] {
             zeile.kinderKnoten.compactMap { knoten in
@@ -98,7 +98,7 @@ public enum Diagramme {
                 return nil
             }
         }
-        // Die Fußzeile (`<tfoot>`) ist keine Kategorie: Sie trägt den Gesamtwert des Donuts.
+        // The footer row (`<tfoot>`) is not a category: it carries the total value of the donut.
         let fusszeilen = tabelle.nachfahren("tfoot").flatMap { $0.nachfahren("tr") }
         let zeilen = tabelle.nachfahren("tr").filter { zeile in !fusszeilen.contains { $0 === zeile } }
         guard zeilen.count >= 2 else { return nil }
@@ -132,10 +132,10 @@ public enum Diagramme {
                      reihen: zip(namen, spalten).map { Reihe(name: $0, werte: $1) }, gesamt: summe)
     }
 
-    // MARK: Aufbereiten
+    // MARK: Processing
 
-    /// Ersetzt jede Diagramm-Tabelle durch `<div class="chart">` mit dem SVG und der visuell versteckten Tabelle.
-    /// Tabellen, die sich nicht zeichnen lassen, bleiben unverändert sichtbar.
+    /// Replaces each chart table with `<div class="chart">` containing the SVG and the visually hidden table.
+    /// Tables that cannot be drawn stay visible unchanged.
     static func bereite(_ html: String, sprache: String = "de", radius: Double = 12, luecke: Double = 8) -> String {
         guard html.contains("chart-") else { return html }
         return html.replacing(/<table\b([^>]*)>.*?<\/table>/.dotMatchesNewlines()) { treffer in
@@ -143,7 +143,7 @@ public enum Diagramme {
             guard let tabelle = HTMLFragment(gesamt).wurzel.kinder("table").first, let art = art(von: tabelle),
                   let daten = daten(aus: tabelle, sprache: sprache),
                   let svg = Zeichner(daten: daten, art: art, sprache: sprache, radius: radius, luecke: luecke).svg() else { return gesamt }
-            // Weitere Klassen der Tabelle (push-bottom, push-right …) gehören dem sichtbaren Diagramm, nicht der versteckten Tabelle.
+            // Other classes of the table (push-bottom, push-right …) belong to the visible chart, not to the hidden table.
             let artKlassen = Set(Art.allCases.map(\.rawValue))
             var weitere: [String] = []
             let versteckt = gesamt.replacing(/<table\b([^>]*?)class=(["'])([^"']*)\2/) { t in
@@ -156,9 +156,9 @@ public enum Diagramme {
         }
     }
 
-    // MARK: Probleme für die Regel
+    // MARK: Problems for the rule
 
-    /// Gründe, aus denen sich eine Diagramm-Tabelle nicht oder nur schlecht zeichnen lässt.
+    /// Reasons why a chart table cannot be drawn, or only poorly.
     static func probleme(in tabelle: HTMLElement, sprache: String) -> [String] {
         guard let art = art(von: tabelle) else { return [] }
         let anders = sprache.lowercased().hasPrefix("de") ? "en" : "de"
@@ -188,24 +188,24 @@ public enum Diagramme {
     }
 }
 
-// MARK: - Zeichner
+// MARK: - Renderer
 
-/// Erzeugt das SVG in den Pixeln der Folie (Breite der Folie abzüglich Rand), damit Schrift, Linien und Ecken direkt zu
-/// den Tokens des Themes passen. Farben ausschließlich als Theme-Tokens, jeder Wert direkt beschriftet, nie nur Farbe.
+/// Produces the SVG in the pixels of the slide (slide width minus margin) so that font, lines and corners fit the
+/// Tokens of the Theme directly. Colors exclusively as Theme tokens, every value labeled directly, never color alone.
 private struct Zeichner {
     let daten: Diagramme.Daten
     let art: Diagramme.Art
     let sprache: String
-    /// Radius der Kästen aus dem Theme (px); Balken runden ihre Enden damit.
+    /// Radius of the boxes from the Theme (px); bars round their ends with it.
     let radius: Double
-    /// Abstand zwischen zwei Donut-Segmenten (px, Summe beider Seiten): Der Rahmen des Themes braucht Platz.
+    /// Gap between two donut segments (px, sum of both sides): the frame of the Theme needs room.
     var luecke: Double = 8
 
     private let breite = 1728.0, hoehe = 620.0
     private let donutAussen = 210.0
 
-    /// Wie weit die Beschriftungen des Donuts links und rechts von der Mitte des Rings reichen (Lage nach Winkel, Breite geschätzt aus der
-    /// Textlänge). So beginnt die Zeichnung links genau mit dem, was zu sehen ist, und der Donut sitzt bündig links.
+    /// How far the donut labels extend left and right of the center of the ring (position by angle, width estimated from the
+    /// text length). This way the drawing starts on the left exactly with what is visible, and the donut sits flush left.
     private var donutReichweite: (links: Double, rechts: Double) {
         let werte = daten.reihen.first?.werte ?? []
         let summe = werte.reduce(0, +)
@@ -222,17 +222,17 @@ private struct Zeichner {
         return (links, rechts)
     }
 
-    /// Breite der Zeichnung: Balken füllen die Folie, der Donut ist so breit wie Ring und Beschriftungen (mindestens so breit wie die
-    /// Beschriftung des Diagramms), damit er links sitzt und sich mit push-center oder push-right verschieben lässt.
+    /// Width of the drawing: bars fill the slide, the donut is as wide as ring and labels (at least as wide as the
+    /// chart label) so that it sits on the left and can be shifted with push-center or push-right.
     private var svgBreite: Double {
         guard art == .donut else { return breite }
         let reichweite = donutReichweite
         return min(breite, max(reichweite.links + reichweite.rechts + 4, Self.textBreite(daten.titel, fett: true)).rounded())
     }
 
-    /// Breite eines Textes in Zeichnungseinheiten (Schrift 32 px, SF Pro Text), geschätzt je Zeichen. Der Donut setzt seine Beschriftungen mit
-    /// `textLength` genau auf diese Breite: Die linke Kante der Zeichnung stimmt dann mit Titel und Text überein, auch wenn die Schrift
-    /// des Themes etwas breiter oder schmaler läuft.
+    /// Width of a text in drawing units (font 32 px, SF Pro Text), estimated per character. The donut sets its labels with
+    /// `textLength` exactly to this width: the left edge of the drawing then matches title and text, even if the font
+    /// of the Theme runs slightly wider or narrower.
     static func textBreite(_ text: String, fett: Bool) -> Double {
         let schmal = Set("iljtfrI.,;:'!|"), breit = Set("mwMW@%"), grossBuchstaben = CharacterSet.uppercaseLetters
         var em = 0.0
@@ -248,19 +248,19 @@ private struct Zeichner {
         return (em * 32 * (fett ? 1.04 : 1.02)).rounded(.up)
     }
 
-    /// Mitte des Rings: Links steht nur so viel Platz, wie die Beschriftungen links brauchen.
+    /// Center of the ring: on the left there is only as much room as the labels on the left need.
     private var donutMitteX: Double { donutReichweite.links + 2 }
 
-    /// Wo eine mittig gesetzte Beschriftung steht: bei Balken in der Mitte der Zeichnung, beim Donut über der Mitte des Rings
-    /// (die Segmente links und rechts sind verschieden breit beschriftet, die Mitte der Zeichnung läge daneben). Eine Beschriftung,
-    /// die breiter ist als der Platz links vom Ring, rutscht nach rechts, statt abgeschnitten zu werden.
+    /// Where a centered label sits: for bars in the middle of the drawing, for the donut above the center of the ring
+    /// (the segments left and right are labeled with different widths, the middle of the drawing would be off). A label
+    /// wider than the space left of the ring moves to the right instead of being cut off.
     private var titelMitteX: Double {
         guard art == .donut else { return svgBreite / 2 }
         let halb = Self.textBreite(daten.titel, fett: true) / 2
         return min(max(donutMitteX, halb), svgBreite - halb)
     }
 
-    /// Füllfarbe je Reihe und die Farbe für Text darauf.
+    /// Fill color per series and the color for text on it.
     private static let palette: [(fuellung: String, darauf: String)] = [
         ("var(--color-chart-1)", "var(--color-on-accent)"), ("var(--color-chart-2)", "var(--color-background)"),
         ("var(--color-chart-3)", "var(--color-background)"), ("var(--color-chart-4)", "var(--color-background)"),
@@ -294,8 +294,8 @@ private struct Zeichner {
             guard let teil = donut() else { return nil }
             inhalt = teil
         }
-        // Die Beschriftung steht links, mittig oder rechts (push-…-Klasse an der <caption>); steht die <caption> am Ende der
-        // Tabelle, erscheint sie unter dem Diagramm in einem eigenen Streifen unterhalb der Zeichenfläche.
+        // The label sits left, centered or right (push-… class on the <caption>); if the <caption> is at the end of the
+        // table, it appears below the chart in a separate strip below the drawing area.
         let zusatz = daten.titelUnten && !daten.titel.isEmpty ? 60.0 : 0
         let titelY = daten.titelUnten ? hoehe + 40 : 40.0
         func y(_ wert: Double) -> String { wert == 40 ? "40" : zahl(wert) }
@@ -305,22 +305,22 @@ private struct Zeichner {
         case .rechts: "x=\"\(zahl(svgBreite))\" y=\"\(y(titelY))\" text-anchor=\"end\""
         }
         let titel = daten.titel.isEmpty ? "" : "<text class=\"titel\" \(lage)>\(maskiert(daten.titel))</text>\n"
-        // Der Donut bekommt seine Breite als Stil: Das CSS dehnt SVGs auf die ganze Breite, und nur mit eigener Breite kann ihn push-center
-        // verschieben.
+        // The donut gets its width as a style: the CSS stretches SVGs to the full width, and only with its own width can push-center
+        // shift it.
         let stil = art == .donut ? " style=\"width: \(Int(svgBreite))px; max-width: 100%\"" : ""
         return "<svg viewBox=\"0 0 \(Int(svgBreite)) \(Int(hoehe + zusatz))\"\(stil) aria-hidden=\"true\" focusable=\"false\">\n\(titel)\(inhalt)</svg>"
     }
 
     private var oben: Double { daten.titel.isEmpty || daten.titelUnten ? 50 : 120 }
     private var mehrereReihen: Bool { daten.reihen.count > 1 }
-    /// Balken mit mehreren Reihen brauchen eine Legende.
+    /// Bars with several series need a legend.
     private var legendeNoetig: Bool { mehrereReihen }
 
-    // MARK: Hilfen
+    // MARK: Helpers
 
     private enum Seite { case oben, unten, rechts, links }
 
-    /// Balken mit abgerundeten Enden an einer Seite; der Radius übersteigt nie die halbe Breite oder die Länge.
+    /// Bar with rounded ends on one side; the radius never exceeds half the width or the length.
     private func balken(x: Double, y: Double, b: Double, h: Double, seite: Seite?, farbe i: Int, klasse: String = "bar") -> String {
         let stil = "style=\"fill: \(farbe(i).fuellung)\""
         guard let seite, radius > 0 else {
@@ -356,7 +356,7 @@ private struct Zeichner {
         return s
     }
 
-    // MARK: Senkrecht: Balken, gestapelt
+    // MARK: Vertical: bars, stacked
 
     private func senkrecht() -> String? {
         let n = daten.kategorien.count
@@ -366,7 +366,7 @@ private struct Zeichner {
         let summen = (0..<n).map { i in daten.reihen.reduce(0) { $0 + $1.werte[i] } }
         let hoechster = stapel ? (summen.max() ?? 0) : (daten.alleWerte.max() ?? 0)
         let skala = Diagramme.skala(minimum: stapel ? 0 : (daten.alleWerte.min() ?? 0), maximum: hoechster)
-        // Platz links für die Zahlen der Achse: Sie beginnen bündig mit dem Titel, nicht mit einem festen Abstand.
+        // Room on the left for the axis numbers: they start flush with the title, not with a fixed offset.
         let zeichen = Double(skala.marken.map { text($0).count }.max() ?? 2)
         let links = max(70.0, zeichen * 16 + 24), rechts = 30.0
         let unten = legendeNoetig ? 130.0 : 76.0
@@ -418,18 +418,18 @@ private struct Zeichner {
                 }
             }
         }
-        // Die Nulllinie liegt über den Balken, nicht darunter.
+        // The zero line lies above the bars, not below them.
         s += nulllinie
         return s + legende()
     }
 
-    // MARK: Waagerechte Balken
+    // MARK: Horizontal bars
 
     private func waagerecht() -> String? {
         let n = daten.kategorien.count
         guard n > 0 else { return nil }
         let skala = Diagramme.skala(minimum: daten.alleWerte.min() ?? 0, maximum: daten.alleWerte.max() ?? 0)
-        // Platz links für die Namen: Sie beginnen bündig mit dem Titel; lange Namen dürfen bis 420 breit werden.
+        // Room on the left for the names: they start flush with the title; long names may grow up to 420 wide.
         let namenBreite = Double(daten.kategorien.map(\.count).max() ?? 4) * 15 + 24
         let links = min(max(namenBreite, 90.0), 420.0), rechts = 130.0, unten = legendeNoetig ? 140.0 : 80.0
         let plotBreite = breite - links - rechts, plotHoehe = hoehe - oben - unten
@@ -459,8 +459,8 @@ private struct Zeichner {
 
     // MARK: Donut
 
-    /// Ringsegment mit Lücke zum Nachbarn und abgerundeten Ecken (Radius des Themes, höchstens ein Drittel der Ringbreite).
-    /// Der Rahmen kommt aus dem Stylesheet. `nil`, wenn das Segment zu schmal ist.
+    /// Ring segment with a gap to its neighbor and rounded corners (radius of the Theme, at most a third of the ring width).
+    /// The frame comes from the stylesheet. `nil` if the segment is too narrow.
     private func segment(von start: Double, bis ende: Double, aussen: Double, innen: Double, mx: Double, my: Double) -> String? {
         let r = min(radius, (aussen - innen) / 3)
         let luecke = self.luecke / 2
@@ -472,7 +472,7 @@ private struct Zeichner {
             let a0i = start + d0, a1i = ende - d0, a0a = start + d1, a1a = ende - d1
             return "M \(p(aussen, a0a)) A \(zahl(aussen)) \(zahl(aussen)) 0 \(gross0) 1 \(p(aussen, a1a)) L \(p(innen, a1i)) A \(zahl(innen)) \(zahl(innen)) 0 \(gross0) 0 \(p(innen, a0i)) Z"
         }
-        // Mittelpunkte der Eckbögen: außen auf Radius aussen − r, innen auf innen + r, je r von der Kante entfernt.
+        // Centers of the corner arcs: outside at radius aussen − r, inside at innen + r, each r away from the edge.
         let ca = aussen - r, ci = innen + r
         let ta = asin(r / ca), ti = asin(r / ci)
         let a0 = start + d0, a1 = ende - d0
@@ -523,7 +523,7 @@ private struct Zeichner {
             s += "<text class=\"wert\(stark)\" x=\"\(zahl(mx + (aussen + 30) * cos(mitte)))\" y=\"\(zahl(my + (aussen + 30) * sin(mitte) + 9))\" text-anchor=\"\(rechts ? "start" : "end")\" textLength=\"\(zahl(breiteText))\" lengthAdjust=\"spacing\">\(beschriftung)</text>\n"
             winkel = ende
         }
-        // Der Gesamtwert steht nur, wenn die Tabelle ihn in einer <tfoot>-Zeile nennt: Wert groß, Beschriftung klein darunter.
+        // The total value only appears if the table names it in a <tfoot> row: value large, label small below it.
         if let gesamt = daten.gesamt {
             s += "<text class=\"summe\" x=\"\(zahl(mx))\" y=\"\(zahl(my + 8))\" text-anchor=\"middle\">\(maskiert(gesamt.wert))</text>\n"
             s += "<text class=\"achse\" x=\"\(zahl(mx))\" y=\"\(zahl(my + 52))\" text-anchor=\"middle\">\(maskiert(gesamt.beschriftung))</text>\n"
@@ -532,7 +532,7 @@ private struct Zeichner {
     }
 }
 
-/// Regel „Diagramme“: Eine Diagramm-Tabelle muss sich zeichnen lassen und lesbar bleiben. Nur ein Hinweis (ADR 0042).
+/// Rule „Diagramme“: a chart table must be drawable and stay readable. Only a hint (ADR 0042).
 struct DiagrammeRegel: Regel {
     let id = RegelID.diagramme
     var standardStufe: Befund.Stufe { .zuPruefen }

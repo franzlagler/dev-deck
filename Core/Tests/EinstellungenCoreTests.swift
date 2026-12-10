@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Autorenname und neue Decks")
+@Suite("Author name and new decks")
 struct EinstellungenCoreTests {
     private let deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
 

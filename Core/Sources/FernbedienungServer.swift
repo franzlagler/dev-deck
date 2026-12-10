@@ -1,21 +1,21 @@
 import Foundation
 import Network
 
-/// Liefert die Fernbedienung im lokalen Netz aus (ADR 0020): reines HTTP/1.1 über Network.framework.
-/// Lauscht nur, verbindet sich nie selbst. Läuft nur während eines Vortrags; `beende()` schließt alles.
+/// Serves the Fernbedienung on the local network (ADR 0020): plain HTTP/1.1 over Network.framework.
+/// Only listens, never connects on its own. Runs only during a talk; `beende()` closes everything.
 public final class FernbedienungServer: @unchecked Sendable {
     public typealias BefehlAusfuehren = @Sendable (Fernbedienung.Befehl) -> Void
 
     private let warteschlange = DispatchQueue(label: "com.example.devdeck.fernbedienung")
     private let listener: NWListener
     private let befehl: BefehlAusfuehren
-    // Alles Folgende nur auf `warteschlange`.
+    // Everything below only on `warteschlange`.
     private var kopplung: Fernbedienung.Kopplung
     private var zustand: Fernbedienung.Zustand?
     private var stroeme: [ObjectIdentifier: NWConnection] = [:]
     private var lebenszeichen: DispatchSourceTimer?
     private var gestartet: CheckedContinuation<UInt16?, Never>?
-    /// Meldet die Zahl verbundener Geräte (auf beliebigem Thread).
+    /// Reports the number of connected devices (on any thread).
     public var geraeteGeaendert: (@Sendable (Int) -> Void)?
 
     public init(kopplung: Fernbedienung.Kopplung, befehl: @escaping BefehlAusfuehren) throws {
@@ -26,7 +26,7 @@ public final class FernbedienungServer: @unchecked Sendable {
         self.befehl = befehl
     }
 
-    /// Startet den Server; liefert den Port oder `nil`, wenn das Lauschen scheitert.
+    /// Starts the server; returns the port, or `nil` if listening fails.
     public func starte() async -> UInt16? {
         await withCheckedContinuation { (fortsetzung: CheckedContinuation<UInt16?, Never>) in
             gestartet = fortsetzung
@@ -48,7 +48,7 @@ public final class FernbedienungServer: @unchecked Sendable {
         }
     }
 
-    /// Neuer Stand des Vortrags: geht sofort an alle verbundenen Geräte.
+    /// New state of the talk: goes immediately to all connected devices.
     public func melde(_ neu: Fernbedienung.Zustand) {
         warteschlange.async {
             guard neu != self.zustand else { return }
@@ -70,7 +70,7 @@ public final class FernbedienungServer: @unchecked Sendable {
         }
     }
 
-    // MARK: Verbindungen
+    // MARK: Connections
 
     private func nimmAn(_ verbindung: NWConnection) {
         verbindung.start(queue: warteschlange)
@@ -113,7 +113,7 @@ public final class FernbedienungServer: @unchecked Sendable {
             }
         case .ereignisse: oeffneStrom(verbindung)
         case .befehl(.beenden):
-            // Erst antworten, dann beenden: Beim Beenden schließt der Server alle Verbindungen, auch diese.
+            // Respond first, then end: when ending, the server closes all connections, including this one.
             antworte(HTTPAntwort(status: 204), verbindung, danach: { [befehl] in befehl(.beenden) })
         case .befehl(let b):
             befehl(b)
@@ -132,7 +132,7 @@ public final class FernbedienungServer: @unchecked Sendable {
                         })
     }
 
-    /// Server-Sent Events: Kopf, dann sofort der aktuelle Stand, danach jede Änderung.
+    /// Server-Sent Events: head, then the current state immediately, then every change.
     private func oeffneStrom(_ verbindung: NWConnection) {
         let id = ObjectIdentifier(verbindung)
         stroeme[id] = verbindung
@@ -148,7 +148,7 @@ public final class FernbedienungServer: @unchecked Sendable {
         var start = HTTPAntwort.ereignisstromKopf
         if let zustand { start += Fernbedienung.ereignis(zustand) }
         verbindung.send(content: start, completion: .contentProcessed { _ in })
-        // Trennt die Seite, endet der Empfang; dann wird die Verbindung geschlossen.
+        // If the page disconnects, receiving ends; then the connection is closed.
         verbindung.receive(minimumIncompleteLength: 1, maximumLength: 1024) { _, _, _, _ in verbindung.cancel() }
     }
 

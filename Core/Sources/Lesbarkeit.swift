@@ -1,15 +1,15 @@
 import Foundation
 
-/// Wie Text auf einem Hintergrundbild lesbar wird – als eine Wahl statt Schleier, Textfarbe und Kasten einzeln
-/// (ADR 0029, ADR 0030). Sie liegt auf den bestehenden Eigenschaften der Folie; gespeichert wird nichts Neues.
+/// How text becomes readable on a background image – as one choice instead of veil, text color and box individually
+/// (ADR 0029, ADR 0030). It sits on the slide's existing properties; nothing new is stored.
 public enum Lesbarkeit: String, CaseIterable, Sendable {
-    /// Schleier in der Hintergrundfarbe über dem Bild.
+    /// Veil in the background color over the image.
     case abgeschwaecht
-    /// Unverändertes Bild, helle Textfarbe.
+    /// Unchanged image, light text color.
     case hell
-    /// Unverändertes Bild, dunkle Textfarbe.
+    /// Unchanged image, dark text color.
     case dunkel
-    /// Unverändertes Bild, Titel im Kasten (nur Titelfolie, Section und Statement).
+    /// Unchanged image, title in a box (only Titelfolie, Section and Statement).
     case kasten
 
     public var name: String {
@@ -24,8 +24,8 @@ public enum Lesbarkeit: String, CaseIterable, Sendable {
 }
 
 extension Deck {
-    /// Die Lesbarkeit der Folie, wie sie jetzt wirkt; `nil`, wenn sie kein Hintergrundbild hat.
-    /// „Automatisch“ wird auf die errechnete helle oder dunkle Farbe abgebildet.
+    /// The readability of the slide as it currently works; `nil` if it has no background image.
+    /// „Automatisch“ is mapped to the computed light or dark color.
     public func lesbarkeit(fuer slide: Slide) -> Lesbarkeit? {
         guard bilddaten(fuer: slide) != nil else { return nil }
         if slide.wirksameFolienart != .standard, slide.titelImKasten { return .kasten }
@@ -36,12 +36,12 @@ extension Deck {
 }
 
 extension Slide {
-    /// Die Wahlmöglichkeiten dieser Folie: den Kasten gibt es nur dort, wo der Titel der Inhalt ist.
+    /// The choices for this slide: the box exists only where the title is the content.
     public var angebot: [Lesbarkeit] {
         wirksameFolienart == .standard ? [.abgeschwaecht, .hell, .dunkel] : Lesbarkeit.allCases
     }
 
-    /// Setzt die Wahl. Was dem Theme entspricht, bleibt leer, damit die Folie dem Theme weiter folgt.
+    /// Sets the choice. What matches the Theme stays empty, so the slide keeps following the Theme.
     public func mitLesbarkeit(_ wahl: Lesbarkeit, in theme: Theme) -> Slide {
         var neu = self.mitTitelImKasten(wahl == .kasten)
         let praefix = theme.bildPraefix(fuer: self)
@@ -58,12 +58,12 @@ extension Slide {
         return neu
     }
 
-    /// Weicht die Folie in Schleier, Textfarbe oder Kasten vom Theme ab?
+    /// Does the slide deviate from the Theme in veil, text color or box?
     public var weichtVomThemeAb: Bool {
         bildAbschwaechen != nil || bildTextfarbe != nil || (wirksameFolienart != .standard && titelImKasten)
     }
 
-    /// Zurück zum Theme: kein eigener Schleier, keine eigene Textfarbe, kein Kasten.
+    /// Back to the Theme: no own veil, no own text color, no box.
     public func mitLesbarkeitDesThemes() -> Slide {
         var neu = mitTitelImKasten(false)
         neu.bildAbschwaechen = nil

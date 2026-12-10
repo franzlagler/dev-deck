@@ -3,9 +3,9 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Klassen-Vorschläge im HTML-Feld, wie in VS Code oder Xcode: eine schwebende Liste unter dem Cursor mit
-/// Name, Gruppe und darunter der Beschreibung der markierten Klasse. Das Textfeld behält den Fokus;
-/// Pfeiltasten wählen, Return oder Tab übernimmt, Esc schließt, ⌥Esc öffnet von Hand.
+/// Class suggestions in the HTML field, as in VS Code or Xcode: a floating list under the cursor with
+/// name, group and below it the description of the highlighted class. The text field keeps focus;
+/// arrow keys select, Return or Tab accepts, Esc closes, ⌥Esc opens manually.
 @MainActor
 @Observable
 final class KlassenVorschlaege {
@@ -14,20 +14,20 @@ final class KlassenVorschlaege {
     @ObservationIgnored private var bereich = NSRange()
     @ObservationIgnored private var fenster: NSPanel?
     @ObservationIgnored private weak var textView: NSTextView?
-    /// Mit ⌥Esc geöffnet: bleibt auch ohne getipptes Zeichen offen, bis sie schließt.
+    /// Opened with ⌥Esc: stays open even without a typed character until it closes.
     @ObservationIgnored private var offenVonHand = false
 
     var sichtbar: Bool { fenster?.isVisible == true && !eintraege.isEmpty }
 
-    /// Nach einer Eingabe: an der Cursorstelle passende Klassen zeigen oder die Liste schließen.
-    /// - Parameter vonHand: auch ohne Eingabe (⌥Esc).
+    /// After an input: show matching classes at the cursor position or close the list.
+    /// - Parameter vonHand: also without input (⌥Esc).
     func aktualisiere(_ textView: NSTextView, vonHand: Bool = false) {
         let auswahlImText = textView.selectedRange()
         guard auswahlImText.length == 0,
               let v = Klassen.vorschlaege(in: textView.string, cursor: auswahlImText.location,
                                           automatisch: !vonHand && !offenVonHand) else { schliesse(); return }
         let praefix = (textView.string as NSString).substring(with: v.bereich)
-        // Schon vollständig getippt (oder gerade übernommen): nichts mehr vorschlagen.
+        // Already fully typed (or just accepted): suggest nothing more.
         let passend = v.eintraege.filter { $0.name != praefix }
         guard !passend.isEmpty else { schliesse(); return }
         if vonHand { offenVonHand = true }
@@ -44,7 +44,7 @@ final class KlassenVorschlaege {
         if neu || !warSichtbar { sageAuswahl() }
     }
 
-    /// Tastatur, solange die Liste offen ist; `true`, wenn die Taste verbraucht ist.
+    /// Keyboard while the list is open; `true` if the key is consumed.
     func behandle(_ selector: Selector, in textView: NSTextView) -> Bool {
         if selector == #selector(NSTextView.complete(_:)) {
             aktualisiere(textView, vonHand: true)
@@ -68,7 +68,7 @@ final class KlassenVorschlaege {
         return true
     }
 
-    /// Ersetzt das getippte Wort durch die Klasse – über die Textansicht, damit Undo und VoiceOver stimmen.
+    /// Replaces the typed word with the class – via the text view so that undo and VoiceOver are right.
     func uebernehme(_ index: Int) {
         guard let textView, eintraege.indices.contains(index), NSMaxRange(bereich) <= (textView.string as NSString).length else { return }
         let name = eintraege[index].name
@@ -88,13 +88,13 @@ final class KlassenVorschlaege {
         fenster.orderOut(nil)
     }
 
-    // MARK: Fenster
+    // MARK: Window
 
     private func zeige(_ textView: NSTextView) {
         guard let elternfenster = textView.window else { return }
         let panel = fenster ?? baueFenster()
         let groesse = panel.contentView?.fittingSize ?? NSSize(width: 320, height: 200)
-        // Unter dem Anfang des getippten Worts; passt es nicht, darüber.
+        // Below the start of the typed word; if it does not fit, above.
         let cursor = textView.firstRect(forCharacterRange: NSRange(location: bereich.location, length: 0), actualRange: nil)
         var ursprung = NSPoint(x: cursor.minX - 6, y: cursor.minY - groesse.height - 4)
         if let bildschirm = elternfenster.screen?.visibleFrame {
@@ -136,7 +136,7 @@ final class KlassenVorschlaege {
     }
 }
 
-/// Die Liste selbst: höchstens sieben Zeilen, darunter die Beschreibung der markierten Klasse.
+/// The list itself: at most seven rows, below it the description of the highlighted class.
 private struct VorschlagsListe: View {
     let modell: KlassenVorschlaege
 
@@ -185,13 +185,13 @@ private struct VorschlagsListe: View {
         .frame(width: 320)
         .background(.regularMaterial, in: .rect(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
-        // Die Ansage übernimmt das Modell; die Liste selbst bekommt keinen Fokus.
+        // The announcement is handled by the model; the list itself gets no focus.
         .accessibilityHidden(true)
     }
 
     private func zeile(_ eintrag: KlassenEintrag, aktiv: Bool) -> some View {
         HStack(spacing: 8) {
-            // Dasselbe Symbol wie die Token-Gruppe im Theme-Editor.
+            // The same symbol as the Token group in the Theme editor.
             Image(systemName: ThemeEditor.symbol(eintrag.tokenGruppe))
                 .font(.system(size: 10, weight: .semibold))
                 .frame(width: 18, height: 18)

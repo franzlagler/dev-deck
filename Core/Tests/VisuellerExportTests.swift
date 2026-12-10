@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Visueller Export")
 struct VisuellerExportTests {
-    /// Folie 1 ohne Schritte, Folie 2 mit zwei Code-Schritten, Folie 3 ohne.
+    /// Slide 1 without steps, slide 2 with two code steps, slide 3 without.
     private let deck = Deck(sprache: "de", slides: [
         Slide(id: "a", html: "<h2>Start</h2>"),
         Slide(id: "b", html: "<h2>Code</h2><pre><code data-steps=\"1 | 2\">x\ny</code></pre>"),

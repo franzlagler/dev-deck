@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Texte im Deck folgen der Sprache des Decks, nicht der App (ADR 0013).
-@Suite("Texte in der Sprache des Decks")
+/// Texts in the deck follow the deck's language, not the app's (ADR 0013).
+@Suite("Texts in the deck's language")
 struct DecktexteTests {
     private func deck(_ sprache: String, notizen: String = "") -> Deck {
         Deck(sprache: sprache, slides: [
@@ -19,12 +19,12 @@ struct DecktexteTests {
     }
 
     @Test func exportBietetNurDeutschUndEnglischAn() {
-        // Nur diese beiden Sprachen hat die App für die Texte im Deck (Folie, Weiter, Notizen …).
+        // Only these two languages does the app have for the texts in the deck (Folie, Weiter, Notizen …).
         #expect(Decktexte.sprachenZurWahl(aktuell: "de") == ["de", "en"])
         #expect(Decktexte.sprachenZurWahl(aktuell: "en") == ["de", "en"])
-        // Regionen gehören zur Sprache: „de-AT“ steht bei Deutsch, ohne eine dritte Zeile.
+        // Regions belong to the language: „de-AT“ is listed under German, without a third row.
         #expect(Decktexte.sprachenZurWahl(aktuell: "de-AT") == ["de", "en", "de-AT"])
-        // Eine andere Sprache, die ein Deck schon hat (z. B. vom Agent gesetzt), bleibt auswählbar, damit die Auswahl nicht leer ist.
+        // Another language that a deck already has (e.g. set by the agent) stays selectable so the selection is not empty.
         #expect(Decktexte.sprachenZurWahl(aktuell: "fr") == ["de", "en", "fr"])
     }
 
@@ -38,7 +38,7 @@ struct DecktexteTests {
         let d = deck("en")
         let html = FolienGeruest.dokument(fuer: d.slides[0], in: d)
         #expect(html.contains(#"<section aria-roledescription="Slide" aria-label="Slide 1 of 2: Hello">"#))
-        // Nur CSS-Kommentare im Gerüst sind deutsch; nichts davon erreicht Screenreader.
+        // Only CSS comments in the scaffold are German; none of it reaches screen readers.
         #expect(!html.contains(#""Folie"#) && !html.contains(" von 2"))
     }
 

@@ -1,8 +1,8 @@
 import DevDeckCore
 import SwiftUI
 
-/// Theme-Auswahl in der Werkzeugleiste des Deck-Fensters: öffnet eine Galerie mit Vorschauen.
-/// Bearbeitet wird nur in den Einstellungen.
+/// Theme picker in the deck window's toolbar: opens a gallery with previews.
+/// Editing happens only in the settings.
 struct ThemeMenue: View {
     @Binding var deck: Deck
     @State private var offen = false
@@ -21,7 +21,7 @@ struct ThemeMenue: View {
     }
 }
 
-/// Galerie aller Bibliotheks-Themes als kleine Vorschau, darunter der Name.
+/// Gallery of all library Themes as small previews, with the name below.
 struct ThemeGalerie: View {
     @Binding var deck: Deck
     let schliessen: () -> Void
@@ -31,7 +31,7 @@ struct ThemeGalerie: View {
 
     private var status: ThemeStatus { speicher.bibliothek.status(von: deck.theme) }
 
-    /// Bibliotheks-Themes, dazu das Deck-Theme, falls es nicht in der Bibliothek ist.
+    /// Library Themes, plus the deck's Theme if it is not in the library.
     private var themes: [Theme] {
         speicher.bibliothek.alle + (status == .nichtInBibliothek ? [deck.theme] : [])
     }
@@ -86,7 +86,7 @@ struct ThemeGalerie: View {
     }
 }
 
-/// Eine Karte der Galerie: Vorschau der Galeriefolie, darunter der Name.
+/// A card in the gallery: preview of the gallery slide, with the name below.
 struct ThemeKarte: View {
     let theme: Theme
     let ausgewaehlt: Bool
@@ -125,7 +125,7 @@ struct ThemeKarte: View {
     }
 }
 
-/// Schmaler Balken oben im Deck-Fenster, wenn mit dem Theme etwas zu tun ist.
+/// Narrow bar at the top of the deck window when something concerns the Theme.
 struct ThemeHinweisBalken: View {
     @Binding var deck: Deck
     let kontrastBefunde: [Befund]

@@ -1,9 +1,9 @@
 import DevDeckCore
 import SwiftUI
 
-/// Dialog „Callout einfügen“: Variante als Kachel wählen, Text eingeben, darunter eine echte Vorschau im Theme
-/// des Decks. Eine Bezeichnung kommt nicht in den Text – die App setzt das Symbol der Variante davor (ADR 0026).
-/// Tastatur: ⌘1 bis ⌘4 wählen die Variante, ⌘↩ fügt ein; ↩ beginnt im Text eine neue Zeile oder setzt eine Liste fort.
+/// Dialog "Callout einfügen": choose the variant as a tile, enter text, below it a real preview in the Theme
+/// of the deck. A label does not go into the text – the app puts the variant's symbol before it (ADR 0026).
+/// Keyboard: ⌘1 to ⌘4 choose the variant, ⌘↩ inserts; ↩ starts a new line in the text or continues a list.
 struct CalloutDialog: View {
     let deck: Deck
     let einfuegen: (String) -> Void
@@ -13,7 +13,7 @@ struct CalloutDialog: View {
 
     private var variante: CalloutVariante { CalloutVariante(rawValue: gewaehlt) ?? .info }
 
-    /// Dieselben Formen wie auf der Folie: Kreis mit i, Kreis mit Haken, Dreieck, Achteck.
+    /// The same shapes as on the slide: circle with i, circle with checkmark, triangle, octagon.
     static func symbol(_ variante: CalloutVariante) -> String {
         switch variante {
         case .info: "info.circle"
@@ -49,7 +49,7 @@ struct CalloutDialog: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Text").font(.subheadline).foregroundStyle(.secondary)
-                // Derselbe Editor wie für die Notizen: fett, kursiv, Listen; etwa drei Zeilen hoch, dann scrollt er.
+                // The same editor as for the notes: bold, italic, lists; about three lines tall, then it scrolls.
                 NotizenEditor(notizen: $text, kennung: "callout", platzhalter: "Text des Hinweises",
                               beschriftung: String(localized: "Text des Callouts"), mitRegie: false, rand: 0, fokussiert: true)
                     .frame(height: 112)
@@ -64,7 +64,7 @@ struct CalloutDialog: View {
                 Spacer()
                 Button("Abbrechen", role: .cancel) { schliessen() }
                     .keyboardShortcut(.cancelAction)
-                // ↩ gehört dem Editor (neue Zeile, Liste fortsetzen); eingefügt wird mit ⌘↩.
+                // ↩ belongs to the editor (new line, continue list); insertion is done with ⌘↩.
                 Button("Einfügen", action: einfuegenUndSchliessen)
                     .keyboardShortcut(.return, modifiers: .command)
                     .buttonStyle(.borderedProminent)
@@ -79,7 +79,7 @@ struct CalloutDialog: View {
         schliessen()
     }
 
-    /// Eine Variante als Kachel: farbiges Symbol und Name; die gewählte ist umrandet und leicht getönt.
+    /// A variant as a tile: colored symbol and name; the chosen one is outlined and lightly tinted.
     private func kachel(_ v: CalloutVariante, taste: Character) -> some View {
         let aktiv = v == variante
         return Button {
@@ -108,8 +108,8 @@ struct CalloutDialog: View {
         .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
-    /// Der obere Streifen einer Folie mit nur diesem Callout – im Theme des Decks, mit dem echten Stylesheet:
-    /// Streifen oder Rahmen, Schatten und Symbol wie auf der Folie.
+    /// The top strip of a slide with only this callout – in the deck's Theme, with the real stylesheet:
+    /// strip or frame, shadow and symbol as on the slide.
     private var vorschau: some View {
         let folie = Slide(id: "callout-vorschau", html: #"<h2 class="visually-hidden">Callout</h2>"# + html)
         return ThemeVorschau(theme: deck.theme, slide: folie, medien: [:], rand: 0)

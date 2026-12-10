@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Farben und Kontrast")
+@Suite("Colors and contrast")
 struct FarbeTests {
     @Test func hexInAllenFormen() {
         #expect(Farbe(css: "#fff") == Farbe(rot: 255, gruen: 255, blau: 255))
@@ -37,7 +37,7 @@ struct FarbeTests {
     }
 
     @Test func bekannteGrenzwerte() {
-        // #767676 auf Weiß ist der bekannte Grenzfall knapp über 4.5 : 1, #777777 knapp darunter.
+        // #767676 on white is the well-known borderline case just above 4.5 : 1, #777777 just below.
         let weiss = Farbe(css: "#fff")!
         #expect(Farbe(css: "#767676")!.kontrast(zu: weiss) >= 4.5)
         #expect(Farbe(css: "#777777")!.kontrast(zu: weiss) < 4.5)

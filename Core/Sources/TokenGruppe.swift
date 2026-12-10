@@ -1,7 +1,7 @@
 import Foundation
 
-/// Gruppe von Tokens im Theme-Editor. Jede Gruppe hat eigene Musterfolien, die nur zeigen, was sie betrifft –
-/// so bleibt die Vorschau groß genug, und neue Elemente kommen auf die Folie ihrer Gruppe (oder auf eine weitere).
+/// Group of Tokens in the Theme editor. Each group has its own sample slides that show only what concerns it –
+/// so the preview stays large enough, and new elements go on the slide of their group (or on another one).
 public enum TokenGruppe: String, CaseIterable, Sendable {
     case farben, schrift, groessen, abstaende, kaesten, diagramme, code
 
@@ -18,11 +18,11 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
         return Lokalisierung.anzeige(name)
     }
 
-    /// Abschnitte im Theme-Editor: meist einer; bei den Kästen stehen die Callouts in einem eigenen Abschnitt mit
-    /// einer gemeinsamen Erklärung statt acht fast gleicher Beschreibungen, bei den Diagrammen die Tabellen.
+    /// Sections in the Theme editor: usually one; for the boxes the callouts get a section of their own with
+    /// one shared explanation instead of eight nearly identical descriptions, for the diagrams the tables.
     public var abschnitte: [TokenAbschnitt] {
         if self == .schrift {
-            // Schriften, dann alles zu den Überschriften beisammen, dann der Text.
+            // Fonts, then everything about the headings together, then the text.
             func abschnitt(_ titel: String, _ namen: [String]) -> TokenAbschnitt {
                 TokenAbschnitt(titel: Lokalisierung.anzeige(titel), tokens: tokens.filter { namen.contains($0.name) }, fussnote: nil)
             }
@@ -44,27 +44,27 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
                                fussnote: Lokalisierung.anzeige("Farbe: Streifen oder Rahmen und Symbol. Fläche: getönter Hintergrund."))]
     }
 
-    /// Die Tokens der Gruppe in Schema-Reihenfolge.
+    /// The group's Tokens in schema order.
     public var tokens: [TokenDefinition] { TokenSchema.tokens.filter { $0.gruppe == self } }
 
-    /// Hülle der Musterfolien: Inhalt mittig, Spalten dehnen sich nicht auf die volle Höhe.
+    /// Wrapper of the sample slides: content centered, columns do not stretch to full height.
     static let zentriert = #"<div style="height: 100%; display: flex; flex-direction: column; justify-content: center">"#
 
-    /// Musterfolien für ein Theme: Bei den Größen hängen sie von den Werten ab (eine Folie, wenn alle Stufen in echter Größe passen,
-    /// sonst zwei); sonst sind sie die allgemeinen.
+    /// Sample slides for a Theme: for the sizes they depend on the values (one slide if all steps fit at real size,
+    /// otherwise two); otherwise they are the general ones.
     public func musterfolien(fuer theme: Theme) -> [Slide] {
         switch self {
         case .groessen: Self.groessenFolien(fuer: theme)
-        case .abstaende: []   // Die Abstände zeigt `abstandsSchemas(fuer:)`.
+        case .abstaende: []   // The spacings are shown by `abstandsSchemas(fuer:)`.
         default: musterfolien
         }
     }
 
-    // MARK: Abstandsschemas
+    // MARK: Spacing schemas
 
-    /// Drei Schemas für die Abstände, gezeichnet wie die der Klassen-Referenz (ADR 0051): graue Flächen für Titel und Text, der Abstand in
-    /// der Akzentfarbe, der Inhaltsbereich gestrichelt. Die Maße stehen im echten Verhältnis zur Folie: 96 px Rand sind 96 von 1920 px.
-    /// Die Zahlen setzt die App darüber, sie stehen in `masse` als Anteile der Folie.
+    /// Three schemas for the spacings, drawn like those of the class reference (ADR 0051): gray surfaces for title and text, the spacing in
+    /// the accent color, the content area dashed. The measurements are in true proportion to the slide: a 96 px margin is 96 of 1920 px.
+    /// The app places the numbers above them; they are in `masse` as fractions of the slide.
     public func abstandsSchemas(fuer theme: Theme) -> [AbstandsSchema] {
         guard self == .abstaende else { return [] }
         typealias F = KlassenSchema.Flaeche
@@ -75,7 +75,7 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
         func fy(_ wert: Double) -> Double { wert / Double(FolienGeruest.hoehe) }
         let rx = fx(px("space-slide")), ry = fy(px("space-slide"))
 
-        // Nur Maßlinien mit Endstrichen und der Zahl, keine Flächen. Die Linien haben die echte Länge im Verhältnis zur Folie.
+        // Only dimension lines with end ticks and the number, no surfaces. The lines have the real length in proportion to the slide.
         func waagrecht(_ x: Double, _ y: Double, _ laenge: Double) -> [F] {
             [F(x: x, y: y, breite: laenge, hoehe: 0, art: .strich, form: .linie),
              F(x: x, y: y - 0.016, breite: 0, hoehe: 0.032, art: .strich, form: .linie),
@@ -93,8 +93,8 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
             }
         }
 
-        // Folienrand: der Inhaltsbereich als leerer Kasten, an jeder Kante eine Maßlinie bis zu ihm. Sie beginnt ein Stück vor der
-        // Folienkante und endet knapp vor dem Kasten, damit sie nirgends klebt.
+        // Slide margin: the content area as an empty box, a dimension line to it at every edge. It starts a bit before the
+        // slide edge and ends just before the box so that it sticks nowhere.
         let abstandX = 0.008, abstandY = 0.014, luftX = 0.008, luftY = 0.014
         let rand = AbstandsSchema(
             titel: "\(w("Folienrand")) \(zahl("space-slide")) px",
@@ -109,8 +109,8 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
                 .init(text: zahl("space-slide"), x: 0.5 + 0.04, y: 1 - (abstandY + ry - luftY) / 2, aufAkzent: false),
             ])
 
-        // Blockabstand: zwei Absätze aus je drei Zeilen, die letzte kürzer; im Abstand dazwischen steht nur die Maßlinie, die Zahl daneben.
-        // Absätze, Linie und Zahl liegen als Gruppe mittig auf der Folie.
+        // Block spacing: two paragraphs of three lines each, the last shorter; in the gap between them only the dimension line, the number beside it.
+        // Paragraphs, line and number sit as a group centered on the slide.
         let band = fy(px("space-block"))
         let absatz = 2 * 0.034 + 0.02
         let y0 = (1 - (2 * absatz + band)) / 2
@@ -123,7 +123,7 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
                                   + senkrecht(klammerX, yBand, band)),
             masse: [.init(text: zahl("space-block"), x: klammerX + 0.05, y: yBand + band / 2, aufAkzent: false)])
 
-        // Spaltenabstand: zwei Kästen nebeneinander; im Abstand dazwischen nichts, darunter die Maßlinie mit der Zahl.
+        // Column spacing: two boxes side by side; in the gap between them nothing, below it the dimension line with the number.
         let luecke = fx(px("space-gap")), spalte = (1 - 2 * rx - luecke) / 2
         let oben = 0.2, hoehe = 0.5
         let spalten = AbstandsSchema(
@@ -136,10 +136,10 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
         return [rand, block, spalten]
     }
 
-    // MARK: Größenfolien
+    // MARK: Size slides
 
-    /// Die Stufen von oben nach unten, von der größten zur kleinsten: Stufe, Verwendung links und Beispieltexte von lang nach kurz.
-    /// Welcher Text steht, entscheidet die Breite: Bei einer großen Stufe passt nur ein kurzer.
+    /// The steps from top to bottom, from largest to smallest: step, usage on the left, and sample texts from long to short.
+    /// Which text is used is decided by the width: for a large step only a short one fits.
     private static let groessenZeilen: [(stufe: Groessenstufe, rolle: String, ueberschrift: Bool, texte: [String])] = [
         (.xxxxl, "Große Zahl", true, ["42 % weniger", "42 %"]),
         (.xxxl, "Titelfolie", true, ["Barrierefreie Folien", "Barrierefrei", "Async"]),
@@ -150,26 +150,26 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
         (.sm, "Quelle", false, ["Quelle: Swift Evolution, SE-0296, Structured Concurrency", "Quelle: SE-0296"]),
     ]
     private static let zeilenabstand = 18.0
-    /// Linke Spalte: Stufe über der Verwendung, rechtsbündig; dazu der Abstand zum Beispieltext.
+    /// Left column: step above the usage, right-aligned; plus the gap to the sample text.
     private static let beschriftungsspalte = 280.0
     private static let beschriftungsbreite = 280.0 + 40.0
 
     private static func px(_ theme: Theme, _ token: String) -> Double { Double(theme.wert(token).dropLast(2)) ?? 0 }
 
-    /// Höhe einer Zeile in echter Größe: Schriftgröße mal Zeilenhöhe (Überschriften und Text haben je eine) plus Abstand.
+    /// Height of a row at real size: font size times line height (headings and text each have one) plus spacing.
     private static func zeilenhoehe(_ zeile: (stufe: Groessenstufe, rolle: String, ueberschrift: Bool, texte: [String]), _ theme: Theme) -> Double {
         let hoehe = Double(theme.wert(zeile.ueberschrift ? "line-height-heading" : "line-height-text")) ?? 1.3
-        // Die Beschriftung links hat zwei Zeilen (Stufe über der Verwendung, klein gesetzt) und bestimmt bei kleinen Stufen die Höhe.
+        // The label on the left has two lines (step above the usage, set small) and determines the height for small steps.
         let beschriftung = 2 * theme.groesse(.sm) * 1.2
         return max(theme.groesse(zeile.stufe) * hoehe, beschriftung) + zeilenabstand
     }
 
-    /// Höhe, die alle sieben Zeilen in echter Größe brauchen.
+    /// Height that all seven rows need at real size.
     public func benoetigteHoehe(_ theme: Theme) -> Double {
         Self.groessenZeilen.map { Self.zeilenhoehe($0, theme) }.reduce(0, +)
     }
 
-    /// Eine Folie, wenn alle Stufen in den Rand passen, sonst zwei: die großen (4xl, 3xl) und die übrigen.
+    /// One slide if all steps fit within the margin, otherwise two: the large ones (4xl, 3xl) and the rest.
     private static func groessenFolien(fuer theme: Theme) -> [Slide] {
         func w(_ text: String) -> String { Lokalisierung.anzeige(text) }
         let verfuegbar = Double(FolienGeruest.hoehe) - 2 * px(theme, "space-slide")
@@ -178,7 +178,7 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
         let ueberschriftStil = "font-family: var(--font-heading); font-weight: var(--font-weight-heading); letter-spacing: var(--letter-spacing-heading); line-height: var(--line-height-heading)"
 
         func zeile(_ z: (stufe: Groessenstufe, rolle: String, ueberschrift: Bool, texte: [String])) -> String {
-            // Der längste Text, der in die Breite passt (grobe Schätzung der Zeichenbreite).
+            // The longest text that fits the width (rough estimate of character width).
             let faktor = z.ueberschrift ? 0.62 : 0.52
             let breite = theme.groesse(z.stufe) * faktor
             let text = z.texte.map(w).first { Double($0.count) * breite <= textbreite } ?? w(z.texte.last ?? "")
@@ -191,8 +191,8 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
             """
         }
         func folie(_ id: String, _ zeilen: ArraySlice<(stufe: Groessenstufe, rolle: String, ueberschrift: Bool, texte: [String])>) -> Slide {
-            // Alle Zeilen in einem Raster: Die Linie zwischen den Spalten ist ein einziger Strich über die ganze Höhe (Hintergrund),
-            // nicht ein Rand je Zeile, der an den Zeilengrenzen abbräche.
+            // All rows in one grid: the line between the columns is a single stroke over the whole height (background),
+            // not a border per row that would break at the row boundaries.
             let linie = "background: linear-gradient(var(--color-box-border), var(--color-box-border)) \(Int(beschriftungsspalte))px 0 / 2px 100% no-repeat"
             let raster = #"<div style="display: grid; grid-template-columns: \#(Int(beschriftungsspalte))px 1fr; align-items: center; \#(linie)">"#
             return Slide(id: id, html: kopf + zentriert + "\n" + raster + "\n" + zeilen.map(zeile).joined(separator: "\n") + "\n</div>\n</div>")
@@ -203,19 +203,19 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
         return [folie("groessen-gross", alle.prefix(2)), folie("groessen-klein", alle.dropFirst(2))]
     }
 
-    /// Musterfolien der Vorschau; mehrere, wenn eine allein zu voll würde. Jede ohne Befunde. Ruhig gehalten:
-    /// wenig Inhalt, mittig, kein sichtbarer Titel, der nur den Gruppennamen wiederholt.
+    /// Sample slides of the preview; several if a single one would get too full. Each without Befunde. Kept calm:
+    /// little content, centered, no visible title that only repeats the group name.
     public var musterfolien: [Slide] {
-        // Texte in der App-Sprache: Die Vorschau gehört zur Oberfläche, nicht zu einem Deck.
+        // Texts in the app language: the preview belongs to the UI, not to a deck.
         func w(_ text: String) -> String { Lokalisierung.anzeige(text) }
         func folie(_ id: String, titel: String, sichtbar: Bool = false, _ inhalt: String) -> Slide {
             let h1 = sichtbar ? "" : #"<h2 class="visually-hidden">\#(w(titel))</h2>"# + "\n"
             return Slide(id: id, html: h1 + Self.zentriert + "\n" + inhalt + "\n</div>")
         }
-        // Inhalt wie aus einem Entwickler-Vortrag über Swift Concurrency – so sieht man das Theme an echten Folien.
+        // Content as from a developer talk about Swift Concurrency – this way you see the Theme on real slides.
         switch self {
         case .farben:
-            // Alle Farben in einer echten Folie: Titel und Untertitel, Text mit Link und Quelle, darunter Fläche und Akzent.
+            // All colors in one real slide: title and subtitle, text with link and source, below it surface and accent.
             let link = #"<a href="https://www.swift.org/documentation/">\#(w("der Swift-Dokumentation"))</a>"#
             return [folie("farben", titel: "Farben", sichtbar: true, """
             <hgroup>
@@ -230,9 +230,9 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
             </ul>
             """)]
         case .schrift:
-            // Eine einzige Folie wie aus einem Vortrag: Titel mit Untertitel (der Titel bricht um, damit man die Zeilenhöhe sieht),
-            // ein Absatz mit fettem Wort, Inline-Code und Link, eine Liste, ein Code-Block mit den Zeichen, an denen man Schriften
-            // unterscheidet (0 O, 1 l I), und die Quelle als Nebentext. Alle drei Schriften stehen so im Gebrauch.
+            // A single slide as from a talk: title with subtitle (the title wraps so you can see the line height),
+            // a paragraph with a bold word, inline code and link, a list, a code block with the characters by which you tell fonts
+            // apart (0 O, 1 l I), and the source as secondary text. All three fonts are thus in use.
             let fett = "<strong>\(w("klaren Lebenszyklus"))</strong>"
             let link = #"<a href="https://www.swift.org/documentation/">\#(w("der Swift-Dokumentation"))</a>"#
             let gruppe = "<code>withTaskGroup</code>"
@@ -299,24 +299,24 @@ public enum TokenGruppe: String, CaseIterable, Sendable {
     }
 }
 
-/// Abschnitt einer Token-Gruppe im Theme-Editor; ohne Titel gilt der Name der Gruppe.
+/// Section of a Token group in the Theme editor; without a title the group's name applies.
 public struct TokenAbschnitt: Equatable, Sendable {
     public let titel: String?
     public let tokens: [TokenDefinition]
     public let fussnote: String?
 }
 
-/// Ein Schema der Abstände mit Titel und den Zahlen, die die App darüber setzt (Anteile der Folie, Mitte der Zahl).
+/// A spacing schema with title and the numbers the app places above it (fractions of the slide, center of the number).
 public struct AbstandsSchema: Equatable, Sendable {
     public struct Mass: Equatable, Sendable {
         public let text: String
         public let x: Double, y: Double
-        /// Steht auf einer Akzentfläche (Schrift „Text auf Akzent“) oder daneben.
+        /// Sits on an accent surface (font „Text auf Akzent“) or beside it.
         public let aufAkzent: Bool
     }
     public let titel: String
     public let schema: KlassenSchema
     public let masse: [Mass]
-    /// Ohne abgerundete Ecken (der Folienrand: Streifen und Inhaltsbereich sind reine Rechtecke).
+    /// Without rounded corners (the slide margin: stripes and content area are pure rectangles).
     public var eckig = false
 }

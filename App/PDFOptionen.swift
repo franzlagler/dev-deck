@@ -1,7 +1,7 @@
 import DevDeckCore
 import SwiftUI
 
-/// Optionen des PDF-Exports als Checkboxen untereinander, ohne eigenen Hintergrund – wie in Keynote.
+/// Options of the PDF export as checkboxes stacked vertically, without their own background – as in Keynote.
 struct PDFOptionen: View {
     @Binding var optionen: VisuellerExport.Optionen
     let hatSchritte: Bool

@@ -2,14 +2,14 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Stellt sicher, dass das mitgelieferte Beispiel-Deck lesbar ist und die erwarteten Befunde zeigt.
-@Suite("Beispiel-Deck")
+/// Ensures that the bundled example deck is readable and shows the expected Befunde.
+@Suite("Example deck")
 struct BeispielDeckTests {
     private var demoURL: URL {
         URL(filePath: #filePath)
             .deletingLastPathComponent() // Tests
             .deletingLastPathComponent() // Core
-            .deletingLastPathComponent() // Projektwurzel
+            .deletingLastPathComponent() // project root
             .appending(path: "Beispiele/Demo.devdeck")
     }
 

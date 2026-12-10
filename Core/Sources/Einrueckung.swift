@@ -1,12 +1,12 @@
 import Foundation
 
-/// Einrückung im HTML-Editor: zwei Leerzeichen je Ebene, wie im übrigen HTML der Slides.
-/// Reine Textlogik auf UTF-16-Positionen (wie `NSTextView`); der Editor wendet die Bearbeitung an,
-/// damit Undo und VoiceOver die des Systems bleiben.
+/// Indentation in the HTML editor: two spaces per level, as in the rest of the HTML of the slides.
+/// Pure text logic on UTF-16 positions (like `NSTextView`); the editor applies the edit,
+/// so that undo and VoiceOver stay those of the system.
 public enum Einrueckung {
     public static let einheit = "  "
 
-    /// Ersetze `bereich` durch `ersatz` und setze danach die Auswahl auf `auswahl`.
+    /// Replace `bereich` with `ersatz` and then set the selection to `auswahl`.
     public struct Bearbeitung: Equatable, Sendable {
         public var bereich: NSRange
         public var ersatz: String
@@ -19,18 +19,18 @@ public enum Einrueckung {
         }
     }
 
-    // MARK: Zeilenumbruch
+    // MARK: Line break
 
-    /// Return setzt nur einen Zeilenumbruch (und ersetzt die Auswahl). Die Einrückung der Zeile wird nicht übernommen und nach einem
-    /// öffnenden Tag gibt es keine Ebene mehr: Eingerückt wird mit Tab oder dem Knopf „HTML einrücken“.
+    /// Return only inserts a line break (and replaces the selection). The indentation of the line is not carried over and after an
+    /// opening tag there is no level any more: indent with Tab or the „HTML einrücken“ button.
     public static func zeilenumbruch(in text: String, auswahl: NSRange) -> Bearbeitung {
         einfuegen("\n", statt: auswahl)
     }
 
-    // MARK: Tab und Umschalt-Tab
+    // MARK: Tab and Shift-Tab
 
-    /// Tab: ohne Auswahl eine Ebene an der Cursorstelle; mit Auswahl rücken alle berührten Zeilen ein
-    /// (eine Auswahl wird nie durch Leerzeichen ersetzt). `nil`, wenn die Auswahl nur leere Zeilen berührt.
+    /// Tab: without a selection one level at the cursor; with a selection all touched lines are indented
+    /// (a selection is never replaced by spaces). `nil` if the selection touches only empty lines.
     public static func einruecken(in text: String, auswahl: NSRange) -> Bearbeitung? {
         guard auswahl.length > 0 else { return einfuegen(einheit, statt: auswahl) }
         return zeilenweise(text, auswahl) { zeile in
@@ -38,8 +38,8 @@ public enum Einrueckung {
         }
     }
 
-    /// Umschalt-Tab: Die berührten Zeilen verlieren eine Ebene (bis zu zwei Leerzeichen oder einen Tabulator).
-    /// `nil`, wenn keine Zeile eingerückt ist.
+    /// Shift-Tab: the touched lines lose one level (up to two spaces or one tab).
+    /// `nil` if no line is indented.
     public static func ausruecken(in text: String, auswahl: NSRange) -> Bearbeitung? {
         zeilenweise(text, auswahl) { zeile in
             let weg = zeile.hasPrefix("\t") ? 1 : zeile.prefix(2).prefix { $0 == " " }.count
@@ -47,9 +47,9 @@ public enum Einrueckung {
         }
     }
 
-    // MARK: Eingabe
+    // MARK: Input
 
-    /// Tippen von `/` direkt nach `<` am Zeilenanfang: Das schließende Tag rückt eine Ebene aus.
+    /// Typing `/` directly after `<` at the start of a line: the closing tag moves out one level.
     public static func eingabe(_ zeichen: String, in text: String, auswahl: NSRange) -> Bearbeitung? {
         guard zeichen == "/", auswahl.length == 0 else { return nil }
         let s = text as NSString
@@ -64,7 +64,7 @@ public enum Einrueckung {
                            auswahl: NSRange(location: zeile + (ersatz as NSString).length, length: 0))
     }
 
-    // MARK: Hilfen
+    // MARK: Helpers
 
     private static func einfuegen(_ ersatz: String, statt auswahl: NSRange) -> Bearbeitung {
         Bearbeitung(bereich: auswahl, ersatz: ersatz,
@@ -75,7 +75,7 @@ public enum Einrueckung {
         s.lineRange(for: NSRange(location: ort, length: 0)).location
     }
 
-    /// Liegt die Stelle in einem `<pre>`, dessen Leerraum zum Inhalt gehört?
+    /// Is the position inside a `<pre>` whose whitespace belongs to the content?
     private static func imCodeBlock(_ s: NSString, _ ort: Int) -> Bool {
         let davor = s.substring(to: ort).lowercased() as NSString
         let auf = davor.range(of: "<pre", options: .backwards).location
@@ -84,9 +84,9 @@ public enum Einrueckung {
         return zu == NSNotFound || zu < auf
     }
 
-    /// Wendet `aendere` auf jede Zeile an, die die Auswahl berührt. `aendere` liefert die neue Zeile und
-    /// wie viele Zeichen am Zeilenanfang wegfallen (negativ: hinzukommen). Eine Zeile, an deren Anfang die
-    /// Auswahl nur endet, zählt nicht. `nil`, wenn sich nichts ändert.
+    /// Applies `aendere` to every line the selection touches. `aendere` returns the new line and
+    /// how many characters at the start of the line are removed (negative: added). A line at whose start the
+    /// selection merely ends does not count. `nil` if nothing changes.
     private static func zeilenweise(_ text: String, _ auswahl: NSRange,
                                     _ aendere: (String) -> (String, Int)) -> Bearbeitung? {
         let s = text as NSString
@@ -98,7 +98,7 @@ public enum Einrueckung {
         var zeilen = blockText.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         if blockText.hasSuffix("\n") { zeilen.removeLast() }
 
-        // Für jede Zeile: Anfang im alten Text und Änderung am Zeilenanfang.
+        // For each line: start in the old text and change at the line start.
         var aenderungen: [(anfang: Int, weg: Int)] = []
         var neueZeilen: [String] = []
         var ort = block.location
@@ -110,8 +110,8 @@ public enum Einrueckung {
         }
         guard aenderungen.contains(where: { $0.weg != 0 }) else { return nil }
 
-        /// Neue Position einer alten: Zeilen, die vor ihr beginnen, verschieben sie; fällt sie in den
-        /// entfernten Einzug ihrer Zeile, rückt sie an den Zeilenanfang.
+        /// New position of an old one: lines that begin before it shift it; if it falls into the
+        /// removed indentation of its line, it moves to the line start.
         func neuePosition(_ p: Int) -> Int {
             var verschiebung = 0
             for a in aenderungen where a.anfang < p {

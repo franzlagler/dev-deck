@@ -1,40 +1,40 @@
 import Foundation
 
-/// Eine Gestaltungsoption: Auswahl aus wenigen Möglichkeiten, mit der ein Theme das Aussehen einer Vorlage
-/// oder eines Bausteins festlegt. Nur Tokens, kein eigenes CSS (ADR 0009).
+/// A Gestaltungsoption: a selection from a few possibilities with which a Theme defines the appearance of a Vorlage
+/// or a Baustein. Tokens only, no CSS of its own (ADR 0009).
 public struct GestaltungsOption: Equatable, Sendable {
     public struct Wahl: Equatable, Sendable {
         public let wert: String
         public let name: String
-        /// Name in der App-Sprache.
+        /// Name in the app language.
         public var titel: String { Lokalisierung.anzeige(name) }
     }
 
-    /// Schlüssel im Theme, z. B. `section-background`.
+    /// Key in the Theme, e.g. `section-background`.
     public let name: String
-    /// Gruppe im Theme-Editor, z. B. „Section“.
+    /// Group in the Theme editor, e.g. „Section“.
     public let bereich: String
-    /// Bezeichnung im Theme-Editor, z. B. „Hintergrund“.
+    /// Label in the Theme editor, e.g. „Hintergrund“.
     public let beschriftung: String
-    /// Beschriftung in der App-Sprache.
+    /// Caption in the app language.
     public var titel: String { Lokalisierung.anzeige(beschriftung) }
     public let auswahl: [Wahl]
     public let standardwert: String
-    /// Bei freiem Zeichen statt Auswahl: höchstens so viele Zeichen (nur Gestaltung, wird nicht vorgelesen).
+    /// For free character input instead of a selection: at most this many characters (styling only, not read aloud).
     public var maxZeichen: Int? = nil
-    /// Fest vorgegeben (ADR 0047): Freie Folien haben im Theme keine Layoutoptionen. Der Wert ist immer der Standardwert,
-    /// gespeicherte Werte älterer Themes werden ignoriert, und der Theme-Editor zeigt die Option nicht.
+    /// Fixed (ADR 0047): free slides have no layout options in the Theme. The value is always the default value,
+    /// stored values of older Themes are ignored, and the Theme editor does not show the option.
     public var festgelegt: Bool = false
 
-    /// Einstellung zum Hintergrundbild eines Bereichs (Bild abschwächen, Textfarbe auf Bild, ADR 0029): steht im
-    /// Theme-Editor beim Bild, nicht als eigene Zeile.
+    /// Setting for the background image of an area (weaken image, text color on image, ADR 0029): appears in the
+    /// Theme editor next to the image, not as a row of its own.
     public var istBildEinstellung: Bool { name.hasSuffix("-image-soften") || name.hasSuffix("-image-color") }
 
-    /// Prüft einen frei eingegebenen Wert; `nil`, wenn er nicht taugt.
+    /// Validates a freely entered value; `nil` if it is unusable.
     func gueltigesZeichen(_ wert: String) -> String? {
         guard let maxZeichen else { return nil }
         let w = wert.trimmingCharacters(in: .whitespaces)
-        // `{n}` ist der Platzhalter der Zahl; andere geschweifte Klammern sind nicht erlaubt.
+        // `{n}` is the placeholder for the number; other curly braces are not allowed.
         let ohnePlatzhalter = w.replacingOccurrences(of: "{n}", with: "")
         guard (1...maxZeichen).contains(w.count),
               !ohnePlatzhalter.contains(where: { "\"\\{}<>;'".contains($0) || $0.isNewline }) else { return nil }
@@ -42,22 +42,22 @@ public struct GestaltungsOption: Equatable, Sendable {
     }
 }
 
-/// Die von der App fest vorgegebenen Gestaltungsoptionen. Eine neue Option ist ein neuer Eintrag hier
-/// samt ihrem CSS und ihren Kontrastpaaren in `Gestaltung`.
+/// The Gestaltungsoptionen fixed by the app. A new option is a new entry here
+/// together with its CSS and its contrast pairs in `Gestaltung`.
 public enum GestaltungsSchema {
     private static func w(_ wert: String, _ name: String) -> GestaltungsOption.Wahl { .init(wert: wert, name: name) }
 
     private static let hintergrund = [w("color", "Farbe"), w("gradient", "Verlauf"), w("image", "Bild")]
-    /// Farbe und Verlauf gibt es für jeden Folientyp, ein Bild nur für Titelfolie und Section.
+    /// Color and gradient exist for every slide type, an image only for Titelfolie and Section.
     private static let hintergrundOhneBild = [w("color", "Farbe"), w("gradient", "Verlauf")]
     private static let waagrecht = [w("start", "Links"), w("center", "Mittig")]
     private static let senkrecht = [w("top", "Oben"), w("middle", "Mitte"), w("bottom", "Unten")]
-    /// Titelgrößen als Stufen der Typo-Skala (ADR 0018).
+    /// Title sizes as steps of the type scale (ADR 0018).
     private static let groesse = [Groessenstufe.xxl, .xxxl, .xxxxl].map { w($0.rawValue, $0.anzeige) }
-    /// Inhaltsvorlagen: Bild mit Schleier über die ganze Folie (ADR 0015).
+    /// Content Vorlagen: image with veil over the whole slide (ADR 0015).
     private static let ohneBild = [w("none", "Ohne"), w("image", "Bild")]
 
-    /// Stärke des Titels: „theme“ übernimmt die Stärke der Überschriften aus dem Theme.
+    /// Weight of the title: „theme“ takes the weight of the headings from the Theme.
     private static let staerke = [w("theme", "Wie im Theme"), w("400", "Normal"), w("500", "Mittel"), w("600", "Halbfett"),
                                   w("700", "Fett"), w("800", "Extrafett")]
 
@@ -68,7 +68,7 @@ public enum GestaltungsSchema {
         .init(name: "title-size", bereich: "Titelfolie", beschriftung: "Titelgröße", auswahl: groesse, standardwert: "3xl"),
         .init(name: "title-weight", bereich: "Titelfolie", beschriftung: "Stärke des Titels", auswahl: staerke, standardwert: "theme"),
 
-        // Freie Folien (Titel + Inhalt, Zwei Spalten): fest vorgegeben, kein Bereich im Theme-Editor (ADR 0047).
+        // Free slides (Title + Content, Two Columns): fixed, no area in the Theme editor (ADR 0047).
         .init(name: "content-title-align", bereich: "Titel + Inhalt", beschriftung: "Ausrichtung des Titels", auswahl: waagrecht, standardwert: "start", festgelegt: true),
         .init(name: "content-title-size", bereich: "Titel + Inhalt", beschriftung: "Titelgröße", auswahl: groesse, standardwert: "2xl", festgelegt: true),
         .init(name: "content-background-image", bereich: "Titel + Inhalt", beschriftung: "Hintergrundbild", auswahl: ohneBild, standardwert: "none", festgelegt: true),
@@ -76,7 +76,7 @@ public enum GestaltungsSchema {
               auswahl: [w("same", "Gleich groß"), w("smaller", "Kleiner je Ebene")], standardwert: "smaller", festgelegt: true),
         .init(name: "split-gap", bereich: "Zwei Spalten", beschriftung: "Abstand", auswahl: [w("narrow", "Eng"), w("normal", "Normal"), w("wide", "Weit")], standardwert: "normal", festgelegt: true),
         .init(name: "split-background-image", bereich: "Zwei Spalten", beschriftung: "Hintergrundbild", auswahl: ohneBild, standardwert: "none", festgelegt: true),
-        // Der Untertitel der Titelfolie ist gerahmt: Seine Farbe wählt das Theme.
+        // The subtitle of the Titelfolie is framed: its color is chosen by the Theme.
         .init(name: "subtitle-color", bereich: "Titelfolie", beschriftung: "Farbe des Untertitels",
               auswahl: [w("muted", "Nebentext"), w("text", "Text"), w("accent", "Akzent")], standardwert: "muted"),
         .init(name: "subtitle-font", bereich: "Titelfolie", beschriftung: "Schrift des Untertitels",
@@ -98,16 +98,16 @@ public enum GestaltungsSchema {
 
         .init(name: "agenda-direction", bereich: "Agenda", beschriftung: "Richtung",
               auswahl: [w("vertical", "Senkrecht"), w("horizontal", "Waagerecht")], standardwert: "vertical"),
-        // Nur bei Richtung „Waagerecht“: Die Zahl steht links neben Titel und Untertitel oder darüber.
+        // Only for direction „Waagerecht“: the number is to the left of title and subtitle, or above them.
         .init(name: "agenda-horizontal-layout", bereich: "Agenda", beschriftung: "Aufbau",
               auswahl: [w("side", "Zahl links"), w("top", "Zahl oben")], standardwert: "side"),
-        // Nur bei Richtung „Waagerecht“: jeder Eintrag so breit wie sein Text oder alle so breit wie der längste.
+        // Only for direction „Waagerecht“: each entry as wide as its text, or all as wide as the longest.
         .init(name: "agenda-horizontal-width", bereich: "Agenda", beschriftung: "Breite",
               auswahl: [w("content", "Nach Inhalt"), w("equal", "Gleich breit")], standardwert: "content"),
         .init(name: "agenda-numbers", bereich: "Agenda", beschriftung: "Zählweise",
               auswahl: [w("decimal", "1."), w("leading-zero", "01"), w("alpha", "A."), w("dash", "–"),
                         w("custom", "Eigenes Format")], standardwert: "decimal"),
-        // Eigenes Format: {n} steht für die Zahl, z. B. „No. {n}“ oder „// {n}“; ohne {n} ein festes Zeichen.
+        // Custom format: {n} stands for the number, e.g. „No. {n}“ or „// {n}“; without {n} a fixed character.
         .init(name: "agenda-marker", bereich: "Agenda", beschriftung: "Eigenes Format", auswahl: [], standardwert: "→", maxZeichen: 12),
         .init(name: "agenda-number-size", bereich: "Agenda", beschriftung: "Größe",
               auswahl: [w("sm", "Sm"), w("md", "Md"), w("lg", "Lg"), w("xl", "XL")], standardwert: "lg"),
@@ -122,7 +122,7 @@ public enum GestaltungsSchema {
               auswahl: [w("none", "Keine"), w("dots", "Punkte"), w("dashes", "Striche"), w("solid", "Durchgezogen")], standardwert: "dots"),
     ] + bildEinstellungen
 
-    /// Je Bereich mit Hintergrundbild: Bild abschwächen und Textfarbe auf unverändertem Bild (ADR 0029).
+    /// Per area with background image: weaken image and text color on unchanged image (ADR 0029).
     private static var bildEinstellungen: [GestaltungsOption] {
         [("title", "Titelfolie"), ("section", "Section"), ("statement", "Statement"),
          ("content", "Titel + Inhalt"), ("split", "Zwei Spalten"), ("agenda", "Agenda")].flatMap { praefix, bereich in [
@@ -134,21 +134,21 @@ public enum GestaltungsSchema {
         ] }
     }
 
-    /// Bereiche in der Reihenfolge des Theme-Editors.
+    /// Areas in the order of the Theme editor.
     public static let bereiche: [String] = optionen.reduce(into: []) { if !$0.contains($1.bereich) { $0.append($1.bereich) } }
 
-    /// Name eines Bereichs in der App-Sprache; `bereich` selbst bleibt die deutsche Kennung.
+    /// Name of an area in the app language; `bereich` itself remains the German identifier.
     public static func bereichName(_ bereich: String) -> String { Lokalisierung.anzeige(bereich) }
 
     public static func option(_ name: String) -> GestaltungsOption? {
         optionen.first { $0.name == name }
     }
 
-    /// Bereiche des Reiters „Vorlagen“ im Theme-Editor: Die Hilfslinien der Diagramme stehen im Reiter „Diagramme und Tabellen“.
-    /// Es sind nur die gerahmten Folien (ADR 0047): Bereiche, die allein aus festen Optionen bestehen, fehlen.
+    /// Areas of the „Vorlagen“ tab in the Theme editor: the guide lines of the charts are in the „Diagramme und Tabellen“ tab.
+    /// Only the framed slides (ADR 0047): areas consisting solely of fixed options are missing.
     public static var bereicheInVorlagen: [String] {
         var liste = bereiche.filter { bereich in bereich != "Diagramme" && optionen(im: bereich).contains { !$0.festgelegt } }
-        // Die Agenda folgt gleich auf die Titelfolie, wie in der Galerie der Vorlagen.
+        // The Agenda directly follows the Titelfolie, as in the gallery of Vorlagen.
         if let agenda = liste.firstIndex(of: "Agenda"), liste.count > 1, agenda != 1 { liste.insert(liste.remove(at: agenda), at: 1) }
         return liste
     }
@@ -157,8 +157,8 @@ public enum GestaltungsSchema {
         optionen.filter { $0.bereich == bereich }
     }
 
-    /// Die Optionen, die eine Folie dieser Folienart überschreiben kann (ADR 0054): die ihres Bereichs, ohne feste und ohne den
-    /// Hintergrund samt Bildeinstellungen – der ist eine eigene Eigenschaft der Folie.
+    /// The options that a slide of this Folienart can override (ADR 0054): those of its area, without fixed ones and without the
+    /// background including image settings – that is a property of the slide of its own.
     public static func ueberschreibbar(fuer art: Folienart) -> [GestaltungsOption] {
         let bereich: String? = switch art {
         case .titelfolie: "Titelfolie"
@@ -173,16 +173,16 @@ public enum GestaltungsSchema {
         }
     }
 
-    /// Ob ein Wert für die Option gilt: aus ihrer Auswahl, oder bei freiem Zeichen gültig geschrieben.
+    /// Whether a value is valid for the option: from its selection, or for free characters, validly written.
     public static func gueltig(_ wert: String, fuer option: GestaltungsOption) -> Bool {
         option.maxZeichen != nil ? option.gueltigesZeichen(wert) != nil : option.auswahl.contains { $0.wert == wert }
     }
 
-    /// Eine Gruppe von Optionen im Theme-Editor.
+    /// A group of options in the Theme editor.
     public struct Gruppe: Sendable {
         public let kennung: String
         public let optionen: [GestaltungsOption]
-        /// Name in der App-Sprache.
+        /// Name in the app language.
         public var titel: String { Lokalisierung.anzeige(Self.name(kennung)) }
 
         static func name(_ kennung: String) -> String {
@@ -197,8 +197,8 @@ public enum GestaltungsSchema {
         }
     }
 
-    /// Zu welcher Gruppe eine Option gehört: Wo steht etwas (Layout, Anordnung), wie sieht der Text aus (Text, Aufzählungszeichen),
-    /// was liegt dahinter (Hintergrund).
+    /// Which group an option belongs to: where something is (layout, arrangement), what the text looks like (text, bullets),
+    /// what lies behind it (background).
     static func gruppe(von option: GestaltungsOption) -> String {
         let n = option.name
         if n.hasSuffix("-background") || n.hasSuffix("-background-image") || option.istBildEinstellung { return "hintergrund" }
@@ -209,7 +209,7 @@ public enum GestaltungsSchema {
         return "weitere"
     }
 
-    /// Die Optionen eines Bereichs in Gruppen, in der Reihenfolge Layout, Anordnung, Text, Aufzählungszeichen, Hintergrund.
+    /// The options of an area in groups, in the order layout, arrangement, text, bullets, background.
     public static func gruppen(im bereich: String) -> [Gruppe] {
         let reihenfolge = ["layout", "anordnung", "text", "zeichen", "hintergrund", "weitere"]
         let alle = optionen(im: bereich)
@@ -221,22 +221,22 @@ public enum GestaltungsSchema {
 }
 
 extension Theme {
-    /// Der wirksame Wert einer Gestaltungsoption: der eigene, sofern er zur Auswahl gehört, sonst der Standardwert.
+    /// The effective value of a Gestaltungsoption: its own, if it belongs to the selection, otherwise the default value.
     public func gestaltung(_ name: String) -> String {
         guard let option = GestaltungsSchema.option(name) else { return gestaltungswerte[name] ?? "" }
         if option.festgelegt { return option.standardwert }
         if option.maxZeichen != nil {
             return gestaltungswerte[name].flatMap(option.gueltigesZeichen) ?? option.standardwert
         }
-        // Die Zahl der Agenda hatte früher auch 2XL; das ist zu groß für eine Folie, ältere Themes bekommen XL.
+        // The number of the Agenda used to have 2XL as well; that is too large for a slide, older Themes get XL.
         if name == "agenda-number-size", gestaltungswerte[name] == "2xl" { return "xl" }
         if let eigener = gestaltungswerte[name], option.auswahl.contains(where: { $0.wert == eigener }) { return eigener }
         return option.standardwert
     }
 
-    /// Kontrastpaare des Themes: die des Token-Schemas und die, die seine Gestaltung erzeugt – ohne Doppelte.
-    /// Geerbte Tokens ohne eigenen Wert werden aufgelöst: Ohne eigene Callout-Fläche steht der Text auf `color-surface`,
-    /// und genau dieses Paar wird geprüft und im Befund genannt – nicht viermal dasselbe unter anderem Namen.
+    /// Contrast pairs of the Theme: those of the token schema and those its styling generates – without duplicates.
+    /// Inherited tokens without their own value are resolved: without its own callout surface, the text sits on `color-surface`,
+    /// and exactly this pair is checked and named in the Befund – not four times the same under a different name.
     public var kontrastpaare: [Kontrastpaar] {
         var gesehen = Set<String>()
         return (TokenSchema.kontrastpaare + Gestaltung.kontrastpaare(fuer: self) + diagrammPaare)
@@ -245,8 +245,8 @@ extension Theme {
             .filter { gesehen.insert("\($0.vordergrund)|\($0.hintergrund)").inserted }
     }
 
-    /// Eigene Reihenfarben der Diagramme (ADR 0045): 3 : 1 gegen den Hintergrund (WCAG 1.4.11), und der Text darauf (Werte in
-    /// gestapelten Balken) in der Hintergrundfarbe 4,5 : 1. Geerbte Reihenfarben sind mit Akzent, Text, Info … schon abgedeckt.
+    /// Own series colors of the charts (ADR 0045): 3 : 1 against the background (WCAG 1.4.11), and the text on it (values in
+    /// stacked bars) 4.5 : 1 in the background color. Inherited series colors are already covered by accent, text, info …
     private var diagrammPaare: [Kontrastpaar] {
         (1...6).flatMap { i -> [Kontrastpaar] in
             guard werte["color-chart-\(i)"] != nil else { return [] }
@@ -255,7 +255,7 @@ extension Theme {
         }
     }
 
-    /// Das Token, dessen Wert tatsächlich gilt: das eigene, sonst das, von dem es erbt.
+    /// The token whose value actually applies: its own, otherwise the one it inherits from.
     func wirksamesToken(_ name: String) -> String {
         guard let definition = TokenSchema.token(name), let erbt = definition.erbtVon else { return name }
         if let eigener = werte[name], definition.pruefe(eigener) == nil { return name }
@@ -264,7 +264,7 @@ extension Theme {
 }
 
 extension Theme {
-    /// Das Theme für eine Folie: das des Decks mit den Überschreibungen der Folie (ADR 0054).
+    /// The Theme for a slide: that of the deck with the slide's overrides (ADR 0054).
     public func fuer(_ slide: Slide) -> Theme {
         let format = slide.wirksamesFormat
         guard !format.isEmpty else { return self }
@@ -274,10 +274,10 @@ extension Theme {
     }
 }
 
-/// Übersetzt die Gestaltungsoptionen eines Themes in CSS und Kontrastpaare.
+/// Translates the Gestaltungsoptionen of a Theme into CSS and contrast pairs.
 public enum Gestaltung {
-    /// CSS der Folien mit Überschreibungen für den Export (ADR 0054): nur die Regeln, die von denen des Themes abweichen, begrenzt
-    /// auf die Folie (`data-format`), wie beim Hintergrund. Folien ohne Überschreibung tragen nichts bei.
+    /// CSS of the slides with overrides for the export (ADR 0054): only the rules that differ from those of the Theme, scoped
+    /// to the slide (`data-format`), as with the background. Slides without overrides contribute nothing.
     public static func folienCss(fuer deck: Deck) -> String {
         let grundlage = Set(css(fuer: deck.theme).split(separator: "\n").map(String.init))
         var bloecke: [String] = []
@@ -289,7 +289,7 @@ public enum Gestaltung {
         return bloecke.joined(separator: "\n")
     }
 
-    /// Setzt vor jeden Selektor einer Regel `section[data-format="n"]`; Regeln, die selbst die Folie meinen, bekommen das Attribut.
+    /// Prefixes every selector of a rule with `section[data-format="n"]`; rules that refer to the slide itself get the attribute.
     private static func begrenzt(_ regel: String, aufFolie nummer: Int) -> String {
         guard let klammer = regel.range(of: " { ") else { return regel }
         let folie = #"section[aria-roledescription][data-format="\#(nummer)"]"#
@@ -303,7 +303,7 @@ public enum Gestaltung {
         return selektoren.joined(separator: ", ") + regel[klammer.lowerBound...]
     }
 
-    /// Teilt an Kommas außerhalb von Klammern (`:is(a, b)` bleibt ganz).
+    /// Splits at commas outside parentheses (`:is(a, b)` stays whole).
     private static func obersteEbene(_ selektoren: String) -> [String] {
         var teile: [String] = [], aktuell = "", tiefe = 0
         for zeichen in selektoren {
@@ -315,16 +315,16 @@ public enum Gestaltung {
         return teile.filter { !$0.isEmpty }
     }
 
-    /// Farben einer Fläche, auf der eine Vorlage steht.
+    /// Colors of a surface on which a Vorlage sits.
     struct Flaeche {
-        /// Token der Fläche; leer bei einem eigenen Hintergrund.
+        /// Token of the surface; empty for a custom background.
         let hintergrund: String
-        /// CSS-Wert für `background`.
+        /// CSS value for `background`.
         let css: String
         let text: String
         let ueberschrift: String
         let nebentext: String
-        /// Eigene Farbe oder eigener Verlauf des Themes (ADR 0012).
+        /// Own color or own gradient of the Theme (ADR 0012).
         var eigener: Hintergrund? = nil
 
         init(_ wahl: String) {
@@ -339,7 +339,7 @@ public enum Gestaltung {
             css = "var(--\(hintergrund))"
         }
 
-        /// Eigener Hintergrund: Schriftfarben wie auf einer Folie automatisch gewählt.
+        /// Custom background: text colors chosen automatically, as on a slide.
         init(eigener: Hintergrund, theme: Theme) {
             hintergrund = ""
             css = eigener.cssWert ?? "var(--color-background)"
@@ -351,8 +351,8 @@ public enum Gestaltung {
             }
         }
 
-        /// Die Fläche einer Vorlage im Theme, z. B. `title` für die Titelfolie. Hintergrundfarbe, Fläche und Akzent
-        /// behalten ihre festen Schriftfarben und Kontrastpaare; bei Bild steht der Text auf der Hintergrundfarbe.
+        /// The surface of a Vorlage in the Theme, e.g. `title` for the Titelfolie. Background color, surface and accent
+        /// keep their fixed text colors and contrast pairs; with an image, the text sits on the background color.
         static func von(_ theme: Theme, _ praefix: String) -> Flaeche {
             guard let eigener = theme.eigenerHintergrund("\(praefix)-background") else { return Flaeche("background") }
             if eigener.art == .farbe, let token = Hintergrund.token(in: eigener.farben[0]),
@@ -362,19 +362,19 @@ public enum Gestaltung {
             return Flaeche(eigener: eigener, theme: theme)
         }
 
-        /// Farben, auf denen der Text steht: der Token-Wert oder die Proben des Verlaufs.
+        /// Colors on which the text sits: the token value or the samples of the gradient.
         func grund(_ theme: Theme) -> [Farbe] {
             eigener?.proben(fuer: theme) ?? Farbe(css: theme.wert(hintergrund)).map { [$0] } ?? []
         }
     }
 
-    /// Titelgröße als Stufe; Unbekanntes gilt als `standard`.
+    /// Title size as a step; unknown values count as `standard`.
     private static func stufe(_ wert: String, standard: Groessenstufe) -> Groessenstufe {
         Groessenstufe(rawValue: wert) ?? standard
     }
 
-    /// Größe von Untertitel oder Dachzeile: beim Standardtitel `lg`, je Stufe des Titels eine Stufe mehr oder weniger,
-    /// nie kleiner als die Grundgröße.
+    /// Size of subtitle or kicker: `lg` for the standard title, one step more or less per step of the title,
+    /// never smaller than the base size.
     private static func mitwachsendeGroesse(_ titel: String, standard: Groessenstufe, schritte: Int = 0) -> String {
         let titelStufe = stufe(titel, standard: standard)
         let abstand = Groessenstufe.allCases.firstIndex(of: titelStufe)! - Groessenstufe.allCases.firstIndex(of: standard)!
@@ -391,12 +391,12 @@ public enum Gestaltung {
         return "align-items: \(items); text-align: \(text); justify-content: \(justify);"
     }
 
-    /// CSS der Gestaltung; steht im Gerüst nach dem Grundstil und überschreibt ihn.
+    /// CSS of the Gestaltung; comes after the base style in the scaffold and overrides it.
     public static func css(fuer theme: Theme) -> String {
         let g = theme.gestaltung
-        var zeilen = ["/* Gestaltung des Themes (ADR 0009) */"]
+        var zeilen = ["/* Theme styling (ADR 0009) */"]
 
-        // Titelfolie, Section und Statement
+        // Titelfolie, Section and Statement
         for (klasse, praefix, senkrechtOption) in [("title-slide", "title", "title-valign"), ("section", "section", "section-valign"),
                                                    ("statement", "statement", nil)] {
             let f = Flaeche.von(theme, praefix)
@@ -416,12 +416,12 @@ public enum Gestaltung {
         default: sectionFlaeche.text
         }
         let dachzeileSchrift = g("section-kicker-font") == "code" ? "var(--font-code)" : "inherit"
-        // Auch im Kasten (ADR 0029): Dachzeile und Titel stehen dann in einem <div class="box">.
+        // Also in the box (ADR 0029): kicker and title then sit in a <div class="box">.
         zeilen.append(".section > p:first-child, .section > .box > p:first-child { color: var(--\(dachzeileFarbe)); font-family: \(dachzeileSchrift); }")
         zeilen.append(".section > p:first-child, .section > .box > p:first-child { font-size: \(mitwachsendeGroesse(g("section-size"), standard: .xxxl)); }")
 
-        // Hintergrundbild auf Titelfolie, Section und Statement: abgeschwächt mit Schleier in der Fläche der Vorlage,
-        // Deckkraft für den schlimmsten Fall berechnet; unverändert (data-image-plain) ohne Schleier (ADR 0029).
+        // Background image on Titelfolie, Section and Statement: weakened with veil in the surface of the Vorlage,
+        // opacity computed for the worst case; unchanged (data-image-plain) without veil (ADR 0029).
         let abgeschwaecht = "section[aria-roledescription]:has(> img.background):not([data-image-plain])"
         for (klasse, praefix, zusatz) in [("title-slide", "title", g("subtitle-color") == "accent"),
                                           ("section", "section", g("section-kicker-color") == "accent"),
@@ -433,7 +433,7 @@ public enum Gestaltung {
             zeilen.append("section[aria-roledescription]:has(> img.background) > .\(klasse) > * { position: relative; }")
         }
 
-        // Hintergrundbild auf allen anderen Folien: abgeschwächt mit Schleier über die ganze Folie (ADR 0015, 0029).
+        // Background image on all other slides: weakened with veil over the whole slide (ADR 0015, 0029).
         zeilen.append("\(abgeschwaecht):not(:has(> .title-slide, > .section, > .statement))::after { content: \"\"; position: absolute; inset: 0; background: var(--color-background); opacity: \(inhaltsSchleierDeckkraft(fuer: theme)); z-index: 0; pointer-events: none; }")
 
         // Agenda
@@ -444,7 +444,7 @@ public enum Gestaltung {
         case "custom": agendaFormat(g("agenda-marker"))
         default: #"counter(agenda) "." / """#
         }
-        // Die Agenda steht auf ihrem eigenen Hintergrund (Farbe oder Verlauf); die Schriftfarben folgen ihm.
+        // The Agenda sits on its own background (color or gradient); the text colors follow it.
         let af = Flaeche.von(theme, "agenda")
         let agendaFolie = "section[aria-roledescription]:has(.agenda)"
         zeilen.append("\(agendaFolie) { background: \(af.css); color: var(--\(af.text)); }")
@@ -462,50 +462,50 @@ public enum Gestaltung {
         default: "inherit"
         }
         zeilen.append(".agenda > li::before { content: \(inhalt); color: var(--\(nummernFarbe)); font-family: \(nummernSchrift); }")
-        // Senkrecht und waagerecht haben denselben Eintrag, nur die Anordnung der Einträge unterscheidet sich: Die Größenstufe
-        // bestimmt den Titel (0,6 davon, fett); der Untertitel ist 0,8 des Titels, die Zahl links davon 3,2-mal so groß wie der
-        // Titel – die Ziffer ist nur etwa 0,7 so hoch wie ihre Schrift und reicht dann ungefähr über Titel und Untertitel.
-        // So wächst und schrumpft alles gemeinsam, und die Zahl ist immer deutlich größer als der Text.
+        // Vertical and horizontal have the same entry, only the arrangement of the entries differs: the size step
+        // determines the title (0.6 of it, bold); the subtitle is 0.8 of the title, the number to its left 3.2 times as large as the
+        // title – the digit is only about 0.7 as tall as its font and then reaches roughly across title and subtitle.
+        // This way everything grows and shrinks together, and the number is always clearly larger than the text.
         let zahlStufe = "var(--size-\(g("agenda-number-size")))"
         let waagerecht = g("agenda-direction") == "horizontal"
         if waagerecht {
-            // Waagerecht: Die Einträge stehen nebeneinander, links bündig, mit dem Spaltenabstand (48 px) dazwischen; senkrecht steht der Blockabstand (32 px) zwischen den Einträgen.
+            // Horizontal: the entries sit side by side, left-aligned, with the column gap (48 px) between them; vertically the block gap (32 px) sits between the entries.
             let abstand = "gap: var(--space-gap); font-size: calc(\(zahlStufe) * 0.6);"
             if g("agenda-horizontal-width") == "equal" {
-                // Alle so breit wie der längste Eintrag (bricht nicht um, Agenden sind kurz).
+                // All as wide as the longest entry (does not wrap, agendas are short).
                 zeilen.append(".agenda { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: max-content; max-width: 100%; \(abstand) }")
             } else {
-                // Jeder so breit wie sein Text, überall derselbe Abstand; zu viele brechen in die nächste Zeile um.
+                // Each as wide as its text, the same gap everywhere; too many wrap into the next line.
                 zeilen.append(".agenda { display: flex; flex-direction: row; flex-wrap: wrap; \(abstand) }")
             }
-            // Jeder Eintrag steht in einer Zeile und wird nie abgeschnitten. Der Titel ist fett, der Untertitel normal.
+            // Each entry sits on one line and is never truncated. The title is bold, the subtitle normal.
             zeilen.append(".agenda > li { align-items: center; white-space: nowrap; font-weight: 700; }")
         } else {
             zeilen.append(".agenda { font-size: calc(\(zahlStufe) * 0.6); gap: var(--space-block); }")
             zeilen.append(".agenda > li { align-items: center; font-weight: 700; }")
         }
         if waagerecht, g("agenda-horizontal-layout") == "top" {
-            // Zahl oben: eine Spalte, die Zahl über Titel und Untertitel.
+            // Number on top: one column, the number above title and subtitle.
             zeilen.append(".agenda > li { grid-template-columns: minmax(0, 1fr); row-gap: 0.15em; }")
             zeilen.append(".agenda > li::before { grid-row: auto; grid-column: 1; font-size: 2.2em; line-height: 1; }")
             zeilen.append(".agenda > li > p { grid-column: 1; font-size: 0.8em; font-weight: 400; }")
         } else {
-            // Zahl links: Titel und Untertitel stehen als Block neben der Zahl, ein Titel allein mittig zu ihr.
+            // Number on the left: title and subtitle sit as a block next to the number, a lone title centered on it.
             zeilen.append(".agenda > li::before { grid-row: 1; align-self: center; font-size: 3.2em; line-height: 0.75; min-width: 1em; }")
             zeilen.append(".agenda > li:has(> p)::before { grid-row: 1 / span 2; }")
             zeilen.append(".agenda > li > p { font-size: 0.8em; font-weight: 400; }")
         }
-        // Ohne Untertitel in der ganzen Liste wird der Titel größer (1,5-mal); die Zahl behält ihre Größe.
+        // Without a subtitle in the whole list the title gets larger (1.5 times); the number keeps its size.
         zeilen.append(".agenda:not(:has(> li > p)) { font-size: calc(\(zahlStufe) * 0.9); }")
         let zahlOhneUntertitel = waagerecht && g("agenda-horizontal-layout") == "top" ? "1.5em" : "2.1em"
         zeilen.append(".agenda:not(:has(> li > p)) > li::before { font-size: \(zahlOhneUntertitel); }")
 
-        // Titel + Inhalt: Folientitel oben auf jeder gewöhnlichen Folie
+        // Title + Content: Folientitel at the top of every ordinary slide
         let titelOben = "section[aria-roledescription] > h2, section[aria-roledescription] > hgroup"
         zeilen.append("\(titelOben) { text-align: \(g("content-title-align") == "center" ? "center" : "left"); }")
         zeilen.append("section[aria-roledescription] > h2, section[aria-roledescription] > hgroup > h2 { font-size: var(\(stufe(g("content-title-size"), standard: .xxl).token)); }")
 
-        // Untertitel: Größe fest (Grundstil), wählbar sind Farbe und Schrift.
+        // Subtitle: size fixed (base style), color and font are selectable.
         func untertitelFarbe(_ f: Flaeche) -> String {
             switch g("subtitle-color") {
             case "accent": "color-accent"
@@ -513,7 +513,7 @@ public enum Gestaltung {
             default: f.nebentext
             }
         }
-        // Untertitel: jeder Absatz in der <hgroup>, vor oder nach dem Titel (ADR 0072).
+        // Subtitle: each paragraph in the <hgroup>, before or after the title (ADR 0072).
         zeilen.append("hgroup > p { color: var(--\(Flaeche("background").nebentext)); }")
         zeilen.append(".title-slide hgroup > p { color: var(--\(untertitelFarbe(Flaeche.von(theme, "title")))); }")
         let untertitelSchrift = switch g("subtitle-font") {
@@ -525,12 +525,12 @@ public enum Gestaltung {
         zeilen.append(".title-slide hgroup > p { font-size: \(mitwachsendeGroesse(g("title-size"), standard: .xxxl, schritte: -1)); }")
         zeilen.append("section[aria-roledescription] > hgroup > p { font-size: \(mitwachsendeGroesse(g("content-title-size"), standard: .xxl, schritte: -1)); }")
         if g("nested-lists") == "smaller" {
-            // Je Ebene eine Stufe der Skala kleiner, nie unter 24 px; Hierarchien bleiben gleich groß.
+            // One step of the scale smaller per level, never below 24 px; hierarchies stay equally large.
             zeilen.append("li > ul, li > ol { font-size: max(24px, calc(1em / var(--size-scale))); }")
             zeilen.append(".hierarchy ul, .hierarchy ol { font-size: inherit; }")
         }
 
-        // Zwei Spalten
+        // Two columns
         let abstand = switch g("split-gap") {
         case "narrow": "calc(var(--space-gap) * 0.5)"
         case "wide": "calc(var(--space-gap) * 1.5)"
@@ -539,8 +539,8 @@ public enum Gestaltung {
         let spalten = Klassen.spaltenSelektor
         zeilen.append("\(spalten) { gap: \(abstand); }")
 
-        // Callout-Stil Rahmen (ADR 0025): feine Linie rundum in der Variantenfarbe statt des Streifens, in der Rahmenstärke der Kästen;
-        // „Ohne“: weder Streifen noch Rahmen, die getönte Fläche und das Symbol zeigen die Art.
+        // Callout style Rahmen (ADR 0025): fine line all around in the variant color instead of the stripe, in the border weight of the boxes;
+        // „Ohne“: neither stripe nor border, the tinted surface and the symbol show the kind.
         let calloutStil = CalloutStil(rawValue: theme.wert("callout-style")) ?? .streifen
         if calloutStil != .streifen {
             for v in CalloutVariante.allCases.map(\.rawValue) {
@@ -552,10 +552,10 @@ public enum Gestaltung {
 
         zeilen += tabellenCSS(theme)
 
-        // Diagramme: Form der Hilfslinien; die Enden folgen dem Radius der Kästen (null = eckig, sonst rund; ADR 0043).
+        // Charts: shape of the guide lines; the ends follow the radius of the boxes (zero = square, otherwise round; ADR 0043).
         let rund = FolienGeruest.radius(in: theme) > 0
         let enden = rund ? "round" : "butt"
-        // Gedeckelt: Eine dicke Linienstärke des Themes ließe die Hilfslinien die Beschriftung der Achsen erdrücken.
+        // Capped: a thick line weight of the Theme would let the guide lines overwhelm the axis labels.
         let breite = "min(var(--line-width), 2px)"
         zeilen.append(".chart .nulllinie { stroke-linecap: \(enden); }")
         switch g("chart-grid") {
@@ -566,7 +566,7 @@ public enum Gestaltung {
         case "dashes":
             zeilen.append(".chart .gitter { stroke-dasharray: calc(\(breite) * 3) calc(\(breite) * 4); stroke-linecap: \(enden); }")
         default:
-            // Punkte: bei runden Enden ein Strich der Länge null, dessen Kappe den Punkt zeichnet.
+            // Dots: with round ends a stroke of length zero whose cap draws the dot.
             zeilen.append(rund
                 ? ".chart .gitter { stroke-dasharray: 0 calc(\(breite) * 4); stroke-linecap: round; }"
                 : ".chart .gitter { stroke-dasharray: \(breite) calc(\(breite) * 3); stroke-linecap: butt; }")
@@ -575,9 +575,9 @@ public enum Gestaltung {
         return zeilen.map { "  " + $0 }.joined(separator: "\n")
     }
 
-    /// Deckkraft des Schleiers in der Flächenfarbe: gerade so stark, dass Text, Nebentext und Überschrift
-    /// (und bei Bedarf die Akzentfarbe) auch dann ihren Mindestkontrast halten, wenn das Bild an dieser Stelle
-    /// reines Weiß oder reines Schwarz ist. Gemischt wird wie im Browser in sRGB.
+    /// Opacity of the veil in the surface color: just strong enough that text, secondary text and heading
+    /// (and, if needed, the accent color) keep their minimum contrast even when the image at that spot
+    /// is pure white or pure black. Blended as in the browser, in sRGB.
     public static func schleierDeckkraft(fuer theme: Theme, flaeche: String) -> String {
         let g = theme.gestaltung
         let akzent = (g("section-kicker-color") == "accent" && Flaeche.von(theme, "section").hintergrund == "color-\(flaeche)")
@@ -589,15 +589,15 @@ public enum Gestaltung {
         schleierDeckkraft(fuer: theme, flaeche: Flaeche(wahl), mitAkzent: mitAkzent)
     }
 
-    /// Bei einem eigenen Verlauf zählt jede Stelle: Die Deckkraft reicht für die schwächste.
+    /// With a custom gradient every spot counts: the opacity suffices for the weakest.
     static func schleierDeckkraft(fuer theme: Theme, flaeche f: Flaeche, mitAkzent: Bool) -> String {
         var anforderungen: [(String, Double)] = [(f.text, 4.5), (f.nebentext, 4.5), (f.ueberschrift, 3)]
         if mitAkzent { anforderungen.append(("color-accent", 4.5)) }
         return deckkraft(theme, gruende: f.grund(theme), anforderungen: anforderungen)
     }
 
-    /// Schleier über die ganze Folie in der Hintergrundfarbe: Text, Nebentext, Links 4,5 : 1, Überschriften und Linien 3 : 1,
-    /// die Akzentfarbe 4,5 : 1, wo die Gestaltung sie als Textfarbe auf der Folie nutzt (ADR 0015).
+    /// Veil over the whole slide in the background color: text, secondary text, links 4.5 : 1, headings and lines 3 : 1,
+    /// the accent color 4.5 : 1 where the Gestaltung uses it as a text color on the slide (ADR 0015).
     public static func inhaltsSchleierDeckkraft(fuer theme: Theme) -> String {
         var anforderungen: [(String, Double)] = [("color-text", 4.5), ("color-text-muted", 4.5), ("color-link", 4.5),
                                                   ("color-heading", 3), ("color-border", 3)]
@@ -607,7 +607,7 @@ public enum Gestaltung {
         return deckkraft(theme, gruende: Farbe(css: theme.wert("color-background")).map { [$0] } ?? [], anforderungen: anforderungen)
     }
 
-    /// Kleinste Deckkraft, bei der alle Anforderungen über reinem Weiß und reinem Schwarz halten.
+    /// Smallest opacity at which all requirements hold over pure white and pure black.
     private static func deckkraft(_ theme: Theme, gruende: [Farbe], anforderungen: [(String, Double)]) -> String {
         guard !gruende.isEmpty else { return "1" }
         let farben = anforderungen.compactMap { name, minimum in Farbe(css: theme.wert(name)).map { ($0, minimum) } }
@@ -620,39 +620,39 @@ public enum Gestaltung {
                 }
             }
         }
-        // Kleinste Deckkraft in Hundertsteln, dazu etwas Reserve für Rundung und Bildkanten.
+        // Smallest opacity in hundredths, plus some reserve for rounding and image edges.
         guard let minimal = (0...100).first(where: { reicht(Double($0) / 100) }) else { return "1" }
         let wert = min(100, minimal + 3)
         return wert == 100 ? "1" : String(format: "%.2f", Double(wert) / 100)
     }
 
-    /// Farbpaare, die erst durch die Gestaltung entstehen; jedes nennt die Option, die es verursacht.
-    /// `content`-Wert der Aufzählungszeichen einer Agenda mit eigenem Format: `{n}` ist die Zahl, alles andere steht, wie es ist.
-    /// Ohne `{n}` ein festes Zeichen. Das Format ist geprüft (keine Anführungszeichen, Backslashes oder Klammern).
+    /// Color pairs that only arise through the Gestaltung; each names the option that causes it.
+    /// `content` value of the bullets of an Agenda with a custom format: `{n}` is the number, everything else stays as it is.
+    /// Without `{n}` a fixed character. The format is validated (no quotes, backslashes or parentheses).
     static func agendaFormat(_ format: String) -> String {
         guard let platzhalter = format.range(of: "{n}") else { return "\"\(format)\" / \"\"" }
         let davor = String(format[..<platzhalter.lowerBound]), danach = String(format[platzhalter.upperBound...])
         return (davor.isEmpty ? "" : "\"\(davor)\" ") + "counter(agenda)" + (danach.isEmpty ? "" : " \"\(danach)\"") + " / \"\""
     }
 
-    /// Linien der Tabellen (ADR 0062): Kopfzeile und Zeilenkopf dick in Überschriftenfarbe, alle anderen dünn in der Rasterfarbe.
-    /// Die Matrix besteht aus einzelnen Kästen: Ihre Köpfe sind nur Beschriftung (ADR 0062).
+    /// Table lines (ADR 0062): header row and row header thick in heading color, all others thin in the grid color.
+    /// The Matrix consists of individual boxes: its headers are only labels (ADR 0062).
     private static func tabellenCSS(_ theme: Theme) -> [String] {
         let alleDick = theme.wert("table-lines-weight") == TabellenLinienstaerke.alle.wert
         let dick = "max(var(--border-width), var(--line-width))"
         let duenn = alleDick ? dick : "1px"
         let t = "table:not(.matrix)"
         let kopf = "var(--color-heading)"
-        var z = ["/* Tabellen: Linien \(alleDick ? "alle dick" : "Kopf dick") */",
+        var z = ["/* Table lines: \(alleDick ? "all thick" : "header thick") */",
                  "\(t) { border: 0; }",
                  "\(t) :is(th, td) { border-bottom: \(duenn) solid var(--color-chart-grid); }"]
         z += ["\(t) > :is(tbody, tfoot):last-of-type > tr:last-child > :is(th, td) { border-bottom: 0; }",
               "\(t) th { background: none; color: \(kopf); }",
               "\(t) th[scope=\"col\"] { border-bottom: \(dick) solid \(kopf); }",
               "\(t) th[scope=\"row\"] { border-right: \(dick) solid \(kopf); }",
-              // Die Linie des Zeilenkopfs läuft durch die Kopfzeile: Die erste Kopfzelle trägt sie mit.
+              // The line of the row header runs through the header row: the first header cell carries it as well.
               "\(t):has(th[scope=\"row\"]) tr:has(> th[scope=\"col\"]) > th[scope=\"col\"]:first-child { border-right: \(dick) solid \(kopf); }",
-              // Die leere Zelle oben links gehört zu beiden Köpfen: Sie trägt die Linien von Kopfzeile und Zeilenkopf.
+              // The empty cell at the top left belongs to both headers: it carries the lines of header row and row header.
               "\(t) tr:has(> th[scope=\"col\"]) > td:empty:first-child { border-bottom: \(dick) solid \(kopf); border-right: \(dick) solid \(kopf); }",
               ".matrix th { background: none; color: \(kopf); border: 0; border-radius: 0; }"]
         return z
@@ -663,7 +663,7 @@ public enum Gestaltung {
         var paare: [Kontrastpaar] = []
         for (praefix, bereich) in [("title", "Titelfolie"), ("section", "Section"), ("statement", "Statement"), ("agenda", "Agenda")] {
             let f = Flaeche.von(theme, praefix)
-            // Eigene Hintergründe prüft `Theme.hintergrundProbleme` an jeder Stelle.
+            // Custom backgrounds are checked by `Theme.hintergrundProbleme` at every spot.
             guard f.eigener == nil else { continue }
             let grund = "\(bereich): Hintergrund"
             paare.append(.init(vordergrund: f.ueberschrift, hintergrund: f.hintergrund, minimum: 3, grund: grund))
@@ -691,11 +691,11 @@ public enum Gestaltung {
 }
 
 extension GestaltungsSchema {
-    /// Folie für die Vorschau eines Bereichs im Theme-Editor.
-    /// Beispielbild für die Vorschau von Kasten und Schleier: bunter Verlauf als eingebettetes SVG, kein Medium.
+    /// Slide for the preview of an area in the Theme editor.
+    /// Sample image for the preview of box and veil: colorful gradient as an embedded SVG, not a medium.
     static let beispielbild = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f9d36b'/%3E%3Cstop offset='0.5' stop-color='%2329c7ac'/%3E%3Cstop offset='1' stop-color='%23142a66'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='9' fill='url(%23g)'/%3E%3Ccircle cx='12' cy='3' r='2.5' fill='%23ffffff' fill-opacity='0.8'/%3E%3C/svg%3E"
 
-    /// Dasselbe Beispielbild für Vorschauen in der App, z. B. in der Element-Galerie.
+    /// The same sample image for previews in the app, e.g. in the element gallery.
     public static var beispielbildURL: String { beispielbild }
 
     public static func musterfolie(fuer bereich: String, mitHintergrundbild: Bool) -> Slide {
@@ -704,12 +704,12 @@ extension GestaltungsSchema {
         return Slide(id: slide.id, html: slide.html, hintergrund: .bild(beispielbild))
     }
 
-    /// - Parameter agendaGleichBreit: Bei der Agenda mit „Gleich breit“ ähnlich lange Einträge, sonst deutlich verschieden lange –
-    ///   so sieht man in der Vorschau den Unterschied der beiden Breiten. `agendaMitUntertitel`: ohne Untertitel nur die Titel.
+    /// - Parameter agendaGleichBreit: For the Agenda with „Gleich breit“ entries of similar length, otherwise clearly different lengths –
+    ///   so the difference between the two widths is visible in the preview. `agendaMitUntertitel`: without subtitle only the titles.
     public static func musterfolie(fuer bereich: String, agendaGleichBreit: Bool = false, agendaMitUntertitel: Bool = true) -> Slide {
-        // Texte in der App-Sprache: Die Vorschau gehört zur Oberfläche, nicht zu einem Deck.
+        // Texts in the app language: the preview belongs to the interface, not to a deck.
         func w(_ text: String) -> String { Lokalisierung.anzeige(text) }
-        // Agenda: „Gleich breit“ mit ähnlich langen, „Nach Inhalt“ mit deutlich verschieden langen Einträgen (Titel, Untertitel).
+        // Agenda: „Gleich breit“ with entries of similar length, „Nach Inhalt“ with clearly different lengths (title, subtitle).
         func agendaHTML() -> String {
             let punkte: [(String, String?)] = agendaGleichBreit
                 ? [("Async/Await", "Ohne Callbacks"), ("Task Groups", "Strukturiert"), ("Fehlerfälle", "Sauber beenden"), ("Diskussion", "Offene Punkte")]
@@ -719,7 +719,7 @@ extension GestaltungsSchema {
             }.joined()
             return "<h2>\(w("Agenda"))</h2><ol>\(liste)</ol>"
         }
-        // Inhalt wie aus einem Entwickler-Vortrag, passend zu den Musterfolien der Token-Gruppen.
+        // Content as from a developer talk, matching the sample slides of the token groups.
         let html: String = switch bereich {
         case "Titelfolie":
             "<hgroup>\n  <h2>\(w("Async/Await in der Praxis"))</h2>\n  <p>\(w("Swift Concurrency ohne Callback-Chaos"))</p>\n</hgroup>"

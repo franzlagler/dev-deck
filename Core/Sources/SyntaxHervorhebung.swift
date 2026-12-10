@@ -1,9 +1,9 @@
 import Foundation
 import JavaScriptCore
 
-/// Syntaxhervorhebung mit dem gebündelten highlight.js über JavaScriptCore (ADR 0006).
-/// Läuft ohne WebView und ohne Netz; liefert HTML mit `hljs-…`-Klassen, deren Textinhalt
-/// exakt dem Code entspricht.
+/// Syntax highlighting with the bundled highlight.js via JavaScriptCore (ADR 0006).
+/// Runs without a WebView and without network; returns HTML with `hljs-…` classes whose text content
+/// exactly matches the code.
 public final class SyntaxHervorhebung: @unchecked Sendable {
     public static let shared = SyntaxHervorhebung()
 
@@ -20,14 +20,14 @@ public final class SyntaxHervorhebung: @unchecked Sendable {
         self.kontext = geladen ? kontext : nil
     }
 
-    /// Kanonische Namen aller enthaltenen Sprachen, sortiert.
+    /// Canonical names of all included languages, sorted.
     public var sprachen: [String] {
         mitSperre {
             (kontext?.evaluateScript("hljs.listLanguages()")?.toArray() as? [String] ?? []).sorted()
         }
     }
 
-    /// Ob die Sprache (oder ein Kürzel wie „ts“, „html“) bekannt ist.
+    /// Whether the language (or an abbreviation such as „ts“, „html“) is known.
     public func kennt(_ sprache: String) -> Bool {
         mitSperre {
             guard let kontext else { return false }
@@ -36,7 +36,7 @@ public final class SyntaxHervorhebung: @unchecked Sendable {
         }
     }
 
-    /// Eingefärbtes HTML für den Code; `nil`, wenn die Sprache unbekannt ist.
+    /// Colorized HTML for the code; `nil` if the language is unknown.
     public func html(fuer code: String, sprache: String) -> String? {
         mitSperre {
             guard let kontext else { return nil }
@@ -49,14 +49,14 @@ public final class SyntaxHervorhebung: @unchecked Sendable {
         }
     }
 
-    /// Ein eingefärbter Textbereich (UTF-16, wie NSString/NSTextView) mit seiner highlight.js-Klasse.
-    /// Verschachtelte Bereiche kommen nach ihrem äußeren, sodass innere Farben zuletzt gelten.
+    /// A colorized text range (UTF-16, like NSString/NSTextView) with its highlight.js class.
+    /// Nested ranges come after their outer one, so inner colors apply last.
     public struct Bereich: Equatable, Sendable {
         public let bereich: NSRange
         public let klasse: String
     }
 
-    /// Bereiche der Farbkategorien im Text, z. B. für ein eingefärbtes Textfeld.
+    /// Ranges of the color categories in the text, e.g. for a colorized text field.
     public func bereiche(fuer text: String, sprache: String) -> [Bereich] {
         guard let html = html(fuer: text, sprache: sprache) else { return [] }
         var ergebnis: [Bereich] = []
@@ -74,7 +74,7 @@ public final class SyntaxHervorhebung: @unchecked Sendable {
             }
         }
         besuche(HTMLFragment(html).wurzel)
-        // Nach Start, bei gleichem Start die längeren (äußeren) zuerst.
+        // By start, for equal starts the longer (outer) ones first.
         return ergebnis.sorted {
             $0.bereich.location != $1.bereich.location ? $0.bereich.location < $1.bereich.location : $0.bereich.length > $1.bereich.length
         }

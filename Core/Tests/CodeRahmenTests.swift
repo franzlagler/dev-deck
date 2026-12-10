@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Rahmen von Code-Blöcken: eigene Einstellung in der Gruppe „Code“, standardmäßig ohne Rahmen –
-/// die Rahmen der Kästen gelten hier nicht.
-@Suite("Rahmen von Code-Blöcken")
+/// Border of code blocks: its own setting in the group „Code“, without a border by default –
+/// the borders of the boxes do not apply here.
+@Suite("Border of code blocks")
 struct CodeRahmenTests {
     @Test func eigeneTokensInDerGruppeCode() throws {
         let breite = try #require(TokenSchema.token("code-border-width"))

@@ -3,8 +3,8 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Vortragsmodus: Folie im Vollbild für das Publikum, Presenter-Ansicht für den Vortragenden.
-/// Zwei Bildschirme: Folie extern, Presenter-Ansicht auf dem Mac. Ein Bildschirm: P wechselt die Ansicht.
+/// Presentation mode: slide full screen for the audience, presenter view for the speaker.
+/// Two screens: slide external, presenter view on the Mac. One screen: P switches the view.
 @MainActor
 @Observable
 final class Praesentation {
@@ -12,14 +12,14 @@ final class Praesentation {
 
     private(set) var vortrag: Vortrag
     var schwarz = false
-    /// Taste V: Video der aktuellen Folie im Publikumsbild starten oder anhalten (ADR 0014).
+    /// Key V: start or pause the video of the current slide in the audience view (ADR 0014).
     var videoBefehl = VideoBefehl()
-    /// Nur bei einem Bildschirm: zeigt das Fenster die Presenter-Ansicht statt der Folie?
+    /// Only with one screen: does the window show the presenter view instead of the slide?
     var zeigtPresenter = false
     let beginn = Date()
-    /// Getippte Ziffern für „Zahl + Enter“.
+    /// Typed digits for "number + Enter".
     var sprungEingabe = ""
-    /// iPhone als Fernbedienung (ADR 0020); nur, wenn in den Einstellungen eingeschaltet und eine PIN festgelegt ist.
+    /// iPhone as remote control (ADR 0020); only if switched on in the settings and a PIN is set.
     private(set) var fernbedienung: FernbedienungAnbindung?
 
     @ObservationIgnored private let deckLesen: () -> Deck
@@ -39,7 +39,7 @@ final class Praesentation {
         aktiv?.beende()
         let p = Praesentation(deck: deck, abFolie: abFolie)
         aktiv = p
-        // Publikum ausdrücklich auf dem Hauptbildschirm gewünscht: Rollen von Anfang an tauschen (S tauscht weiter).
+        // Audience explicitly requested on the main screen: swap roles from the start (S keeps swapping).
         if let gewuenscht = gewuenschterBildschirm, gewuenscht == (NSScreen.main ?? NSScreen.screens[0]) {
             p.getauscht = true
         }
@@ -65,9 +65,9 @@ final class Praesentation {
         AccessibilityNotification.Announcement(String(localized: "Vortrag beendet")).post()
     }
 
-    // MARK: Fenster
+    // MARK: Window
 
-    /// Bildschirm aus der Einstellung „Folie fürs Publikum auf“, sofern angeschlossen.
+    /// Screen from the setting "Folie fürs Publikum auf", if connected.
     private static var gewuenschterBildschirm: NSScreen? {
         let name = UserDefaults.standard.string(forKey: Einstellung.publikumBildschirm) ?? ""
         return name.isEmpty ? nil : NSScreen.screens.first { $0.localizedName == name }
@@ -78,7 +78,7 @@ final class Praesentation {
         fenster = []
         let haupt = NSScreen.main ?? NSScreen.screens[0]
         if zweiBildschirme {
-            // Einstellung „Folie fürs Publikum auf“ (ein externer Bildschirm); sonst der erste externe.
+            // Setting "Folie fürs Publikum auf" (an external screen); otherwise the first external one.
             let extern = Self.gewuenschterBildschirm.flatMap { $0 == haupt ? nil : $0 }
                 ?? NSScreen.screens.first { $0 != haupt } ?? haupt
             let (publikumSchirm, presenterSchirm) = getauscht ? (haupt, extern) : (extern, haupt)
@@ -92,9 +92,9 @@ final class Praesentation {
         NSApp.activate()
     }
 
-    // MARK: Steuerung
+    // MARK: Control
 
-    /// Übernimmt mögliche Änderungen am Deck (z. B. durch den Agent) vor jeder Navigation.
+    /// Picks up possible changes to the deck (e.g. by the agent) before every navigation.
     private func navigiere(_ aktion: (inout Vortrag) -> Void) {
         vortrag.aktualisiere(deckLesen())
         aktion(&vortrag)
@@ -109,7 +109,7 @@ final class Praesentation {
         AccessibilityNotification.Announcement(schwarz ? String(localized: "Bildschirm schwarz") : String(localized: "Folie wieder sichtbar")).post()
     }
 
-    // MARK: Fernbedienung (ADR 0020)
+    // MARK: Remote control (ADR 0020)
 
     private func starteFernbedienung() {
         guard UserDefaults.standard.bool(forKey: Einstellung.fernbedienungErlaubt) else { return }
@@ -135,14 +135,14 @@ final class Praesentation {
         AccessibilityNotification.Announcement(vortrag.ansage).post()
     }
 
-    /// Verarbeitet eine Taste; `true`, wenn sie zum Vortrag gehört.
+    /// Handles a key; `true` if it belongs to the talk.
     private func verarbeite(_ ereignis: NSEvent) -> Bool {
         let zeichen = ereignis.charactersIgnoringModifiers?.lowercased() ?? ""
         switch ereignis.keyCode {
-        case 124, 121, 49: navigiere { $0.weiter() }               // →, Bild ↓, Leertaste
-        case 123, 116: navigiere { $0.zurueck() }                  // ←, Bild ↑
-        case 115: navigiere { $0.erste() }                          // Pos1
-        case 119: navigiere { $0.letzte() }                         // Ende
+        case 124, 121, 49: navigiere { $0.weiter() }               // →, Page Down, Space
+        case 123, 116: navigiere { $0.zurueck() }                  // ←, Page Up
+        case 115: navigiere { $0.erste() }                          // Home
+        case 119: navigiere { $0.letzte() }                         // End
         case 53: beende()                                           // Esc
         case 36, 76:                                                // Enter
             if let nummer = Int(sprungEingabe) { navigiere { $0.springe(zuFolie: nummer) } }
@@ -167,9 +167,9 @@ final class Praesentation {
         return true
     }
 
-    // MARK: Darstellung
+    // MARK: Presentation
 
-    /// Der Schritt der Code-Hervorhebung einer Folie; `nil` ohne Schritt.
+    /// The step of the code highlighting of a slide; `nil` without a step.
     func hervorhebung(fuer index: Int, schritt: Int?) -> CodeSchritte.Schritt? {
         let deck = vortrag.deck
         guard let schritt, schritt >= 1, deck.slides.indices.contains(index) else { return nil }
@@ -184,7 +184,7 @@ final class Praesentation {
     }
 }
 
-/// Randloses Fenster über einen ganzen Bildschirm, das Tasten annehmen kann.
+/// Borderless window over a whole screen that can accept keys.
 final class VortragsFenster: NSWindow {
     init<Inhalt: View>(bildschirm: NSScreen, inhalt: Inhalt) {
         super.init(contentRect: bildschirm.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -199,9 +199,9 @@ final class VortragsFenster: NSWindow {
     override var canBecomeMain: Bool { true }
 }
 
-// MARK: - Ansichten
+// MARK: - Views
 
-/// Die Folie für das Publikum: schwarz umrandet, Mauszeiger ausgeblendet.
+/// The slide for the audience: black-bordered, mouse cursor hidden.
 struct PublikumAnsicht: View {
     let praesentation: Praesentation
 
@@ -224,7 +224,7 @@ struct PublikumAnsicht: View {
     private var schrittOderNil: Int? { praesentation.vortrag.schritt == 0 ? nil : praesentation.vortrag.schritt }
 }
 
-/// Ein Bildschirm: Folie oder Presenter-Ansicht, umschaltbar mit P.
+/// One screen: slide or presenter view, switchable with P.
 struct EinzelAnsicht: View {
     let praesentation: Praesentation
 
@@ -237,7 +237,7 @@ struct EinzelAnsicht: View {
     }
 }
 
-/// Für den Vortragenden: aktuelle und nächste Folie, Notizen, Zeit und Position.
+/// For the speaker: current and next slide, notes, time and position.
 struct PresenterAnsicht: View {
     let praesentation: Praesentation
     @AppStorage(Einstellung.zielzeitMinuten) private var zielzeit = 0
@@ -309,8 +309,8 @@ struct PresenterAnsicht: View {
                             .aspectRatio(CGFloat(FolienGeruest.breite) / CGFloat(FolienGeruest.hoehe), contentMode: .fit)
                     }
                 }
-                // Wie die Vorschau im Editor: abgerundete Ecken, gleichmäßige Kante, weicher Schatten. Auf dem dunklen Grund
-                // der Presenter-Ansicht braucht der Schatten mehr Deckkraft, um zu wirken.
+                // Like the preview in the editor: rounded corners, even edge, soft shadow. On the dark background
+                // of the presenter view the shadow needs more opacity to take effect.
                 .clipShape(.rect(cornerRadius: 6))
                 .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1).allowsHitTesting(false) }
                 .shadow(color: .black.opacity(0.5), radius: 10, y: 3)
@@ -360,7 +360,7 @@ struct PresenterAnsicht: View {
         guard !text.isEmpty else { return AttributedString("Keine Notizen zu dieser Folie.") }
         var ergebnis = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(text)
-        // Regieanweisungen wie [Pause] als Marke: getönter Grund, halbfett – auf einen Blick beim Vortragen.
+        // Stage directions like [Pause] as a marker: tinted background, semibold – at a glance while presenting.
         let klartext = String(ergebnis.characters)
         for regie in NotizenMarkdown.regieanweisungen(in: klartext) {
             guard let bereich = Range(regie.bereich, in: klartext) else { continue }

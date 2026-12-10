@@ -1,10 +1,10 @@
 import Foundation
 
-/// Ein Programm, mit dem Claude auf Dev Deck zugreift (ADR 0059).
+/// A program through which Claude accesses Dev Deck (ADR 0059).
 public enum AgentProgramm: String, CaseIterable, Codable, Sendable {
     case claudeCode, claudeDesktop
 
-    /// Erkennt das Programm am Namen, den es beim Start der Verbindung mitsendet (`clientInfo.name`).
+    /// Recognizes the program by the name it sends when the connection starts (`clientInfo.name`).
     public init?(clientName: String?) {
         guard let name = clientName?.lowercased() else { return nil }
         if name.contains("code") { self = .claudeCode }
@@ -20,7 +20,7 @@ public enum AgentProgramm: String, CaseIterable, Codable, Sendable {
     }
 }
 
-/// Wann welches Programm zuletzt Werkzeuge aufgerufen hat.
+/// When which program last called tools.
 public struct AgentProgrammStand: Equatable, Codable, Sendable {
     private var zuletzt: [String: Date] = [:]
 

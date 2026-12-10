@@ -1,12 +1,12 @@
 import Darwin
 import Foundation
 
-// Zeilenbasierte Verbindung zwischen `devdeck-mcp` und der App (ADR 0005).
+// Line-based connection between `devdeck-mcp` and the app (ADR 0005).
 //
-// Die App lauscht nur auf 127.0.0.1 an einem zufälligen Port. Port und ein zufälliges Geheimnis
-// stehen in ~/.devdeck/verbindung.json (nur für den Benutzer lesbar). Die erste Zeile jeder
-// Verbindung muss das Geheimnis sein, sonst wird sie getrennt. Danach: eine Anfrage pro Zeile,
-// auf jede folgt genau eine Antwortzeile.
+// The app listens only on 127.0.0.1 on a random port. The port and a random secret
+// are stored in ~/.devdeck/verbindung.json (readable only by the user). The first line of every
+// connection must be the secret, otherwise it is disconnected. After that: one request per line,
+// each followed by exactly one response line.
 
 public enum SocketFehler: Error, Equatable {
     case anlegen(Int32)
@@ -17,7 +17,7 @@ public enum SocketFehler: Error, Equatable {
     case getrennt
 }
 
-/// Wo der Client die laufende App findet.
+/// Where the client finds the running app.
 public struct Verbindungsdaten: Codable, Equatable, Sendable {
     public let port: UInt16
     public let geheimnis: String
@@ -31,7 +31,7 @@ public struct Verbindungsdaten: Codable, Equatable, Sendable {
         FileManager.default.contents(atPath: pfad).flatMap { try? JSONDecoder().decode(Self.self, from: $0) }
     }
 
-    /// Schreibt die Datei atomar und nur für den Benutzer lesbar.
+    /// Writes the file atomically and readable only by the user.
     public func schreibe(nach pfad: String) throws {
         let temp = pfad + ".tmp"
         let daten = try JSONEncoder().encode(self)
@@ -48,7 +48,7 @@ public struct Verbindungsdaten: Codable, Equatable, Sendable {
     }
 }
 
-/// Lauscht auf 127.0.0.1 und beantwortet jede Zeile angemeldeter Verbindungen über `bearbeite`.
+/// Listens on 127.0.0.1 and answers every line of authenticated connections via `bearbeite`.
 public final class SocketServer: @unchecked Sendable {
     public typealias Bearbeiter = @Sendable (String) async -> String
 
@@ -130,7 +130,7 @@ public final class SocketServer: @unchecked Sendable {
     private static func bediene(_ verbindung: Int32, _ geheimnis: String, _ bearbeite: @escaping Bearbeiter) {
         defer { close(verbindung) }
         var leser = ZeilenLeser(fd: verbindung)
-        // Anmeldung: erste Zeile muss das Geheimnis sein.
+        // Login: the first line must be the secret.
         guard let anmeldung = leser.naechsteZeile(), gleich(anmeldung, geheimnis),
               schreibe("ok", an: verbindung) else { return }
 
@@ -146,7 +146,7 @@ public final class SocketServer: @unchecked Sendable {
         }
     }
 
-    /// Vergleich in konstanter Zeit.
+    /// Constant-time comparison.
     private static func gleich(_ a: String, _ b: String) -> Bool {
         let x = Array(a.utf8), y = Array(b.utf8)
         guard x.count == y.count else { return false }
@@ -163,26 +163,26 @@ public final class SocketServer: @unchecked Sendable {
     }
 }
 
-/// Verbindet sich mit der App und schickt Anfragen nacheinander.
+/// Connects to the app and sends requests one after another.
 public final class SocketClient: @unchecked Sendable {
     private let verbindungsdaten: () -> Verbindungsdaten?
     private var fd: Int32 = -1
     private var leser: ZeilenLeser?
 
-    /// - Parameter verbindungsdaten: wird bei jedem (Neu-)Verbinden gelesen, z. B. aus der Verbindungsdatei.
+    /// - Parameter verbindungsdaten: read on every (re)connect, e.g. from the connection file.
     public init(verbindungsdaten: @escaping () -> Verbindungsdaten?) {
         self.verbindungsdaten = verbindungsdaten
     }
 
     deinit { if fd >= 0 { close(fd) } }
 
-    /// Schickt eine Zeile und wartet auf die Antwortzeile. Verbindet bei Bedarf (neu).
+    /// Sends a line and waits for the response line. Connects (again) if needed.
     public func sende(_ zeile: String) throws -> String {
         if fd < 0 { try verbinde() }
         if schreibe(zeile, an: fd), let antwort = leser?.naechsteZeile() {
             return antwort
         }
-        // Verbindung war veraltet (z. B. App neu gestartet): einmal neu verbinden.
+        // Connection was stale (e.g. app restarted): reconnect once.
         trenne()
         try verbinde()
         guard schreibe(zeile, an: fd), let antwort = leser?.naechsteZeile() else {
@@ -224,9 +224,9 @@ public final class SocketClient: @unchecked Sendable {
     }
 }
 
-// MARK: - Hilfen
+// MARK: - Helpers
 
-/// Schreibt eine Zeile vollständig; `false`, wenn die Gegenseite weg ist.
+/// Writes a line completely; `false` if the other side is gone.
 private func schreibe(_ zeile: String, an fd: Int32) -> Bool {
     var an: Int32 = 1
     setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &an, socklen_t(MemoryLayout<Int32>.size))
@@ -241,7 +241,7 @@ private func schreibe(_ zeile: String, an fd: Int32) -> Bool {
     return true
 }
 
-/// Liest zeilenweise von einem Dateideskriptor.
+/// Reads line by line from a file descriptor.
 struct ZeilenLeser {
     let fd: Int32
     private var puffer: [UInt8] = []

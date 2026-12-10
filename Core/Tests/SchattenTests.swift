@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Harter Schatten unter Kästen (ADR 0074): ein Versatz in der Rahmenfarbe, standardmäßig aus.
+/// Hard shadow below boxes (ADR 0074): an offset in the border color, off by default.
 @Suite("Schattenversatz")
 struct SchattenTests {
     @Test func tokenInDerGruppeKaesten() throws {
@@ -28,14 +28,14 @@ struct SchattenTests {
     @Test func kaestenWerfenDenSchatten() {
         let stil = FolienGeruest.folienStil
         let schatten = "box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-box-border);"
-        // Ablauf, Gruppe, Hierarchie, Box, Zyklus, Pyramide, Matrix (Kopf- und Datenzellen): ein Schatten je Regel.
+        // Flow, group, hierarchy, box, cycle, pyramid, matrix (header and data cells): one shadow per rule.
         #expect(stil.contains("border-radius: var(--radius); padding: var(--space-box-y) var(--space-box-x); \(schatten)"))
         #expect(stil.contains("border-radius: var(--radius); padding: var(--space-box-y) var(--space-box-x); align-content: center; text-align: center; \(schatten)"))
         #expect(stil.contains("border-radius: var(--radius); padding: var(--space-box-y) var(--space-box-x); text-align: center; \(schatten)"))
         #expect(stil.components(separatedBy: schatten).count == 5)
-        // Leere Matrixzellen sind keine Kästen.
+        // Empty matrix cells are not boxes.
         #expect(stil.contains(".matrix td:empty { background: none; border: 0; box-shadow: none; }"))
-        // Code-Blöcke werfen ihn in der Farbe ihres Rahmens.
+        // Code blocks cast it in the color of their border.
         #expect(stil.contains("overflow-wrap: anywhere; box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-code-border); }"))
     }
 
@@ -53,7 +53,7 @@ struct SchattenTests {
     }
 
     @Test func schattenPasstInDieLuecke() {
-        // Ein Schatten, der breiter ist als die Lücke zwischen den Kästen, deckt die Pfeile zu.
+        // A shadow wider than the gap between the boxes covers the arrows.
         for theme in ThemeBibliothek.festeOriginale {
             let versatz = Double(theme.wert("shadow-offset").dropLast(2)) ?? 0
             let luecke = Double(theme.wert("space-gap").dropLast(2)) ?? 0

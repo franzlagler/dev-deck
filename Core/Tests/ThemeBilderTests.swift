@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Hintergrundbilder im Theme, je Bereich; die Folie hat Vorrang (ADR 0028).
+/// Background images in the Theme, per area; the slide takes precedence (ADR 0028).
 @Suite("Bilder im Theme")
 struct ThemeBilderTests {
     private let jpeg = Data([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10])
@@ -28,14 +28,14 @@ struct ThemeBilderTests {
         let paket = try deck.package()
         #expect(paket.fileWrappers?["theme-bilder"]?.fileWrappers?["title-background.jpg"]?.regularFileContents == jpeg)
         #expect(try Deck(package: paket).theme.bilder == ["title-background": jpeg])
-        // Ohne Bilder kein Ordner.
+        // Without images no folder.
         #expect(try Deck(sprache: "de", slides: []).package().fileWrappers?["theme-bilder"] == nil)
     }
 
     @Test func folieOhneEigenenHintergrundZeigtDasThemeBild() {
         let deck = Deck(sprache: "de", slides: [titelfolie()], theme: themeMitBild())
         let bild = #"<img class="background" src="theme-bilder/title-background.jpg" alt="">"#
-        // In Bearbeitung, Präsentation und Export – nicht nur mit Platzhalter.
+        // In editing, presentation and export – not only with a placeholder.
         #expect(FolienGeruest.dokument(fuer: deck.slides[0], in: deck).contains(bild))
         #expect(FolienGeruest.dokument(fuer: deck.slides[0], in: deck, platzhalter: true).contains(bild))
         #expect(!FolienGeruest.dokument(fuer: deck.slides[0], in: deck, platzhalter: true).contains("placeholder"))
@@ -57,7 +57,7 @@ struct ThemeBilderTests {
         let deck = Deck(sprache: "de", slides: [titelfolie()], theme: t)
         #expect(FolienGeruest.dokument(fuer: deck.slides[0], in: deck, platzhalter: true).contains("background placeholder"))
         #expect(!FolienGeruest.dokument(fuer: deck.slides[0], in: deck).contains("img class=\"background"))
-        // Ein Bild ohne die Wahl „Bild“ zeigt nichts.
+        // An image without the choice „Bild“ shows nothing.
         var ohneWahl = Theme(name: "T")
         ohneWahl.bilder["title-background"] = jpeg
         #expect(ohneWahl.themeBild(fuer: titelfolie()) == nil)
@@ -70,9 +70,9 @@ struct ThemeBilderTests {
         let agenda = Slide(id: "a", html: "<h2>Agenda</h2><ol><li>x</li></ol>", folienart: .agenda)
         let spalten = Slide(id: "s", html: #"<h2>T</h2><div class="columns-2-1"><div>a</div><div>b</div></div>"#)
         let inhalt = Slide(id: "i", html: "<h2>T</h2><p>x</p>")
-        // Die Agenda hat kein Bild im Theme (nur Farbe und Verlauf).
+        // The Agenda has no image in the Theme (only color and gradient).
         #expect(t.themeBild(fuer: agenda) == nil)
-        // Freie Folien zeigen kein Bild des Themes (ADR 0047).
+        // Free slides show no image of the Theme (ADR 0047).
         #expect(t.themeBild(fuer: spalten) == nil)
         #expect(t.themeBild(fuer: inhalt) == nil)
     }
@@ -95,7 +95,7 @@ struct ThemeBilderTests {
     }
 
     @Test func geladeneBilderOhneNeueVersion() throws {
-        // Die Bibliothek speichert Bilder neben themes.json; beim Laden kommen sie zurück, ohne Update auszulösen.
+        // The library stores images next to themes.json; on loading they come back without triggering an update.
         var b = ThemeBibliothek()
         let t = b.neu(name: "Eigen")
         b.setzeGeladeneBilder(["section-background": jpeg], fuer: t.kennung)

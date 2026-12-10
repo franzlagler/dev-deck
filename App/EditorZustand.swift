@@ -1,7 +1,7 @@
 import DevDeckCore
 import Observation
 
-/// Was das Deck-Fenster über das HTML-Feld wissen muss, um Elemente an der richtigen Stelle einzufügen.
+/// What the deck window needs to know about the HTML field to insert elements at the right place.
 @MainActor
 @Observable
 final class EditorZustand {
@@ -10,10 +10,10 @@ final class EditorZustand {
         let cursor: Int
     }
 
-    /// Zuletzt gesetzte Cursorposition (UTF-16) je Slide – nur aus echter Bedienung des Feldes.
+    /// Most recently set cursor position (UTF-16) per slide – only from real use of the field.
     var cursor: [Slide.ID: Int] = [:]
-    /// Nach dem Einfügen: Cursor dorthin setzen, Feld fokussieren und hinscrollen.
+    /// After insertion: set the cursor there, focus the field and scroll to it.
     var anfrage: Anfrage?
-    /// Der Knopf „HTML einrücken“ wurde für diese Slide gedrückt; das Feld rückt den Text ein (ADR 0036).
+    /// The "HTML einrücken" button was pressed for this slide; the field indents the text (ADR 0036).
     var einrueckenAnfrage: Slide.ID?
 }

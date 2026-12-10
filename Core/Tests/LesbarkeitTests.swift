@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// „Lesbarkeit“ eines Hintergrundbilds als eine Wahl: abgeschwächt, helle oder dunkle Textfarbe oder Titel im Kasten.
-/// Sie fasst Bild abschwächen, Textfarbe auf Bild und Kasten zusammen (ADR 0029, ADR 0030).
+/// „Lesbarkeit“ of a background image as a single choice: toned down, light or dark text color, or title in a box.
+/// It combines toning down the image, text color on the image and box (ADR 0029, ADR 0030).
 @Suite("Lesbarkeit")
 struct LesbarkeitTests {
     private func titelfolie(_ hintergrund: Hintergrund? = .bild("foto.png")) -> Slide {
@@ -23,7 +23,7 @@ struct LesbarkeitTests {
 
     @Test func ausDenEinstellungenDerFolie() {
         let theme = ThemeBibliothek.hell
-        // Wie im Theme: Das Theme schwächt ab.
+        // As in the Theme: the Theme tones it down.
         #expect(deck(titelfolie()).lesbarkeit(fuer: titelfolie()) == .abgeschwaecht)
         var s = titelfolie(); s.bildAbschwaechen = false; s.bildTextfarbe = .hell
         #expect(deck(s, theme: theme).lesbarkeit(fuer: s) == .hell)
@@ -33,7 +33,7 @@ struct LesbarkeitTests {
 
     @Test func automatischWirdAufDieErrechneteFarbeAbgebildet() {
         var s = titelfolie(); s.bildAbschwaechen = false
-        // Dunkles Bild: Automatisch ergibt helle Schrift, helles Bild dunkle.
+        // Dark image: Automatisch gives light text, a light image dark text.
         #expect(deck(s).lesbarkeit(fuer: s) == .hell)
         #expect(deck(s, bild: BildUndTextTests.bild(links: 0.97, rechts: 0.97)).lesbarkeit(fuer: s) == .dunkel)
     }
@@ -41,7 +41,7 @@ struct LesbarkeitTests {
     @Test func kastenGibtEsNurAufFolienMitTitelImKasten() {
         let kasten = titelfolie().mitTitelImKasten(true)
         #expect(deck(kasten).lesbarkeit(fuer: kasten) == .kasten)
-        // Eine Inhaltsfolie hat keinen Kasten als Wahl.
+        // A content slide has no box as a choice.
         #expect(inhaltsfolie().angebot == [.abgeschwaecht, .hell, .dunkel])
         #expect(titelfolie().angebot == [.abgeschwaecht, .hell, .dunkel, .kasten])
     }
@@ -61,7 +61,7 @@ struct LesbarkeitTests {
     }
 
     @Test func wasDemThemeEntsprichtBleibtLeer() {
-        // Hell schwächt ab: „Abgeschwächt“ ist das Theme, also kein eigener Wert.
+        // Light tones down: „Abgeschwächt“ is the Theme, so not a value of its own.
         var s = titelfolie(); s.bildAbschwaechen = false; s.bildTextfarbe = .dunkel
         let zurueck = s.mitLesbarkeit(.abgeschwaecht, in: ThemeBibliothek.hell)
         #expect(zurueck.bildAbschwaechen == nil)
@@ -73,7 +73,7 @@ struct LesbarkeitTests {
         var theme = ThemeBibliothek.hell
         theme.gestaltungswerte["title-image-soften"] = "off"
         let s = titelfolie().mitLesbarkeit(.hell, in: theme)
-        // Der Schleier ist im Theme schon aus; nur die Farbe weicht ab (das Theme nimmt Automatisch).
+        // The veil is already off in the Theme; only the color differs (the Theme takes Automatisch).
         #expect(s.bildAbschwaechen == nil)
         #expect(s.bildTextfarbe == .hell)
         #expect(s.weichtVomThemeAb)
@@ -84,13 +84,13 @@ struct LesbarkeitTests {
         #expect(s.titelImKasten)
         #expect(s.bildAbschwaechen == false)
         #expect(s.bildTextfarbe == nil)
-        // Eine andere Wahl nimmt den Kasten wieder weg.
+        // A different choice removes the box again.
         let hell = s.mitLesbarkeit(.hell, in: ThemeBibliothek.hell)
         #expect(!hell.titelImKasten)
         #expect(hell.html == titelfolie().html)
     }
 
-    // MARK: Abweichung und Zurücksetzen
+    // MARK: Deviation and reset
 
     @Test func abweichungUndZuruecksetzen() {
         let original = titelfolie()

@@ -4,10 +4,10 @@ import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Bilder des Themes (ADR 0028): beim Hinzufügen verkleinert und als JPEG gespeichert, damit Bibliothek und
-/// jedes Deck mit diesem Theme klein bleiben.
+/// Images of the Theme (ADR 0028): scaled down when added and saved as JPEG so that the library and
+/// every deck with this Theme stay small.
 enum ThemeBildAufbereitung {
-    /// Höchstens 2560 px an der längeren Seite, JPEG mit Qualität 0,82. `nil`, wenn die Datei kein Bild ist.
+    /// At most 2560 px on the longer side, JPEG with quality 0.82. `nil` if the file is not an image.
     static func jpeg(aus url: URL, maxPixel: Int = 2560, qualitaet: Double = 0.82) -> Data? {
         guard let quelle = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let optionen: [CFString: Any] = [
@@ -24,17 +24,17 @@ enum ThemeBildAufbereitung {
     }
 }
 
-/// Bild eines Bereichs im Theme-Editor: Vorschaubild, „Bild wählen …“ bzw. „Ersetzen …“ und „Entfernen“.
-/// Folien mit „Wie im Theme“ zeigen es; eine Folie kann im Inspektor ein eigenes wählen.
+/// Image of an area in the Theme editor: preview image, "Bild wählen …" or "Ersetzen …" and "Entfernen".
+/// Slides with "Wie im Theme" show it; a slide can choose its own in the inspector.
 struct ThemeBildWahl: View {
     @Binding var theme: Theme
     let option: String
-    /// Kennung des Bereichs, z. B. „Titelfolie“.
+    /// Identifier of the area, e.g. "Titelfolie".
     let bereich: String
 
     private var name: String { GestaltungsSchema.bereichName(bereich) }
     private var bild: NSImage? { theme.bilder[option].flatMap(NSImage.init(data:)) }
-    /// Präfix der Bild-Einstellungen, z. B. `title` für `title-background` (ADR 0029).
+    /// Prefix of the image settings, e.g. `title` for `title-background` (ADR 0029).
     private var praefix: String { String(option.prefix { $0 != "-" }) }
     private var abgeschwaecht: Bool { theme.gestaltung("\(praefix)-image-soften") != "off" }
 
@@ -44,7 +44,7 @@ struct ThemeBildWahl: View {
                                                  set: { theme.gestaltungswerte["\(praefix)-image-soften"] = $0 ? "on" : "off" }))
             .help("Ein Schleier in der Hintergrundfarbe – berechnet so, dass Text auf jedem Bild lesbar bleibt.")
         if !abgeschwaecht {
-            // Der Hinweis steht in der Zeile seines Umschalters, ohne Trennlinie dazwischen.
+            // The note sits in the row of its toggle, without a divider in between.
             VStack(alignment: .leading, spacing: 12) {
                 Picker("Textfarbe auf Bild", selection: Binding(get: { theme.gestaltung("\(praefix)-image-color") },
                                                                 set: { theme.gestaltungswerte["\(praefix)-image-color"] = $0 })) {
@@ -56,7 +56,7 @@ struct ThemeBildWahl: View {
         }
     }
 
-    /// Ergebnis von Regel „Text auf Bild“ für die Musterfolie dieses Bereichs mit dem Bild des Themes.
+    /// Result of the rule "Text auf Bild" for the sample slide of this area with the Theme's image.
     @ViewBuilder private var pruefung: some View {
         if theme.bilder[option] == nil {
             Hinweis("Ohne Abschwächen prüfst du die Lesbarkeit auf jeder Folie selbst.")
@@ -73,7 +73,7 @@ struct ThemeBildWahl: View {
         }
     }
 
-    /// Vorschau mit „Ersetzen“ und „Entfernen“ steht links bündig, nicht in einer Zeile mit Beschriftung (die schöbe sie nach rechts).
+    /// Preview with "Ersetzen" and "Entfernen" is left-aligned, not in one row with a label (which would push it to the right).
     private var bildZeile: some View {
         HStack(alignment: .center, spacing: 12) {
             Group {
@@ -118,7 +118,7 @@ struct ThemeBildWahl: View {
     }
 }
 
-/// Speicher der Theme-Bilder neben `themes.json`: je Theme ein Ordner mit `<option>.jpg`.
+/// Storage of the Theme images next to `themes.json`: one folder per Theme with `<option>.jpg`.
 enum ThemeBildSpeicher {
     nonisolated static var ordner: URL {
         ThemeBibliothekSpeicher.dateiURL.deletingLastPathComponent().appending(path: "theme-bilder", directoryHint: .isDirectory)
@@ -134,7 +134,7 @@ enum ThemeBildSpeicher {
         return bilder
     }
 
-    /// Schreibt die Bilder aller eigenen Themes und entfernt Ordner gelöschter oder bildloser Themes.
+    /// Writes the images of all custom Themes and removes folders of deleted Themes or Themes without images.
     static func schreibe(_ themes: [Theme]) throws {
         let fm = FileManager.default
         try fm.createDirectory(at: ordner, withIntermediateDirectories: true)

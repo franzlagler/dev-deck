@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Deck als Package")
+@Suite("Deck as a package")
 struct DeckPackageTests {
     private func package(manifest: String, slides: [String: String]) -> FileWrapper {
         var children: [String: FileWrapper] = [

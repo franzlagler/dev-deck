@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Agent-Werkzeuge")
+@Suite("Agent tools")
 struct AgentWerkzeugeTests {
     private func deck() -> Deck {
         Deck(sprache: "de", slides: [
@@ -16,7 +16,7 @@ struct AgentWerkzeugeTests {
         werkzeuge.fuehreAus(name: name, eingabe: eingabe, deck: &deck)
     }
 
-    // MARK: Lesen
+    // MARK: Read
 
     @Test func slideLesenLiefertHTMLUndBefunde() {
         var d = deck(); var w = AgentWerkzeuge()
@@ -43,7 +43,7 @@ struct AgentWerkzeugeTests {
         #expect(fuehreAus("slide_lesen", ["slide_id": 3], &d, &w).istFehler)
     }
 
-    // MARK: Anlegen
+    // MARK: Create
 
     @Test func slideAnlegenNachBezug() {
         var d = deck(); var w = AgentWerkzeuge()
@@ -71,7 +71,7 @@ struct AgentWerkzeugeTests {
         #expect(d.slides.count == 2)
     }
 
-    // MARK: Ersetzen
+    // MARK: Replace
 
     @Test func ersetzenAendertNurDieTextstelle() {
         var d = deck(); var w = AgentWerkzeuge()
@@ -92,7 +92,7 @@ struct AgentWerkzeugeTests {
     @Test func ersetzenBewahrtGleichzeitigeAenderungAnAndererStelle() {
         var d = deck(); var w = AgentWerkzeuge()
         _ = fuehreAus("slide_lesen", ["slide_id": "a"], &d, &w)
-        d.setzeHTML("<h2>Vom Nutzer</h2><p>Hallo</p>", fuer: "a")   // Nutzer tippt parallel
+        d.setzeHTML("<h2>Vom Nutzer</h2><p>Hallo</p>", fuer: "a")   // user types in parallel
         let e = fuehreAus("slide_ersetzen", ["slide_id": "a", "alt": "Hallo", "neu": "Servus"], &d, &w)
         #expect(!e.istFehler)
         #expect(d.slides[0].html == "<h2>Vom Nutzer</h2><p>Servus</p>")
@@ -126,7 +126,7 @@ struct AgentWerkzeugeTests {
         #expect(d.slides[0].html.contains("<h2>Erste</h2>"))
     }
 
-    // MARK: Komplett schreiben
+    // MARK: Write completely
 
     @Test func schreibenNachLesenIstErlaubt() {
         var d = deck(); var w = AgentWerkzeuge()
@@ -165,7 +165,7 @@ struct AgentWerkzeugeTests {
         #expect(!fuehreAus("slide_ersetzen", ["slide_id": .text(id), "alt": "Neu", "neu": "Frisch"], &d, &w).istFehler)
     }
 
-    // MARK: Struktur
+    // MARK: Structure
 
     @Test func anordnenErwartetVollstaendigePermutation() {
         var d = deck(); var w = AgentWerkzeuge()
@@ -204,7 +204,7 @@ struct AgentWerkzeugeTests {
             && $0["name"]?.text != "medien_auflisten" })
     }
 
-    // MARK: Definitionen
+    // MARK: Definitions
 
     @Test func jedesWerkzeugHatGueltigeDefinition() {
         for d in AgentWerkzeuge.definitionen {
@@ -216,7 +216,7 @@ struct AgentWerkzeugeTests {
     }
 }
 
-@Suite("Agent-Werkzeuge und Code-Schritte")
+@Suite("Agent tools and code steps")
 struct AgentSchrittTests {
     @Test func schrittfehlerSperrtAgentAenderung() {
         var deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])

@@ -1,4 +1,4 @@
-/// Kennung einer Prüfregel des Regelwerks. Sie bleibt stabil; die Nummer, die Nutzer sehen, steht im Regelkatalog (ADR 0034).
+/// Identifier of a check rule of the Regelwerk. It stays stable; the number users see is in the rule catalog (ADR 0034).
 public enum RegelID: String, Sendable, CaseIterable {
     case folientitel, ueberschriften, textalternative, kontrast, sprache, links, tabellen, bewegung
     case tabellenNamen = "tabellen-namen"
@@ -11,23 +11,23 @@ public enum RegelID: String, Sendable, CaseIterable {
     case alternativtextQualitaet = "alternativtext-qualitaet"
 }
 
-/// Ein konkreter Verstoß einer Slide oder des Decks als Ganzes gegen eine Regel.
+/// A concrete violation of a rule by a slide or by the deck as a whole.
 public struct Befund: Equatable, Sendable {
-    /// Wie sicher der Befund ist (ADR 0031).
+    /// How certain the Befund is (ADR 0031).
     public enum Stufe: String, CaseIterable, Sendable {
-        /// Der Verstoß ist nachgewiesen. Für den Agent eine harte Sperre, vor Präsentieren und Export eine Warnung.
+        /// The violation is proven. A hard block for the agent, a warning before presenting and export.
         case verstoss
-        /// Die App kann die Einhaltung nicht sicher beurteilen; der Nutzer prüft selbst. Keine Sperre, keine Warnung.
+        /// The app cannot reliably judge compliance; the user checks it themselves. No block, no warning.
         case zuPruefen = "zu_pruefen"
 
         public var name: String { Lokalisierung.anzeige(self == .verstoss ? "Verstoß" : "Hinweis") }
 
-        /// SF Symbol – neben der Farbe das zweite Unterscheidungsmerkmal.
+        /// SF Symbol – besides color the second distinguishing feature.
         public var symbol: String { self == .verstoss ? "xmark.octagon.fill" : "exclamationmark.triangle.fill" }
     }
 
     public let regel: RegelID
-    /// Die betroffene Slide; `nil`, wenn der Befund das Deck als Ganzes betrifft.
+    /// The affected slide; `nil` if the Befund concerns the deck as a whole.
     public let slideID: Slide.ID?
     public let meldung: String
     public let stufe: Stufe
@@ -42,12 +42,12 @@ public struct Befund: Equatable, Sendable {
     public var betrifftDeck: Bool { slideID == nil }
 }
 
-/// Eine einzelne Regel des Regelwerks. Sie kann Slides, das Deck als Ganzes oder beides prüfen.
+/// A single rule of the Regelwerk. It can check slides, the deck as a whole, or both.
 public protocol Regel: Sendable {
     var id: RegelID { get }
     func pruefe(_ slide: Slide) -> [Befund]
     func pruefeDeck(_ deck: Deck) -> [Befund]
-    /// Stufe der Befunde dieser Regel, wenn eine Meldung keine eigene nennt (ADR 0040): Verstoß nur bei eindeutig Messbarem.
+    /// Level of this rule's Befunde when a message names none of its own (ADR 0040): Verstoß only for clearly measurable things.
     var standardStufe: Befund.Stufe { get }
 }
 
@@ -61,7 +61,7 @@ extension Regel {
     }
 }
 
-/// Die Regeln, gegen die jede Slide geprüft wird – gleich für manuelle und Agent-Änderungen.
+/// The rules every slide is checked against – the same for manual and agent changes.
 public struct Regelwerk: Sendable {
     public let regeln: [any Regel]
 
@@ -97,15 +97,15 @@ public struct Regelwerk: Sendable {
         regeln.flatMap { $0.pruefe(slide) }
     }
 
-    /// Alle Befunde eines Decks: zuerst die des Decks als Ganzes, dann die der Slides.
+    /// All Befunde of a deck: first those of the deck as a whole, then those of the slides.
     public func pruefe(_ deck: Deck) -> [Befund] {
         regeln.flatMap { $0.pruefeDeck(deck) } + deck.slides.flatMap(pruefe)
     }
 }
 
 extension Sequence where Element == Befund {
-    /// Nachgewiesene Verstöße.
+    /// Proven violations.
     public var verstoesse: [Befund] { filter { $0.stufe == .verstoss } }
-    /// Befunde, die der Nutzer selbst prüfen muss.
+    /// Befunde the user has to check themselves.
     public var zuPruefen: [Befund] { filter { $0.stufe == .zuPruefen } }
 }

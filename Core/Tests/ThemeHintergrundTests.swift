@@ -19,7 +19,7 @@ struct ThemeHintergrundTests {
     @Test func farbeVerlaufUndBild() {
         #expect(GestaltungsSchema.option("title-background")?.auswahl.map(\.wert) == ["color", "gradient", "image"])
         #expect(GestaltungsSchema.option("section-background")?.auswahl.map(\.wert) == ["color", "gradient", "image"])
-        // Statement und Agenda haben nur Farbe und Verlauf.
+        // Statement and Agenda only have color and gradient.
         #expect(GestaltungsSchema.option("statement-background")?.auswahl.map(\.wert) == ["color", "gradient"])
         #expect(GestaltungsSchema.option("agenda-background")?.auswahl.map(\.wert) == ["color", "gradient"])
     }
@@ -82,7 +82,7 @@ struct ThemeHintergrundTests {
 
     @Test func keineTokenPaareFuerEigeneHintergruende() {
         #expect(!theme("color", .farbe("#fff8e1")).kontrastpaare.contains { $0.grund == "Titelfolie: Hintergrund" })
-        // Theme-Farben wie die Fläche behalten ihre festen Paare.
+        // Theme colors like the surface keep their fixed pairs.
         #expect(theme("color", .farbe("var(--color-surface)")).kontrastpaare.contains { $0.grund == "Titelfolie: Hintergrund" })
     }
 
@@ -93,7 +93,7 @@ struct ThemeHintergrundTests {
         let deck = Deck(sprache: "de", slides: [titel], theme: t)
         let bearbeiten = FolienGeruest.dokument(fuer: titel, in: deck, platzhalter: true)
         #expect(bearbeiten.contains(#"<img class="background placeholder" src="data:image/svg+xml"#))
-        // Präsentation und Export: kein Platzhalter, die Vorlage steht auf der Hintergrundfarbe.
+        // Presentation and export: no placeholder, the Vorlage sits on the background color.
         #expect(!FolienGeruest.dokument(fuer: titel, in: deck).contains("placeholder"))
         #expect(Gestaltung.css(fuer: t).contains(".title-slide { background: var(--color-background); color: var(--color-text);"))
         #expect(Regelwerk.standard.pruefe(deck).isEmpty)

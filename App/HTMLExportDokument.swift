@@ -2,7 +2,7 @@ import DevDeckCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Der HTML-Export als Ordner für den Sichern-Dialog.
+/// The HTML export as a folder for the save dialog.
 struct HTMLExportDokument: FileDocument {
     static let readableContentTypes: [UTType] = [.folder]
     static let writableContentTypes: [UTType] = [.folder]
@@ -19,9 +19,9 @@ struct HTMLExportDokument: FileDocument {
         Self.ordner(fuer: deck)
     }
 
-    /// Der Export als Ordner – auch für „Kopie senden“.
+    /// The export as a folder – also for "Kopie senden".
     static func ordner(fuer deck: Deck) -> FileWrapper {
-        // Pfade wie „medien/logo.png“ in verschachtelte Ordner übersetzen.
+        // Translate paths like "medien/logo.png" into nested folders.
         var wurzel: [String: Any] = [:]
         for (pfad, daten) in HTMLExport.dateien(fuer: deck, autor: Einstellung.autorName) {
             let teile = pfad.split(separator: "/").map(String.init)

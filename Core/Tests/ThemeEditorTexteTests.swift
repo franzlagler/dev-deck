@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Texte der Werte im Theme-Editor: Der Titel sagt, was es ist; die Beschreibung nur, wo es wirkt oder was zu
-/// beachten ist – ohne Gruppennamen und ohne den Titel zu wiederholen.
+/// Texts of the values in the Theme editor: the title says what it is; the description only where it takes effect or what to
+/// watch out for – without group names and without repeating the title.
 @Suite("Texte im Theme-Editor")
 struct ThemeEditorTexteTests {
     @Test func beschreibungWiederholtWederTitelNochGruppe() {
@@ -16,14 +16,14 @@ struct ThemeEditorTexteTests {
     }
 
     @Test func kurzeTitelImKontextDerGruppe() {
-        // In der Gruppe reicht „Text“; Meldungen außerhalb (Kontrast) nennen weiter den eindeutigen Titel.
+        // Within the group „Text“ suffices; messages outside it (contrast) still use the unambiguous title.
         #expect(TokenSchema.token("font-body")?.editorTitel == "Text")
         #expect(TokenSchema.token("font-code")?.editorTitel == "Code")
         #expect(TokenSchema.token("color-code-background")?.editorTitel == "Hintergrund")
         #expect(TokenSchema.token("color-code-background")?.titelText == "Code-Hintergrund")
         #expect(TokenSchema.token("color-box-border")?.editorTitel == "Rahmen")
         #expect(TokenSchema.token("color-info-surface")?.editorTitel == "Info · Fläche")
-        // „Links“ ist im Deutschen auch die Richtung (englisch „Left“) – darum „Hyperlinks“.
+        // „Links“ in German is also the direction (English „Left“) – hence „Hyperlinks“.
         #expect(TokenSchema.token("color-link")?.titelText == "Hyperlinks")
         for gruppe in TokenGruppe.allCases {
             let titel = gruppe.tokens.map(\.editorTitel)
@@ -47,12 +47,12 @@ struct ThemeEditorTexteTests {
                                                 "color-warning", "color-warning-surface", "color-error", "color-error-surface"])
         #expect(callouts.fussnote == "Farbe: Streifen oder Rahmen und Symbol. Fläche: getönter Hintergrund.")
         for token in callouts.tokens where token.art == .farbe { #expect(token.beschreibung == "", "\(token.name)") }
-        // Die Tabellen stehen bei den Diagrammen, in einem eigenen Abschnitt unter den Diagramm-Tokens.
+        // The tables sit with the charts, in a section of their own below the chart tokens.
         let diagramme = TokenGruppe.diagramme.abschnitte
         #expect(diagramme.map(\.titel) == [nil, "Tabellen"])
         #expect(diagramme[1].tokens.map(\.name) == ["table-lines-weight"])
         #expect(diagramme.flatMap(\.tokens) == TokenGruppe.diagramme.tokens)
-        // Alle anderen Gruppen: ein Abschnitt mit allen Tokens; die Schrift hat drei (Schriften, Überschriften, Text), die zusammen alle enthalten.
+        // All other groups: one section with all tokens; the font has three (Schriften, Überschriften, Text), which together contain all of them.
         for gruppe in TokenGruppe.allCases where gruppe != .kaesten && gruppe != .schrift && gruppe != .diagramme {
             #expect(gruppe.abschnitte.map(\.tokens) == [gruppe.tokens], "\(gruppe)")
         }
@@ -70,7 +70,7 @@ struct ThemeEditorTexteTests {
     }
 }
 
-/// Zahlenwerte mit Stepper: Bereich und Schritt je Token; Prüfung, Tippen und Stepper folgen denselben Grenzen.
+/// Numeric values with stepper: range and step per token; validation, typing and stepper follow the same limits.
 @Suite("Wertebereiche")
 struct WertebereicheTests {
     @Test(arguments: [
@@ -110,7 +110,7 @@ struct WertebereicheTests {
     @Test func eingabeMitEinheit() {
         #expect(TokenSchema.token("letter-spacing-heading")!.wert(ausEingabe: "-0,02") == "-0.02em")
         #expect(TokenSchema.token("line-height-text")!.wert(ausEingabe: "1,5") == "1.5")
-        // Minus nur, wo der Bereich negative Werte erlaubt.
+        // Minus only where the range allows negative values.
         #expect(TokenSchema.token("radius")!.wert(ausEingabe: "-4") == "4px")
         #expect(TokenSchema.token("radius")!.wert(ausEingabe: "") == "")
     }

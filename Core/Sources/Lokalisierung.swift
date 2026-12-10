@@ -1,8 +1,8 @@
 import Foundation
 
-/// Sprache der Meldungen und Namen aus der Fachlogik, die in der Oberfläche erscheinen (ADR 0013).
-/// Standard ist Deutsch, die Ausgangssprache; die App setzt beim Start ihre Sprache.
-/// Texte im Deck selbst folgen dagegen der Sprache des Decks (`Decktexte`).
+/// Language of the messages and names from the domain logic that appear in the interface (ADR 0013).
+/// The default is German, the source language; the app sets its language at startup.
+/// Texts in the deck itself, by contrast, follow the language of the deck (`Decktexte`).
 public enum Lokalisierung {
     public static var sprache: String {
         get { ueberschrieben ?? gesetzt }
@@ -10,15 +10,15 @@ public enum Lokalisierung {
     }
 
     nonisolated(unsafe) private static var gesetzt = "de"
-    /// Für Tests: Sprache nur innerhalb eines Tasks, ohne andere, parallel laufende Tests zu stören.
+    /// For tests: language only within a task, without disturbing other tests running in parallel.
     @TaskLocal static var ueberschrieben: String?
 
-    /// Text in der gewählten Sprache; ohne Übersetzung bleibt der deutsche Ausgangstext.
+    /// Text in the chosen language; without a translation the German source text remains.
     static func text(_ wert: String.LocalizationValue, sprache: String = Lokalisierung.sprache) -> String {
         let code = String(sprache.prefix(2)).lowercased()
         guard code != "de", let pfad = Bundle.module.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: pfad) else {
-            // Deutsch ist die Ausgangssprache: Eine Tabelle, die es nicht gibt, liefert den Ausgangstext.
+            // German is the source language: a table that does not exist yields the source text.
             return String(localized: wert, table: "Ausgangstext", bundle: .module)
         }
         return String(localized: wert, bundle: bundle)
@@ -26,13 +26,13 @@ public enum Lokalisierung {
 }
 
 extension Lokalisierung {
-    /// Ein Name aus einer Tabelle der Fachlogik (Vorlage, Element, Gestaltungsoption …) in der App-Sprache.
+    /// A name from a table of the domain logic (Vorlage, element, Gestaltungsoption …) in the app language.
     public static func anzeige(_ name: String) -> String {
         text(String.LocalizationValue(name))
     }
 }
 
-/// Kurzform für lokalisierte Texte der Fachlogik.
+/// Shorthand for localized texts of the domain logic.
 func L(_ wert: String.LocalizationValue) -> String {
     Lokalisierung.text(wert)
 }

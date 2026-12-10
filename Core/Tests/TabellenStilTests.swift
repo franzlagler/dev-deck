@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-/// Linien der Tabellen (ADR 0062): Kopfzeile und Zeilenkopf dick, alles andere dünn; wählbar sind senkrechte Linien und „alle dick“.
+/// Table lines (ADR 0062): header row and row header thick, everything else thin; selectable are vertical lines and „alle dick“.
 @Suite("Linien der Tabellen")
 struct TabellenStilTests {
     private func css(_ werte: [String: String] = [:]) -> String {
@@ -12,7 +12,7 @@ struct TabellenStilTests {
 
     @Test func einTokenImReiterDiagrammeUndTabellen() {
         #expect(TokenSchema.token("table-lines-weight")?.gruppe == .diagramme)
-        // Senkrechte Linien zwischen den Spalten gibt es nicht mehr (ADR 0077).
+        // Vertical lines between the columns no longer exist (ADR 0077).
         #expect(TokenSchema.token("table-lines-vertical") == nil)
         #expect(TokenSchema.token("table-lines-weight")?.standardwert == "header")
         #expect(TabellenLinienstaerke.allCases.map(\.wert) == ["header", "all"])
@@ -25,11 +25,11 @@ struct TabellenStilTests {
 
     @Test func standardKopfDickRestDuenn() {
         let stil = css()
-        // Zeilen: 1 px; Kopfzeile und Zeilenkopf: mindestens die Linienstärke, in Überschriftenfarbe.
+        // Rows: 1 px; header row and row header: at least the line weight, in heading color.
         #expect(stil.contains("table:not(.matrix) :is(th, td) { border-bottom: 1px solid var(--color-chart-grid); }"))
         #expect(stil.contains(#"table:not(.matrix) th[scope="col"] { border-bottom: \#(dick) solid var(--color-heading); }"#))
         #expect(stil.contains(#"table:not(.matrix) th[scope="row"] { border-right: \#(dick) solid var(--color-heading); }"#))
-        // Nur die letzte Zeile der Tabelle, nie die Zeile im <thead>: Sie ist dort auch „letztes Kind“ und verlöre sonst ihre dicke Linie.
+        // Only the last row of the table, never the row in <thead>: it is also „letztes Kind“ there and would otherwise lose its thick line.
         #expect(stil.contains("table:not(.matrix) > :is(tbody, tfoot):last-of-type > tr:last-child > :is(th, td) { border-bottom: 0; }"))
         #expect(!stil.contains("table:not(.matrix) tr:last-child > :is(th, td)"))
         #expect(!stil.contains("th { background: var(--color-accent)"))
@@ -37,17 +37,17 @@ struct TabellenStilTests {
     }
 
     @Test func dieLeereEckeIstEineKopfzelle() {
-        // Leere Zelle oben links bei Kopfzeile und Zeilenkopf: Sie trägt die Linien beider Köpfe.
+        // Empty cell at the top left with header row and row header: it carries the lines of both headers.
         #expect(css().contains(#"table:not(.matrix) tr:has(> th[scope="col"]) > td:empty:first-child { border-bottom: \#(dick) solid var(--color-heading); border-right: \#(dick) solid var(--color-heading); }"#))
     }
 
     @Test func dieLinieDesZeilenkopfsLaeuftDurchDieKopfzeile() {
-        // Die erste Kopfzelle trägt dieselbe Linie wie die Zeilenköpfe, sonst fehlt sie genau in der Kopfzeile.
+        // The first header cell carries the same line as the row headers, otherwise it would be missing exactly in the header row.
         #expect(css().contains(#"table:not(.matrix):has(th[scope="row"]) tr:has(> th[scope="col"]) > th[scope="col"]:first-child { border-right: \#(dick) solid var(--color-heading); }"#))
     }
 
     @Test func keineSenkrechtenLinienZwischenDenSpalten() {
-        // Auch ein altes Deck mit dem früheren Wert bekommt sie nicht.
+        // An old deck with the former value does not get it either.
         let stil = css(["table-lines-vertical": "on"])
         #expect(!stil.contains(":not(:last-child) { border-right"))
         #expect(!stil.contains("not(th[scope=\"col\"]):not(:last-child)"))
@@ -59,7 +59,7 @@ struct TabellenStilTests {
     }
 
     @Test func matrixKopfzellenSindNurBeschriftung() {
-        // Die Köpfe der Matrix sind Beschriftung ohne Fläche und Linie; die Zellen bleiben Kästen (ADR 0062).
+        // The headers of the matrix are labels without surface and line; the cells remain boxes (ADR 0062).
         let stil = css()
         #expect(stil.contains(".matrix th { background: none; color: var(--color-heading); border: 0; border-radius: 0; }"))
         #expect(!stil.contains(".matrix th { background: none; color: var(--color-heading); border: 0; border-bottom"))
@@ -73,7 +73,7 @@ struct TabellenStilTests {
 
     @Test func alleMitgeliefertenThemesHabenLinien() {
         for theme in [ThemeBibliothek.hell] + ThemeBibliothek.mitgeliefert {
-            // Use Case und Signal setzen alle Linien dick.
+            // Use Case and Signal set all lines thick.
             let dick = ["usecase", "signal"].contains(theme.kennung)
             #expect(theme.wert("table-lines-weight") == (dick ? "all" : "header"), "\(theme.kennung)")
         }
@@ -83,7 +83,7 @@ struct TabellenStilTests {
 @Suite("Hervorheben mit mark")
 struct MarkAbstandTests {
     @Test func textKlebtNichtImMarker() {
-        // Innenabstand rundum, nicht nur seitlich: Die Fläche liegt sonst bündig am Text. Er ändert die Zeilenhöhe nicht.
+        // Padding all around, not only at the sides: otherwise the surface sits flush against the text. It does not change the line height.
         #expect(FolienGeruest.folienStil.contains("mark { background: var(--color-accent); color: var(--color-on-accent); padding: 0.1em 0.35em;"))
     }
 }

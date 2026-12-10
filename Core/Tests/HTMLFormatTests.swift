@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Der Knopf im HTML-Feld rückt nur ein: Er ändert allein den Leerraum am Zeilenanfang (ADR 0036).
-@Suite("HTML einrücken")
+/// The button in the HTML field only indents: it changes only the whitespace at the start of the line (ADR 0036).
+@Suite("Indent HTML")
 struct HTMLFormatTests {
     private func f(_ text: String) -> String { HTMLFormat.einruecken(text) }
 
@@ -63,7 +63,7 @@ struct HTMLFormatTests {
         """
         let neu = f(html)
         func inhalt(_ s: String) -> [String] { s.split(separator: "\n", omittingEmptySubsequences: false).map { $0.drop { $0 == " " || $0 == "\t" }.description } }
-        // Zeile für Zeile gleicher Inhalt; nur die Einrückung davor unterscheidet sich (außer in <pre>, dort bleibt alles).
+        // Line by line the same content; only the indentation before it differs (except in <pre>, where everything stays).
         #expect(inhalt(neu) == inhalt(html))
         #expect(neu.split(separator: "\n").count == html.split(separator: "\n").count)
     }
