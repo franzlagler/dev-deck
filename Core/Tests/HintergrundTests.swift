@@ -6,7 +6,7 @@ import Testing
 struct BackgroundTests {
     private let title = "<h2>Start</h2>"
 
-    private func deck(_ background: Background?, html: String = "<h2>Folie</h2><p>Text</p>", theme: Theme = .standard) -> Deck {
+    private func deck(_ background: Background?, html: String = "<h2>Slide</h2><p>Text</p>", theme: Theme = .standard) -> Deck {
         let kind: SlideType = html == title ? .titleSlide : .standard
         return Deck(language: "de", slides: [Slide(id: "s", html: html, background: background, slideType: kind)], theme: theme)
     }
@@ -19,23 +19,23 @@ struct BackgroundTests {
 
     @Test func isInPackageStored() throws {
         var d = deck(.gradient("#0b2e59", "#0b5cad", direction: .diagonal))
-        d.slides.append(Slide(id: "t", html: title, background: .image("welle.png", display: .fit), slideType: .titleSlide))
+        d.slides.append(Slide(id: "t", html: title, background: .image("wave.png", display: .fit), slideType: .titleSlide))
         let package = try d.package()
-        #expect(package.fileWrappers?["slides"]?.fileWrappers?["s.hintergrund.json"] != nil)
+        #expect(package.fileWrappers?["slides"]?.fileWrappers?["s.background.json"] != nil)
         #expect(try Deck(package: package) == d)
     }
 
     @Test func withoutBackgroundNoFile() throws {
         let package = try deck(nil).package()
-        #expect(package.fileWrappers?["slides"]?.fileWrappers?.keys.contains("s.hintergrund.json") == false)
+        #expect(package.fileWrappers?["slides"]?.fileWrappers?.keys.contains("s.background.json") == false)
     }
 
     @Test func oldBackgroundImageInHTMLIsAdopted() throws {
-        let alt = "<img class=\"background\" src=\"medien/welle.png\" alt=\"\" role=\"presentation\">\n" + title
+        let alt = "<img class=\"background\" src=\"media/wave.png\" alt=\"\" role=\"presentation\">\n" + title
         let package = try Deck(language: "de", slides: [Slide(id: "s", html: alt)]).package()
         let loaded = try Deck(package: package)
         #expect(loaded.slides[0].html == title)
-        #expect(loaded.slides[0].background == .image("welle.png"))
+        #expect(loaded.slides[0].background == .image("wave.png"))
     }
 
     // MARK: Color and gradient
@@ -51,7 +51,7 @@ struct BackgroundTests {
         #expect(Background.gradient("#000000", "#ffffff", direction: .byRight).cssValue == "linear-gradient(to right, #000000, #ffffff)")
         #expect(Background.gradient("#000000", "#ffffff", direction: .diagonal).cssValue == "linear-gradient(to bottom right, #000000, #ffffff)")
         #expect(Background.gradient("#000000", "#ffffff", direction: .circle).cssValue == "radial-gradient(circle, #000000, #ffffff)")
-        #expect(Background.image("welle.png").cssValue == nil)
+        #expect(Background.image("wave.png").cssValue == nil)
     }
 
     @Test func lightColorKeepsTheThemeFont() {
@@ -134,7 +134,7 @@ struct BackgroundTests {
 
     @Test func unknownTokenIsInvalid() {
         #expect(!Background.color("var(--space-gap)").hasValidColors)
-        #expect(!Background.color("var(--gibt-es-nicht)").hasValidColors)
+        #expect(!Background.color("var(--does-not-exist)").hasValidColors)
         #expect(findings(deck(.color("var(--space-gap)"))).count == 1)
     }
 
@@ -143,7 +143,7 @@ struct BackgroundTests {
     @Test func scaffoldSetsTheBackgroundTheSlide() {
         let d = deck(.color("#fff8e1"))
         let html = SlidesScaffold.document(for: d.slides[0], in: d)
-        #expect(html.contains(#"<section aria-roledescription="Folie" aria-label="Folie 1 von 1: Folie" data-background="1">"#))
+        #expect(html.contains(#"<section aria-roledescription="Folie" aria-label="Folie 1 von 1: Slide" data-background="1">"#))
         #expect(html.contains(#"section[data-background="1"] { background: #fff8e1; }"#))
         #expect(!html.contains("<img class=\"background\""))
     }
@@ -177,17 +177,17 @@ struct BackgroundTests {
     }
 
     @Test func imageNeedsNoOwnCSS() {
-        #expect(Background.css(for: deck(.image("welle.png"), html: title)).isEmpty)
+        #expect(Background.css(for: deck(.image("wave.png"), html: title)).isEmpty)
     }
 
     @Test func htmlExportSetsTheBackgrounds() throws {
         var d = deck(.color("#fff8e1"))
-        d.slides.append(Slide(id: "t", html: title, background: .image("welle.png"), slideType: .titleSlide))
+        d.slides.append(Slide(id: "t", html: title, background: .image("wave.png"), slideType: .titleSlide))
         let files = HTMLExport.files(for: d)
         let index = String(decoding: try #require(files["index.html"]), as: UTF8.self)
         let style = String(decoding: try #require(files["stil.css"]), as: UTF8.self)
         #expect(index.contains(#"data-background="1""#))
-        #expect(index.contains(#"<img class="background" src="medien/welle.png" alt="">"#))
+        #expect(index.contains(#"<img class="background" src="media/wave.png" alt="">"#))
         #expect(style.contains(#"section[data-background="1"] { background: #fff8e1; }"#))
     }
 
@@ -202,9 +202,9 @@ struct AgentBackgroundTests {
     private func deck() -> Deck {
         var d = Deck(language: "de", slides: [
             Slide(id: "t", html: #"<div class="title-slide"><h2>Start</h2></div>"#),
-            Slide(id: "s", html: "<h2>Folie</h2>"),
+            Slide(id: "s", html: "<h2>Slide</h2>"),
         ])
-        d.addMediumAdd(fileName: "welle.png", data: Data([1]))
+        d.addMediumAdd(fileName: "wave.png", data: Data([1]))
         return d
     }
 
@@ -243,10 +243,10 @@ struct AgentBackgroundTests {
 
     @Test func imageOnEverySlide() {
         var d = deck()
-        #expect(!set(["slide_id": "t", "kind": "image", "medium": "welle.png", "display": "contain"], &d).isError)
-        #expect(d.slides[0].background == .image("welle.png", display: .fit))
-        #expect(!set(["slide_id": "s", "kind": "image", "medium": "welle.png"], &d).isError)
-        #expect(set(["slide_id": "t", "kind": "image", "medium": "fehlt.png"], &d).isError)
+        #expect(!set(["slide_id": "t", "kind": "image", "medium": "wave.png", "display": "contain"], &d).isError)
+        #expect(d.slides[0].background == .image("wave.png", display: .fit))
+        #expect(!set(["slide_id": "s", "kind": "image", "medium": "wave.png"], &d).isError)
+        #expect(set(["slide_id": "t", "kind": "image", "medium": "missing.png"], &d).isError)
     }
 
     @Test func remove() {

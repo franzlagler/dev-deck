@@ -69,8 +69,8 @@ enum PackageNames {
     /// Images of the Theme (ADR 0028), per area `<option>.jpg`.
     static let themeImages = "theme-images"
     static func slideFile(_ id: String) -> String { "\(id).html" }
-    static func notesFile(_ id: String) -> String { "\(id).notizen.md" }
-    static func backgroundFile(_ id: String) -> String { "\(id).hintergrund.json" }
+    static func notesFile(_ id: String) -> String { "\(id).notes.md" }
+    static func backgroundFile(_ id: String) -> String { "\(id).background.json" }
 }
 
 extension Deck {

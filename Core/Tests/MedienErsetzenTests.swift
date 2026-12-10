@@ -23,18 +23,18 @@ struct MediaMetricTests {
 @Suite("Medium ersetzen")
 struct MediaReplaceTests {
     private func deck() -> Deck {
-        var deck = Deck(language: "de", slides: [Slide(id: "s", html: #"<h2>T</h2><img src="medien/logo.png" alt="Logo">"#)])
+        var deck = Deck(language: "de", slides: [Slide(id: "s", html: #"<h2>T</h2><img src="media/logo.png" alt="Logo">"#)])
         deck.addMediumAdd(fileName: "logo.png", data: Data([1, 2, 3]))
-        deck.setTextAlternative(TextAlternative(text: "Das Logo"), forMedium: "logo.png")
+        deck.setTextAlternative(TextAlternative(text: "The logo"), forMedium: "logo.png")
         return deck
     }
 
     @Test func contentIsReplacedNameAndTextAlternativeRemain() throws {
         var deck = deck()
-        try deck.replaceMedium("logo.png", through: Data([9, 9]), fileName: "neues-logo.png")
+        try deck.replaceMedium("logo.png", through: Data([9, 9]), fileName: "new-logo.png")
         #expect(deck.media["logo.png"] == Data([9, 9]))
         #expect(deck.media.count == 1)
-        #expect(deck.textAlternative(ofMedium: "logo.png").text == "Das Logo")
+        #expect(deck.textAlternative(ofMedium: "logo.png").text == "The logo")
         #expect(ReferenceCheck.check(deck).isEmpty)
     }
 
@@ -54,7 +54,7 @@ struct MediaReplaceTests {
     @Test func otherMediaTypeIsRejected() {
         var deck = deck()
         #expect(throws: MediaError.otherKind) {
-            try deck.replaceMedium("logo.png", through: Data([1]), fileName: "film.mp4")
+            try deck.replaceMedium("logo.png", through: Data([1]), fileName: "movie.mp4")
         }
         #expect(deck.media["logo.png"] == Data([1, 2, 3]))
     }
@@ -62,7 +62,7 @@ struct MediaReplaceTests {
     @Test func fileNameWithUnknownEndingIsRejected() {
         var deck = deck()
         #expect(throws: MediaError.otherKind) {
-            try deck.replaceMedium("logo.png", through: Data([1]), fileName: "notiz.txt")
+            try deck.replaceMedium("logo.png", through: Data([1]), fileName: "note.txt")
         }
     }
 
@@ -70,20 +70,20 @@ struct MediaReplaceTests {
         // The name stays, so the format must stay too: an SVG under „logo.png“ would no longer be displayed.
         var deck = deck()
         #expect(throws: MediaError.otherKind) {
-            try deck.replaceMedium("logo.png", through: Data([5]), fileName: "foto.svg")
+            try deck.replaceMedium("logo.png", through: Data([5]), fileName: "photo.svg")
         }
     }
 
     @Test func jpgAndJpegCountAsEqual() throws {
         var deck = Deck(language: "de", slides: [])
-        deck.addMediumAdd(fileName: "foto.jpg", data: Data([1]))
-        try deck.replaceMedium("foto.jpg", through: Data([2]), fileName: "Anderes Foto.JPEG")
-        #expect(deck.media["foto.jpg"] == Data([2]))
+        deck.addMediumAdd(fileName: "photo.jpg", data: Data([1]))
+        try deck.replaceMedium("photo.jpg", through: Data([2]), fileName: "Anderes Foto.JPEG")
+        #expect(deck.media["photo.jpg"] == Data([2]))
     }
 
     @Test func endingUpperAndLowercaseIrrelevant() throws {
         var deck = deck()
-        try deck.replaceMedium("logo.png", through: Data([5]), fileName: "NEU.PNG")
+        try deck.replaceMedium("logo.png", through: Data([5]), fileName: "NEW.PNG")
         #expect(deck.media["logo.png"] == Data([5]))
     }
 }

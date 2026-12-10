@@ -1,0 +1,7 @@
+<h1>Code example</h1>
+<p class="muted">Syntax highlighting happens when displaying; the steps highlight lines 2, 3 and 4 one after another.</p>
+<pre><code class="language-swift" data-steps="2 | 3 | 4">// Reads a deck and counts its slides
+func countSlides(_ file: FileWrapper) throws -&gt; Int {
+    let deck = try Deck(package: file)
+    return deck.slides.count &gt; 0 ? deck.slides.count : 0
+}</code></pre>

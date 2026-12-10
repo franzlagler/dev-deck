@@ -1,5 +1,5 @@
 {
-  "gestaltung" : {
+  "design" : {
     "agenda-direction" : "vertical",
     "agenda-number-color" : "accent",
     "agenda-number-font" : "text",
@@ -25,37 +25,37 @@
     "title-size" : "3xl",
     "title-valign" : "bottom"
   },
-  "hintergruende" : {
+  "backgrounds" : {
     "section-background" : {
-      "art" : "farbe",
-      "darstellung" : "cover",
-      "farben" : [
+      "kind" : "color",
+      "display" : "cover",
+      "colors" : [
         "var(--color-code-background)"
       ],
-      "richtung" : "to-bottom"
+      "direction" : "to-bottom"
     },
     "statement-background" : {
-      "art" : "farbe",
-      "darstellung" : "cover",
-      "farben" : [
+      "kind" : "color",
+      "display" : "cover",
+      "colors" : [
         "var(--color-background)"
       ],
-      "richtung" : "to-bottom"
+      "direction" : "to-bottom"
     },
     "title-background" : {
-      "art" : "farbe",
-      "darstellung" : "cover",
-      "farben" : [
+      "kind" : "color",
+      "display" : "cover",
+      "colors" : [
         "var(--color-background)"
       ],
-      "richtung" : "to-bottom"
+      "direction" : "to-bottom"
     }
   },
-  "kennung" : "standard",
+  "identifier" : "standard",
   "name" : "Hell",
   "schemaVersion" : 1,
   "version" : 1,
-  "werte" : {
+  "values" : {
     "border-width" : "0px",
     "callout-style" : "stripe",
     "code-border-width" : "0px",

@@ -1,0 +1,31 @@
+{
+  "design" : {
+    "agenda" : {
+      "agenda-number-size" : "lg"
+    }
+  },
+  "imageFade" : {
+    "title" : false
+  },
+  "imageTextColors" : {
+    "title" : "dark"
+  },
+  "language" : "en",
+  "slideTypes" : {
+    "agenda" : "agenda",
+    "part-charts" : "section",
+    "part-checks" : "section",
+    "part-contrast" : "section",
+    "title" : "titleSlide"
+  },
+  "slides" : [
+    "title",
+    "agenda",
+    "part-contrast",
+    "contrast",
+    "part-charts",
+    "chart",
+    "part-checks",
+    "findings"
+  ]
+}

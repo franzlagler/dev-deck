@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Background image")
 struct BackgroundImageTests {
-    private let image = #"<img class="background" src="medien/welle.png" alt="">"#
+    private let image = #"<img class="background" src="media/wave.png" alt="">"#
 
     private func findings(_ slide: Slide) -> [Finding] {
         Rules.standard.check(slide).filter { $0.rule == .background }
@@ -12,10 +12,10 @@ struct BackgroundImageTests {
 
     @Test func backgroundHTMLFromTheMedium() {
         var deck = Deck(language: "de", slides: [])
-        deck.addMediumAdd(fileName: "welle.png", data: Data([1]))
-        deck.setTextAlternative(TextAlternative(text: "Wellen"), forMedium: "welle.png")
+        deck.addMediumAdd(fileName: "wave.png", data: Data([1]))
+        deck.setTextAlternative(TextAlternative(text: "Waves"), forMedium: "wave.png")
         // Always decorative, even if the medium has a text alternative.
-        #expect(deck.backgroundHTML(forMedium: "welle.png") == image)
+        #expect(deck.backgroundHTML(forMedium: "wave.png") == image)
     }
 
     private func slide(_ html: String, _ background: Background?) -> Slide {
@@ -23,13 +23,13 @@ struct BackgroundImageTests {
     }
 
     @Test func onTitleSlideAndSectionAllowed() {
-        #expect(findings(slide(#"<div class="title-slide"><h2>T</h2></div>"#, .image("welle.png"))).isEmpty)
-        #expect(findings(slide(#"<div class="section"><p>Teil 1</p><h2>S</h2></div>"#, .image("welle.png"))).isEmpty)
+        #expect(findings(slide(#"<div class="title-slide"><h2>T</h2></div>"#, .image("wave.png"))).isEmpty)
+        #expect(findings(slide(#"<div class="section"><p>Part 1</p><h2>S</h2></div>"#, .image("wave.png"))).isEmpty)
     }
 
     @Test func alsoOnOrdinarySlides() {
         // Since ADR 0015: image on every Folienart, contrast via the veil.
-        #expect(findings(slide("<h2>Normale Folie</h2><p>Text</p>", .image("welle.png"))).isEmpty)
+        #expect(findings(slide("<h2>Normal slide</h2><p>Text</p>", .image("wave.png"))).isEmpty)
     }
 
     @Test func inHTMLIsEsAFinding() {
@@ -40,8 +40,8 @@ struct BackgroundImageTests {
     }
 
     @Test func textVersionAllowsEsOut() {
-        let slide = Slide(id: "a", html: #"<div class="title-slide"><h2>Start</h2></div>"#, background: .image("welle.png"))
-        #expect(!TextVersion.html(for: Deck(language: "de", slides: [slide]), withNotes: false).contains("welle"))
+        let slide = Slide(id: "a", html: #"<div class="title-slide"><h2>Start</h2></div>"#, background: .image("wave.png"))
+        #expect(!TextVersion.html(for: Deck(language: "de", slides: [slide]), withNotes: false).contains("wave"))
     }
 
     @Test func baseStylePutsTheImageBorderlessBehindTheContent() {
@@ -84,9 +84,9 @@ struct TextOnBackgroundImageTests {
         let reason = Color(css: theme.value(f.background))!
         for image in [0, 255] {
             let bottom = mix(reason, Double(opacity)!, over: image)
-            #expect(Color(css: theme.value(f.text))!.contrast(to: bottom) >= 4.5, "\(area) Text über \(image)")
-            #expect(Color(css: theme.value(f.secondaryText))!.contrast(to: bottom) >= 4.5, "\(area) Nebentext über \(image)")
-            #expect(Color(css: theme.value(f.heading))!.contrast(to: bottom) >= 3, "\(area) Überschrift über \(image)")
+            #expect(Color(css: theme.value(f.text))!.contrast(to: bottom) >= 4.5, "\(area) Text over \(image)")
+            #expect(Color(css: theme.value(f.secondaryText))!.contrast(to: bottom) >= 4.5, "\(area) Secondary text over \(image)")
+            #expect(Color(css: theme.value(f.heading))!.contrast(to: bottom) >= 3, "\(area) Heading over \(image)")
         }
     }
 
@@ -135,7 +135,7 @@ struct TextOnBackgroundImageTests {
 struct BackgroundSetTests {
     private func deck(_ html: String) -> Deck {
         var d = Deck(language: "de", slides: [Slide(id: "s", html: html)])
-        d.addMediumAdd(fileName: "welle.png", data: Data([1]))
+        d.addMediumAdd(fileName: "wave.png", data: Data([1]))
         d.addMediumAdd(fileName: "berg.jpg", data: Data([2]))
         return d
     }
@@ -143,15 +143,15 @@ struct BackgroundSetTests {
     @Test func setAllowsTheHTMLUntouched() {
         var d = deck("<h2>S</h2>")
         d.setSlideType(.section, for: "s")
-        d.setBackground(.image("welle.png"), for: "s")
+        d.setBackground(.image("wave.png"), for: "s")
         #expect(d.slides[0].html == "<h2>S</h2>")
-        #expect(d.slides[0].backgroundMedium == "welle.png")
+        #expect(d.slides[0].backgroundMedium == "wave.png")
         #expect(Rules.standard.check(d).isEmpty)
     }
 
     @Test func replaceAndRemove() {
         var d = deck(#"<div class="section"><h2>S</h2></div>"#)
-        d.setBackground(.image("welle.png"), for: "s")
+        d.setBackground(.image("wave.png"), for: "s")
         d.setBackground(.image("berg.jpg", display: .fit), for: "s")
         #expect(d.slides[0].background == .image("berg.jpg", display: .fit))
         d.setBackground(nil, for: "s")
@@ -161,18 +161,18 @@ struct BackgroundSetTests {
 
     @Test func scaffoldSetsTheImageFullyByFront() {
         var d = deck(#"<div class="title-slide"><h2>T</h2></div>"#)
-        d.setBackground(.image("welle.png"), for: "s")
+        d.setBackground(.image("wave.png"), for: "s")
         let html = SlidesScaffold.document(for: d.slides[0], in: d)
-        #expect(html.contains("<img class=\"background\" src=\"medien/welle.png\" alt=\"\">\n<div class=\"title-slide\">"))
-        d.setBackground(.image("welle.png", display: .fit), for: "s")
-        #expect(SlidesScaffold.document(for: d.slides[0], in: d).contains(#"<img class="background contain" src="medien/welle.png" alt="">"#))
+        #expect(html.contains("<img class=\"background\" src=\"media/wave.png\" alt=\"\">\n<div class=\"title-slide\">"))
+        d.setBackground(.image("wave.png", display: .fit), for: "s")
+        #expect(SlidesScaffold.document(for: d.slides[0], in: d).contains(#"<img class="background contain" src="media/wave.png" alt="">"#))
     }
 
     @Test func countsAsUsageAndReference() {
         var d = deck(#"<div class="title-slide"><h2>T</h2></div>"#)
-        d.setBackground(.image("welle.png"), for: "s")
-        #expect(d.usages(ofMedium: "welle.png") == ["s"])
-        d.deleteMedium("welle.png")
-        #expect(ReferenceCheck.check(d).map(\.reference) == ["medien/welle.png"])
+        d.setBackground(.image("wave.png"), for: "s")
+        #expect(d.usages(ofMedium: "wave.png") == ["s"])
+        d.deleteMedium("wave.png")
+        #expect(ReferenceCheck.check(d).map(\.reference) == ["media/wave.png"])
     }
 }

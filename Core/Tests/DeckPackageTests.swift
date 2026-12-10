@@ -15,7 +15,7 @@ struct DeckPackageTests {
 
     @Test func readsSlidesInManifestOrder() throws {
         let wrapper = package(
-            manifest: #"{"sprache":"de","slides":["b","a"]}"#,
+            manifest: #"{"language":"de","slides":["b","a"]}"#,
             slides: ["a.html": "<h2>A</h2>", "b.html": "<h2>B</h2>"]
         )
         let deck = try Deck(package: wrapper)
@@ -25,7 +25,7 @@ struct DeckPackageTests {
     }
 
     @Test func missingSlideFileIsError() {
-        let wrapper = package(manifest: #"{"sprache":"de","slides":["fehlt"]}"#, slides: [:])
+        let wrapper = package(manifest: #"{"language":"de","slides":["missing"]}"#, slides: [:])
         #expect(throws: DeckPackageError.slideMissing("missing")) {
             try Deck(package: wrapper)
         }
