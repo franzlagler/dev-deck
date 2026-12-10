@@ -132,7 +132,7 @@ extension ThemeLibrary {
             "radius": "0px", "radius-small": "0px", "border-width": "6px", "line-width": "6px", "code-border-width": "6px",
             "shadow-offset": "12px",
             "callout-style": CalloutStyle.frame.value,
-            "table-lines-weight": TablesLineWidth.all.value, "color-chart-border": "#4a4a55",
+            "table-lines-weight": TablesLineWidth.all.value, "color-chart-border": "#11110e",
             "color-background": "#fbf4d6", "color-surface": "#fbf4d6", "color-text": "#1b1b17",
             "color-text-muted": "#55534a", "color-heading": "#11110e", "color-link": "#11110e",
             "color-accent": "#11110e", "color-on-accent": "#fbf4d6", "color-border": "#11110e",

@@ -13,7 +13,7 @@ struct ThemeAdoptionTests {
 
     @Test func useCaseRefined() {
         let u = ThemeLibrary.usecase
-        #expect(u.value("color-chart-border") == "#4a4a55")
+        #expect(u.value("color-chart-border") == "#11110e")
         #expect(u.value("letter-spacing-heading") == "-0.04em")
         #expect(u.value("table-lines-weight") == TablesLineWidth.all.value)
         #expect(u.design("agenda-number-size") == "lg")

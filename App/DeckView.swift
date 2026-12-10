@@ -412,6 +412,7 @@ struct DeckView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 4)
                             .background(.red, in: .capsule)
+                    .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
                             .offset(x: 8, y: -6)
                             .accessibilityHidden(true)
                     }
@@ -562,18 +563,21 @@ private struct SlidesLine: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5).padding(.vertical, 1)
                     .background(.red, in: .capsule)
+                    .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
             }
             if violations > 0 {
                 Label("\(violations)", systemImage: Finding.Step.violation.symbol)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5).padding(.vertical, 1)
                     .background(.red, in: .capsule)
+                    .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
             }
             if toCheck > 0 {
                 Label("\(toCheck)", systemImage: Finding.Step.toCheck.symbol)
                     .foregroundStyle(.black)
                     .padding(.horizontal, 5).padding(.vertical, 1)
                     .background(.orange, in: .capsule)
+                    .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
             }
         }
         .font(.caption2.weight(.semibold))
