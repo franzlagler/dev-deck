@@ -40,7 +40,7 @@ struct AgentProgramTests {
         #expect(s.connectedPrograms == [.claudeCode, .claudeDesktop])
     }
 
-    /// The setup detects the app itself: Claude Code and Claude Desktop register Dev Deck under „mcpServers“.
+    /// The setup detects the app itself: Claude Code and Claude Desktop register Dev Deck under “mcpServers”.
     @Test func entryInTheConfigurationIsDetected() {
         let with = Data(#"{"numStartups":3,"mcpServers":{"dev-deck":{"type":"stdio","command":"/x/devdeck-mcp"}}}"#.utf8)
         let without = Data(#"{"mcpServers":{"anderer":{"command":"y"}}}"#.utf8)

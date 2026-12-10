@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Area „Diagramme“ in the Theme: shape of the guide lines, ends by radius (ADR 0043).
+/// Area “Charts” in the Theme: shape of the guide lines, ends by radius (ADR 0043).
 @Suite("Chart styling")
 struct ChartsDesignTests {
     private func css(_ design: [String: String] = [:], radius: String = "12px") -> String {

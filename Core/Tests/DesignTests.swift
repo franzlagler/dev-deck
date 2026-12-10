@@ -163,7 +163,7 @@ struct DesignCSSTests {
         let all = DesignSchema.options.flatMap { option in option.selection.map { (option.name, $0.value) } }
         for (name, value) in all {
             let style = css([name: value])
-            // Color and gradient as the background of a Vorlage also use only Token references without their own colors (ADR 0012).
+            // Color and gradient as the background of a layout also use only Token references without their own colors (ADR 0012).
             #expect(TokenColorsRule.colorLiterals(inCSS: style).isEmpty, "\(name)=\(value)")
             #expect(!style.contains("transform"), "\(name)=\(value)")
             #expect(!style.contains("animation"), "\(name)=\(value)")

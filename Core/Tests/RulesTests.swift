@@ -1,14 +1,14 @@
 import Testing
 @testable import DevDeckCore
 
-/// Checks a slide with a valid Folientitel plus `inhalt` and returns the rules of the Befunde.
+/// Checks a slide with a valid slide title plus `content` and returns the rules of the findings.
 private func rules(_ content: String) -> [RuleID] {
     let slide = Slide(id: "s", html: "<h2>Titel</h2>\n" + content)
     // The paragraph hint is not part of what these tests check: they insert elements without <p>.
     return Rules.standard.check(slide).map(\.rule).filter { $0 != .paragraphs && $0 != .tablesNames }
 }
 
-@Suite("Regel „Überschriftenebenen“ – Überschriften überspringen keine Ebene")
+@Suite("Rule “Heading levels” – headings do not skip a level")
 struct HeadingsRuleTests {
     @Test func gaplessHierarchyIsOk() {
         #expect(rules("<h3>A</h3><h4>B</h4><h3>C</h3>").isEmpty)
@@ -31,10 +31,10 @@ struct HeadingsRuleTests {
     }
 }
 
-@Suite("Regel „Textalternativen“ – Bilder haben eine Textalternative")
+@Suite("Rule “Text alternatives” – images have a text alternative")
 struct TextAlternativeRuleTests {
     @Test func imageWithAltTextIsOk() {
-        #expect(rules(#"<img src="a.png" alt="Architekturübersicht">"#).isEmpty)
+        #expect(rules(#"<img src="a.png" alt="Architecture overview">"#).isEmpty)
     }
 
     @Test func imageWithoutAltIsFinding() {
@@ -42,7 +42,7 @@ struct TextAlternativeRuleTests {
     }
 
     @Test func emptyAltIsDecorative() {
-        // alt="" is already decorative according to HTML (implicit role „presentation“); no role needed.
+        // alt="" is already decorative according to HTML (implicit role “presentation”); no role needed.
         #expect(rules(#"<img src="a.png" alt="">"#).isEmpty)
         #expect(rules(#"<img src="a.png" alt="" role="presentation">"#).isEmpty)
         #expect(rules(#"<img src="a.png" alt="" role="none">"#).isEmpty)
@@ -68,7 +68,7 @@ struct TextAlternativeRuleTests {
     }
 }
 
-@Suite("Regel „Sprache“ – Sprache")
+@Suite("Rule “Language” – language")
 struct LanguageRuleTests {
     @Test func deckWithValidLanguageIsOk() {
         for language in ["de", "en", "de-at", "zh-hant-tw"] {
@@ -96,7 +96,7 @@ struct LanguageRuleTests {
     }
 }
 
-@Suite("Regel „Linktexte“ – sprechende Links")
+@Suite("Rule “Link texts” – descriptive links")
 struct LinkRuleTests {
     @Test func descriptiveLinkIsOk() {
         #expect(rules(#"<a href="https://x.dev">Swift-Dokumentation zu Concurrency</a>"#).isEmpty)
@@ -127,7 +127,7 @@ struct LinkRuleTests {
     }
 }
 
-@Suite("Regel „Tabellenköpfe“ – Tabellen haben Kopfzellen")
+@Suite("Rule “Table headers” – tables have header cells")
 struct TablesRuleTests {
     @Test func tableWithHeaderCellsIsOk() {
         #expect(rules("<table><tr><th>Name</th></tr><tr><td>A</td></tr></table>").isEmpty)
@@ -142,7 +142,7 @@ struct TablesRuleTests {
     }
 }
 
-@Suite("Regel „Tabellen mit Namen“ – Hinweis ohne Beschriftung")
+@Suite("Rule “Tables with names” – notice without a caption")
 struct TablesNamesRuleTests {
     private func findings(_ html: String) -> [Finding] {
         Rules.standard.check(Slide(id: "t", html: html)).filter { $0.rule == .tablesNames }
@@ -177,7 +177,7 @@ struct TablesNamesRuleTests {
     }
 }
 
-@Suite("Regel „Bewegung“ – reduzierte Bewegung")
+@Suite("Rule “Motion” – reduced motion")
 struct MotionRuleTests {
     @Test func slideWithoutAnimationIsOk() {
         #expect(rules("<style>p { color: inherit; }</style><p>x</p>").isEmpty)

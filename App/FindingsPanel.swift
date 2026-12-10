@@ -1,8 +1,8 @@
 import DevDeckCore
 import SwiftUI
 
-/// "Befunde" tab in the inspector (ADR 0031): violations on top, then "Hinweis", then reference and step errors of the slide,
-/// last the Befunde that concern the whole deck. Level in color, symbol and word – never color alone.
+/// "findings" tab in the inspector (ADR 0031): violations on top, then "Hinweis", then reference and step errors of the slide,
+/// last the findings that concern the whole deck. Level in color, symbol and word – never color alone.
 struct FindingsPanel: View {
     let slidesTitle: String
     let findings: [Finding]
@@ -10,7 +10,7 @@ struct FindingsPanel: View {
     let stepError: [StepError]
     /// Switches to the overall overview.
     let showOverview: () -> Void
-    /// Opens the "Hintergrund" tab, where legibility is set.
+    /// Opens the "Background" tab, where legibility is set.
     let showBackground: () -> Void
     @Environment(\.openWindow) private var openWindow
 
@@ -130,7 +130,7 @@ struct FindingsPanel: View {
     }
 }
 
-/// Overall overview in the "Befunde" tab: counter, slides with Befunde and Befunde of the whole deck.
+/// Overall overview in the "findings" tab: counter, slides with findings and findings of the whole deck.
 struct FindingsOverviewView: View {
     let overview: FindingsOverview
     let currentSlide: Slide.ID?

@@ -4,7 +4,7 @@ import Foundation
 // Line-based connection between `devdeck-mcp` and the app (ADR 0005).
 //
 // The app listens only on 127.0.0.1 on a random port. The port and a random secret
-// are stored in ~/.devdeck/verbindung.json (readable only by the user). The first line of every
+// are stored in ~/.devdeck/connection.json (readable only by the user). The first line of every
 // connection must be the secret, otherwise it is disconnected. After that: one request per line,
 // each followed by exactly one response line.
 

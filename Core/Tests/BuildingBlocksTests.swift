@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Bausteine in the scaffold")
+@Suite("Building blocks in the scaffold")
 struct BuildingBlocksTests {
     private func document(_ html: String) -> String {
         let slide = Slide(id: "s", html: "<h2>T</h2>" + html)

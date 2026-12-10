@@ -26,7 +26,7 @@ public enum Localization {
 }
 
 extension Localization {
-    /// A name from a table of the domain logic (Vorlage, element, Gestaltungsoption …) in the app language.
+    /// A name from a table of the domain logic (layout, element, design option …) in the app language.
     public static func display(_ name: String) -> String {
         text(String.LocalizationValue(name))
     }

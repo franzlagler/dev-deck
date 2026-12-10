@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Tokens are internal (ADR 0019): the UI names them with title and description, never with their name.
-@Suite("Titel der Tokens")
+@Suite("Titles of the tokens")
 struct TokenTitleTests {
     @Test func everyTokenHasATitle() {
         for token in TokenSchema.tokens {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Element: a piece of HTML inserted via „Einfügen“ at the cursor position of a slide –
+/// Element: a piece of HTML inserted via “Insert” at the cursor position of a slide –
 /// with accessible markup and placeholders. After insertion it is ordinary HTML.
 public enum SlidesElement: String, CaseIterable, Sendable {
     case list, numberedList, descriptionList, quote, image, imageWithCaption, video, table, codeBlock
@@ -90,7 +90,7 @@ public enum SlidesElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Image, table and code block need input, otherwise a Befund or nothing useful would result.
+    /// Image, table and code block need input, otherwise a finding or nothing useful would result.
     public var needsDialog: Bool {
         switch self {
         case .image, .imageWithCaption, .video, .table, .codeBlock, .callout: true
@@ -98,7 +98,7 @@ public enum SlidesElement: String, CaseIterable, Sendable {
         }
     }
 
-    /// Additional search words, also English, so that „table“ or „img“ lead to the target.
+    /// Additional search words, also English, so that “table” or “img” lead to the target.
     private var searchTerms: String {
         switch self {
         case .list: "aufzählung list ul bullet"

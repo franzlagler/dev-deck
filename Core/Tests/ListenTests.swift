@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Aufzählungen")
+@Suite("Bullet lists")
 struct ListenTests {
     private let style = SlidesScaffold.slidesStyle
 

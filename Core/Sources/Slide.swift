@@ -4,16 +4,16 @@ public struct Slide: Identifiable, Equatable, Sendable {
     public var html: String
     /// Speaker notes: only for the presenter, not slide content (own file in the package).
     public var notes: String
-    /// The slide's own background (own file in the package); `nil` means „as in the Theme“ (ADR 0012).
+    /// The slide's own background (own file in the package); `nil` means “as in the Theme” (ADR 0012).
     public var background: Background?
-    /// Standard, Titelfolie, Section or Statement – the scaffold wraps the content (ADR 0016).
+    /// Standard, title slide, Section or Statement – the scaffold wraps the content (ADR 0016).
     public var slideType: SlideType
-    /// Dim image (ADR 0029); `nil` means „as in the Theme“.
+    /// Dim image (ADR 0029); `nil` means “as in the Theme”.
     public var imageFade: Bool?
-    /// Text color on an unmodified image (ADR 0029); `nil` means „as in the Theme“.
+    /// Text color on an unmodified image (ADR 0029); `nil` means “as in the Theme”.
     public var imageTextColor: ImageTextColor?
-    /// Overrides Gestaltungsoptionen of the Theme for this slide (ADR 0054): key of the option → value. Anything not set counts as
-    /// „as in the Theme“. Only options of the slide's Folienart are valid; `wirksamesFormat` filters out the rest.
+    /// Overrides design options of the Theme for this slide (ADR 0054): key of the option → value. Anything not set counts as
+    /// “as in the Theme”. Only options of the slide's slide type are valid; `wirksamesFormat` filters out the rest.
     public var design: [String: String]
 
     public init(id: String, html: String, notes: String = "", background: Background? = nil, slideType: SlideType = .standard,
@@ -28,7 +28,7 @@ public struct Slide: Identifiable, Equatable, Sendable {
         self.design = design
     }
 
-    /// The valid overrides: only options of the Folienart, with a value from their choices (ADR 0054).
+    /// The valid overrides: only options of the slide type, with a value from their choices (ADR 0054).
     public var effectiveFormat: [String: String] {
         let allowed = Dictionary(uniqueKeysWithValues: DesignSchema.overridable(for: effectiveSlideType).map { ($0.name, $0) })
         return design.filter { name, value in allowed[name].map { DesignSchema.valid(value, for: $0) } ?? false }
@@ -73,7 +73,7 @@ public struct Slide: Identifiable, Equatable, Sendable {
         return new
     }
 
-    /// Text of the Folientitel (`<h2>`, ADR 0035); `nil` if there is not exactly one non-empty one.
+    /// Text of the slide title (`<h2>`, ADR 0035); `nil` if there is not exactly one non-empty one.
     public var slideTitle: String? {
         let title = HTMLFragment(html).elements("h2")
             .map(\.normalizedText)

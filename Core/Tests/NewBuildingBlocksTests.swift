@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Cycle, matrix, pyramid and comparison: Bausteine made of lists and tables (ADR 0041).
-@Suite("Neue Bausteine")
+/// Cycle, matrix, pyramid and comparison: Building blocks made of lists and tables (ADR 0041).
+@Suite("New building blocks")
 struct NewBuildingBlocksTests {
     private let de = Deck(language: "de", slides: [])
     private let en = Deck(language: "en", slides: [])

@@ -7,14 +7,14 @@ import WebKit
 private let logger = Logger(subsystem: "com.example.devdeck", category: "Preview")
 
 /// Renders the document scaffold of a slide. JavaScript is not needed yet and is therefore off.
-/// WebKit loads relative references such as `medien/logo.png` directly from the deck through its own URL scheme.
+/// WebKit loads relative references such as `media/logo.png` directly from the deck through its own URL scheme.
 struct SlidePreview: NSViewRepresentable {
     let html: String
     let media: [String: Data]
     /// Audience view only: starts or pauses videos (key V while presenting).
     var videoCommand: VideoCommand? = nil
     /// Step of the code highlighting. It changes in the loaded page without reloading it: Reloading for every step
-    /// redraws the page each time and makes it flicker. The HTML for this comes without highlighting (`schritt: nil`).
+    /// redraws the page each time and makes it flicker. The HTML for this comes without highlighting (`step: nil`).
     var highlighting: CodeSteps.Step? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -77,7 +77,7 @@ struct SlidePreview: NSViewRepresentable {
             configuration.setURLSchemeHandler(mediaSchema, forURLScheme: MediaSchema.name)
             let webView = SlidesWebView(frame: .zero, configuration: configuration)
             webView.navigationDelegate = self
-            webView.setAccessibilityLabel("Vorschau der Slide")
+            webView.setAccessibilityLabel(String(localized: "Preview of the slide"))
             return webView
         }
 
@@ -149,17 +149,17 @@ struct SlidePreview: NSViewRepresentable {
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
                      withError error: Error) {
-            logger.error("Vorschau konnte nicht starten: \(error.localizedDescription)")
+            logger.error("Preview could not start: \(error.localizedDescription)")
         }
 
         /// If the WebKit process crashes, we reload the slide instead of showing an empty surface.
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
             guard reloadAttempts < 2 else {
-                logger.fault("WebKit-Prozess der Vorschau startet wiederholt nicht – gebe auf")
+                logger.fault("WebKit process of the preview repeatedly fails to start – giving up")
                 return
             }
             reloadAttempts += 1
-            logger.error("WebKit-Prozess der Vorschau beendet – lade neu (Versuch \(self.reloadAttempts))")
+            logger.error("WebKit process of the preview terminated – reloading (attempt \(self.reloadAttempts))")
             if let html {
                 webView.loadHTMLString(html, baseURL: MediaSchema.basis)
             }
@@ -191,7 +191,7 @@ final class PreviewContainer: NSView {
         addSubview(stillImage)
     }
 
-    required init?(coder: NSCoder) { fatalError("init(coder:) wird nicht benutzt") }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     func show(_ webView: SlidesWebView, over old: SlidesWebView?) {
         webView.frame = bounds
@@ -246,7 +246,7 @@ final class PreviewContainer: NSView {
     }
 }
 
-/// Serves the deck's media to WebKit: `devdeck-deck://deck/medien/<name>`.
+/// Serves the deck's media to WebKit: `devdeck-deck://deck/media/<name>`.
 final class MediaSchema: NSObject, WKURLSchemeHandler {
     static let name = "devdeck-deck"
     static let basis = URL(string: "\(name)://deck/")!
@@ -256,11 +256,11 @@ final class MediaSchema: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         let parts = url.path.split(separator: "/").map(String.init)
-        // "medien/<name>" from the deck, "theme-images/<option>.jpg" from the Theme (ADR 0028, Deck.medienFuerAnzeige).
+        // "media/<name>" from the deck, "theme-images/<option>.jpg" from the Theme (ADR 0028, Deck.mediaForDisplay).
         guard parts.count == 2, parts[0] == "media" || parts[0] == "theme-images" || parts[0] == Deck.fontsFolder,
               let name = parts[1].removingPercentEncoding,
               let data = parts[0] == "media" ? media[name] : media["\(parts[0])/\(name)"] else {
-            logger.notice("Medium nicht gefunden: \(url.path)")
+            logger.notice("Medium not found: \(url.path)")
             task.didFailWithError(URLError(.fileDoesNotExist))
             return
         }

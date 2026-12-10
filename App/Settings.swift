@@ -127,7 +127,7 @@ private struct GeneralSettings: View {
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
-                Toggle("Klassenvorschläge in class=\"…\"", isOn: $suggestions)
+                Toggle("Class suggestions in class=\"…\"", isOn: $suggestions)
                     .help("While typing in a class attribute, a list of classes appears.")
                 Toggle("Indent HTML when leaving the slide", isOn: $indent)
                     .help("Indents the HTML by its nesting as soon as you switch to another slide. Changes nothing else.")

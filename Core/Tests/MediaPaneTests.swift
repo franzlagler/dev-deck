@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Textalternative eines Mediums")
+@Suite("Text alternative of a medium")
 struct MediumTextAlternativeTests {
     private func deck() -> Deck {
         var d = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
@@ -32,7 +32,7 @@ struct MediumTextAlternativeTests {
 
     @Test func withoutTextAlternativeReportsRule3() {
         let html = deck().imageHTML(forMedium: "logo.png")
-        // Without a text alternative alt is omitted – the rule „Textalternativen“ requires it (alt="" would mean „dekorativ“).
+        // Without a text alternative alt is omitted – the rule “Text alternatives” requires it (alt="" would mean “decorative”).
         #expect(html == #"<img src="media/logo.png">"#)
         #expect(Rules.standard.check(Slide(id: "s", html: "<h2>S</h2>" + html)).map(\.rule) == [.textAlternative])
     }
@@ -73,7 +73,7 @@ struct MediumTextAlternativeTests {
     }
 }
 
-@Suite("Medium umbenennen")
+@Suite("Renaming a medium")
 struct MediumRenameTests {
     private func deck() -> Deck {
         var d = Deck(language: "de", slides: [Slide(id: "a", html: #"<h2>A</h2><img src="media/logo.png" alt="Logo">"#)])
@@ -123,7 +123,7 @@ struct MediumRenameTests {
     }
 }
 
-@Suite("Agent sieht Textalternativen")
+@Suite("Agent sees text alternatives")
 struct AgentMediaTests {
     @Test func mediaListNamesTextAlternative() {
         var d = Deck(language: "de", slides: [])

@@ -1,9 +1,9 @@
 import Foundation
 
-// The individual rules of the Regelwerk: the automatically checkable part of WCAG 2.1 AA.
-// The rule „Kontrast im Theme“ (Kontrast) is in ThemeRegeln.swift because it checks the Theme. The numbers have no gaps (ADR 0033).
+// The individual rules of the rule set: the automatically checkable part of WCAG 2.1 AA.
+// The rule “Contrast in the theme” (Contrast) is in ThemeRules.swift because it checks the Theme. The numbers have no gaps (ADR 0033).
 
-/// Rule „Folientitel“: every Slide has a Folientitel (<h2>); several are only a hint (WCAG 2.4.6, 1.3.1).
+/// Rule “Slide title”: every Slide has a slide title (<h2>); several are only a hint (WCAG 2.4.6, 1.3.1).
 struct SlideTitleRule: Rule {
     let id = RuleID.slideTitle
 
@@ -18,7 +18,7 @@ struct SlideTitleRule: Rule {
     }
 }
 
-/// Rule „Überschriftenebenen“: slides start at <h2>, headings do not skip a level (WCAG 1.3.1).
+/// Rule “Heading levels”: slides start at <h2>, headings do not skip a level (WCAG 1.3.1).
 struct HeadingsRule: Rule {
     let id = RuleID.headings
     var standardStep: Finding.Step { .toCheck }
@@ -45,7 +45,7 @@ struct HeadingsRule: Rule {
     }
 }
 
-/// Rule „Textalternativen“: every image has an alt attribute – a text alternative, or alt="" for purely decorative images (WCAG 1.1.1).
+/// Rule “Text alternatives”: every image has an alt attribute – a text alternative, or alt="" for purely decorative images (WCAG 1.1.1).
 struct TextAlternativeRule: Rule {
     let id = RuleID.textAlternative
 
@@ -59,7 +59,7 @@ struct TextAlternativeRule: Rule {
                 findings.append(finding(slide, L("Image\(source) has no text alternative. Add an alt attribute.")))
                 continue
             }
-            // In HTML, alt="" means „decorative“ (implicit role presentation) – no Befund.
+            // In HTML, alt="" means “decorative” (implicit role presentation) – no finding.
             // Whitespace only is not an empty alt, though, but usually a mistake.
             if !alt.isEmpty, alt.normalized.isEmpty {
                 findings.append(finding(slide,
@@ -79,7 +79,7 @@ struct TextAlternativeRule: Rule {
     }
 }
 
-/// Rule „Sprache“: the deck has a valid language; language changes in slides are validly marked up (WCAG 3.1.1, 3.1.2).
+/// Rule “Language”: the deck has a valid language; language changes in slides are validly marked up (WCAG 3.1.1, 3.1.2).
 struct LanguageRule: Rule {
     let id = RuleID.language
 
@@ -104,7 +104,7 @@ struct LanguageRule: Rule {
     }
 }
 
-/// Rule „Linktexte“: links have a meaningful text (WCAG 2.4.4).
+/// Rule “Link texts”: links have a meaningful text (WCAG 2.4.4).
 struct LinkRule: Rule {
     let id = RuleID.links
     var standardStep: Finding.Step { .toCheck }
@@ -147,7 +147,7 @@ struct LinkRule: Rule {
     }
 }
 
-/// Rule „Tabellenköpfe“: data tables have header cells (WCAG 1.3.1).
+/// Rule “Table headers”: data tables have header cells (WCAG 1.3.1).
 struct TablesRule: Rule {
     let id = RuleID.tables
 
@@ -158,7 +158,7 @@ struct TablesRule: Rule {
     }
 }
 
-/// Rule „Tabellen mit Namen“: data tables have a caption (WCAG 1.3.1). Only a hint (ADR 0057).
+/// Rule “Tables with names”: data tables have a caption (WCAG 1.3.1). Only a hint (ADR 0057).
 struct TablesNamesRule: Rule {
     let id = RuleID.tablesNames
     var standardStep: Finding.Step { .toCheck }
@@ -180,7 +180,7 @@ struct TablesNamesRule: Rule {
     }
 }
 
-/// Rule „Bewegung“: animations respect reduced motion (WCAG 2.2.2, 2.3.3).
+/// Rule “Motion”: animations respect reduced motion (WCAG 2.2.2, 2.3.3).
 struct MotionRule: Rule {
     let id = RuleID.motion
     var standardStep: Finding.Step { .toCheck }
@@ -212,7 +212,7 @@ struct MotionRule: Rule {
     }
 }
 
-/// Rule „Hintergrund“: the background of a slide is a property of its own (ADR 0012). A background image works on every slide;
+/// Rule “Background”: the background of a slide is a property of its own (ADR 0012). A background image works on every slide;
 /// a box or veil secures the contrast (ADR 0015).
 /// For color and gradient, a font color group of the Theme must suffice at every point.
 struct BackgroundRule: Rule {
@@ -244,7 +244,7 @@ struct BackgroundRule: Rule {
     }
 }
 
-/// Rule „Videos“: videos exactly per WCAG 2.1 AA (ADR 0014) – controls, no autoplay with sound,
+/// Rule “Videos”: videos exactly per WCAG 2.1 AA (ADR 0014) – controls, no autoplay with sound,
 /// with sound captions and a statement on audio description, without sound a description.
 struct VideoRule: Rule {
     let id = RuleID.video
@@ -288,7 +288,7 @@ struct VideoRule: Rule {
     }
 }
 
-/// Rule „Folienart“: the Folienart is a property of the slide; its wrapper does not belong in the HTML (ADR 0016).
+/// Rule “Slide type”: the slide type is a property of the slide; its wrapper does not belong in the HTML (ADR 0016).
 struct SlideTypeRule: Rule {
     let id = RuleID.slideType
     var standardStep: Finding.Step { .toCheck }
@@ -302,7 +302,7 @@ struct SlideTypeRule: Rule {
     }
 }
 
-/// Rule „Text auf Bild“: text on an unmodified background image – without dimming and without a box – always gets a
+/// Rule “Text on image”: text on an unmodified background image – without dimming and without a box – always gets a
 /// hint to check the contrast yourself (ADR 0029): the app sees only a grid of the image, not gradients, shadows or
 /// the spot where the text sits. The hint names no value. The app never switches silently.
 struct TextOnImageRule: Rule {

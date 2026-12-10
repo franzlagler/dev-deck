@@ -28,7 +28,7 @@ struct BackgroundImageTests {
     }
 
     @Test func alsoOnOrdinarySlides() {
-        // Since ADR 0015: image on every Folienart, contrast via the veil.
+        // Since ADR 0015: image on every slide type, contrast via the veil.
         #expect(findings(slide("<h2>Normal slide</h2><p>Text</p>", .image("wave.png"))).isEmpty)
     }
 
@@ -60,7 +60,7 @@ struct TextOnBackgroundImageTests {
     }
 
     @Test func veilWithComputedOpacity() {
-        // Dimmed is the default (ADR 0029): veil in the area of the Vorlage, only without data-image-plain.
+        // Dimmed is the default (ADR 0029): veil in the area of the layout, only without data-image-plain.
         let theme = Theme(name: "T")
         let opacity = Design.veilOpacity(for: theme, area: "accent")
         let style = Design.css(for: theme)

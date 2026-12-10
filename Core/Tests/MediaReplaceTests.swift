@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Kennwert eines Mediums")
+@Suite("Fingerprint of a medium")
 struct MediaMetricTests {
     @Test func sameContentSameMetric() {
         #expect(Data([1, 2, 3]).metric == Data([1, 2, 3]).metric)
@@ -20,7 +20,7 @@ struct MediaMetricTests {
     }
 }
 
-@Suite("Medium ersetzen")
+@Suite("Replacing a medium")
 struct MediaReplaceTests {
     private func deck() -> Deck {
         var deck = Deck(language: "de", slides: [Slide(id: "s", html: #"<h2>T</h2><img src="media/logo.png" alt="Logo">"#)])
@@ -67,7 +67,7 @@ struct MediaReplaceTests {
     }
 
     @Test func otherImageExtensionIsRejected() {
-        // The name stays, so the format must stay too: an SVG under „logo.png“ would no longer be displayed.
+        // The name stays, so the format must stay too: an SVG under “logo.png” would no longer be displayed.
         var deck = deck()
         #expect(throws: MediaError.otherKind) {
             try deck.replaceMedium("logo.png", through: Data([5]), fileName: "photo.svg")

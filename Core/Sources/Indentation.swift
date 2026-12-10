@@ -6,7 +6,7 @@ import Foundation
 public enum Indentation {
     public static let unit = "  "
 
-    /// Replace `bereich` with `ersatz` and then set the selection to `auswahl`.
+    /// Replace `range` with `replacement` and then set the selection to `selection`.
     public struct Editing: Equatable, Sendable {
         public var range: NSRange
         public var replacement: String
@@ -22,7 +22,7 @@ public enum Indentation {
     // MARK: Line break
 
     /// Return only inserts a line break (and replaces the selection). The indentation of the line is not carried over and after an
-    /// opening tag there is no level any more: indent with Tab or the „HTML einrücken“ button.
+    /// opening tag there is no level any more: indent with Tab or the “Indent HTML” button.
     public static func lineBreak(in text: String, selection: NSRange) -> Editing {
         insert("\n", insteadOf: selection)
     }

@@ -68,7 +68,7 @@ public struct ThemeChanges: Codable, Equatable, Sendable {
         byIdentifier[original.identifier]?.applied(on: original) ?? original
     }
 
-    /// The changes as text for passing on: per Theme the changed Tokens and Gestaltungsoptionen.
+    /// The changes as text for passing on: per Theme the changed Tokens and design options.
     public func copyText() -> String {
         let order = ThemeLibrary.fixedOriginals
         return order.compactMap { original -> String? in
@@ -77,10 +77,10 @@ public struct ThemeChanges: Codable, Equatable, Sendable {
                 guard !table.isEmpty || !removed.isEmpty else { return [] }
                 return [title + ":"]
                     + table.keys.sorted().map { "  \"\($0)\": \"\(table[$0] ?? "")\"," }
-                    + removed.sorted().map { "  entfernt: \"\($0)\"" }
+                    + removed.sorted().map { "  removed: \"\($0)\"" }
             }
             let parts = lines("Values", a.values, a.removed) + lines("Design", a.design, a.designRemoved)
-                + (a.backgrounds.isEmpty && a.backgroundsRemoved.isEmpty ? [] : ["Hintergründe: \(a.backgrounds.keys.sorted().joined(separator: ", "))"])
+                + (a.backgrounds.isEmpty && a.backgroundsRemoved.isEmpty ? [] : ["Backgrounds: \(a.backgrounds.keys.sorted().joined(separator: ", "))"])
             return (["Theme \(original.name) (\(original.identifier))"] + parts).joined(separator: "\n")
         }.joined(separator: "\n\n")
     }

@@ -43,7 +43,7 @@ final class ThemeLibraryStorage {
                     library.setLoadedImages(ThemeImageStorage.read(theme.identifier), for: theme.identifier)
                 }
             } catch {
-                logger.error("Theme-Bibliothek nicht lesbar: \(error.localizedDescription, privacy: .public)")
+                logger.error("Theme library not readable: \(error.localizedDescription, privacy: .public)")
             }
         }
     }
@@ -56,7 +56,7 @@ final class ThemeLibraryStorage {
             save()
             return result
         } catch {
-            logger.notice("Theme-Änderung abgelehnt: \(String(describing: error), privacy: .public)")
+            logger.notice("Theme change rejected: \(String(describing: error), privacy: .public)")
             return nil
         }
     }
@@ -83,7 +83,7 @@ final class ThemeLibraryStorage {
             try JSONEncoder().encode(library).write(to: file, options: .atomic)
             try ThemeImageStorage.write(library.themes)
         } catch {
-            logger.error("Theme-Bibliothek nicht gespeichert: \(error.localizedDescription, privacy: .public)")
+            logger.error("Theme library not saved: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

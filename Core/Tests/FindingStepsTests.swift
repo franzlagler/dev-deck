@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Violation (proven) and „Hinweis“ (the app cannot judge it reliably) – ADR 0031.
-@Suite("Befund levels")
+/// Violation (proven) and “Notice” (the app cannot judge it reliably) – ADR 0031.
+@Suite("Finding levels")
 struct FindingStepsTests {
-    /// Title slide on an image, half black, half white, without veil: the rule „Text auf Bild“ triggers.
+    /// Title slide on an image, half black, half white, without veil: the rule “Text on image” triggers.
     private func imageDeck(html: String = "<hgroup><h2>Titel</h2><p>Untertitel</p></hgroup>") -> Deck {
         var s = Slide(id: "a", html: html, background: .image("foto.png"), slideType: .titleSlide)
         s.imageFade = false
@@ -45,7 +45,7 @@ struct FindingStepsTests {
     }
 
     @Test func counterWithFinishedFindingsAreEqual() {
-        // The app computes the Befunde once (cached) and counts from that, instead of rechecking on every rebuild.
+        // The app computes the findings once (cached) and counts from that, instead of rechecking on every rebuild.
         for deck in [imageDeck(), withoutTitle()] {
             let findings = Rules.standard.check(deck)
             #expect(Talk.openProblems(in: deck, findings: findings) == Talk.openProblems(in: deck))

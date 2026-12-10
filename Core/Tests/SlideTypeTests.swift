@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// The Folienart is a property of the slide, not a class in the HTML (ADR 0016).
+/// The slide type is a property of the slide, not a class in the HTML (ADR 0016).
 @Suite("Slide type")
 struct SlideTypeTests {
     @Test func kindsAndClasses() {

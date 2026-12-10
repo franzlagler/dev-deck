@@ -1,9 +1,9 @@
 import Foundation
 
 /// Kind of a slide: a property, not a class in the HTML (ADR 0016).
-/// Framed are Titelfolie, Agenda, Section, Statement and Vollbild: only the Theme determines their layout. `standard` is free:
+/// Framed are title slide, Agenda, Section, Statement and Vollbild: only the Theme determines their layout. `standard` is free:
 /// There the HTML decides with classes (ADR 0047).
-/// The scaffold wraps the content in the matching Vorlage itself.
+/// The scaffold wraps the content in the matching layout itself.
 public enum SlideType: String, Codable, Sendable, CaseIterable {
     case standard, titleSlide, agenda, section, statement, fullscreen
 
@@ -34,15 +34,15 @@ public enum SlideType: String, Codable, Sendable, CaseIterable {
         allCases.first { $0.className == className }
     }
 
-    /// Takes over an outer wrapper of older decks (`<div class="section">…</div>`) as the Folienart and removes it.
+    /// Takes over an outer wrapper of older decks (`<div class="section">…</div>`) as the slide type and removes it.
     /// Only if the wrapper is the only top-level element.
     static func adopt(from html: String) -> (html: String, kind: SlideType?) {
         let trimmed = html.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Older agendas: `<ol class="agenda">` is now the Folienart; the scaffold sets the class itself.
+        // Older agendas: `<ol class="agenda">` is now the slide type; the scaffold sets the class itself.
         if trimmed.wholeMatch(of: /.*<ol class="agenda">.*/.dotMatchesNewlines()) != nil {
             return (html.replacingOccurrences(of: #"<ol class="agenda">"#, with: "<ol>"), .agenda)
         }
-        // Older Vollbild slides: `<figure class="fullscreen">` is now the Folienart (ADR 0050).
+        // Older Vollbild slides: `<figure class="fullscreen">` is now the slide type (ADR 0050).
         if trimmed.wholeMatch(of: /.*<figure class="fullscreen">.*/.dotMatchesNewlines()) != nil {
             return (html.replacingOccurrences(of: #"<figure class="fullscreen">"#, with: "<figure>"), .fullscreen)
         }
@@ -60,7 +60,7 @@ public enum SlideType: String, Codable, Sendable, CaseIterable {
 }
 
 extension Slide {
-    /// Folienart, also for older slides in memory whose wrapper is still in the HTML.
+    /// Slide type, also for older slides in memory whose wrapper is still in the HTML.
     public var effectiveSlideType: SlideType {
         if slideType != .standard { return slideType }
         return SlideType.adopt(from: html).kind ?? .standard

@@ -62,15 +62,15 @@ final class RemoteControlIntegration {
             Task {
                 let port = await server.start()
                 guard let port, let ip = Self.localAddress() else {
-                    logger.error("Fernbedienung nicht verfügbar (Port \(port.map(String.init) ?? "–"), kein lokales Netz?)")
+                    logger.error("Remote control not available (port \(port.map(String.init) ?? "–"), no local network?)")
                     notAvailable = true
                     return
                 }
                 address = URL(string: "http://\(ip):\(port)/")
-                logger.notice("Fernbedienung bereit auf Port \(port)")
+                logger.notice("Remote control ready on port \(port)")
             }
         } catch {
-            logger.error("Fernbedienung konnte nicht starten: \(String(describing: error), privacy: .public)")
+            logger.error("Remote control could not start: \(String(describing: error), privacy: .public)")
             notAvailable = true
         }
     }

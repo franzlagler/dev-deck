@@ -32,11 +32,11 @@ public struct Background: Codable, Equatable, Hashable, Sendable {
     }
 
     public var kind: Kind
-    /// Colors: one for Farbe, two for Verlauf. Each is a custom color (`#rrggbb`) or a Theme color
+    /// Colors: one for color, two for gradient. Each is a custom color (`#rrggbb`) or a Theme color
     /// as a reference to the token (`var(--color-accent)`) that moves along with the Theme.
     public var colors: [String]
     public var direction: Direction
-    /// Name of the medium for Bild.
+    /// Name of the medium for image.
     public var medium: String?
     public var display: Display
 
@@ -204,7 +204,7 @@ extension Background {
 
     /// Attributes of the `<section>` through which the CSS addresses the slide: `data-background` for the slide's own CSS,
     /// `data-image-plain` for a background image without veil (ADR 0029).
-    /// `data-format` for slides with overrides of the Gestaltung (ADR 0054); scopes their rules in the export to the slide.
+    /// `data-format` for slides with overrides of the design (ADR 0054); scopes their rules in the export to the slide.
     static func formatAttribute(`for` slide: Slide, number: Int) -> String {
         slide.effectiveFormat.isEmpty ? "" : #" data-format="\#(number)""#
     }
@@ -257,7 +257,7 @@ extension Background {
             lines.append("\(p) { background: \(value); }")
         }
 
-        // Titelfolie, Section and Statement become transparent and take on the chosen text colors.
+        // Title slide, Section and Statement become transparent and take on the chosen text colors.
         let g = theme.design
         let accent = font == .theme && h.accentSuffices(theme)
         func color(_ choice: String, _ standard: String) -> String {
@@ -310,7 +310,7 @@ extension Deck {
 
 // MARK: - Suggestions
 
-/// A Theme color as a suggestion for Farbe and Verlauf.
+/// A Theme color as a suggestion for color and gradient.
 public struct ColorSuggestion: Equatable, Hashable, Sendable {
     public let name: String
     /// Stored value: reference to the token, e.g. `var(--color-accent)`.
@@ -361,7 +361,7 @@ extension Background {
 
 /// A contrast problem of a custom background in the Theme.
 public struct BackgroundProblem: Equatable, Sendable {
-    /// Area in the Theme editor, e.g. „Titelfolie“.
+    /// Area in the Theme editor, e.g. “Title slide”.
     public let range: String
     public let message: String
 }
@@ -373,19 +373,19 @@ extension Theme {
     /// Earlier selections that now count as a color with the corresponding token.
     private static let earlierColors: Set<String> = ["background", "surface", "accent"]
 
-    /// Theme color that a Vorlage has without its own specification.
+    /// Theme color that a layout has without its own specification.
     private static let standardColors = ["title-background": "color-background", "section-background": "color-accent",
                                          "statement-background": "color-background", "agenda-background": "color-background"]
 
-    /// Selected fill of a Vorlage: `color`, `gradient` or `image`; earlier values count as `color`.
+    /// Selected fill of a layout: `color`, `gradient` or `image`; earlier values count as `color`.
     public func backgroundChoice(_ option: String) -> String {
         if let raw = designValues[option], Self.earlierColors.contains(raw) { return "color" }
-        // An image in the Theme exists only for Titelfolie and Section; earlier choices for Statement and Agenda count as color.
+        // An image in the Theme exists only for title slide and Section; earlier choices for Statement and Agenda count as color.
         if ["statement-background", "agenda-background"].contains(option), design(option) == "image" { return "color" }
         return design(option)
     }
 
-    /// Color or gradient of a Vorlage; `nil` for an image.
+    /// Color or gradient of a layout; `nil` for an image.
     public func ownBackground(_ option: String) -> Background? {
         switch backgroundChoice(option) {
         case "color":
@@ -400,7 +400,7 @@ extension Theme {
         }
     }
 
-    /// Contrast problems of the colors and gradients that are not already checked as a token pair (rule „Kontrast im Theme“).
+    /// Contrast problems of the colors and gradients that are not already checked as a token pair (rule “Contrast in the theme”).
     public var backgroundProblems: [BackgroundProblem] {
         var problems: [BackgroundProblem] = []
         for (prefix, range, _) in Self.layoutsBackgrounds {
@@ -426,7 +426,7 @@ extension Theme {
         return problems
     }
 
-    /// Option of the Vorlage on which the slide sits: `title-background`, `section-background`, `statement-background`
+    /// Option of the layout on which the slide sits: `title-background`, `section-background`, `statement-background`
     /// or, for ordinary slides, `split-` (slides with `columns`), `agenda-` or `content-background-image` (ADR 0015).
     private func backgroundOption(`for` slide: Slide) -> (option: String, range: String) {
         let kind = slide.effectiveSlideType
@@ -440,7 +440,7 @@ extension Theme {
         return ("content-background-image", "Title + Content")
     }
 
-    /// Area whose Theme image a slide without its own background shows – provided the Theme has chosen „Bild“
+    /// Area whose Theme image a slide without its own background shows – provided the Theme has chosen “Image”
     /// there and stored an image (ADR 0028).
     public func themeImage(`for` slide: Slide) -> String? {
         let option = backgroundOption(for: slide).option
@@ -470,12 +470,12 @@ extension Theme {
         return la >= lb ? (a, b) : (b, a)
     }
 
-    /// Does the Theme provide a background image for the Vorlage of this slide?
+    /// Does the Theme provide a background image for the layout of this slide?
     public func providesImageBefore(`for` slide: Slide) -> Bool {
         backgroundChoice(backgroundOption(for: slide).option) == "image"
     }
 
-    /// What the Theme specifies as the background for this slide, e.g. „Titelfolie: Verlauf“.
+    /// What the Theme specifies as the background for this slide, e.g. “Title slide: Gradient”.
     public func backgroundName(`for` slide: Slide) -> String {
         let (option, range) = backgroundOption(for: slide)
         if option.hasSuffix("-background-image"), backgroundChoice(option) != "image" {
@@ -502,7 +502,7 @@ extension Deck {
         return theme.themeImage(for: slide).flatMap { theme.images[$0] }
     }
 
-    /// Area in which the text sits (fractions, y from the top): from alignment and position of the Vorlage; for content slides
+    /// Area in which the text sits (fractions, y from the top): from alignment and position of the layout; for content slides
     /// the whole image. Generously sized.
     func textArea(`for` slide: Slide) -> (x0: Double, y0: Double, x1: Double, y1: Double) {
         guard let prefix = ["titleSlide": "title", "section": "section", "statement": "statement"][slide.effectiveSlideType.rawValue]
@@ -518,7 +518,7 @@ extension Deck {
     }
 
     /// Grid of the image and the part of it visible on the slide in the text area (fractions 0…1 in the image).
-    /// What is visible on the slide is checked: with „Füllen“ the slide shows only a central crop.
+    /// What is visible on the slide is checked: with “Fill” the slide shows only a central crop.
     private func imageInTextArea(`for` slide: Slide) -> (grid: ImageGrid, x0: Double, y0: Double, x1: Double, y1: Double)? {
         guard let data = imageData(for: slide), let grid = ImageAnalysis.grid(data) else { return nil }
         let b = textArea(for: slide)

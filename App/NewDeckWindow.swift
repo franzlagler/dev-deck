@@ -2,7 +2,7 @@ import AppKit
 import DevDeckCore
 import SwiftUI
 
-/// Opens the "Neue Präsentation" chooser window from anywhere (including the menu ⌘N, ADR 0068).
+/// Opens the "New Presentation" chooser window from anywhere (including the menu ⌘N, ADR 0068).
 @MainActor
 final class NewDeckSelection {
     static let shared = NewDeckSelection()
@@ -20,7 +20,7 @@ final class StartState {
     }
 }
 
-/// Menu items "Neu …" (⌘N), "Öffnen …" and "Benutzte Präsentationen" in place of the document model's standard items.
+/// Menu items "New…" (⌘N), "Open…" and "Open Recent" in place of the document model's standard items.
 struct NewCommands: Commands {
     /// The document controller may only be touched after launch – otherwise SwiftUI cannot cope with its own.
     @State private var started = StartState.shared

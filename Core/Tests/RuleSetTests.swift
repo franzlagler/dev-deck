@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Regel „Folientitel“ – genau ein Folientitel")
+@Suite("Rule “Slide title” – exactly one slide title")
 struct SlideTitleRuleTests {
     let rules = Rules.standard
 

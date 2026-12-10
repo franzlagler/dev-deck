@@ -1,6 +1,6 @@
 import Foundation
 
-/// Remembers the Befunde of each slide as long as the slide does not change: while typing, only the changed slide is checked
+/// Remembers the findings of each slide as long as the slide does not change: while typing, only the changed slide is checked
 /// again instead of the whole deck. The rules of a slide depend only on the slide itself; the rules of the deck
 /// (Theme, order, language) run every time, they are cheap.
 public final class FindingsStorage: @unchecked Sendable {

@@ -2,7 +2,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Images and videos fit into the space of the slide without overflowing or being scaled up.
-@Suite("Medien einpassen")
+@Suite("Fitting media")
 struct MediaFitTests {
     private let style = SlidesScaffold.slidesStyle
     private let container = ":is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *)"

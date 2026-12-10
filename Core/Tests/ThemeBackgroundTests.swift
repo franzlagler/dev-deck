@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Hintergrund im Theme")
+@Suite("Background in the theme")
 struct ThemeBackgroundTests {
     private func theme(_ choice: String, _ background: Background? = nil, range: String = "title") -> Theme {
         var t = Theme(name: "T", design: ["\(range)-background": choice])
@@ -86,14 +86,14 @@ struct ThemeBackgroundTests {
         #expect(theme("color", .color("var(--color-surface)")).contrastPairs.contains { $0.reason == "Title slide: Background" })
     }
 
-    // MARK: Bild
+    // MARK: Image
 
     @Test func imageInThemeWithoutImageTheSlide() {
         let t = theme("image")
         let deck = Deck(language: "de", slides: [title], theme: t)
         let edit = SlidesScaffold.document(for: title, in: deck, placeholder: true)
         #expect(edit.contains(#"<img class="background placeholder" src="data:image/svg+xml"#))
-        // Presentation and export: no placeholder, the Vorlage sits on the background color.
+        // Presentation and export: no placeholder, the layout sits on the background color.
         #expect(!SlidesScaffold.document(for: title, in: deck).contains("placeholder"))
         #expect(Design.css(for: t).contains(".title-slide { background: var(--color-background); color: var(--color-text);"))
         #expect(Rules.standard.check(deck).isEmpty)
@@ -120,7 +120,7 @@ struct ThemeBackgroundTests {
         #expect(!Theme.standard.providesImageBefore(for: title))
     }
 
-    // MARK: Name im Reiter
+    // MARK: Name in the tab
 
     @Test func slideNamesTheBackgroundOfTheThemes() {
         #expect(theme("gradient").backgroundName(for: title) == "Title slide: Gradient")
@@ -131,7 +131,7 @@ struct ThemeBackgroundTests {
     }
 }
 
-@Suite("Farbvorschläge")
+@Suite("Color suggestions")
 struct ColorSuggestionsTests {
     @Test func themeColorsAsReference() {
         let suggestions = Background.suggestions(for: .standard)

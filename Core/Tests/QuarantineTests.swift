@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// A file copied out of the sandbox carries the quarantine flag; macOS then does not launch it (ADR 0058).
-@Suite("Quarantäne des Hilfsprogramms")
+@Suite("Quarantine of the helper program")
 struct QuarantineTests {
     private func tempFile() throws -> String {
         let path = NSTemporaryDirectory() + "q-\(UUID().uuidString)"

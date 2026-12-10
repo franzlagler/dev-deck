@@ -53,9 +53,9 @@ final class MCPIntegration {
                 .write(by: ConnectionLog.connectionFile(home: home))
             server = newServer
             port = newServer.port
-            logger.notice("MCP-Anbindung lauscht auf 127.0.0.1:\(newServer.port)")
+            logger.notice("MCP integration listening on 127.0.0.1:\(newServer.port)")
         } catch {
-            logger.error("MCP-Anbindung konnte nicht starten: \(String(describing: error), privacy: .public)")
+            logger.error("MCP integration could not start: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -65,7 +65,7 @@ final class MCPIntegration {
         server = nil
         port = nil
         try? FileManager.default.removeItem(atPath: ConnectionLog.connectionFile(home: Self.homeDirectory()))
-        logger.notice("MCP-Anbindung beendet")
+        logger.notice("MCP integration stopped")
     }
 
     func report(_ deck: DeckWindow) {

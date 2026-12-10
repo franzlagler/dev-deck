@@ -155,7 +155,7 @@ struct ThemeEditor: View {
     }
 }
 
-/// Bar of the groups: one symbol per group, plus "Vorlagen". A dot marks contrast problems.
+/// Bar of the groups: one symbol per group, plus "layouts". A dot marks contrast problems.
 private struct GroupsBar: View {
     @Binding var part: ThemeEditor.Part
     let theme: Theme
@@ -245,7 +245,7 @@ struct ThemePreview: View {
 }
 
 extension View {
-    /// Frame of small slide previews (Vorlagen gallery, class reference): rounded corners and a hairline on a
+    /// Frame of small slide previews (layouts gallery, class reference): rounded corners and a hairline on a
     /// ring of its own around the image. The hairline is semi-transparent and would otherwise look
     /// different over light and dark areas of the image.
     func slidesFrame() -> some View {
@@ -256,7 +256,7 @@ extension View {
     }
 }
 
-/// Arrows for the sample slides of a group, between them "1 / 2"; VoiceOver says "Musterfolie 1 von 2".
+/// Arrows for the sample slides of a group, between them "1 / 2"; VoiceOver says "Sample slide 1 of 2".
 private struct PagesArrows: View {
     let count: Int
     @Binding var page: Int
@@ -460,7 +460,7 @@ private struct NumberField: View {
     }
 }
 
-/// Contrast (rule "Kontrast im Theme") in the Token form: only if something is insufficient, a short line at the top;
+/// Contrast (rule "Contrast in the theme") in the Token form: only if something is insufficient, a short line at the top;
 /// the affected Tokens themselves carry a warning sign with tooltip (see `TokenZeile`).
 struct ContrastOverview: View {
     let theme: Theme
@@ -476,7 +476,7 @@ struct ContrastOverview: View {
                                   : String(localized: "\(count) contrast problems – the affected tokens are marked."),
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
-                // Custom colors and gradients of the Vorlagen: checked at every spot (ADR 0012).
+                // Custom colors and gradients of the layouts: checked at every spot (ADR 0012).
                 ForEach(Array(theme.backgroundProblems.enumerated()), id: \.offset) { _, problem in
                     Text("\(DesignSchema.rangeName(problem.range)): \(problem.message)")
                         .font(.caption).foregroundStyle(.secondary)
@@ -503,7 +503,7 @@ struct ContrastOverview: View {
     }
 }
 
-/// Gestaltungsoptionen of an area (ADR 0009): selection only, plus the contrast pairs they produce.
+/// Design options of an area (ADR 0009): selection only, plus the contrast pairs they produce.
 private struct DesignForm: View {
     @Binding var theme: Theme
     @Binding var range: String
@@ -512,7 +512,7 @@ private struct DesignForm: View {
 
     var body: some View {
         Form {
-            // The pop-up menu "Bereich" sits alone at the top; the options follow in groups (Layout, Text, Hintergrund …).
+            // The pop-up menu "Area" sits alone at the top; the options follow in groups (Layout, Text, Background …).
             Section {
                 Picker("Area", selection: $range) {
                     ForEach(DesignSchema.rangesInLayouts, id: \.self) { Text(DesignSchema.rangeName($0)).tag($0) }
@@ -605,7 +605,7 @@ private struct DesignForm: View {
         }
     }
 
-    /// Background of a Vorlage: at the top the fill as horizontal radio buttons,
+    /// Background of a layout: at the top the fill as horizontal radio buttons,
     /// below it the rows of the chosen fill (ADR 0012).
     @ViewBuilder
     private func background(_ option: DesignOption) -> some View {
@@ -639,7 +639,7 @@ private struct DesignForm: View {
         }
     }
 
-    /// Color or gradient of a Vorlage; saved only on a change.
+    /// Color or gradient of a layout; saved only on a change.
     private func ownBackground(_ option: String) -> Binding<Background> {
         Binding {
             theme.ownBackground(option) ?? .color("var(--color-background)")

@@ -1,8 +1,8 @@
 import Foundation
 
-/// Textfassung: accessible companion text to a visual export (ADR 0008).
+/// Text version: accessible companion text to a visual export (ADR 0008).
 /// A single HTML file without styling – no CSS, no JavaScript, no media.
-/// Images appear in it as their text alternative, code completely as text, Bausteine as normal lists.
+/// Images appear in it as their text alternative, code completely as text, building blocks as normal lists.
 public enum TextVersion {
     /// - Parameter mitNotizen: include speaker notes – exactly when they are also in the PDF.
     public static func html(`for` deck: Deck, withNotes: Bool, author: String = "") -> String {
@@ -41,7 +41,7 @@ public enum TextVersion {
 
     // MARK: Content of a slide
 
-    /// The slide content without styling. The Folientitel (`<h2>`) is already in the slide heading;
+    /// The slide content without styling. The slide title (`<h2>`) is already in the slide heading;
     /// the slide's further headings already sit below it from `<h3>` (ADR 0035).
     static func content(_ slide: Slide, texts: DeckTexts = DeckTexts(language: "de")) -> String {
         let root = HTMLFragment(slide.html).root
@@ -83,7 +83,7 @@ public enum TextVersion {
                 let name = (e.attribute("aria-label") ?? e.children("title").first?.text ?? "").normalized
                 return e.isExplicitlyDecorative || name.isEmpty ? "" : alternative(texts.graphic(name), in: parent)
             case "video", "audio":
-                // Instead of the video, its caption appears in the Textfassung (ADR 0014).
+                // Instead of the video, its caption appears in the text version (ADR 0014).
                 return ""
             case "code" where parent.name == "pre":
                 return "<code>\(CodeBlock.masked(e.text))</code>"

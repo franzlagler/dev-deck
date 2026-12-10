@@ -2,7 +2,7 @@ import DevDeckCore
 import Observation
 import SwiftUI
 
-/// Which rule the rules page should show when it is opened from a Befund.
+/// Which rule the rules page should show when it is opened from a finding.
 @MainActor
 @Observable
 final class RulesTarget {
@@ -11,14 +11,14 @@ final class RulesTarget {
     var rule: String?
 }
 
-/// Help ▸ Regeln: like the class reference – on the left the topic groups with symbol and count, on the right the rules of the
+/// Help ▸ Rules: like the class reference – on the left the topic groups with symbol and count, on the right the rules of the
 /// group as cards. At the top the type of check filters; the search goes through all rules. The links to the W3C open in the browser
 /// (ADR 0032); otherwise the page stays offline.
 struct RulesReference: View {
     static let windowID = "rules"
 
     @State private var search = ""
-    /// "alle" or `RegelGruppe.rawValue`; as text so that "Alle Regeln" remains selectable in the list.
+    /// "all" or `RuleGroup.rawValue`; as text so that "All Rules" remains selectable in the list.
     @State private var selection = "all"
     @State private var kind: CheckType?
     @State private var target = RulesTarget.shared
@@ -77,7 +77,7 @@ struct RulesReference: View {
         .navigationTitle("Rules")
     }
 
-    /// Jumps to the rule that a Befund or link requests: choose the group, clear the filter, scroll there.
+    /// Jumps to the rule that a finding or link requests: choose the group, clear the filter, scroll there.
     private func jump(_ reader: ScrollViewProxy) {
         guard let identifier = target.rule, let info = catalog.first(where: { $0.identifier == identifier }) else { return }
         search = ""
@@ -90,7 +90,7 @@ struct RulesReference: View {
 /// A rule in the style of documentation: heading, type of check, text, remedy and WCAG criteria – all open.
 private struct RuleEntry: View {
     let info: RuleInfo
-    /// The entry was requested from a Befund: subtly highlighted.
+    /// The entry was requested from a finding: subtly highlighted.
     let target: Bool
 
     var body: some View {
@@ -131,7 +131,7 @@ private struct RuleEntry: View {
     }
 }
 
-/// Look up Hilfe ▸ Regeln.
+/// Look up Help ▸ Rules.
 struct RulesReferenceCommand: View {
     @Environment(\.openWindow) private var openWindow
 

@@ -21,7 +21,7 @@ struct ChartsTests {
       <tr><td></td><th scope="col">Web</th><th scope="col">App</th></tr>
       <tr><th scope="row">Jan</th><td>10</td><td>5</td></tr>
       <tr><th scope="row">Feb</th><td>20</td><td>15</td></tr>
-      <tr><th scope="row">Mär</th><td>30</td><td>25</td></tr>
+      <tr><th scope="row">Mar</th><td>30</td><td>25</td></tr>
     </table>
     """
     private let donut = """
@@ -62,7 +62,7 @@ struct ChartsTests {
     @Test func tableIsRead() throws {
         let data = try #require(Charts.data(from: HTMLFragment(twoRows).root.children("table")[0], language: "de"))
         #expect(data.title == "User")
-        #expect(data.categories == ["Jan", "Feb", "Mär"])
+        #expect(data.categories == ["Jan", "Feb", "Mar"])
         #expect(data.rows.map(\.name) == ["Web", "App"])
         #expect(data.rows[1].values == [5, 15, 25])
     }
@@ -158,7 +158,7 @@ struct ChartsTests {
             let rest = Charts.prepare(source).components(separatedBy: #"viewBox="0 0 "#)[1]
             return Double(rest.prefix { $0.isNumber })!
         }
-        // For the donut, „mittig“ sits on the center of the ring, not of the drawing (see donutBeschriftungSitztMittigUeberDemRing).
+        // For the donut, “centered” means the center of the ring, not of the drawing.
         for source in [bar, bar.replacingOccurrences(of: "chart-bar", with: "chart-bar-horizontal")] {
             let b = width(source)
             #expect(title(source).contains(#"x="0""#), "links ist der Standard")
@@ -195,7 +195,7 @@ struct ChartsTests {
         let titleX = try #require(number(html, by: #"class="title" x=""#))
         let width = try #require(number(html, by: #"viewBox="0 0 "#))
         let titleWidth = Charts.textWidth("Shares", bold: true)
-        #expect(abs(titleX - ringCenter) < 0.2, "mittig über dem Ring")
+        #expect(abs(titleX - ringCenter) < 0.2, "centered above the ring")
         #expect(titleX - titleWidth / 2 >= 0 && titleX + titleWidth / 2 <= width, "bleibt in der Zeichnung")
         #expect(html.contains(#"text-anchor="middle""#))
 
@@ -300,8 +300,8 @@ struct ChartsTests {
     <table class="chart-donut">
       <caption>Umsatz</caption>
       <tr><td></td><th scope="col">Anteil</th></tr>
-      <tr><th scope="row">Nord</th><td>12</td></tr>
-      <tr><th scope="row">Süd</th><td>8</td></tr>
+      <tr><th scope="row">North</th><td>12</td></tr>
+      <tr><th scope="row">South</th><td>8</td></tr>
       <tfoot><tr><th scope="row">Gesamt</th><td>20 Mio. €</td></tr></tfoot>
     </table>
     """
@@ -313,7 +313,7 @@ struct ChartsTests {
         #expect(html.contains(#"class="axis""#) && html.contains(">Gesamt</text>"))
         // The footer row is not a category: two segments, the sum of the shares remains 12 + 8.
         #expect(count(#"class="segment""#, in: html) == 2)
-        #expect(html.contains("Nord 60 %") && html.contains("Süd 40 %"))
+        #expect(html.contains("North 60 %") && html.contains("South 40 %"))
         // The table with the footer row is preserved for screen readers.
         #expect(html.contains("<tfoot>"))
     }
@@ -390,7 +390,7 @@ struct ChartsTests {
         for pattern in [".chart", ".chart svg", ".chart :is(.bar, .segment, .legend)", ".chart .zero-line"] { #expect(style.contains(pattern), "\(pattern)") }
     }
 
-    // MARK: Rule „Diagramme“
+    // MARK: Rule “Charts”
 
     @Test func sourceWithoutFindings() {
         for source in [bar, twoRows, donut] {

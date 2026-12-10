@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Syntaxhervorhebung")
+@Suite("Syntax highlighting")
 struct SyntaxHighlightingTests {
     let highlighting = SyntaxHighlighting.shared
 
@@ -53,7 +53,7 @@ struct SyntaxHighlightingTests {
     }
 }
 
-@Suite("Hervorhebungsbereiche für den HTML-Editor")
+@Suite("Highlight ranges for the HTML editor")
 struct HighlightRangesTests {
     @Test func rangesHitTheCorrectTextPassages() {
         let text = #"<p class="x">Größe &lt;</p>"#

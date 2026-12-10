@@ -1,7 +1,7 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Regel „Kontrast im Theme“ – Kontrast der Theme-Tokens")
+@Suite("Rule “Contrast in the theme” – contrast of the theme tokens")
 struct ContrastRuleTests {
     private func findings(_ values: [String: String]) -> [Finding] {
         Rules.standard.check(Deck(language: "de", slides: [], theme: Theme(name: "T", values: values)))
@@ -31,7 +31,7 @@ struct ContrastRuleTests {
     }
 }
 
-@Suite("Regel „Farben aus dem Theme“ – Slide-Farben nur aus Tokens")
+@Suite("Rule “Colors from the theme” – slide colors only from tokens")
 struct TokenColorsRuleTests {
     private func rules(_ content: String) -> [RuleID] {
         Rules.standard.check(Slide(id: "s", html: "<h2>Titel</h2>\n" + content)).map(\.rule).filter { $0 != .paragraphs }
@@ -42,7 +42,7 @@ struct TokenColorsRuleTests {
     }
 
     @Test func fixedColorsAreOnlyAHint() {
-        // ADR 0040: the contrast of fixed colors is not guaranteed, but not a Verstoß – wherever the color appears.
+        // ADR 0040: the contrast of fixed colors is not guaranteed, but not a violation – wherever the color appears.
         #expect(steps(#"<p style="color: #333">x</p>"#) == [.toCheck])
         #expect(steps(#"<p style="background-color: rgb(200, 0, 0)">x</p>"#) == [.toCheck])
         #expect(steps("<style>p { color: #333; }</style>") == [.toCheck])

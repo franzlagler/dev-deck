@@ -120,7 +120,7 @@ struct ThemeCard: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Theme \(theme.displayName)")
-        .accessibilityValue([selected ? "ausgewählt" : nil, hint].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityValue([selected ? String(localized: "selected") : nil, hint].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }

@@ -18,7 +18,7 @@ struct StructureRulesTests {
     }
 
     @Test func listMarkerAtStartAreNotMoreReported() {
-        // Detection of „-“, „•“ and „1.“ is dropped: it produced false hits (dash, „2. Quartal“).
+        // Detection of “-”, “•” and “1.” is dropped: it produced false hits (dash, “2. Quartal”).
         for text in ["- eins", "• eins", "1. eins", "* eins", "2) eins", "– Zitatgeber"] {
             #expect(findings("<p>\(text)</p>", rule: .paragraphs).isEmpty, "\(text)")
         }
@@ -53,13 +53,13 @@ struct StructureRulesTests {
             "<pre><code>let a = 1</code></pre>", "<blockquote>Zitat</blockquote>", "<hgroup><h2>T</h2><p>U</p></hgroup>",
             "<dl><dt>A</dt><dd>B</dd></dl>", "<div>  \n </div>", "<p>a</p>\n<p>b</p>",
             #"<svg viewBox="0 0 10 10"><title>Kreis</title><text x="0" y="5">A</text></svg>"#,
-            #"<video src="media/a.mp4" controls>Das Video lässt sich nicht abspielen</video>"#,
+            #"<video src="media/a.mp4" controls>The video cannot be played</video>"#,
             "<style>p { color: red; }</style>",
         ]
         for html in order { #expect(findings(html, rule: .paragraphs).isEmpty, "\(html)") }
     }
 
-    // MARK: Leere Elemente
+    // MARK: Empty elements
 
     @Test func emptyParagraphsAreAHint() {
         #expect(findings("<p></p>", rule: .emptyElements).first?.step == .toCheck)
@@ -91,16 +91,16 @@ struct StructureRulesTests {
     }
 
     @Test func alsoAEmptySecondH2IsReported() {
-        // A second, empty <h2> next to the title; Folientitel only counts headings with text and does not report it.
+        // A second, empty <h2> next to the title; slide title only counts headings with text and does not report it.
         let b = findings("<h2></h2>", rule: .emptyHeadings)
         #expect(b.count == 1 && b[0].step == .violation && b[0].message.contains("<h2>"))
-        // If the only <h2> is empty, the rule Folientitel already reports it: no duplicate report.
+        // If the only <h2> is empty, the rule slide title already reports it: no duplicate report.
         let withoutTitle = Rules.standard.check(Slide(id: "a", html: "<h2></h2>"))
         #expect(withoutTitle.contains { $0.rule == .slideTitle })
         #expect(!withoutTitle.contains { $0.rule == .emptyHeadings })
     }
 
-    // MARK: Bausteine
+    // MARK: Building blocks
 
     @Test func flowNeedsAOrderedList() {
         #expect(findings(#"<ul class="flow-horizontal"><li>a</li><li>b</li></ul>"#, rule: .buildingBlocks).count == 1)
@@ -112,7 +112,7 @@ struct StructureRulesTests {
         #expect(findings(#"<ul class="hierarchy"><li>a<ul><li>b</li></ul></li></ul>"#, rule: .buildingBlocks).isEmpty)
     }
 
-    // MARK: Lesereihenfolge
+    // MARK: Reading order
 
     @Test func movedOrderIsToCheck() {
         for css in ["<style>.a { position: absolute; }</style>", "<style>.a { flex-direction: row-reverse; }</style>"] {
@@ -132,7 +132,7 @@ struct StructureRulesTests {
         #expect(findings(#"<img src="media/a.png" alt="">"#, rule: .textAlternativeQuality).isEmpty)
     }
 
-    // MARK: Bewegung
+    // MARK: Motion
 
     @Test func blinkingIsAViolation() {
         #expect(findings("<blink>x</blink>", rule: .motion).count == 1)

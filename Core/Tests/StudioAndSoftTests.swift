@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Themes for designers: Studio (white space, large titles, one strong accent) and Weich (rounded, pastel).
-@Suite("Studio und Weich")
+@Suite("Studio and Soft")
 struct StudioAndSoftTests {
     @Test func inTheLibrary() {
         #expect(ThemeLibrary.fixed.map(\.identifier).suffix(3) == ["studio", "soft", "signal"])

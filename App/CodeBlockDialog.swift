@@ -1,8 +1,8 @@
 import DevDeckCore
 import SwiftUI
 
-/// Dialog "Code-Block einfügen": choose language, insert code unchanged (it is escaped) and
-/// optionally define steps of the code highlighting – mark lines, "Auswahl als Schritt".
+/// Dialog "Insert Code Block": choose language, insert code unchanged (it is escaped) and
+/// optionally define steps of the code highlighting – mark lines, "Selection as Step".
 struct CodeBlockDialog: View {
     let insert: (String) -> Void
     @Environment(\.dismiss) private var close

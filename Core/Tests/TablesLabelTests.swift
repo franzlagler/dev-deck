@@ -4,7 +4,7 @@ import Testing
 
 /// Caption (`<caption>`) of tables, also of Matrix and Vergleich: left by default, movable via class,
 /// at the end of the table below it (ADR 0048).
-@Suite("Beschriftung von Tabellen")
+@Suite("Captions of tables")
 struct TablesLabelTests {
     private let style = SlidesScaffold.slidesStyle
 

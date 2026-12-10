@@ -14,7 +14,7 @@ struct DeckView: View {
     /// Saved deck file for "Teilen"; `nil` as long as the deck was never saved.
     var fileURL: URL? = nil
     @State private var selection: SidebarSelection?
-    /// "Befunde" tab: overall overview instead of the slide's Befunde. A new slide selection switches back.
+    /// "findings" tab: overall overview instead of the slide's findings. A new slide selection switches back.
     @State private var findingsTotal = false
     /// Most recently selected slide – reference for new slides and the start of the talk.
     @State private var lastSlide: Slide.ID?
@@ -32,26 +32,26 @@ struct DeckView: View {
     @State private var calloutDialog = false
     /// Theme library as a modal over this window.
     @State private var themesOpen = false
-    /// Einfügen ▸ Medium hinzufügen: opens the media area and there the file picker.
+    /// Insert ▸ Add Media: opens the media area and there the file picker.
     @State private var mediaImport = false
     /// Teilen ▸ Kopie senden … (choose format, then Mail, Messages, AirDrop …)
     @State private var copySend = false
     @State private var presentWarning = false
     /// Number of open problems when the talk starts – only for the warning message; it is not computed on every rebuild.
     @State private var openProblemsOnStart = 0
-    /// Open Vorlagen gallery and the slide after which the new one is inserted.
+    /// Open layouts gallery and the slide after which the new one is inserted.
     @State private var layoutsGallery = false
-    /// Vorlage "Vollbild" chosen: first choose the image, then the slide is created (ADR 0027).
+    /// Layout "Vollbild" chosen: first choose the image, then the slide is created (ADR 0027).
     @State private var fullscreenDialog = false
     @State private var layoutsReference: Slide.ID?
     @State private var agentWindow: DeckWindow?
-    /// What the agent is doing right now – for frame, note and announcement (setting "Fenster markieren").
+    /// What the agent is doing right now – for frame, note and announcement (setting "Mark window").
     @State private var agentHint: AgentHint?
     @AppStorage(Setting.agentMarker) private var agentMarker = true
     @Environment(\.controlActiveState) private var windowState
     @Environment(\.openWindow) private var openWindow
 
-    /// Remembers the Befunde of each slide: While typing, only the changed slide is re-checked, not the whole deck.
+    /// Remembers the findings of each slide: While typing, only the changed slide is re-checked, not the whole deck.
     @State private var findingsStorage = FindingsStorage()
     private var findings: [Finding] { findingsStorage.check(deck) }
     private var referenceErrors: [ReferenceErrors] { ReferenceCheck.check(deck) }
@@ -174,7 +174,7 @@ struct DeckView: View {
         .onChange(of: selection) { alt, new in
             if case .slide(let id) = new { lastSlide = id }
             findingsTotal = false
-            // Setting "HTML beim Verlassen der Folie einrücken": indent the slide being left according to its nesting.
+            // Setting "Indent HTML when leaving the slide": indent the slide being left according to its nesting.
             if Setting.indentOnLeaving, alt != new, case .slide(let leaving)? = alt,
                let index = deck.slides.firstIndex(where: { $0.id == leaving }) {
                 let indented = HTMLFormat.indent(deck.slides[index].html)
@@ -324,7 +324,7 @@ struct DeckView: View {
         deck.setHTML(result.html, for: id)
     }
 
-    /// New slides are only created from a Vorlage: opens the gallery.
+    /// New slides are only created from a layout: opens the gallery.
     private func newSlide(by reference: Slide.ID?) {
         layoutsReference = reference
         layoutsGallery = true
@@ -387,14 +387,14 @@ struct DeckView: View {
         }
     }
 
-    /// "Befunde" button: accessibility symbol with a counter for the whole deck – red for violations, orange for
+    /// "findings" button: accessibility symbol with a counter for the whole deck – red for violations, orange for
     /// "Hinweis" (ADR 0031, 0039). The counter is decoration only; for VoiceOver and as a tooltip the title names the level in words.
     private var findingsButton: some View {
-        // From the cached Befunde: The button is drawn on every rebuild.
+        // From the cached findings: The button is drawn on every rebuild.
         let allFindings = findings
         let violations = Talk.openProblems(in: deck, findings: allFindings)
         let toCheck = Talk.toCheck(findings: allFindings)
-        // A red badge with all Befunde, as is usual for counters; the title (and the tab) name the levels in words.
+        // A red badge with all findings, as is usual for counters; the title (and the tab) name the levels in words.
         let count = violations + toCheck
         let parts = [
             violations == 0 ? nil : (violations == 1 ? String(localized: "1 violation") : String(localized: "\(violations) violations")),
@@ -463,14 +463,14 @@ private struct Sidebar: View {
     @Binding var deck: Deck
     @Binding var selection: SidebarSelection?
     let targetSlide: Slide.ID?
-    /// Opens the Vorlagen gallery for a new slide after the given one.
+    /// Opens the layouts gallery for a new slide after the given one.
     let newSlide: (Slide.ID?) -> Void
     let findings: [Finding]
     let referenceErrors: [ReferenceErrors]
     /// On opening, the slide list has focus: The selection appears in the accent color, and the arrow keys work immediately.
     @FocusState private var listFocused: Bool
 
-    /// Deck Befunde that do not concern the Theme (e.g. language) – contrast is shown by the Theme notice bar.
+    /// Deck findings that do not concern the Theme (e.g. language) – contrast is shown by the Theme notice bar.
     private var deckFindings: [Finding] { findings.filter { $0.concernsDeck && $0.rule != .contrast } }
 
     var body: some View {
@@ -531,7 +531,7 @@ private struct SlidesLine: View {
     let number: Int
     let slide: Slide
     let deck: Deck
-    /// Proven violations (red) and Befunde "Hinweis" (orange) – separate, with their own symbol (ADR 0031).
+    /// Proven violations (red) and findings "Hinweis" (orange) – separate, with their own symbol (ADR 0031).
     let violations: Int
     let toCheck: Int
     let referenceErrorsCount: Int
@@ -766,7 +766,7 @@ private struct AgentFrame: View {
     }
 }
 
-/// Text for the activity, e.g. "Claude: Folie 3 geändert".
+/// Text for the activity, e.g. "Claude: Slide 3 changed".
 private struct AgentPill: View {
     let hint: AgentHint
 
@@ -783,9 +783,9 @@ private struct AgentPill: View {
 }
 
 extension SlideEditing {
-    /// Medium from dragged image HTML (`<img src="medien/…">`).
+    /// Medium from dragged image HTML (`<img src="media/…">`).
     static func medium(from html: String) -> String? {
-        guard let hits = html.firstMatch(of: /src="(medien\/[^"]+)"/) else { return nil }
+        guard let hits = html.firstMatch(of: /src="(media\/[^"]+)"/) else { return nil }
         return ReferenceCheck.mediumName(from: htmlDecodedPublic(String(hits.1)))
     }
 

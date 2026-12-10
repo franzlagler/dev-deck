@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Lokale Verbindung", .serialized)
+@Suite("Local connection", .serialized)
 struct SocketTests {
     private func server(_ edit: @escaping SocketServer.Editor) throws -> (SocketServer, ConnectionData) {
         let secret = ConnectionData.newSecret()

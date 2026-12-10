@@ -1,7 +1,7 @@
 import Foundation
 
 /// The macOS quarantine flag (`com.apple.quarantine`). The sandbox sets it on every file the app writes;
-/// a helper tool copied that way does not start („Operation not permitted“). The app may not remove it itself (ADR 0058).
+/// a helper tool copied that way does not start (“Operation not permitted”). The app may not remove it itself (ADR 0058).
 public enum Quarantine {
     static let attribute = "com.apple.quarantine"
 

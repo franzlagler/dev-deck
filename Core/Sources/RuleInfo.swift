@@ -1,6 +1,6 @@
 import Foundation
 
-/// A WCAG 2.1 success criterion that rules of the Regelwerk are based on.
+/// A WCAG 2.1 success criterion that rules of the rule set are based on.
 public struct WCAGCriterion: Equatable, Sendable {
     public let number: String
     public let name: String
@@ -68,13 +68,13 @@ public enum RuleGroup: String, CaseIterable, Sendable {
     }
 }
 
-/// How far the app checks a rule itself (ADR 0034). Not the same as the level of a Befund.
+/// How far the app checks a rule itself (ADR 0034). Not the same as the level of a finding.
 public enum CheckType: String, Sendable {
-    /// The app checks fully and produces Befunde.
+    /// The app checks fully and produces findings.
     case automatically
     /// The app checks part of it; the rest is up to the user.
     case partially
-    /// No Befund: the rule is there as guidance.
+    /// No finding: the rule is there as guidance.
     case themselves
 
     public var name: String {
@@ -87,11 +87,11 @@ public enum CheckType: String, Sendable {
     }
 }
 
-/// A rule in words for users: what is checked, how to fix a Befund, and which WCAG criteria stand behind it.
+/// A rule in words for users: what is checked, how to fix a finding, and which WCAG criteria stand behind it.
 public struct RuleInfo: Sendable {
     /// Stable even if the number shifts; appears in the JSON for the agent.
     public let identifier: String
-    /// The check in the Regelwerk; `nil` for rules for self-checking.
+    /// The check in the rule set; `nil` for rules for self-checking.
     public let id: RuleID?
     /// SF Symbol of the rule in the list (like the groups of the class reference).
     public let symbol: String
@@ -100,9 +100,9 @@ public struct RuleInfo: Sendable {
     public let title: String
     public let check: String
     public let fix: String
-    /// Levels of this rule's Befunde (ADR 0031); empty for rules for self-checking.
+    /// Levels of this rule's findings (ADR 0031); empty for rules for self-checking.
     public let steps: [Finding.Step]
-    /// Empty for rules the app specifies itself (e.g. the Folienart).
+    /// Empty for rules the app specifies itself (e.g. the slide type).
     public let criteria: [WCAGCriterion]
 }
 
@@ -111,7 +111,7 @@ public enum RuleCatalog {
     /// The rules that users see on the rules page and the agent sees in `regeln_lesen`.
     public static var all: [RuleInfo] { info(entries().filter { !$0.`internal` }) }
 
-    /// Whether the rule appears on the rules page. Befunde of the others do not link there.
+    /// Whether the rule appears on the rules page. Findings of the others do not link there.
     public static func isListed(_ id: RuleID) -> Bool { all.contains { $0.identifier == id.rawValue } }
 
     private static func info(_ entries: [Entry]) -> [RuleInfo] {
@@ -134,7 +134,7 @@ public enum RuleCatalog {
         "slideType": "rectangle.3.group", "data-visualization": "chart.bar.xaxis",
     ]
 
-    /// Also the internal rules, so that every Befund has its title.
+    /// Also the internal rules, so that every finding has its title.
     public static func info(identifier: String) -> RuleInfo? {
         info(entries()).first { $0.identifier == identifier }
     }

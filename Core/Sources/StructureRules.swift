@@ -1,7 +1,7 @@
 import Foundation
 
 // Further rules on structure and alternative texts (ADR 0034). Where the app can check only part of it, its
-// Befunde are „Hinweis“ (ADR 0031) and the rest of the rule is in the rule catalog.
+// Findings are “Notice” (ADR 0031) and the rest of the rule is in the rule catalog.
 
 private func classes(_ element: HTMLElement) -> Set<String> {
     Set((element.attribute("class") ?? "").split(whereSeparator: \.isWhitespace).map(String.init))
@@ -64,7 +64,7 @@ struct ParagraphsRule: Rule {
     }
 }
 
-/// Use Bausteine appropriately: Ablauf, Zyklus and Pyramide as an ordered list, Hierarchie with a sublist (WCAG 1.3.1).
+/// Use building blocks appropriately: Ablauf, Zyklus and Pyramide as an ordered list, Hierarchie with a sublist (WCAG 1.3.1).
 struct BuildingBlocksRule: Rule {
     let id = RuleID.buildingBlocks
     var standardStep: Finding.Step { .toCheck }
@@ -104,7 +104,7 @@ struct EmptyHeadingsRule: Rule {
 
     func check(_ slide: Slide) -> [Finding] {
         let fragment = HTMLFragment(slide.html)
-        // An empty <h2> is reported by the rule „Folientitel“ if there is no <h2> with text; otherwise it would be duplicated here.
+        // An empty <h2> is reported by the rule “Slide title” if there is no <h2> with text; otherwise it would be duplicated here.
         let hasTitle = fragment.elements("h2").contains { !$0.normalizedText.isEmpty }
         return fragment.allElements
             .filter { ["h2", "h3", "h4", "h5", "h6"].contains($0.name) && !$0.isExplicitlyDecorative }

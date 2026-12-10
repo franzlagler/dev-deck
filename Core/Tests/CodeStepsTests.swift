@@ -73,8 +73,8 @@ struct CodeStepsTests {
 struct CodeStepsScaffoldTests {
     private let html = """
     <h2>T</h2>
-    <pre><code class="language-swift" data-steps="2 | 1, 3">/* Kommentar
-    über zwei Zeilen */
+    <pre><code class="language-swift" data-steps="2 | 1, 3">/* Comment
+    over two lines */
     let x = 1</code></pre>
     """
 
@@ -101,7 +101,7 @@ struct CodeStepsScaffoldTests {
 
     @Test func linesTextStaysPreservedAndSpansAreBalanced() {
         let lines = linesFrom(document(step: 1))
-        #expect(lines.map(\.text) == ["/* Kommentar", "über zwei Zeilen */", "let x = 1"])
+        #expect(lines.map(\.text) == ["/* Comment", "over two lines */", "let x = 1"])
         // The comment is closed and reopened on each line.
         #expect(lines[0].html.contains("hljs-comment") && lines[1].html.contains("hljs-comment"))
     }

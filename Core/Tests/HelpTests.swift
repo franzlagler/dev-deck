@@ -23,7 +23,7 @@ struct HelpTests {
     }
 
     @Test func theLanguageOfTechnicalLanguage() {
-        // Glossary: never „Template“, „Master“, „Folientyp“ and the other words under _Avoid_.
+        // Glossary: never “Template”, “Master”, “Folientyp” and the other words under _Avoid_.
         let text = Help.chapter.flatMap { [$0.title] + $0.sections.flatMap { [$0.heading, $0.text] } }.joined(separator: " ")
         for forbidden in ["Template", "Master", "SlideType", "Warning", "Zu prüfen"] {
             #expect(!text.contains(forbidden), "\(forbidden)")
@@ -33,7 +33,7 @@ struct HelpTests {
     }
 
     @Test func exportHasAShortcutLikeInMenu() {
-        // The menu has „Exportieren …“ (⇧⌘E); you choose format and kind in the window, not with two shortcuts.
+        // The menu has “Export …” (⇧⌘E); you choose format and kind in the window, not with two shortcuts.
         let export = Help.shortcuts.first { $0.name == "Export" }
         #expect(export?.commands.map(\.name) == ["Export …"])
         #expect(export?.commands.map(\.keys) == ["⇧⌘E"])
@@ -58,7 +58,7 @@ struct HelpTests {
         #expect(groups.map(\.name) == ["Slide", "Insert", "Inspector", "Format", "Play", "Export", "In the HTML field", "Help"])
         let all = groups.flatMap(\.commands)
         #expect(Set(all.map(\.name)).count == all.count)
-        #expect(Set(all.map(\.keys)).count == all.count, "Ein Kurzbefehl gehört nur einer Aktion")
+        #expect(Set(all.map(\.keys)).count == all.count, "A shortcut belongs to only one action")
         for command in all {
             #expect(command.keys.contains("⌘") || command.keys.contains("⌃"), "\(command.name)")
         }

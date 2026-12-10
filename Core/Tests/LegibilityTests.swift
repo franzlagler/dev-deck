@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// „Lesbarkeit“ of a background image as a single choice: toned down, light or dark text color, or title in a box.
+/// “Legibility” of a background image as a single choice: toned down, light or dark text color, or title in a box.
 /// It combines toning down the image, text color on the image and box (ADR 0029, ADR 0030).
-@Suite("Lesbarkeit")
+@Suite("Legibility")
 struct LegibilityTests {
     private func titleSlide(_ background: Background? = .image("foto.png")) -> Slide {
         Slide(id: "t", html: "<hgroup><h2>Titel</h2><p>Untertitel</p></hgroup>", background: background, slideType: .titleSlide)
@@ -19,7 +19,7 @@ struct LegibilityTests {
         Deck(language: "de", slides: [slide], media: ["foto.png": image], theme: theme)
     }
 
-    // MARK: Lesen
+    // MARK: Read
 
     @Test func fromTheSettingsTheSlide() {
         let theme = ThemeLibrary.light
@@ -51,7 +51,7 @@ struct LegibilityTests {
         #expect(deck(s).legibility(for: s) == nil)
     }
 
-    // MARK: Setzen
+    // MARK: Set
 
     @Test func lightFontSwitchesTheVeilFrom() {
         let s = titleSlide().withLegibility(.light, in: ThemeLibrary.light)
@@ -61,7 +61,7 @@ struct LegibilityTests {
     }
 
     @Test func whatTheThemeMatchesStaysEmpty() {
-        // Light tones down: „Abgeschwächt“ is the Theme, so not a value of its own.
+        // Light tones down: “Softened” is the Theme, so not a value of its own.
         var s = titleSlide(); s.imageFade = false; s.imageTextColor = .dark
         let back = s.withLegibility(.faded, in: ThemeLibrary.light)
         #expect(back.imageFade == nil)
@@ -102,7 +102,7 @@ struct LegibilityTests {
         }
     }
 
-    // MARK: Namen
+    // MARK: Names
 
     @Test func namesTranslated() {
         #expect(Legibility.allCases.map(\.name) == ["Softened", "Light on image", "Dark on image", "In a box"])

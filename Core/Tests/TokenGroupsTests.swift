@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Groups in the Theme editor, each with sample slides of its own: the preview shows only what concerns the group.
-@Suite("Gruppen der Tokens")
+@Suite("Groups of the tokens")
 struct TokenGroupsTests {
     @Test func orderAndNames() {
         #expect(TokenGroup.allCases.map(\.name) == ["Colors", "Font", "Sizes", "Spacing", "Boxes", "Charts and tables", "Code"])

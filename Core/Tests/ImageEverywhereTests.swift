@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Background image on all Folienarten, contrast always guaranteed (ADR 0015).
-@Suite("Background image on all Folienarten")
+/// Background image on all slide types, contrast always guaranteed (ADR 0015).
+@Suite("Background image on all slide types")
 struct ImageEverywhereTests {
     private let content = Slide(id: "i", html: "<h2>Inhalt</h2><p>Text</p>")
     private let split = Slide(id: "s", html: #"<h2>S</h2><div class="columns"><div><p>a</p></div><div><p>b</p></div></div>"#)
@@ -72,7 +72,7 @@ struct ImageEverywhereTests {
         for image in [0, 255] {
             let bottom = mix(reason, a, over: image)
             for (token, minimum) in requirements {
-                #expect(RGBColor(css: theme.value(token))!.contrast(to: bottom) >= minimum, "\(theme.name): \(token) über \(image)")
+                #expect(RGBColor(css: theme.value(token))!.contrast(to: bottom) >= minimum, "\(theme.name): \(token) on \(image)")
             }
         }
     }

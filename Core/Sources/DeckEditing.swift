@@ -3,7 +3,7 @@ import Foundation
 /// Structural changes to a deck. Each method is a domain operation;
 /// the app makes each of them undoable as one step.
 extension Deck {
-    /// Creates a new slide with a Folientitel, directly after `bezug` or at the end.
+    /// Creates a new slide with a slide title, directly after `bezug` or at the end.
     /// - Returns: the ID of the new slide.
     @discardableResult
     public mutating func newSlide(by reference: Slide.ID?) -> Slide.ID {

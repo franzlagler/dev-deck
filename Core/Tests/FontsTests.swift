@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Bundled fonts (ADR 0078): Inter and JetBrains Mono, so that every installation renders the same.
-@Suite("Mitgelieferte Schriften")
+@Suite("Bundled fonts")
 struct FontsTests {
     @Test func theFilesAreInBundle() {
         for name in ["Inter.ttf", "JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf", "JetBrainsMono-Italic.ttf"] {

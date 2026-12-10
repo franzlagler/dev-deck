@@ -57,7 +57,7 @@ struct TypoScaleTests {
     }
 
     @Test func oldIndividualSizesAreConverted() throws {
-        // Former default: text 40, Folientitel 88 → (88/40)^(1/3) ≈ 1.30 → nearest ratio 1.333.
+        // Former default: text 40, slide title 88 → (88/40)^(1/3) ≈ 1.30 → nearest ratio 1.333.
         let json = #"{"name":"Alt","identifier":"k","values":{"size-text":"36px","size-h1":"80px","size-h2":"56px","size-h3":"44px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.values["size-base"] == "36px")
@@ -92,7 +92,7 @@ struct TypoScaleTests {
     }
 }
 
-@Suite("Mitwachsen mit dem Titel")
+@Suite("Growing with the title")
 struct GrowAlongTests {
     private func css(_ values: [String: String] = [:]) -> String {
         Design.css(for: Theme(name: "T", design: values))
@@ -120,7 +120,7 @@ struct GrowAlongTests {
     }
 
     @Test func nestedListenAreAlwaysSmaller() {
-        // Fixed (ADR 0047): one step smaller per level, even if an older Theme saved „gleich groß“.
+        // Fixed (ADR 0047): one step smaller per level, even if an older Theme saved “Same size”.
         for values in [[:], ["nested-lists": "same"]] {
             #expect(css(values).contains("li > ul, li > ol { font-size: max(24px, calc(1em / var(--size-scale))); }"))
         }
@@ -128,7 +128,7 @@ struct GrowAlongTests {
     }
 }
 
-@Suite("Titelgrößen als Größenstufen")
+@Suite("Title sizes as size steps")
 struct TitleSizesTests {
     private func css(_ values: [String: String] = [:]) -> String {
         Design.css(for: Theme(name: "T", design: values))
@@ -159,7 +159,7 @@ struct TitleSizesTests {
     }
 }
 
-@Suite("Größenklassen")
+@Suite("Size classes")
 struct SizeClassesTests {
     @Test func eachStepIsAClassName() {
         let style = SlidesScaffold.slidesStyle

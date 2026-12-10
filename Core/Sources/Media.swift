@@ -33,7 +33,7 @@ extension Deck {
     public static func reference(onThemeImage option: String) -> String { "\(PackageNames.themeImages)/\(option).jpg" }
 
     /// Media for preview, presentation and PDF: those of the deck and the images of the Theme under their reference
-    /// (medium names never contain „/“, so there is no overlap).
+    /// (medium names never contain “/”, so there is no overlap).
     public var mediaForDisplay: [String: Data] {
         var all = Fonts.all.merging(media) { _, deck in deck }
         for (option, data) in theme.images { all[Deck.reference(onThemeImage: option)] = data }
@@ -76,13 +76,13 @@ extension Deck {
     }
 
     /// `<img>` for the medium with its text alternative – for inserting into a slide.
-    /// Without a text alternative `alt` is missing; the rule „Textalternativen“ then demands one.
+    /// Without a text alternative `alt` is missing; the rule “Text alternatives” then demands one.
     public func imageHTML(forMedium name: String) -> String {
         let src = SlidesScaffold.masked(Deck.reference(onMedium: name))
         let alternative = textAlternative(ofMedium: name)
         if alternative.decorative { return #"<img src="\#(src)" alt="">"# }
         let text = alternative.text.normalized
-        // Without a text alternative no alt: alt="" would mean „decorative“; this way the rule „Textalternativen“ demands one.
+        // Without a text alternative no alt: alt="" would mean “decorative”; this way the rule “Text alternatives” demands one.
         if text.isEmpty { return #"<img src="\#(src)">"# }
         return #"<img src="\#(src)" alt="\#(SlidesScaffold.masked(text))">"#
     }
@@ -96,7 +96,7 @@ extension Deck {
 
     /// Swaps the content of a medium for a new file. Name, text alternative and all references
     /// (including the background of a slide) remain. The extension of the new file must match the medium,
-    /// because the name stays: an SVG under the name „logo.png“ would no longer be displayed.
+    /// because the name stays: an SVG under the name “logo.png” would no longer be displayed.
     public mutating func replaceMedium(_ name: String, through data: Data, fileName: String) throws {
         guard media[name] != nil else { throw MediaError.mediumMissing(name) }
         func ending(_ file: String) -> String {
@@ -201,7 +201,7 @@ public enum MediaError: Error, Equatable, LocalizedError {
 // MARK: - Reference errors
 
 /// A reference in a slide to a medium that does not exist in the deck.
-/// Not a Befund: it violates no rule of the Regelwerk, but blocks agent changes just the same.
+/// Not a finding: it violates no rule of the rule set, but blocks agent changes just the same.
 public struct ReferenceErrors: Equatable, Sendable {
     public let slideID: Slide.ID
     public let reference: String
@@ -255,7 +255,7 @@ public enum ReferenceCheck {
         mediumName(from: reference).map { deck.media[$0] != nil } ?? false
     }
 
-    /// Name of the medium that a reference like `medien/logo.png` points to; `nil` outside the media folder.
+    /// Name of the medium that a reference like `media/logo.png` points to; `nil` outside the media folder.
     public static func mediumName(from reference: String) -> String? {
         let prefix = PackageNames.media + "/"
         guard reference.hasPrefix(prefix) else { return nil }
@@ -275,7 +275,7 @@ public enum AudioDescription: String, Sendable, CaseIterable {
     case inTone = "included"
 }
 
-/// What the „Video“ dialog asks for.
+/// What the “Video” dialog asks for.
 public struct VideoDetails: Equatable, Sendable {
     public var medium: String
     public var withTone: Bool
@@ -323,7 +323,7 @@ extension Deck {
 
 // MARK: - Accessories of a video
 
-/// Still image and subtitle files that belong to a video. The files lie in `medien/` like all media;
+/// Still image and subtitle files that belong to a video. The files lie in `media/` like all media;
 /// in the media list they do not appear separately, only in the details of their video (ADR 0014).
 public struct VideoAccessories: Codable, Equatable, Sendable {
     public var stillImage: String?

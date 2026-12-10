@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Background images in the Theme, per area; the slide takes precedence (ADR 0028).
-@Suite("Bilder im Theme")
+@Suite("Images in the theme")
 struct ThemeImagesTests {
     private let jpeg = Data([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10])
 
@@ -57,7 +57,7 @@ struct ThemeImagesTests {
         let deck = Deck(language: "de", slides: [titleSlide()], theme: t)
         #expect(SlidesScaffold.document(for: deck.slides[0], in: deck, placeholder: true).contains("background placeholder"))
         #expect(!SlidesScaffold.document(for: deck.slides[0], in: deck).contains("img class=\"background"))
-        // An image without the choice „Bild“ shows nothing.
+        // An image without the choice “Image” shows nothing.
         var withoutChoice = Theme(name: "T")
         withoutChoice.images["title-background"] = jpeg
         #expect(withoutChoice.themeImage(for: titleSlide()) == nil)

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Vorlage: the scaffold of an entire new slide – Folienart and content. After insertion the content is ordinary HTML.
-/// Every Vorlage produces a slide without Befunde; placeholders follow the deck's language.
+/// Layout: the scaffold of an entire new slide – slide type and content. After insertion the content is ordinary HTML.
+/// Every layout produces a slide without findings; placeholders follow the deck's language.
 public enum SlideLayout: String, CaseIterable, Sendable {
     /// Gallery order: first the framed slides, then the free ones; Leer as a fallback last (ADR 0047).
     case titleSlide, agenda, section, statement, fullscreen, empty
@@ -22,7 +22,7 @@ public enum SlideLayout: String, CaseIterable, Sendable {
     /// Needs an image from the media on creation (ADR 0027): the app asks for it instead of inserting a placeholder.
     public var needsImage: Bool { self == .fullscreen }
 
-    /// Folienart of the new slide (ADR 0016).
+    /// Slide type of the new slide (ADR 0016).
     public var slideType: SlideType {
         switch self {
         case .titleSlide: .titleSlide
@@ -34,10 +34,10 @@ public enum SlideLayout: String, CaseIterable, Sendable {
         }
     }
 
-    /// Framed: the Theme determines the layout (Titelfolie, Agenda, Section, Statement); otherwise free (ADR 0047).
+    /// Framed: the Theme determines the layout (title slide, Agenda, Section, Statement); otherwise free (ADR 0047).
     public var framed: Bool { slideType != .standard }
 
-    /// Title and subtitle as a group: always included in Leer, Zwei Spalten and Agenda. The Titelfolie has its subtitle
+    /// Title and subtitle as a group: always included in Leer, Zwei Spalten and Agenda. The title slide has its subtitle
     /// in its own group, Statement and Section have none.
     private var hasSubtitle: Bool {
         switch self {
@@ -86,7 +86,7 @@ public enum SlideLayout: String, CaseIterable, Sendable {
             </ol>
             """
         case .fullscreen:
-            // For the gallery with the sample image; the slide is created as a full-screen slide with `Vorlage.vollbild(…)`.
+            // For the gallery with the sample image; the slide is created as a full-screen slide with `SlideLayout.fullscreen(…)`.
             let image = #"<img src="\#(Self.placeholderImage(in: deck.theme))" alt="\#(t.sampleImage)">"#
             return Self.fullscreenHTML(title: t.invisibleTitle, image: image, caption: t.caption)
         }
@@ -128,7 +128,7 @@ public enum SlideLayout: String, CaseIterable, Sendable {
         return "data:image/svg+xml;charset=utf-8," + encoded
     }
 
-    /// Slides of the Folienart Section, in deck order.
+    /// Slides of the slide type Section, in deck order.
     static func sections(in deck: Deck) -> [Slide] {
         deck.slides.filter { $0.effectiveSlideType == .section }
     }
@@ -153,7 +153,7 @@ private struct Placeholder {
 }
 
 extension Deck {
-    /// Creates a slide from a Vorlage after `bezug` (at the end without a reference) and returns its ID.
+    /// Creates a slide from a layout after `bezug` (at the end without a reference) and returns its ID.
     /// New full-screen slide with an image from the media (ADR 0027).
     public mutating func newFullscreenSlide(by reference: Slide.ID?, title: String, medium: String, caption: String) -> Slide.ID {
         let html = SlideLayout.fullscreen(title: title, medium: medium, caption: caption, in: self)

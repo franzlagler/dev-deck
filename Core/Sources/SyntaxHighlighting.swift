@@ -27,7 +27,7 @@ public final class SyntaxHighlighting: @unchecked Sendable {
         }
     }
 
-    /// Whether the language (or an abbreviation such as „ts“, „html“) is known.
+    /// Whether the language (or an abbreviation such as “ts”, “html”) is known.
     public func knows(_ language: String) -> Bool {
         withLock {
             guard let context else { return false }

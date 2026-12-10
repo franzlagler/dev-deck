@@ -10,7 +10,7 @@ public struct DeckTexts: Sendable {
     }
 
     /// Languages in which the app has texts in the deck itself – only these are offered by the export. The language a deck already carries
-    /// (e.g. „de-AT“ or set by the agent) is kept so that the selection is not empty.
+    /// (e.g. “de-AT” or set by the agent) is kept so that the selection is not empty.
     public static func languagesForChoice(current: String) -> [String] {
         let offer = ["de", "en"]
         return offer.contains(current) ? offer : offer + [current]
@@ -39,7 +39,7 @@ public struct DeckTexts: Sendable {
     public var presentationMode: String { t("Vortragsmodus", "Presentation mode") }
     public var notesShown: String { t("Notizen eingeblendet", "Notes shown") }
     public var notesHidden: String { t("Notizen ausgeblendet", "Notes hidden") }
-    /// Words for „Schritt 2 von 5“ in the controls of the HTML export.
+    /// Words for “Schritt 2 von 5” (German) in the controls of the HTML export.
     public var step: String { t("Schritt", "Step") }
     public var of: String { t("von", "of") }
 
@@ -58,7 +58,7 @@ public struct DeckTexts: Sendable {
 
     // MARK: Code highlighting
 
-    /// „Zeilen 2 bis 4 und 7“ or „Lines 2 to 4 and 7“.
+    /// “Zeilen 2 bis 4 und 7” (German) or “Lines 2 to 4 and 7”.
     func lines(_ groups: [[Int]], count: Int) -> String {
         let parts = groups.map { $0.count == 1 ? "\($0[0])" : "\($0.first!) \(t("bis", "to")) \($0.last!)" }
         let list: String

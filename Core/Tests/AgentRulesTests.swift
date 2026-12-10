@@ -21,7 +21,7 @@ struct AgentRulesTests {
         #expect(alt?["check_type"]?.text == "automatically")
         #expect(alt?["wcag"]?.list?.first?["number"]?.text == "1.1.1")
         #expect(alt?["fix"]?.text?.isEmpty == false)
-        // The background covers area (violation) as well as gradient and image (notice); „Text auf Bild“ is internal.
+        // The background covers area (violation) as well as gradient and image (notice); “Text on image” is internal.
         let background = rules.first { $0["identifier"]?.text == RuleID.background.rawValue }
         #expect(background?["steps"]?.list?.map(\.text) == ["violation", "to_check"])
         #expect(!rules.contains { $0["identifier"]?.text == RuleID.textOnImage.rawValue })

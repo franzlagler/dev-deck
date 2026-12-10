@@ -9,7 +9,7 @@ import WebKit
 /// Videos and subtitle files are media as well; videos are inserted via the element "Video".
 struct MediaRange: View {
     @Binding var deck: Deck
-    /// Einfügen ▸ Medium hinzufügen: opens the file picker on appearing or immediately.
+    /// Insert ▸ Add Media: opens the file picker on appearing or immediately.
     @Binding var importRequest: Bool
 
     @State private var selection: String?
@@ -178,7 +178,7 @@ struct MediaRange: View {
         deleteConfirm = nil
     }
 
-    /// Takes over image files as media into the deck – in one undo step. They are inserted via "Bild-HTML kopieren".
+    /// Takes over image files as media into the deck – in one undo step. They are inserted via "Copy Image HTML".
     private func ingest(_ urls: [URL]) -> Bool {
         var rejected: [String] = []
         var new = deck
@@ -330,7 +330,7 @@ private struct MediaDetails: View {
                     .disabled(alternative.wrappedValue.decorative)
                     .accessibilityLabel("Text alternative for \(name)")
                 Toggle("Purely decorative", isOn: alternative.decorative)
-                    .help("Das Bild trägt keine Information: alt=\"\"")
+                    .help("The image carries no information: alt=\"\"")
                 Text("Default alt text when inserting. Images already inserted do not change.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

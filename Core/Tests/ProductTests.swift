@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Name and subtitle of the app (ADR 0017).
-@Suite("Produktname")
+@Suite("Product name")
 struct ProductTests {
     @Test func nameAndSubtitle() {
         #expect(Product.name == "Dev Deck")

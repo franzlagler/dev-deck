@@ -14,8 +14,8 @@ public enum SlidesScaffold {
         return max(factor, 0.01)
     }
 
-    /// - Parameter schritt: Step of the code highlighting (starting at 1); `nil` shows no highlighting.
-    /// - Parameter platzhalter: when editing, show a placeholder image where the Theme provides an image,
+    /// - Parameter step: Step of the code highlighting (starting at 1); `nil` shows no highlighting.
+    /// - Parameter placeholder: when editing, show a placeholder image where the Theme provides an image,
     ///   but the slide has none yet; never in presentation or export.
     public static func document(`for` slide: Slide, in deck: Deck, step: Int? = nil, placeholder: Bool = false) -> String {
         let number = (deck.slides.firstIndex(of: slide) ?? 0) + 1
@@ -51,11 +51,11 @@ public enum SlidesScaffold {
     }
 
     /// Content of the `<section>`: the background image (if set) right at the front, then the processed HTML.
-    /// - Parameter sprache: Language of the deck, e.g. for the label on the callout symbol.
+    /// - Parameter language: Language of the deck, e.g. for the label on the callout symbol.
     /// - Parameter theme: Theme of the deck; without its own background, the slide shows its image (ADR 0028).
-    /// - Parameter platzhalter: When editing, a placeholder where the Theme provides an image but has none.
+    /// - Parameter placeholder: When editing, a placeholder where the Theme provides an image but has none.
     public static func content(`for` slide: Slide, step: Int?, language: String, theme: Theme? = nil, placeholder: Bool = false) -> String {
-        // Agenda and Vollbild are Folienarten: the scaffold marks the list or the figure; the HTML has no class for this.
+        // Agenda and Vollbild are slide types: the scaffold marks the list or the figure; the HTML has no class for this.
         func marks(_ tag: String, _ className: String) -> String {
             slide.html.replacingOccurrences(of: "<\(tag)>", with: "<\(tag) class=\"\(className)\">", options: [], range: slide.html.range(of: "<\(tag)>"))
         }
@@ -65,7 +65,7 @@ public enum SlidesScaffold {
         default: slide.html
         }
         var html = CodeBlock.highlightHighlight(in: BuildingBlocks.prepare(source, language: language, radius: theme.map(Self.radius(in:)) ?? 12, donutGap: theme.map(Self.donutGap(in:)) ?? 8), step: step)
-        // The Folienart wraps the content; it does not appear in the slide's HTML (ADR 0016).
+        // The slide type wraps the content; it does not appear in the slide's HTML (ADR 0016).
         if let className = slide.slideType.className { html = "<div class=\"\(className)\">\n\(html)\n</div>" }
         if let image = slide.background?.imageHTML { return image + "\n" + html }
         if slide.background == nil, let theme, let option = theme.themeImage(for: slide) {
@@ -136,7 +136,7 @@ public enum SlidesScaffold {
           caption.push-left { display: table-caption; width: auto; margin: 0; text-align: left; }
           caption.push-center { display: table-caption; width: auto; margin: 0; text-align: center; }
           caption.push-right { display: table-caption; width: auto; margin: 0; text-align: right; }
-          /* Table lines: Gestaltung.css (table-lines-weight). */
+          /* Table lines: Design.css (table-lines-weight). */
           th, td { padding: 0.3em 0.6em; text-align: left; }
           th { font-family: var(--font-heading); font-weight: var(--font-weight-heading); }
           img, svg, video { max-width: 100%; }
@@ -145,9 +145,9 @@ public enum SlidesScaffold {
           dd { margin: 0 0 calc(var(--space-block) / 2); padding-left: 1.1em; }
           dl > :last-child { margin-bottom: 0; }
           .muted { color: var(--color-text-muted); }
-          /* For screen readers only: e.g. a Folientitel that should not be visible. */
+          /* For screen readers only: e.g. a slide title that should not be visible. */
           .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-          /* Bausteine: boxes following the list principle; ol and ul look the same. */
+          /* Building blocks: boxes following the list principle; ol and ul look the same. */
           :is(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical), .hierarchy, .hierarchy ul, .hierarchy ol { list-style: none; margin: 0 0 var(--space-block); padding: 0; }
           :is(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical) > li, .hierarchy .node, .box {
             background: var(--color-surface); color: var(--color-text); border: var(--border-width) solid var(--color-box-border);
@@ -293,7 +293,7 @@ public enum SlidesScaffold {
           code[data-line-numbers] { counter-reset: line; }
           code[data-line-numbers] .line { counter-increment: line; padding-left: 3em; }
           code[data-line-numbers] .line::after { content: counter(line) / ""; position: absolute; left: 0.8em; width: 1.6em; text-align: right; color: var(--color-text-muted); }
-          /* Diff: background only supports, „+“ and „-“ appear as characters in the text. */
+          /* Diff: background only supports, “+” and “-” appear as characters in the text. */
           .line.diff-added { background: color-mix(in srgb, var(--syntax-string) 18%, transparent); }
           .line.diff-removed { background: color-mix(in srgb, var(--color-error) 18%, transparent); }
           .hljs-keyword, .hljs-built_in, .hljs-meta, .hljs-tag, .hljs-name, .hljs-selector-tag, .hljs-section { color: var(--syntax-keyword); }
@@ -324,18 +324,18 @@ public enum SlidesScaffold {
           .callout-success > .callout-symbol { background: var(--color-success); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 12.5l2.5 2.5l4.5-5'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 12.5l2.5 2.5l4.5-5'/%3E%3C/svg%3E\") center / contain no-repeat; }
           .callout-warning > .callout-symbol { background: var(--color-warning); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5L21.5 20h-19Z'/%3E%3Cpath d='M12 10v4M12 17h.01'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5L21.5 20h-19Z'/%3E%3Cpath d='M12 10v4M12 17h.01'/%3E%3C/svg%3E\") center / contain no-repeat; }
           .callout-error > .callout-symbol { background: var(--color-error); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.1 2.6h7.8l5.5 5.5v7.8l-5.5 5.5H8.1l-5.5-5.5V8.1Z'/%3E%3Cpath d='M12 8v5M12 16.5h.01'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.1 2.6h7.8l5.5 5.5v7.8l-5.5 5.5H8.1l-5.5-5.5V8.1Z'/%3E%3Cpath d='M12 8v5M12 16.5h.01'/%3E%3C/svg%3E\") center / contain no-repeat; }
-          /* Vorlagen: layouts fill the height below the title; Titelfolie, Statement and Section fill the whole slide. */
+          /* Layouts: layouts fill the height below the title; title slide, Statement and Section fill the whole slide. */
           section[aria-roledescription]:has(> .columns, > .columns-2-1, > .columns-1-2, > .title-slide, > .statement, > .section) {
             display: flex; flex-direction: column;
           }
           section[aria-roledescription] > :is(.columns, .columns-2-1, .columns-1-2) { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); margin: 0; }
-          /* Titelfolie, Statement and Section fill the whole slide; colors, alignment and size are set by the Gestaltung. */
+          /* Title slide, Statement and Section fill the whole slide; colors, alignment and size are set by the design. */
           .title-slide, .statement, .section {
             flex: 1; display: flex; flex-direction: column;
             margin: calc(-1 * var(--space-slide)); padding: var(--space-slide);
           }
           .title-slide p { font-size: var(--size-lg); }
-          /* Lists: bullets flush with the Folientitel, wrapped lines indented with a hanging indent.
+          /* Lists: bullets flush with the slide title, wrapped lines indented with a hanging indent.
              The scaffold draws the markers itself and hides them from screen readers (the list announces the position). */
           ul:not(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid, .hierarchy, .agenda, .columns, .columns-2-1, .columns-1-2, .hierarchy *), ol:not(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid, .hierarchy, .agenda, .columns, .columns-2-1, .columns-1-2, .hierarchy *) { list-style: none; padding-left: 0; }
           ul:not(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid, .hierarchy, .agenda, .columns, .columns-2-1, .columns-1-2, .hierarchy *) > li, ol:not(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid, .hierarchy, .agenda, .columns, .columns-2-1, .columns-1-2, .hierarchy *) > li { position: relative; padding-left: 1.1em; }
@@ -352,13 +352,13 @@ public enum SlidesScaffold {
           :is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *) > figure { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; }
           :is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *) > figure > :is(img, video), :is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *) > :is(img:not(.background), video) { flex: 0 1 auto; min-height: 0; max-width: 100%; object-fit: contain; align-self: flex-start; }
           :is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *) > figure > figcaption { flex: none; }
-          /* Background image: edge to edge behind the content; box or veil is set by the Gestaltung. */
+          /* Background image: edge to edge behind the content; box or veil is set by the design. */
           section[aria-roledescription]:has(> img.background) { position: relative; }
           section[aria-roledescription] > img.background {
             position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; margin: 0; z-index: 0;
           }
           section[aria-roledescription] > img.background.contain { object-fit: contain; }
-          /* Title in a box (ADR 0029): the class box on the text of Titelfolie, Section and Statement; surface and colors
+          /* Title in a box (ADR 0029): the class box on the text of title slide, Section and Statement; surface and colors
              like any box, as wide as the content. */
           :is(.title-slide, .section, .statement) > .box { flex: none; width: fit-content; max-width: 75%; margin: 0; }
           :is(.title-slide, .section, .statement) .box h2 { color: var(--color-heading); }
@@ -382,7 +382,7 @@ public enum SlidesScaffold {
           .agenda > li::before { grid-row: 1; min-width: 1.4em; font-weight: 700; }
           .agenda > li > p { grid-column: 2; margin: 0; color: var(--color-text-muted); }
           .agenda > li > p { font-size: var(--size-md); }
-          /* Size classes (ADR 0018): explicit choice in the slide, therefore before scaffold and Gestaltung.
+          /* Size classes (ADR 0018): explicit choice in the slide, therefore before scaffold and design.
              Visual only – a <p class="size-2xl"> remains a paragraph for screen readers. */
         \(SizeStep.allCases.map { step in
             let lineHeight = [.sm, .md].contains(step) ? "text" : "heading"

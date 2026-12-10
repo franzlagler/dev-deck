@@ -6,7 +6,7 @@ import Testing
 struct ThemeLibraryTests {
     @Test func standardIsAlwaysDaAndImmutable() {
         var b = ThemeLibrary()
-        // „Hell“ carries the identifier of the former „Standard“ (ADR 0025).
+        // “Light” carries the identifier of the former “Standard” (ADR 0025).
         #expect(b.all.first == ThemeLibrary.light)
         #expect(ThemeLibrary.light.identifier == ThemeLibrary.standardIdentifier)
         var changed = ThemeLibrary.light
@@ -37,7 +37,7 @@ struct ThemeLibraryTests {
         var t = b.new(name: "Firma")
         t.values["color-accent"] = "#004488"
         try b.save(t)
-        let copy = try b.duplicate(t.identifier, name: "Firma grün")
+        let copy = try b.duplicate(t.identifier, name: "Company green")
         #expect(copy.identifier != t.identifier)
         #expect(copy.version == 1)
         #expect(copy.values == b.theme(t.identifier)?.values)
@@ -86,7 +86,7 @@ struct ThemeLibraryTests {
     }
 }
 
-@Suite("Theme-Herkunft im Deck")
+@Suite("Theme origin in the deck")
 struct ThemeOriginTests {
     @Test func originStaysOnSavePreserved() throws {
         let theme = Theme(name: "Firma", values: [:], identifier: "abc", version: 3)

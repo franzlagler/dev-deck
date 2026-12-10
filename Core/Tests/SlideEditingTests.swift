@@ -1,13 +1,13 @@
 import Testing
 @testable import DevDeckCore
 
-@Suite("Slides bearbeiten")
+@Suite("Editing slides")
 struct SlideEditingTests {
     private func deck(_ ids: String...) -> Deck {
         Deck(language: "de", slides: ids.map { Slide(id: $0, html: "<h2>\($0)</h2>") })
     }
 
-    // MARK: Anlegen
+    // MARK: Create
 
     @Test func newSlideIsByTheSpecifiedInserted() {
         var d = deck("a", "b")
@@ -57,7 +57,7 @@ struct SlideEditingTests {
         #expect(try Deck(package: d.package()) == d)
     }
 
-    // MARK: Umsortieren
+    // MARK: Reorder
 
     @Test func moveByBottom() {
         var d = deck("a", "b", "c")
@@ -90,7 +90,7 @@ struct SlideEditingTests {
         #expect(d.slides.map(\.id) == ["a", "b"])
     }
 
-    // MARK: Bearbeiten
+    // MARK: Edit
 
     @Test func htmlChangeUpdatesFindings() {
         var d = deck("a")

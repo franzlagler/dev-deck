@@ -9,7 +9,7 @@ public enum Legibility: String, CaseIterable, Sendable {
     case light
     /// Unchanged image, dark text color.
     case dark
-    /// Unchanged image, title in a box (only Titelfolie, Section and Statement).
+    /// Unchanged image, title in a box (only title slide, Section and Statement).
     case box
 
     public var name: String {
@@ -25,7 +25,7 @@ public enum Legibility: String, CaseIterable, Sendable {
 
 extension Deck {
     /// The readability of the slide as it currently works; `nil` if it has no background image.
-    /// „Automatisch“ is mapped to the computed light or dark color.
+    /// “Automatic” is mapped to the computed light or dark color.
     public func legibility(`for` slide: Slide) -> Legibility? {
         guard imageData(for: slide) != nil else { return nil }
         if slide.effectiveSlideType != .standard, slide.titleInBox { return .box }

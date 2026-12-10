@@ -72,7 +72,7 @@ struct ShareDialog: View {
                 }
                 .labelsHidden()
                 .fixedSize()
-                .help("Screenreader wählen danach die Aussprache. Fremdsprachige Ausdrücke bekommen ein <span lang=\"…\">.")
+                .help("Screen readers choose the pronunciation from it. Expressions in another language get a <span lang=\"…\">.")
             }
 
             // Fixed area for the options: The window keeps its height when switching.

@@ -4,7 +4,7 @@ import Testing
 
 /// Developer mode: the built-in Themes can be changed temporarily (ADR 0060). Only the difference to the original is saved;
 /// afterwards they are locked again, the changes continue to apply until they are adopted into the source code.
-@Suite("Änderungen an mitgelieferten Themes")
+@Suite("Changes to bundled themes")
 struct ThemeChangesTests {
     private var light: Theme { ThemeLibrary.fixedOriginals[0] }
 

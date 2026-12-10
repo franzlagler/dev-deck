@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Slides start at `<h2>`; the `<h1>` belongs to the page in the HTML export (ADR 0035).
-@Suite("Überschriftenebenen: h2 für Folien")
+@Suite("Heading levels: h2 for slides")
 struct HeadingsLevelsTests {
     // MARK: Adopting older decks
 
@@ -35,7 +35,7 @@ struct HeadingsLevelsTests {
         #expect(try Deck(package: loaded.package()).slides[0].html == "<h2>Alt</h2><h3>Teil</h3>")
     }
 
-    // MARK: Regeln
+    // MARK: Rules
 
     @Test func slideTitleIsTheH2() {
         #expect(Slide(id: "a", html: "<h2>Titel</h2>").slideTitle == "Titel")

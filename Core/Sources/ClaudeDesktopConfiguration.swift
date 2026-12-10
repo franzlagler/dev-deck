@@ -1,6 +1,6 @@
 import Foundation
 
-/// The entry for Dev Deck in `claude_desktop_config.json` under „mcpServers“. The file belongs to Claude Desktop and other
+/// The entry for Dev Deck in `claude_desktop_config.json` under “mcpServers”. The file belongs to Claude Desktop and other
 /// servers: everything else stays as it is; what cannot be read is never overwritten.
 public enum ClaudeDesktopConfiguration {
     public static let name = "dev-deck"

@@ -203,7 +203,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         return [slide("sizes-large", all.prefix(2)), slide("sizes-small", all.dropFirst(2))]
     }
 
-    /// Sample slides of the preview; several if a single one would get too full. Each without Befunde. Kept calm:
+    /// Sample slides of the preview; several if a single one would get too full. Each without findings. Kept calm:
     /// little content, centered, no visible title that only repeats the group name.
     public var masterSlides: [Slide] {
         // Texts in the app language: the preview belongs to the UI, not to a deck.
@@ -311,7 +311,7 @@ public struct SpacingSchema: Equatable, Sendable {
     public struct Mass: Equatable, Sendable {
         public let text: String
         public let x: Double, y: Double
-        /// Sits on an accent surface (font „Text auf Akzent“) or beside it.
+        /// Sits on an accent surface (font “Text on accent”) or beside it.
         public let onAccent: Bool
     }
     public let title: String

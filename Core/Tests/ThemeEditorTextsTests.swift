@@ -4,7 +4,7 @@ import Testing
 
 /// Texts of the values in the Theme editor: the title says what it is; the description only where it takes effect or what to
 /// watch out for – without group names and without repeating the title.
-@Suite("Texte im Theme-Editor")
+@Suite("Texts in the theme editor")
 struct ThemeEditorTextsTests {
     @Test func descriptionRepeatsNeitherTitleYetGroup() {
         for token in TokenSchema.tokens {
@@ -16,14 +16,14 @@ struct ThemeEditorTextsTests {
     }
 
     @Test func shortTitleInContextTheGroup() {
-        // Within the group „Text“ suffices; messages outside it (contrast) still use the unambiguous title.
+        // Within the group “Text” suffices; messages outside it (contrast) still use the unambiguous title.
         #expect(TokenSchema.token("font-body")?.editorTitle == "Text")
         #expect(TokenSchema.token("font-code")?.editorTitle == "Code")
         #expect(TokenSchema.token("color-code-background")?.editorTitle == "Background")
         #expect(TokenSchema.token("color-code-background")?.titleText == "Code background")
         #expect(TokenSchema.token("color-box-border")?.editorTitle == "Border")
         #expect(TokenSchema.token("color-info-surface")?.editorTitle == "Info · Surface")
-        // „Links“ in German is also the direction (English „Left“) – hence „Hyperlinks“.
+        // “Links” in German is also the direction (English “Left”) – hence “Hyperlinks”.
         #expect(TokenSchema.token("color-link")?.titleText == "Hyperlinks")
         for group in TokenGroup.allCases {
             let title = group.tokens.map(\.editorTitle)
@@ -52,7 +52,7 @@ struct ThemeEditorTextsTests {
         #expect(charts.map(\.title) == [nil, "Tables"])
         #expect(charts[1].tokens.map(\.name) == ["table-lines-weight"])
         #expect(charts.flatMap(\.tokens) == TokenGroup.charts.tokens)
-        // All other groups: one section with all tokens; the font has three (Schriften, Überschriften, Text), which together contain all of them.
+        // All other groups: one section with all tokens; the font has three (Fonts, Headings, Text), which together contain all of them.
         for group in TokenGroup.allCases where group != .boxes && group != .font && group != .charts {
             #expect(group.sections.map(\.tokens) == [group.tokens], "\(group)")
         }
@@ -125,7 +125,7 @@ struct ValueRangesTests {
     }
 }
 
-@Suite("Innenabstand der Kästen")
+@Suite("Padding of the boxes")
 struct BoxGapTests {
     @Test func twoTokensInTabBoxes() {
         for name in ["space-box-y", "space-box-x"] {

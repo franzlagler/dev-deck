@@ -67,7 +67,7 @@ final class Presentation {
 
     // MARK: Window
 
-    /// Screen from the setting "Folie fürs Publikum auf", if connected.
+    /// Screen from the setting "Audience slide on", if connected.
     private static var desiredScreen: NSScreen? {
         let name = UserDefaults.standard.string(forKey: Setting.audienceScreen) ?? ""
         return name.isEmpty ? nil : NSScreen.screens.first { $0.localizedName == name }
@@ -78,7 +78,7 @@ final class Presentation {
         window = []
         let main = NSScreen.main ?? NSScreen.screens[0]
         if twoScreens {
-            // Setting "Folie fürs Publikum auf" (an external screen); otherwise the first external one.
+            // Setting "Audience slide on" (an external screen); otherwise the first external one.
             let external = Self.desiredScreen.flatMap { $0 == main ? nil : $0 }
                 ?? NSScreen.screens.first { $0 != main } ?? main
             let (audienceScreen, presenterScreen) = swapped ? (main, external) : (external, main)
@@ -357,7 +357,7 @@ struct PresenterView: View {
 
     private var notes: AttributedString {
         let text = talk.currentSlide?.notes ?? ""
-        guard !text.isEmpty else { return AttributedString("Keine Notizen zu dieser Folie.") }
+        guard !text.isEmpty else { return AttributedString(String(localized: "No notes for this slide.")) }
         var result = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(text)
         // Stage directions like [Pause] as a marker: tinted background, semibold – at a glance while presenting.

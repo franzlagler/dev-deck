@@ -46,7 +46,7 @@ struct SizesDisplayTests {
     @Test func longStepsGetShorterTextsWhenTheWidthNotSuffices() throws {
         let balanced = try #require(slides(theme()).first).html
         let strong = try #require(slides(theme(ratio: "1.5")).first).html
-        // At 1.25 it says „42 % weniger“, at 1.5 only the number alone fits.
+        // At 1.25 it says “42 % less”, at 1.5 only the number alone fits.
         #expect(balanced.contains("42% fewer"))
         #expect(!strong.contains("fewer") && strong.contains("42 %"))
     }

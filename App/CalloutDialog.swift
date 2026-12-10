@@ -1,7 +1,7 @@
 import DevDeckCore
 import SwiftUI
 
-/// Dialog "Callout einfügen": choose the variant as a tile, enter text, below it a real preview in the Theme
+/// Dialog "Insert callout": choose the variant as a tile, enter text, below it a real preview in the Theme
 /// of the deck. A label does not go into the text – the app puts the variant's symbol before it (ADR 0026).
 /// Keyboard: ⌘1 to ⌘4 choose the variant, ⌘↩ inserts; ↩ starts a new line in the text or continues a list.
 struct CalloutDialog: View {

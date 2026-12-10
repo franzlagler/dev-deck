@@ -38,7 +38,7 @@ struct IndentationTests {
     // MARK: Line break
 
     /// Return inserts only a line break: no carried-over indentation, no level after a tag, no splitting.
-    /// Indentation is done with Tab or the „HTML einrücken“ button.
+    /// Indentation is done with Tab or the “Indent HTML” button.
     @Test func returnSetsOnlyALineBreak() {
         #expect(newLine("<ul>\n  <li>Eins</li>|") == "<ul>\n  <li>Eins</li>\n|")
         #expect(newLine("<p>Text|</p>") == "<p>Text\n|</p>")

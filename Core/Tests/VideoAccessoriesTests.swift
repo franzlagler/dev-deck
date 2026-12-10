@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Poster image and subtitles belong to their video and appear only in its details (ADR 0014).
-@Suite("Zubehör eines Videos")
+@Suite("Accessories of a video")
 struct VideoAccessoriesTests {
     private func deck() -> Deck {
         var d = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
@@ -64,9 +64,9 @@ struct VideoAccessoriesTests {
     @Test func renameKeepsTheMapping() throws {
         var d = deck()
         let stillImage = d.addStillImageAdd(Data([3]), toVideo: "demo.mp4")
-        let new = try d.renameMediumFor("demo.mp4", in: "Einführung")
-        #expect(new == "einfuehrung.mp4")
-        #expect(d.accessories(ofVideo: "einfuehrung.mp4").stillImage == stillImage)
+        let new = try d.renameMediumFor("demo.mp4", in: "Introduction")
+        #expect(new == "introduction.mp4")
+        #expect(d.accessories(ofVideo: "introduction.mp4").stillImage == stillImage)
         #expect(d.accessories["demo.mp4"] == nil)
     }
 
@@ -88,7 +88,7 @@ struct VideoAccessoriesTests {
     }
 }
 
-@Suite("Agent sieht Videos mit Zubehör")
+@Suite("Agent sees videos with accessories")
 struct AgentVideoTests {
     @Test func mediaListNamesAccessoriesOnVideo() {
         var d = Deck(language: "de", slides: [])

@@ -59,15 +59,15 @@ public enum HTMLEditorDecomposition {
                 i = end
                 continue
             }
-            // A lone „<“ (e.g. just typed, before end of line or another tag): color immediately.
-            // Only „<“ followed by a space counts as text (a < b).
+            // A lone “<” (e.g. just typed, before end of line or another tag): color immediately.
+            // Only “<” followed by a space counts as text (a < b).
             if c == smaller, i + 1 < z.count, !isLetter(z[i + 1]), z[i + 1] != diagonal,
                z[i + 1] != 32, z[i + 1] != 9 {
                 remember(i, i + 1, "hljs-tag")
                 i += 1
                 continue
             }
-            // Tag: „<“ followed by a letter, „/“ or the end of the text.
+            // Tag: “<” followed by a letter, “/” or the end of the text.
             if c == smaller, i + 1 >= z.count || isLetter(z[i + 1]) || z[i + 1] == diagonal {
                 let start = i
                 i += 1

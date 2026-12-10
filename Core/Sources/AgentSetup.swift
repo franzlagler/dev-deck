@@ -8,7 +8,7 @@ public enum AgentSetup {
     public enum Status: Equatable, Sendable {
         case helperToolMissing, locked, integrationRunsNot, readyToTheConnect, connected
 
-        /// How many steps the setup has: with the lock, „Freigeben“ is added.
+        /// How many steps the setup has: with the lock, “Approve” is added.
         public var steps: Int { self == .locked ? 3 : 2 }
 
         public var title: String {

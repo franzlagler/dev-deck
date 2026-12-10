@@ -8,13 +8,13 @@ public struct TokenDefinition: Equatable, Sendable {
         case fontWeight
         /// Letter spacing in `em`, e.g. `-0.02em`.
         case tracking
-        /// Number without unit in the allowed `bereich`, e.g. line height or factor.
+        /// Number without unit in the allowed `range`, e.g. line height or factor.
         case number
-        /// Stroke width in px in the allowed `bereich`.
+        /// Stroke width in px in the allowed `range`.
         case line
         /// Style of the callouts: only the values of `CalloutStil`.
         case calloutStyle
-        /// One of a few options that `TokenSchema.auswahl` names for the Token (tables).
+        /// One of a few options that `TokenSchema.selection` names for the Token (tables).
         case selection
     }
 
@@ -32,10 +32,10 @@ public struct TokenDefinition: Equatable, Sendable {
     public var range: ClosedRange<Double>? = nil
     /// Without its own value, this Token's value applies – so the look of existing Themes stays the same.
     public var inheritsOf: String? = nil
-    /// Step of the stepper in the Theme editor; together with `bereich`.
+    /// Step of the stepper in the Theme editor; together with `range`.
     public var step: Double? = nil
 
-    /// Title in the Theme editor: shorter within the group, e.g. „Text“ instead of „Textschrift“. Messages outside
+    /// Title in the Theme editor: shorter within the group, e.g. “Text” instead of “Text font”. Messages outside
     /// the group (contrast) use the unambiguous `titelText`.
     public var editorTitle: String {
         TokenSchema.shortTitle[name].map(Localization.display) ?? titleText
@@ -50,7 +50,7 @@ public struct TokenDefinition: Equatable, Sendable {
         return kind == .tracking ? "em" : ""
     }
 
-    /// Value from a number, rounded to the step's precision and with unit, e.g. 1.45 or „-0.02em“.
+    /// Value from a number, rounded to the step's precision and with unit, e.g. 1.45 or “-0.02em”.
     public func formatted(_ number: Double) -> String {
         let places = max(0, Int((-log10(step ?? 1)).rounded(.up)))
         let factor = pow(10, Double(places))
@@ -96,10 +96,10 @@ public struct TokenDefinition: Equatable, Sendable {
         return .colors
     }
 
-    /// Value in px: the Theme editor shows only the number, „px“ stays fixed behind it.
+    /// Value in px: the Theme editor shows only the number, “px” stays fixed behind it.
     public var inPixels: Bool { [.size, .gap, .radius, .line].contains(kind) }
 
-    /// The number of a pixel value without unit, e.g. „12“ from „12px“.
+    /// The number of a pixel value without unit, e.g. “12” from “12px”.
     public static func pixelCount(_ value: String) -> String {
         let w = value.trimmingCharacters(in: .whitespaces)
         return w.hasSuffix("px") ? String(w.dropLast(2)) : w
@@ -177,7 +177,7 @@ public struct TokenDefinition: Equatable, Sendable {
         }
     }
 
-    /// Number without superfluous decimal places, e.g. „1“ instead of „1.0“.
+    /// Number without superfluous decimal places, e.g. “1” instead of “1.0”.
     static func text(_ number: Double?) -> String {
         guard let number else { return "" }
         return number == number.rounded() ? String(Int(number)) : String(number)
@@ -210,12 +210,12 @@ public enum TablesLineWidth: String, CaseIterable, Sendable {
     public var name: String { Localization.display(self == .header ? "Thick header only" : "All thick") }
 }
 
-/// A pair of foreground and background Token that must keep a minimum contrast (rule „Kontrast im Theme“).
+/// A pair of foreground and background Token that must keep a minimum contrast (rule “Contrast in the theme”).
 public struct ContrastPair: Equatable, Sendable {
     public let foreground: String
     public let background: String
     public let minimum: Double
-    /// Gestaltungsoption that causes the pair, e.g. „Section: Dachzeile“; `nil` for pairs of the token schema.
+    /// Design option that causes the pair, e.g. “Section: Kicker”; `nil` for pairs of the token schema.
     public var reason: String? = nil
 
     /// The reason in the app language: area and option translated individually.
@@ -225,9 +225,9 @@ public struct ContrastPair: Equatable, Sendable {
 }
 
 /// The Tokens fixed by the app. A new Token is a new entry here –
-/// Theme editor, contrast check, rule „Farben aus dem Theme“, agent tools and export all read from this table.
+/// Theme editor, contrast check, rule “Colors from the theme”, agent tools and export all read from this table.
 public enum TokenSchema {
-    /// The allowed values of Tokens of kind `.auswahl`, with names for the Theme editor.
+    /// The allowed values of Tokens of kind `.selection`, with names for the Theme editor.
     public static var selection: [String: [(value: String, name: String)]] {
         ["table-lines-weight": TablesLineWidth.allCases.map { ($0.value, $0.name) }]
     }
@@ -441,19 +441,19 @@ public enum TokenSchema {
 public struct Theme: Equatable, Hashable, Sendable, Codable {
     /// Fixed identifier in the Theme library; stays the same on rename.
     public var identifier: String
-    /// Increases on every save to the library; basis for „Theme-Update verfügbar“.
+    /// Increases on every save to the library; basis for “Theme update available”.
     public var version: Int
     public var name: String
     /// Schema version with which the Theme was last saved.
     public var schemaVersion: Int
     /// Values by Token name (without leading `--`).
     public var values: [String: String]
-    /// Chosen Gestaltungsoptionen by name (ADR 0009); missing ones apply with their default value.
+    /// Chosen design options by name (ADR 0009); missing ones apply with their default value.
     public var designValues: [String: String]
-    /// The Vorlagen's own backgrounds by Gestaltungsoption, e.g. `title-background` (ADR 0012).
-    /// Apply only if the option „Eigene Farbe“ or „Verlauf“ is chosen.
+    /// The layouts's own backgrounds by design option, e.g. `title-background` (ADR 0012).
+    /// Apply only if the option “Custom color” or “Gradient” is chosen.
     public var backgrounds: [String: Background] = [:]
-    /// Background images per area (Gestaltungsoption, e.g. `title-background`) as JPEG (ADR 0028). Not in the JSON:
+    /// Background images per area (design option, e.g. `title-background`) as JPEG (ADR 0028). Not in the JSON:
     /// they live in the library next to `themes.json` and in the deck package under `theme-images/`.
     public var images: [String: Data] = [:]
 
@@ -468,7 +468,7 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
     }
 
     /// Theme that is a fixed part of the app; not editable, not deletable.
-    /// Only „Standard“ has tinted callout surfaces; other Themes take over the surface without their own value.
+    /// Only “Standard” has tinted callout surfaces; other Themes take over the surface without their own value.
     public static let standard = Theme(name: "Standard", values: [
         "color-info-surface": "#e8f0fe", "color-success-surface": "#e6f4ea",
         "color-warning-surface": "#fff4d6", "color-error-surface": "#fdecea",
@@ -501,14 +501,14 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
         }
         values = read
         var design = try c.decodeIfPresent([String: String].self, forKey: .design) ?? [:]
-        // Former option „section-kicker“ (color or code font in one) split into color and font.
+        // Former option “section-kicker” (color or code font in one) split into color and font.
         if let alt = design.removeValue(forKey: "section-kicker") {
             if alt == "accent", design["section-kicker-color"] == nil { design["section-kicker-color"] = "accent" }
             if alt == "code", design["section-kicker-font"] == nil { design["section-kicker-font"] = "code" }
         }
         // The divider line between columns no longer exists (ADR 0021).
         design["split-divider"] = nil
-        // „Text auf Hintergrundbild“ (box or veil) is replaced: dimming the image is the default (ADR 0029).
+        // “Text on background image” (box or veil) is replaced: dimming the image is the default (ADR 0029).
         for prefix in ["title", "section", "statement"] { design["\(prefix)-image-text"] = nil }
         // Title sizes as size steps (ADR 0018).
         for name in ["title-size", "content-title-size", "section-size", "statement-size"] {
@@ -580,10 +580,10 @@ public enum SizeStep: String, CaseIterable, Sendable {
 
     public var token: String { "--size-\(rawValue)" }
     public var className: String { "size-\(rawValue)" }
-    /// Short name in the UI, e.g. „2XL“.
+    /// Short name in the UI, e.g. “2XL”.
     public var display: String { rawValue.uppercased() }
 
-    /// Step shifted by `schritte`, limited to the scale and never below `untergrenze`.
+    /// Step shifted by `steps`, limited to the scale and never below `lowerBound`.
     func moved(`for` steps: Int, lowerBound: SizeStep = .sm) -> SizeStep {
         let all = Self.allCases
         let index = min(max(all.firstIndex(of: self)! + steps, all.firstIndex(of: lowerBound)!), all.count - 1)
@@ -616,13 +616,13 @@ public enum TypoScale {
         ]
     }
 
-    /// Pixel value with at most one decimal place, without „.0“.
+    /// Pixel value with at most one decimal place, without “.0”.
     public static func px(_ value: Double) -> String {
         let rounded = (value * 10).rounded() / 10
         return rounded == rounded.rounded() ? "\(Int(rounded))px" : "\(rounded)px"
     }
 
-    /// The ratio closest to (Folientitel / text)^(1/3).
+    /// The ratio closest to (slide title / text)^(1/3).
     static func nextRatio(text: Double, h1: Double) -> String {
         let target = pow(h1 / text, 1.0 / 3.0)
         return ratios.min { abs($0.factor - target) < abs($1.factor - target) }!.value

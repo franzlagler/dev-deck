@@ -35,7 +35,7 @@ struct SignalTests {
         #expect(s.design("title-background") == "image" && s.design("title-image-soften") == "off")
         #expect(s.design("title-image-color") == "light")
         #expect((s.images["title-background"]?.count ?? 0) > 100_000)
-        // The Section sits on the same image as the Titelfolie.
+        // The Section sits on the same image as the title slide.
         #expect(s.design("section-background") == "image" && s.design("section-image-color") == "light")
         #expect(s.images["section-background"] == s.images["title-background"])
     }

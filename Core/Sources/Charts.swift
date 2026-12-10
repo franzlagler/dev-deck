@@ -47,7 +47,7 @@ public enum Charts {
 
     // MARK: Numbers and scale
 
-    /// Reads a number in the notation of the deck language („1.234,5“ or „1,234.5“); `%` and currencies are dropped.
+    /// Reads a number in the notation of the deck language (“1.234,5” or “1,234.5”); `%` and currencies are dropped.
     static func number(_ text: String, language: String) -> Double? {
         var t = text.filter { !$0.isWhitespace && $0 != "\u{00A0}" }
         for character in ["%", "€", "$", "£"] { t = t.replacingOccurrences(of: character, with: "") }
@@ -532,7 +532,7 @@ private struct Drawer {
     }
 }
 
-/// Rule „Diagramme“: a chart table must be drawable and stay readable. Only a hint (ADR 0042).
+/// Rule “Charts”: a chart table must be drawable and stay readable. Only a hint (ADR 0042).
 struct ChartsRule: Rule {
     let id = RuleID.charts
     var standardStep: Finding.Step { .toCheck }

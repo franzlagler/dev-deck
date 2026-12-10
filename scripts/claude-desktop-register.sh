@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Registers Dev Deck as an MCP server in Claude Desktop (see docs/agent-einrichten.md).
+# Registers Dev Deck as an MCP server in Claude Desktop (see docs/agent-setup.md).
 # Claude Desktop must be quit for this, otherwise it overwrites the file again when it quits.
 set -e
 

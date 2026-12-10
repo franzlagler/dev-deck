@@ -1,13 +1,13 @@
 import CoreGraphics
 import Foundation
 
-/// Visual export: a PDF, explicitly not accessible, by default with Textfassung (ADR 0008).
+/// Visual export: a PDF, explicitly not accessible, by default with text version (ADR 0008).
 /// This defines what goes into the PDF and how the files are named; the drawing is done by the app with WebKit.
 public enum VisualExport {
     public struct Options: Equatable, Sendable {
         /// One page per step of code highlighting instead of one per slide.
         public var pagePerStep = false
-        /// Speaker notes in PDF and Textfassung – both always the same.
+        /// Speaker notes in PDF and text version – both always the same.
         public var withNotes = false
         public var withTextVersion = true
 

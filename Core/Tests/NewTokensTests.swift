@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Neue Tokens: Typografie, Linien, Code, Callouts")
+@Suite("New tokens: typography, lines, code, callouts")
 struct NewTokensTests {
     private let new = [
         "font-weight-heading", "letter-spacing-heading", "line-height-text", "line-height-heading", "size-code",
@@ -13,7 +13,7 @@ struct NewTokensTests {
 
     @Test func allSeventeenAreInSchema() {
         for name in new { #expect(TokenSchema.token(name) != nil, "\(name)") }
-        #expect(TokenSchema.tokens.count == 57)  // plus „line-width“, „shadow-offset“, the border of code blocks and eight chart tokens
+        #expect(TokenSchema.tokens.count == 57)  // plus “line-width”, “shadow-offset”, the border of code blocks and eight chart tokens
     }
 
     @Test func defaultsMatchThePreviousAppearance() {

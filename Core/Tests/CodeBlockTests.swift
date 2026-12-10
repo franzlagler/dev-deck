@@ -50,7 +50,7 @@ struct CodeBlockScaffoldTests {
     }
 }
 
-@Suite("Code block Baustein")
+@Suite("Code block building block")
 struct CodeBlockBuildingBlockTests {
     @Test func maskedCodeAndSetsLanguage() {
         let block = CodeBlock.html(code: "if a < b && c > d {}", language: "swift")
@@ -67,7 +67,7 @@ struct CodeBlockBuildingBlockTests {
     }
 }
 
-@Suite("Code block Baustein with steps")
+@Suite("Code block building block with steps")
 struct CodeBlockStepsTests {
     @Test func stepsAreAsAttributeWritten() {
         let block = CodeBlock.html(code: "a\nb\nc", language: "swift", steps: [[1], [2, 3]])

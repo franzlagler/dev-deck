@@ -6,4 +6,4 @@ Status: accepted. Replaces the parts of ADR 0017 that wanted to keep "Access Dec
 
 **Why:** The app is not yet in wide use, and the bundle ID should be final before a beta. Any later change would move the sandbox container (themes, settings) and the file association.
 
-**Consequences:** The app gets a new sandbox container. Data from the container `com.example.accessdeck` (theme library, settings) has to be carried over by hand once. Old `.accessdeck` decks can no longer be opened; whoever has one renames the extension to `.devdeck`.
+**Consequences:** The app gets a new sandbox container. Data from the container `theme library, settings` has to be carried over by hand once. Old `.accessdeck` decks can no longer be opened; whoever has one renames the extension to `.devdeck`.

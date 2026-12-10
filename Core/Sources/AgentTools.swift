@@ -4,7 +4,7 @@ import Foundation
 public struct ToolResult: Equatable, Sendable {
     public let content: JSONValue
     public let isError: Bool
-    /// Short line for the chat history, e.g. „Folie 3 geändert“; `nil` for read-only access.
+    /// Short line for the chat history, e.g. “Slide 3 changed”; `nil` for read-only access.
     public let logger: String?
 
     public init(content: JSONValue, isError: Bool, logger: String?) {
@@ -28,7 +28,7 @@ public struct ToolResult: Equatable, Sendable {
 
 /// The tools through which the agent reads and changes a deck (ADR 0002).
 ///
-/// - Every change must be free of Befunde and reference errors, otherwise it is rejected.
+/// - Every change must be free of findings and reference errors, otherwise it is rejected.
 /// - Write conflicts: the agent may only write a slide completely if it is unchanged since its
 ///   last read; text replacements must find the passage unambiguously.
 public struct AgentTools: Sendable {
@@ -275,7 +275,7 @@ public struct AgentTools: Sendable {
 
     // MARK: - Helpers
 
-    /// Checks a changed slide; returns a rejection if it has Befunde or reference errors.
+    /// Checks a changed slide; returns a rejection if it has findings or reference errors.
     private func check(_ id: Slide.ID, in deck: Deck, action: String) -> ToolResult? {
         guard let slide = deck.slides.first(where: { $0.id == id }) else { return nil }
         // Only proven violations block; what the app cannot judge reliably remains the user's responsibility.

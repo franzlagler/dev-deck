@@ -2,7 +2,7 @@ import DevDeckCore
 import AppKit
 import SwiftUI
 
-/// "Einfügen" like the library in Xcode: search field at the top, below it a slim list by groups.
+/// "Insert" like the library in Xcode: search field at the top, below it a slim list by groups.
 /// The search field has focus immediately; ↑/↓ change the highlight, Enter inserts the highlighted element.
 struct ElementGallery: View {
     let deck: Deck
@@ -189,7 +189,7 @@ struct ImageDialog: View {
     @Binding var deck: Deck
     let withCaption: Bool
     let openMedia: () -> Void
-    /// Set for the Vorlage "Vollbild": Instead of inserting HTML, a new slide is created (title, medium, caption).
+    /// Set for the layout "Full screen": Instead of inserting HTML, a new slide is created (title, medium, caption).
     var asFullscreen: ((String, String, String) -> Void)? = nil
     let insert: (String) -> Void
 
@@ -282,7 +282,7 @@ struct ImageDialog: View {
     }
 }
 
-/// Insert table: size, caption and header cells. Without header cells there would be a Befund (rule "Tabellenköpfe").
+/// Insert table: size, caption and header cells. Without header cells there would be a finding (rule "Table headers").
 struct TablesDialog: View {
     let deck: Deck
     let insert: (String) -> Void

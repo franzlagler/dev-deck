@@ -6,7 +6,7 @@ public struct HelpSection: Equatable, Sendable {
     public let text: String
 }
 
-/// A chapter of the help window. The chapter „Kurzbefehle“ has no sections, it consists of the table.
+/// A chapter of the help window. The chapter “Keyboard shortcuts” has no sections, it consists of the table.
 public struct HelpChapter: Equatable, Sendable, Identifiable {
     public let id: String
     public let title: String
@@ -26,7 +26,7 @@ public struct ShortcutGroup: Equatable, Sendable {
     public let commands: [Shortcut]
 }
 
-/// Content of Hilfe ▸ Dev Deck Hilfe (ADR 0052): „Erste Schritte“, Folienarten, „Kurzbefehle“. The texts follow the app language.
+/// Content of Help ▸ Dev Deck Help (ADR 0052): “Getting started”, slide types, “Keyboard shortcuts”. The texts follow the app language.
 /// The shortcuts appear here a second time alongside the app's menus; if one changes, it changes here too.
 public enum Help {
     private static func t(_ text: String) -> String { Localization.display(text) }

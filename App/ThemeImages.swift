@@ -24,12 +24,12 @@ enum ThemeImageProcessing {
     }
 }
 
-/// Image of an area in the Theme editor: preview image, "Bild wählen …" or "Ersetzen …" and "Entfernen".
-/// Slides with "Wie im Theme" show it; a slide can choose its own in the inspector.
+/// Image of an area in the Theme editor: preview image, "Choose Image …" or "Replace …" and "Remove".
+/// Slides with "As in the Theme" show it; a slide can choose its own in the inspector.
 struct ThemeImageChoice: View {
     @Binding var theme: Theme
     let option: String
-    /// Identifier of the area, e.g. "Titelfolie".
+    /// Identifier of the area, e.g. "title slide".
     let range: String
 
     private var name: String { DesignSchema.rangeName(range) }
@@ -56,7 +56,7 @@ struct ThemeImageChoice: View {
         }
     }
 
-    /// Result of the rule "Text auf Bild" for the sample slide of this area with the Theme's image.
+    /// Result of the rule "Text on image" for the sample slide of this area with the Theme's image.
     @ViewBuilder private var check: some View {
         if theme.images[option] == nil {
             Hint("Without softening, you check readability on each slide yourself.")

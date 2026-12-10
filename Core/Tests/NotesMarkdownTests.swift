@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Markdown of the speaker notes while typing: the same rules as `NotizenHTML` (bold, italic, code, lists).
-@Suite("Markdown der Notizen")
+@Suite("Markdown of the notes")
 struct NotesMarkdownTests {
     private func kinds(_ text: String) -> [String] {
         let s = text as NSString
@@ -37,7 +37,7 @@ struct NotesMarkdownTests {
         #expect(NotesHTML.html("ganz *leise*").contains("<em>leise</em>"))
     }
 
-    // MARK: Regieanweisungen
+    // MARK: Stage directions
 
     @Test func stageDirectionsInParentheses() {
         #expect(kinds("Dann [Pause] und weiter") == ["direction:[Pause]"])
@@ -50,7 +50,7 @@ struct NotesMarkdownTests {
 }
 
 /// Notes as formatted lines: basis of the Keynote-like notes field. Markdown is still what gets saved.
-@Suite("Notizen als Zeilen")
+@Suite("Notes as lines")
 struct NotesLinesTests {
     private typealias Z = NotesMarkdown.Line
     private typealias L = NotesMarkdown.Run

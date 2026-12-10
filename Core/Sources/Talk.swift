@@ -1,8 +1,8 @@
 import Foundation
 
 /// The course of a talk: current slide and step of code highlighting.
-/// „Weiter“ first runs through the steps of a slide, then the next slide;
-/// „Zurück“ shows the previous slide at its last step.
+/// “Next” first runs through the steps of a slide, then the next slide;
+/// “Back” shows the previous slide at its last step.
 public struct Talk: Equatable, Sendable {
     public private(set) var deck: Deck
     /// Index of the current slide (from 0).
@@ -64,12 +64,12 @@ public struct Talk: Equatable, Sendable {
         return L("Slide \(String(slide + 1)) of \(String(deck.slides.count))") + title
     }
 
-    /// Violations, reference errors and step errors – for the warning before the start. „Hinweis“ does not warn (ADR 0031).
+    /// Violations, reference errors and step errors – for the warning before the start. “Notice” does not warn (ADR 0031).
     public static func openProblems(in deck: Deck) -> Int {
         openProblems(in: deck, findings: Rules.standard.check(deck))
     }
 
-    /// Like `offeneProbleme(in:)`, with already computed Befunde of the deck (e.g. from the `BefundeSpeicher`):
+    /// Like `openProblems(in:)`, with already computed findings of the deck (e.g. from the `FindingsStorage`):
     /// The check of the whole slides then does not run again.
     public static func openProblems(in deck: Deck, findings: [Finding]) -> Int {
         findings.violations.count
@@ -77,7 +77,7 @@ public struct Talk: Equatable, Sendable {
             + deck.slides.reduce(0) { $0 + CodeSteps.error(in: $1).count }
     }
 
-    /// Befunde the user has to check themselves.
+    /// Findings the user has to check themselves.
     public static func toCheck(in deck: Deck) -> Int {
         toCheck(findings: Rules.standard.check(deck))
     }

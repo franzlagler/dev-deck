@@ -129,7 +129,7 @@ public struct ClassesEntry: Equatable, Sendable {
 }
 
 extension Classes {
-    /// All classes that slides use (ADR 0016, 0018, 0019) – ordered by groups. The wrappers of the Folienart
+    /// All classes that slides use (ADR 0016, 0018, 0019) – ordered by groups. The wrappers of the slide type
     /// (`title-slide`, `section`, `statement`) are not included; the app sets them itself.
     public static var catalog: [ClassesEntry] {
         let arrangement = "Arrangement", areas = "Surfaces", buildingBlocks = "Building blocks", text = "Text", sizes = "Sizes"
@@ -237,7 +237,7 @@ extension Classes {
         return Slide(id: "example-\(entry.name)", html: html)
     }
 
-    /// Suggestions at the cursor position: only in the value of a `class` attribute of a tag. `bereich` is the word typed so
+    /// Suggestions at the cursor position: only in the value of a `class` attribute of a tag. `range` is the word typed so
     /// far (replaced on accepting); classes already in the attribute are omitted.
     /// - Parameter automatisch: while typing – then only once the current word has at least one character
     ///   (`class="a "` shows nothing, `class="a b"` does). By hand (⌥Esc) also without.
@@ -422,7 +422,7 @@ public struct ClassesSchema: Equatable, Sendable {
         case rectangle, circle
         /// Ring segment of a donut from … to … (revolutions, 0 = top).
         case ring(of: Double, to: Double)
-        /// Line or arrow from (x, y) by (breite, hoehe) – one of them may be zero or negative.
+        /// Line or arrow from (x, y) by (width, height) – one of them may be zero or negative.
         case line, arrow
     }
 

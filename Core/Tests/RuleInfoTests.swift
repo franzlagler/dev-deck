@@ -27,7 +27,7 @@ struct RuleInfoTests {
     }
 
     @Test func rulesToTheStructureTheAppStandNotOnThePage() {
-        // The app still checks Bausteine, Folienart and motion, but they do not appear on the page (ADR 0038).
+        // The app still checks building blocks, slide type and motion, but they do not appear on the page (ADR 0038).
         let ids = catalog.map(\.identifier)
         #expect(!ids.contains(RuleID.buildingBlocks.rawValue) && !ids.contains(RuleID.slideType.rawValue))
         #expect(RuleID.buildingBlocks.info.title == "Use building blocks fittingly")
@@ -83,7 +83,7 @@ struct RuleInfoTests {
             let de = Localization.$overwritten.withValue("de") { RuleCatalog.info(identifier: info.identifier)! }
             let en = Localization.$overwritten.withValue("en") { RuleCatalog.info(identifier: info.identifier)! }
             if info.id != .video { #expect(de.title != en.title, "Titel \(info.identifier)") }
-            #expect(de.check != en.check, "Prüfung \(info.identifier)")
+            #expect(de.check != en.check, "check \(info.identifier)")
             #expect(de.fix != en.fix, "Behebung \(info.identifier)")
             for (d, e) in zip(de.criteria, en.criteria) { #expect(d.name != e.name, "Kriterium \(d.number)") }
         }

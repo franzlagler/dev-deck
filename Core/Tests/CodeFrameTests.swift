@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Border of code blocks: its own setting in the group „Code“, without a border by default –
+/// Border of code blocks: its own setting in the group “Code”, without a border by default –
 /// the borders of the boxes do not apply here.
 @Suite("Border of code blocks")
 struct CodeFrameTests {

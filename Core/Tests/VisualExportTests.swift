@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Visueller Export")
+@Suite("Visual export")
 struct VisualExportTests {
     /// Slide 1 without steps, slide 2 with two code steps, slide 3 without.
     private let deck = Deck(language: "de", slides: [

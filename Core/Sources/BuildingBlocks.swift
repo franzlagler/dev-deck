@@ -1,6 +1,6 @@
 import Foundation
 
-/// Bausteine: graphical rendering of lists via classes (`flow-horizontal`, `flow-vertical`, `group-horizontal`,
+/// Building blocks: graphical rendering of lists via classes (`flow-horizontal`, `flow-vertical`, `group-horizontal`,
 /// `group-vertical`, `hierarchy`, `box`); `<mark>` around the whole text of an entry highlights the box (ADR 0024).
 /// The slide stays an ordinary list; the scaffold prepares it for display.
 public enum BuildingBlocks {

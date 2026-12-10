@@ -1,7 +1,7 @@
 import DevDeckCore
 import SwiftUI
 
-/// Help ▸ Dev Deck Hilfe (⇧⌘/): chapters on the left, their content on the right – Erste Schritte, Folienarten, Kurzbefehle (ADR 0052).
+/// Help ▸ Dev Deck Hilfe (⇧⌘/): chapters on the left, their content on the right – Erste Schritte, slide types, Kurzbefehle (ADR 0052).
 /// Built like the class and rules pages: list on the left, content on the right.
 struct HelpWindow: View {
     static let windowID = "help"

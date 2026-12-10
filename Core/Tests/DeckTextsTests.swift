@@ -19,10 +19,10 @@ struct DeckTextsTests {
     }
 
     @Test func exportOffersOnlyGermanAndEnglishAn() {
-        // Only these two languages does the app have for the texts in the deck (Folie, Weiter, Notizen …).
+        // Only these two languages does the app have for the texts in the deck (slide, next, notes …).
         #expect(DeckTexts.languagesForChoice(current: "de") == ["de", "en"])
         #expect(DeckTexts.languagesForChoice(current: "en") == ["de", "en"])
-        // Regions belong to the language: „de-AT“ is listed under German, without a third row.
+        // Regions belong to the language: “de-AT” is listed under German, without a third row.
         #expect(DeckTexts.languagesForChoice(current: "de-at") == ["de", "en", "de-at"])
         // Another language that a deck already has (e.g. set by the agent) stays selectable so the selection is not empty.
         #expect(DeckTexts.languagesForChoice(current: "fr") == ["de", "en", "fr"])

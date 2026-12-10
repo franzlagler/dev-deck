@@ -24,7 +24,7 @@ struct DeckDocument: FileDocument {
     /// chosen on export.
     static func newDeck() -> Deck {
         let language = Bundle.main.preferredLocalizations.first ?? "de"
-        // The Theme from the "Neue Präsentation" picker applies exactly once, afterwards the one from the settings again.
+        // The Theme from the "New Presentation" picker applies exactly once, afterwards the one from the settings again.
         if let selected = ChosenTheme.value {
             ChosenTheme.value = nil
             return .new(language: language, theme: selected)

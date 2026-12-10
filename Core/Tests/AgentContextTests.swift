@@ -35,6 +35,6 @@ struct AgentContextTests {
         #expect(s.contains("code block"))          // code always appears as text
         #expect(s.contains("slide_replace"))
         #expect(s.contains("write_conflict"))
-        #expect(!s.contains("Template"))           // glossary: never „Template“
+        #expect(!s.contains("Template"))           // glossary: never “Template”
     }
 }

@@ -96,7 +96,7 @@ private struct ShortHint: View {
     }
 }
 
-/// "Wie im Theme": what the Theme provides, and if it provides an image, the choice of the image.
+/// "As in the Theme": what the Theme provides, and if it provides an image, the choice of the image.
 private struct ThemeBackground: View {
     let deck: Deck
     @Binding var slide: Slide
@@ -315,7 +315,7 @@ private struct ImageBackground: View {
     }
 }
 
-/// Color or gradient of a Vorlage in the Theme editor (form with label on the left).
+/// Color or gradient of a layout in the Theme editor (form with label on the left).
 struct BackgroundColors: View {
     @Binding var background: Background
     let theme: Theme
@@ -710,7 +710,7 @@ private struct LegibilityChoice: View {
             .task(id: imageSize) { thumbnail = deck.imageData(for: slide).flatMap(Self.shrunk) }
     }
 
-    /// Result of the rule "Text auf Bild" or the note to check for yourself; legibility is only established when toning down.
+    /// Result of the rule "Text on image" or the note to check for yourself; legibility is only established when toning down.
     @ViewBuilder private var result: some View {
         let finding = Rules.standard.check(deck).first { $0.rule == .textOnImage && $0.slideID == slide.id }
         if let finding {

@@ -17,8 +17,8 @@ final class PDFGeneration: NSObject, WKNavigationDelegate {
 
         var errorDescription: String? {
             switch self {
-            case .loading(let reason): "Eine Folie konnte nicht gerendert werden: \(reason)"
-            case .draw: "Das PDF konnte nicht erzeugt werden."
+            case .loading(let reason): String(localized: "A slide could not be rendered: \(reason)")
+            case .draw: String(localized: "The PDF could not be created.")
             }
         }
     }

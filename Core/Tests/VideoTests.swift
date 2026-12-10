@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Regel „Videos“: Video")
+@Suite("Rule “Videos”: video")
 struct VideoRuleTests {
     private func findings(_ html: String) -> [Finding] {
         Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + html)).filter { $0.rule == .video }
@@ -32,7 +32,7 @@ struct VideoRuleTests {
     }
 
     @Test func withoutToneWithDescription() {
-        #expect(findings(#"<figure><video src="media/demo.mp4" controls muted></video><figcaption>Ein Klick auf Teilen öffnet den Dialog.</figcaption></figure>"#).isEmpty)
+        #expect(findings(#"<figure><video src="media/demo.mp4" controls muted></video><figcaption>Clicking Share opens the dialog.</figcaption></figure>"#).isEmpty)
         #expect(findings(#"<video src="media/demo.mp4" controls muted aria-describedby="b"></video><p id="b">Beschreibung</p>"#).isEmpty)
     }
 
@@ -57,7 +57,7 @@ struct VideoRuleTests {
     }
 }
 
-@Suite("Video als Element")
+@Suite("Video as an element")
 struct VideoElementTests {
     private func deck(_ language: String = "de") -> Deck {
         var d = Deck(language: language, slides: [Slide(id: "a", html: "<h2>A</h2>")])
@@ -123,9 +123,9 @@ struct VideoElementTests {
     }
 
     @Test func textVersionTakesTheImageCaption() {
-        let slide = Slide(id: "a", html: #"<h2>A</h2><figure><video src="media/demo.mp4" controls muted></video><figcaption>Der Dialog öffnet sich.</figcaption></figure>"#)
+        let slide = Slide(id: "a", html: #"<h2>A</h2><figure><video src="media/demo.mp4" controls muted></video><figcaption>The dialog opens.</figcaption></figure>"#)
         let html = TextVersion.html(for: Deck(language: "de", slides: [slide]), withNotes: false)
-        #expect(html.contains("Der Dialog öffnet sich."))
+        #expect(html.contains("The dialog opens."))
         #expect(!html.contains("<video") && !html.contains("demo.mp4"))
     }
 
@@ -145,7 +145,7 @@ struct VideoElementTests {
     }
 }
 
-@Suite("Video im HTML-Export")
+@Suite("Video in the HTML export")
 struct VideoExportTests {
     private var script: String {
         String(decoding: HTMLExport.files(for: Deck(language: "de", slides: []))["controls.js"]!, as: UTF8.self)

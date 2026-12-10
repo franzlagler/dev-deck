@@ -178,7 +178,7 @@ struct ThemeManagement: View {
     }
 }
 
-/// Gallery of the Theme library: cards with a large preview, "Mitgeliefert" and "Eigene", plus a card for a new Theme.
+/// Gallery of the Theme library: cards with a large preview, "Bundled" and "Custom", plus a card for a new Theme.
 private struct ThemeGalleryPage: View {
     let open: (Theme) -> Void
     let rename: (Theme) -> Void

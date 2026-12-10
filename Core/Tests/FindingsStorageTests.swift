@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// The cache rechecks only slides that have changed – the result remains that of the Regelwerk.
-@Suite("Befunde cache")
+/// The cache rechecks only slides that have changed – the result remains that of the rule set.
+@Suite("Findings cache")
 struct FindingsStorageTests {
     private func deck(_ htmls: [String]) -> Deck {
         Deck(language: "de", slides: htmls.enumerated().map { Slide(id: "s\($0.offset)", html: $0.element) })

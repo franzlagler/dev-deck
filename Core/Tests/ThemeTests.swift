@@ -121,7 +121,7 @@ struct ThemeTests {
     }
 }
 
-@Suite("Theme im Deck-Package")
+@Suite("Theme in the deck package")
 struct ThemePackageTests {
     @Test func themeIsStoredAndRead() throws {
         var deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
@@ -145,7 +145,7 @@ struct ThemePackageTests {
     }
 }
 
-@Suite("Hell oder dunkel")
+@Suite("Light or dark")
 struct LightDarkTests {
     @Test func byTheBackground() {
         #expect(!Theme.standard.isDark)

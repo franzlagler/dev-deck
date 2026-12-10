@@ -110,7 +110,7 @@ struct ContextToolTests {
     }
 }
 
-@Suite("Verbindung App ↔ Hilfsprogramm")
+@Suite("Connection app ↔ helper program")
 struct ConnectionLogTests {
     @Test func requestForthAndBack() throws {
         let line = ConnectionLog.request(tool: "slide_read", input: ["slide_id": "a"])

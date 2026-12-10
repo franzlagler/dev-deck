@@ -3,19 +3,19 @@ import Testing
 @testable import DevDeckCore
 
 /// Checks every built-in Theme – as soon as any are registered.
-@Suite("Mitgelieferte Themes")
+@Suite("Bundled themes")
 struct BundledThemesTests {
     @Test(arguments: ThemeLibrary.fixed)
     func withoutContrastFindings(_ theme: Theme) {
         var slides = DesignSchema.ranges.map { DesignSchema.sampleSlide(for: $0) }
         slides += ["Title slide", "Section"].map { DesignSchema.sampleSlide(for: $0, withBackgroundImage: true) }
-        // The note „Prüfe selbst“ on an unchanged image (ADR 0029) belongs to the Theme's image: whether the text on it is
-        // legible is checked by „Titelhintergründe der Themes“ against the image itself.
+        // The note “Check yourself” on an unchanged image (ADR 0029) belongs to the Theme's image: whether the text on it is
+        // legible is checked by “Title backgrounds of the themes” against the image itself.
         let findings = Rules.standard.check(Deck(language: "de", slides: slides, theme: theme)).filter { $0.rule != .textOnImage }
         #expect(findings.isEmpty, "\(theme.name): \(findings.map(\.message))")
     }
 
-    /// Section has no background of its own: it sits on the same one as the Titelfolie.
+    /// Section has no background of its own: it sits on the same one as the title slide.
     @Test(arguments: ThemeLibrary.fixed)
     func sectionHasTheBackgroundTheTitleSlide(_ theme: Theme) {
         #expect(theme.ownBackground("section-background") == theme.ownBackground("title-background"), "\(theme.name)")
@@ -65,7 +65,7 @@ struct BundledThemesTests {
         #expect(library.all.map(\.identifier) == [ThemeLibrary.standardIdentifier] + ThemeLibrary.bundled.map(\.identifier))
         let own = library.new(name: "Own")
         #expect(!ThemeLibrary.isFixed(own.identifier))
-        // A duplicate also takes over the backgrounds of the Vorlagen.
+        // A duplicate also takes over the backgrounds of the layouts.
         var source = own
         source.backgrounds = ["title-background": .color("#0b2e59")]
         source.designValues["title-background"] = "color"

@@ -47,7 +47,7 @@ public enum CodeSteps {
             .joined(separator: " | ")
     }
 
-    /// Text for screen readers, e.g. „Zeilen 3 bis 5“.
+    /// Text for screen readers, e.g. “Lines 3 to 5”.
     public static func description(_ lines: [Int], language: String = "de") -> String {
         DeckTexts(language: language).lines(groups(lines), count: lines.count)
     }
@@ -72,7 +72,7 @@ public enum CodeSteps {
         }
     }
 
-    /// Errors in step specifications of a slide. Not a Befund: they do not violate any rule of the Regelwerk.
+    /// Errors in step specifications of a slide. Not a finding: they do not violate any rule of the rule set.
     public static func error(in slide: Slide) -> [StepError] {
         var number = 0
         return HTMLFragment(slide.html).elements("code").compactMap { code -> StepError? in
@@ -92,7 +92,7 @@ public enum CodeSteps {
     }
 }
 
-/// An error in the step specification of a code block. Not a Befund because it violates no rule.
+/// An error in the step specification of a code block. Not a finding because it violates no rule.
 public struct StepError: Equatable, Sendable {
     public let slideID: Slide.ID
     public let message: String
@@ -135,7 +135,7 @@ extension CodeBlock {
         lines(fromHTML: html).enumerated().map { index, line in
             var className = highlighted.contains(index + 1) ? "line highlighted" : "line"
             if diff {
-                // First character of the text (without tags): „+“ added, „-“ removed. The characters stay in the text.
+                // First character of the text (without tags): “+” added, “-” removed. The characters stay in the text.
                 let text = line.replacing(/<[^>]*>/, with: "")
                 if text.hasPrefix("+") && !text.hasPrefix("+++") { className += " diff-added" }
                 else if text.hasPrefix("-") && !text.hasPrefix("---") { className += " diff-removed" }

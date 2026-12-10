@@ -6,7 +6,7 @@ import WebKit
 
 private let logger = Logger(subsystem: "com.example.devdeck", category: "Preview")
 
-/// Small preview of a slide as an image (sidebar, galleries, "Als Nächstes").
+/// Small preview of a slide as an image (sidebar, galleries, "Up Next").
 ///
 /// Why not a WKWebView directly: At a very small `pageZoom`, WebKit raises text to a minimum font size –
 /// boxes become too wide and the content runs out of the slide. That is why the slide is rendered at half size,
@@ -24,7 +24,7 @@ struct SlidesImage: View {
         ZStack {
             if let shown {
                 // As an overlay on a flexible surface: A scalable image otherwise reports its full size
-                // (960 × 540) as its preferred size, and popovers like the Vorlagen gallery grow as soon as the
+                // (960 × 540) as its preferred size, and popovers like the layouts gallery grow as soon as the
                 // previews are cached.
                 Color.clear.overlay { Image(nsImage: shown).resizable().interpolation(.high) }
             } else {
@@ -95,7 +95,7 @@ final class SlidesImages: NSObject, WKNavigationDelegate {
         let configuration = WKSnapshotConfiguration()
         configuration.rect = CGRect(origin: .zero, size: Self.size)
         guard let image = try? await webView.takeSnapshot(configuration: configuration) else {
-            logger.error("Folienbild konnte nicht erzeugt werden")
+            logger.error("Slide image could not be created")
             return nil
         }
         cache.setObject(image, forKey: key as NSString)

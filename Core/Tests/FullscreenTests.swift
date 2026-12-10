@@ -49,14 +49,14 @@ struct FullscreenTests {
         var d = deck()
         let id = d.newFullscreenSlide(by: nil, title: "Moodboard", medium: "moodboard.png", caption: "")
         let slide = try #require(d.slides.first { $0.id == id })
-        // The Folienart Vollbild carries the layout, there is no class in the HTML (ADR 0050).
+        // The slide type Vollbild carries the layout, there is no class in the HTML (ADR 0050).
         #expect(slide.html.contains("<figure>") && !slide.html.contains("fullscreen"))
         #expect(slide.slideTitle == "Moodboard")
         #expect(slide.slideType == .fullscreen)
     }
 
     @Test func galleryPreviewWithoutMedium() {
-        // The gallery shows the Vorlage with a mountain landscape in the Theme's colors – without a Befund (no colorful sample image).
+        // The gallery shows the layout with a mountain landscape in the Theme's colors – without a finding (no colorful sample image).
         var theme = Theme.standard
         theme.values["color-text-muted"] = "#000000"
         theme.values["color-background"] = "#ffffff"

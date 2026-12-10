@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Lokalisierung der Fachlogik")
+@Suite("Localization of the domain logic")
 struct LocalizationTests {
     @Test func germanIsTheTranslation() {
         #expect(Localization.text("Slide", language: "de") == "Folie")

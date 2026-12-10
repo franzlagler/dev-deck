@@ -14,11 +14,11 @@ public enum ThemeStatus: Equatable, Sendable {
     case notInLibrary
 }
 
-/// The app-wide collection of Themes. „Standard“ is a fixed part of it and is not stored.
+/// The app-wide collection of Themes. “Standard” is a fixed part of it and is not stored.
 public struct ThemeLibrary: Equatable, Sendable, Codable {
     public static let standardIdentifier = "standard"
 
-    /// Own Themes, without „Standard“.
+    /// Own Themes, without “Standard”.
     public private(set) var themes: [Theme] = []
 
     public init() {}

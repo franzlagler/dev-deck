@@ -5133,6 +5133,66 @@
           }
         }
       }
+    },
+    "No notes for this slide.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Notizen zu dieser Folie."
+          }
+        }
+      }
+    },
+    "HTML of the slide": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTML der Folie"
+          }
+        }
+      }
+    },
+    "Preview of the slide": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschau der Folie"
+          }
+        }
+      }
+    },
+    "A slide could not be rendered: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Folie konnte nicht gerendert werden: %@"
+          }
+        }
+      }
+    },
+    "The PDF could not be created.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das PDF konnte nicht erzeugt werden."
+          }
+        }
+      }
+    },
+    "selected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ausgewählt"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

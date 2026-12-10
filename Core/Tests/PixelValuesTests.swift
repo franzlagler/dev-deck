@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Pixel values in the Theme editor: you only change the number, „px“ is fixed behind it. What is still saved is „12px“.
+/// Pixel values in the Theme editor: you only change the number, “px” is fixed behind it. What is still saved is “12px”.
 @Suite("PixelValues")
 struct PixelValuesTests {
     @Test func whichTokensInPixelsAre() {
@@ -24,7 +24,7 @@ struct PixelValuesTests {
     @Test func inputIsToThePixelValue() {
         #expect(TokenDefinition.pixelValue(fromInput: "12") == "12px")
         #expect(TokenDefinition.pixelValue(fromInput: "0") == "0px")
-        // Comma as in German, a pasted „px“ and whitespace do no harm.
+        // Comma as in German, a pasted “px” and whitespace do no harm.
         #expect(TokenDefinition.pixelValue(fromInput: "1,5") == "1.5px")
         #expect(TokenDefinition.pixelValue(fromInput: " 24px ") == "24px")
         #expect(TokenDefinition.pixelValue(fromInput: "2.5.1") == "2.51px")
@@ -35,7 +35,7 @@ struct PixelValuesTests {
 }
 
 /// Borders and lines separately: borders may disappear, lines of the hierarchy never (WCAG 1.4.11).
-@Suite("Rahmen- und Linienstärke")
+@Suite("Border and line weight")
 struct FrameAndLinesTests {
     @Test func borderWidthOfNullToTen() throws {
         let token = try #require(TokenSchema.token("border-width"))

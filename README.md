@@ -26,7 +26,7 @@ Pick a text color that's too pale and the theme editor shows you the contrast ra
 
 ## Make it yours
 
-Every deck starts from a theme. Themes are plain CSS tokens (colors, type, spacing, chart colors), and the theme editor lets you change them with a live preview. The seven built-in themes (Hell, Dunkel, Use Case, Terminal, Studio, Weich, Signal) are a starting point, not a cage. Inter and JetBrains Mono ship with the app, so every install and every export looks the same.
+Every deck starts from a theme. Themes are plain CSS tokens (colors, type, spacing, chart colors), and the theme editor lets you change them with a live preview. The seven built-in themes (Light, Dark, Use Case, Terminal, Studio, Soft, Signal) are a starting point, not a cage. Inter and JetBrains Mono ship with the app, so every install and every export looks the same.
 
 ![The same chart slide in several themes](docs/images/themes.png)
 
@@ -40,7 +40,7 @@ Requires macOS 26 on Apple silicon, Xcode and XcodeGen. The app is built from so
 
 ```bash
 brew install xcodegen
-scripts/installieren.sh
+scripts/install.sh
 ```
 
 The script builds a release version and installs it to `~/Applications`. To work on the code in Xcode instead, run `xcodegen generate` and open `DevDeck.xcodeproj`.
@@ -53,11 +53,11 @@ cd Core && swift test
 
 ## Connect an agent
 
-Off by default. In Settings ▸ Agent, allow access; the app then installs a small helper to `~/.devdeck/devdeck-mcp`. macOS marks files an app writes from its sandbox as quarantined and refuses to start them, so Settings shows one `xattr` command to run once in the Terminal. Setup for Claude Desktop and Claude Code: [docs/agent-einrichten.md](docs/agent-einrichten.md).
+Off by default. In Settings ▸ Agent, allow access; the app then installs a small helper to `~/.devdeck/devdeck-mcp`. macOS marks files an app writes from its sandbox as quarantined and refuses to start them, so Settings shows one `xattr` command to run once in the Terminal. Setup for Claude Desktop and Claude Code: [docs/agent-setup.md](docs/agent-setup.md).
 
 ## Status
 
-Private beta, version 0.9.0. Known gaps: [docs/beta-0.9-bekannte-luecken.md](docs/beta-0.9-bekannte-luecken.md).
+Private beta, version 0.9.0. Known gaps: [docs/beta-0.9-known-gaps.md](docs/beta-0.9-known-gaps.md).
 
 ## Privacy
 

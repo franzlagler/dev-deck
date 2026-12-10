@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Vorlagen")
+@Suite("Layouts")
 struct LayoutsTests {
     private let emptyDeck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>Start</h2>")])
 
@@ -21,16 +21,16 @@ struct LayoutsTests {
     }
 
     @Test func framedAndFree() {
-        // The gallery shows the Vorlagen in two groups like the Folienarten (ADR 0047).
+        // The gallery shows the layouts in two groups like the slide types (ADR 0047).
         #expect(SlideLayout.allCases.filter(\.framed) == [.titleSlide, .agenda, .section, .statement, .fullscreen])
         #expect(SlideLayout.allCases.filter { !$0.framed } == [.empty])
-        // Framed Vorlagen come before the free ones.
+        // Framed layouts come before the free ones.
         #expect(SlideLayout.allCases.prefix(5).allSatisfy { $0.framed })
         for layout in SlideLayout.allCases { #expect(layout.framed == (layout.slideType != .standard), "\(layout.name)") }
     }
 
     @Test func titleAndSubtitleAreAlwaysPresent() {
-        // No more switches: title visible, subtitle in Leer and Agenda; the Titelfolie has always had it.
+        // No more switches: title visible, subtitle in Leer and Agenda; the title slide has always had it.
         for layout in [SlideLayout.empty, .agenda] {
             let html = layout.html(in: emptyDeck)
             #expect(html.contains("<hgroup>") && html.contains("<p>Untertitel</p>"), "\(layout.name)")
@@ -61,7 +61,7 @@ struct LayoutsTests {
     }
 
     @Test func columnsExistsEsAsBuildingBlockNotAsLayout() {
-        // Two columns is no longer a Vorlage (ADR 0049): Leer and the Baustein „Spalten“ from „Einfügen“ replace it.
+        // Two columns is no longer a layout (ADR 0049): Blank and the building block “Columns” from “Insert” replace it.
         #expect(SlideLayout(rawValue: "columns") == nil)
         #expect(!SlideLayout.allCases.map(\.name).contains("Two Columns"))
         #expect(SlidesElement.columns.html(in: emptyDeck)?.hasPrefix(#"<div class="columns">"#) == true)
@@ -122,7 +122,7 @@ struct LayoutsTests {
         #expect(deck.slides[1].html.contains("<hgroup>"))
     }
 
-    // MARK: Gestaltung
+    // MARK: Design
 
     @Test func layoutsFillTheHeightBelowTheTitle() {
         let style = SlidesScaffold.slidesStyle
@@ -139,7 +139,7 @@ struct LayoutsTests {
     }
 
     @Test func layoutsClassesAreTheAgentKnown() {
-        // Folienarten are no longer classes but a property (ADR 0016).
+        // Slide types are no longer classes but a property (ADR 0016).
         for className in ["slide_type_set", "titleSlide", "statement", "section", "columns", "columns-2-1", "columns-1-2", "agenda"] {
             #expect(AgentContext.systemPrompt.contains(className), "\(className)")
         }

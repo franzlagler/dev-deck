@@ -2,7 +2,7 @@ import DevDeckCore
 import SwiftUI
 
 /// Format of a slide in the inspector (ADR 0054): the same groups and options as in the Theme editor, in the same structure – grouped
-/// sections, label on the left, value on the right –, but only those of the Folienart. Each row shows what applies; whatever deviates from the Theme
+/// sections, label on the left, value on the right –, but only those of the slide type. Each row shows what applies; whatever deviates from the Theme
 /// is marked and can be reset. The background is the last group, treated like the others.
 struct FormatRange: View {
     let deck: Deck
@@ -19,10 +19,10 @@ struct FormatRange: View {
             .filter { !$0.options.isEmpty }
     }
 
-    /// Area of the Theme to which the slide's Folienart belongs.
+    /// Area of the Theme to which the slide's slide type belongs.
     private var range: String {
         switch slide.effectiveSlideType {
-        case .titleSlide: "Titelfolie"
+        case .titleSlide: "Title slide"
         case .section: "Section"
         case .statement: "Statement"
         case .agenda: "Agenda"

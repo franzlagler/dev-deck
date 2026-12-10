@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Backgrounds of the Titelfolie in Terminal, Studio and Weich; Section has the same one (ADR 0053, 0073).
-@Suite("Titelhintergründe der Themes")
+/// Backgrounds of the title slide in Terminal, Studio and Weich; Section has the same one (ADR 0053, 0073).
+@Suite("Title backgrounds of the themes")
 struct TitleBackgroundsTests {
     private func titleSlide() -> Slide {
         Slide(id: "t", html: "<hgroup><h2>Accessible slides for developers</h2><p>Written in HTML and CSS</p></hgroup>", slideType: .titleSlide)
@@ -37,7 +37,7 @@ struct TitleBackgroundsTests {
             let color = try #require(deck.textColorOnImage(for: slide), "\(theme.name) \(slide.id)")
             let contrast = try #require(deck.contrastOnImage(for: slide, color: color))
             #expect(contrast >= 4.5, "\(theme.name) \(slide.id): \(contrast)")
-            // An unchanged image always gets the note „Prüfe selbst“ (ADR 0029); there is no Verstoß.
+            // An unchanged image always gets the note “Check yourself” (ADR 0029); there is no violation.
             let findings = Rules.standard.check(deck).filter { $0.rule == .textOnImage }
             #expect(findings.allSatisfy { $0.step == .toCheck }, "\(theme.name) \(slide.id)")
         }
@@ -50,7 +50,7 @@ struct TitleBackgroundsTests {
         #expect(s.textColorOnImage(for: titleSlide()) == ThemeLibrary.studio.lightAndDark.dark)
     }
 
-    // MARK: Weich: Verlauf
+    // MARK: Soft: gradient
 
     @Test func softStrongerGradientInThemeColors() throws {
         let w = ThemeLibrary.soft

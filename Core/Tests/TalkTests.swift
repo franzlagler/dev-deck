@@ -24,7 +24,7 @@ struct SpeakerNotesTests {
     }
 }
 
-@Suite("Agent-Werkzeuge für Notizen")
+@Suite("Agent tools for notes")
 struct NotesToolsTests {
     @Test func notesReadAndWrite() {
         var deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])

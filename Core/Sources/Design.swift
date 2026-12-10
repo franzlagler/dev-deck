@@ -1,7 +1,7 @@
 import Foundation
 
-/// A Gestaltungsoption: a selection from a few possibilities with which a Theme defines the appearance of a Vorlage
-/// or a Baustein. Tokens only, no CSS of its own (ADR 0009).
+/// A design option: a selection from a few possibilities with which a Theme defines the appearance of a layout
+/// or a building block. Tokens only, no CSS of its own (ADR 0009).
 public struct DesignOption: Equatable, Sendable {
     public struct Choice: Equatable, Sendable {
         public let value: String
@@ -12,9 +12,9 @@ public struct DesignOption: Equatable, Sendable {
 
     /// Key in the Theme, e.g. `section-background`.
     public let name: String
-    /// Group in the Theme editor, e.g. „Section“.
+    /// Group in the Theme editor, e.g. “Section”.
     public let range: String
-    /// Label in the Theme editor, e.g. „Hintergrund“.
+    /// Label in the Theme editor, e.g. “Background”.
     public let label: String
     /// Caption in the app language.
     public var title: String { Localization.display(label) }
@@ -42,22 +42,22 @@ public struct DesignOption: Equatable, Sendable {
     }
 }
 
-/// The Gestaltungsoptionen fixed by the app. A new option is a new entry here
-/// together with its CSS and its contrast pairs in `Gestaltung`.
+/// The design options fixed by the app. A new option is a new entry here
+/// together with its CSS and its contrast pairs in `design`.
 public enum DesignSchema {
     private static func w(_ value: String, _ name: String) -> DesignOption.Choice { .init(value: value, name: name) }
 
     private static let background = [w("color", "Color"), w("gradient", "Gradient"), w("image", "Image")]
-    /// Color and gradient exist for every slide type, an image only for Titelfolie and Section.
+    /// Color and gradient exist for every slide type, an image only for title slide and Section.
     private static let backgroundWithoutImage = [w("color", "Color"), w("gradient", "Gradient")]
     private static let horizontal = [w("start", "Left"), w("center", "Centered")]
     private static let vertical = [w("top", "Top"), w("middle", "Middle"), w("bottom", "Bottom")]
     /// Title sizes as steps of the type scale (ADR 0018).
     private static let size = [SizeStep.xxl, .xxxl, .xxxxl].map { w($0.rawValue, $0.display) }
-    /// Content Vorlagen: image with veil over the whole slide (ADR 0015).
+    /// Content layouts: image with veil over the whole slide (ADR 0015).
     private static let withoutImage = [w("none", "None"), w("image", "Image")]
 
-    /// Weight of the title: „theme“ takes the weight of the headings from the Theme.
+    /// Weight of the title: “theme” takes the weight of the headings from the Theme.
     private static let strength = [w("theme", "As in theme"), w("400", "Normal"), w("500", "Medium"), w("600", "Semibold"),
                                   w("700", "Bold"), w("800", "Extra bold")]
 
@@ -76,7 +76,7 @@ public enum DesignSchema {
               selection: [w("same", "Same size"), w("smaller", "Smaller per level")], defaultValue: "smaller", fixed: true),
         .init(name: "split-gap", range: "Two Columns", label: "Gap", selection: [w("narrow", "Narrow"), w("normal", "Normal"), w("wide", "Wide")], defaultValue: "normal", fixed: true),
         .init(name: "split-background-image", range: "Two Columns", label: "Background image", selection: withoutImage, defaultValue: "none", fixed: true),
-        // The subtitle of the Titelfolie is framed: its color is chosen by the Theme.
+        // The subtitle of the title slide is framed: its color is chosen by the Theme.
         .init(name: "subtitle-color", range: "Title slide", label: "Subtitle color",
               selection: [w("muted", "Secondary text"), w("text", "Text"), w("accent", "Accent")], defaultValue: "muted"),
         .init(name: "subtitle-font", range: "Title slide", label: "Subtitle font",
@@ -98,16 +98,16 @@ public enum DesignSchema {
 
         .init(name: "agenda-direction", range: "Agenda", label: "Direction",
               selection: [w("vertical", "Vertical"), w("horizontal", "Horizontal")], defaultValue: "vertical"),
-        // Only for direction „Waagerecht“: the number is to the left of title and subtitle, or above them.
+        // Only for direction “Horizontal”: the number is to the left of title and subtitle, or above them.
         .init(name: "agenda-horizontal-layout", range: "Agenda", label: "Layout",
               selection: [w("side", "Number on the left"), w("top", "Number on top")], defaultValue: "side"),
-        // Only for direction „Waagerecht“: each entry as wide as its text, or all as wide as the longest.
+        // Only for direction “Horizontal”: each entry as wide as its text, or all as wide as the longest.
         .init(name: "agenda-horizontal-width", range: "Agenda", label: "Width",
               selection: [w("content", "By content"), w("equal", "Equal width")], defaultValue: "content"),
         .init(name: "agenda-numbers", range: "Agenda", label: "Numbering",
               selection: [w("decimal", "1."), w("leading-zero", "01"), w("alpha", "A."), w("dash", "–"),
                         w("custom", "Custom format")], defaultValue: "decimal"),
-        // Custom format: {n} stands for the number, e.g. „No. {n}“ or „// {n}“; without {n} a fixed character.
+        // Custom format: {n} stands for the number, e.g. “No. {n}” or “// {n}”; without {n} a fixed character.
         .init(name: "agenda-marker", range: "Agenda", label: "Custom format", selection: [], defaultValue: "→", maxCharacter: 12),
         .init(name: "agenda-number-size", range: "Agenda", label: "Size",
               selection: [w("sm", "Sm"), w("md", "Md"), w("lg", "Lg"), w("xl", "XL")], defaultValue: "lg"),
@@ -137,18 +137,18 @@ public enum DesignSchema {
     /// Areas in the order of the Theme editor.
     public static let ranges: [String] = options.reduce(into: []) { if !$0.contains($1.range) { $0.append($1.range) } }
 
-    /// Name of an area in the app language; `bereich` itself remains the German identifier.
+    /// Name of an area in the app language; the `range` itself is the English source key.
     public static func rangeName(_ range: String) -> String { Localization.display(range) }
 
     public static func option(_ name: String) -> DesignOption? {
         options.first { $0.name == name }
     }
 
-    /// Areas of the „Vorlagen“ tab in the Theme editor: the guide lines of the charts are in the „Diagramme und Tabellen“ tab.
+    /// Areas of the “Layouts” tab in the Theme editor: the guide lines of the charts are in the “Charts and tables” tab.
     /// Only the framed slides (ADR 0047): areas consisting solely of fixed options are missing.
     public static var rangesInLayouts: [String] {
         var list = ranges.filter { range in range != "Charts" && options(in: range).contains { !$0.fixed } }
-        // The Agenda directly follows the Titelfolie, as in the gallery of Vorlagen.
+        // The Agenda directly follows the title slide, as in the gallery of layouts.
         if let agenda = list.firstIndex(of: "Agenda"), list.count > 1, agenda != 1 { list.insert(list.remove(at: agenda), at: 1) }
         return list
     }
@@ -157,7 +157,7 @@ public enum DesignSchema {
         options.filter { $0.range == range }
     }
 
-    /// The options that a slide of this Folienart can override (ADR 0054): those of its area, without fixed ones and without the
+    /// The options that a slide of this slide type can override (ADR 0054): those of its area, without fixed ones and without the
     /// background including image settings – that is a property of the slide of its own.
     public static func overridable(`for` kind: SlideType) -> [DesignOption] {
         let range: String? = switch kind {
@@ -221,7 +221,7 @@ public enum DesignSchema {
 }
 
 extension Theme {
-    /// The effective value of a Gestaltungsoption: its own, if it belongs to the selection, otherwise the default value.
+    /// The effective value of a design option: its own, if it belongs to the selection, otherwise the default value.
     public func design(_ name: String) -> String {
         guard let option = DesignSchema.option(name) else { return designValues[name] ?? "" }
         if option.fixed { return option.defaultValue }
@@ -236,7 +236,7 @@ extension Theme {
 
     /// Contrast pairs of the Theme: those of the token schema and those its styling generates – without duplicates.
     /// Inherited tokens without their own value are resolved: without its own callout surface, the text sits on `color-surface`,
-    /// and exactly this pair is checked and named in the Befund – not four times the same under a different name.
+    /// and exactly this pair is checked and named in the finding – not four times the same under a different name.
     public var contrastPairs: [ContrastPair] {
         var seen = Set<String>()
         return (TokenSchema.contrastPairs + Design.contrastPairs(for: self) + chartPairs)
@@ -274,7 +274,7 @@ extension Theme {
     }
 }
 
-/// Translates the Gestaltungsoptionen of a Theme into CSS and contrast pairs.
+/// Translates the design options of a Theme into CSS and contrast pairs.
 public enum Design {
     /// CSS of the slides with overrides for the export (ADR 0054): only the rules that differ from those of the Theme, scoped
     /// to the slide (`data-format`), as with the background. Slides without overrides contribute nothing.
@@ -315,7 +315,7 @@ public enum Design {
         return parts.filter { !$0.isEmpty }
     }
 
-    /// Colors of a surface on which a Vorlage sits.
+    /// Colors of a surface on which a layout sits.
     struct Area {
         /// Token of the surface; empty for a custom background.
         let background: String
@@ -351,7 +351,7 @@ public enum Design {
             }
         }
 
-        /// The surface of a Vorlage in the Theme, e.g. `title` for the Titelfolie. Background color, surface and accent
+        /// The surface of a layout in the Theme, e.g. `title` for the title slide. Background color, surface and accent
         /// keep their fixed text colors and contrast pairs; with an image, the text sits on the background color.
         static func of(_ theme: Theme, _ prefix: String) -> Area {
             guard let own = theme.ownBackground("\(prefix)-background") else { return Area("background") }
@@ -391,12 +391,12 @@ public enum Design {
         return "align-items: \(items); text-align: \(text); justify-content: \(justify);"
     }
 
-    /// CSS of the Gestaltung; comes after the base style in the scaffold and overrides it.
+    /// CSS of the design; comes after the base style in the scaffold and overrides it.
     public static func css(`for` theme: Theme) -> String {
         let g = theme.design
         var lines = ["/* Theme styling (ADR 0009) */"]
 
-        // Titelfolie, Section and Statement
+        // Title slide, Section and Statement
         for (className, prefix, verticalOption) in [("title-slide", "title", "title-valign"), ("section", "section", "section-valign"),
                                                    ("statement", "statement", nil)] {
             let f = Area.of(theme, prefix)
@@ -420,7 +420,7 @@ public enum Design {
         lines.append(".section > p:first-child, .section > .box > p:first-child { color: var(--\(eyebrowColor)); font-family: \(eyebrowFont); }")
         lines.append(".section > p:first-child, .section > .box > p:first-child { font-size: \(growingSize(g("section-size"), standard: .xxxl)); }")
 
-        // Background image on Titelfolie, Section and Statement: weakened with veil in the surface of the Vorlage,
+        // Background image on title slide, Section and Statement: weakened with veil in the surface of the layout,
         // opacity computed for the worst case; unchanged (data-image-plain) without veil (ADR 0029).
         let faded = "section[aria-roledescription]:has(> img.background):not([data-image-plain])"
         for (className, prefix, addition) in [("title-slide", "title", g("subtitle-color") == "accent"),
@@ -500,7 +500,7 @@ public enum Design {
         let numberWithoutSubtitle = horizontal && g("agenda-horizontal-layout") == "top" ? "1.5em" : "2.1em"
         lines.append(".agenda:not(:has(> li > p)) > li::before { font-size: \(numberWithoutSubtitle); }")
 
-        // Title + Content: Folientitel at the top of every ordinary slide
+        // Title + Content: Slide title at the top of every ordinary slide
         let titleUp = "section[aria-roledescription] > h2, section[aria-roledescription] > hgroup"
         lines.append("\(titleUp) { text-align: \(g("content-title-align") == "center" ? "center" : "left"); }")
         lines.append("section[aria-roledescription] > h2, section[aria-roledescription] > hgroup > h2 { font-size: var(\(step(g("content-title-size"), standard: .xxl).token)); }")
@@ -540,7 +540,7 @@ public enum Design {
         lines.append("\(columns) { gap: \(gap); }")
 
         // Callout style Rahmen (ADR 0025): fine line all around in the variant color instead of the stripe, in the border weight of the boxes;
-        // „Ohne“: neither stripe nor border, the tinted surface and the symbol show the kind.
+        // “None”: neither stripe nor border, the tinted surface and the symbol show the kind.
         let calloutStyle = CalloutStyle(rawValue: theme.value("callout-style")) ?? .stripe
         if calloutStyle != .stripe {
             for v in CalloutVariant.allCases.map(\.rawValue) {
@@ -597,7 +597,7 @@ public enum Design {
     }
 
     /// Veil over the whole slide in the background color: text, secondary text, links 4.5 : 1, headings and lines 3 : 1,
-    /// the accent color 4.5 : 1 where the Gestaltung uses it as a text color on the slide (ADR 0015).
+    /// the accent color 4.5 : 1 where the design uses it as a text color on the slide (ADR 0015).
     public static func contentVeilOpacity(`for` theme: Theme) -> String {
         var requirements: [(String, Double)] = [("color-text", 4.5), ("color-text-muted", 4.5), ("color-link", 4.5),
                                                   ("color-heading", 3), ("color-border", 3)]
@@ -626,7 +626,7 @@ public enum Design {
         return value == 100 ? "1" : String(format: "%.2f", Double(value) / 100)
     }
 
-    /// Color pairs that only arise through the Gestaltung; each names the option that causes it.
+    /// Color pairs that only arise through the design; each names the option that causes it.
     /// `content` value of the bullets of an Agenda with a custom format: `{n}` is the number, everything else stays as it is.
     /// Without `{n}` a fixed character. The format is validated (no quotes, backslashes or parentheses).
     static func agendaFormat(_ format: String) -> String {
@@ -704,12 +704,12 @@ extension DesignSchema {
         return Slide(id: slide.id, html: slide.html, background: .image(sampleImage))
     }
 
-    /// - Parameter agendaGleichBreit: For the Agenda with „Gleich breit“ entries of similar length, otherwise clearly different lengths –
+    /// - Parameter agendaGleichBreit: For the Agenda with “Equal width” entries of similar length, otherwise clearly different lengths –
     ///   so the difference between the two widths is visible in the preview. `agendaMitUntertitel`: without subtitle only the titles.
     public static func sampleSlide(`for` range: String, agendaEqualWide: Bool = false, agendaWithSubtitle: Bool = true) -> Slide {
         // Texts in the app language: the preview belongs to the interface, not to a deck.
         func w(_ text: String) -> String { Localization.display(text) }
-        // Agenda: „Gleich breit“ with entries of similar length, „Nach Inhalt“ with clearly different lengths (title, subtitle).
+        // Agenda: “Equal width” with entries of similar length, “By content” with clearly different lengths (title, subtitle).
         func agendaHTML() -> String {
             let points: [(String, String?)] = agendaEqualWide
                 ? [("Async/await", "No callbacks"), ("Task groups", "Structured"), ("Error cases", "Clean shutdown"), ("Discussion", "Open points")]

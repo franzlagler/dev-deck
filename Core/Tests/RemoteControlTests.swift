@@ -153,7 +153,7 @@ struct RemoteControlTests {
         #expect(page.contains(#"<button type="button" class="round next" data-command="next">"#))
         #expect(page.contains(#"<span class="visually-hidden">Zurück</span>"#))
         #expect(page.contains(#"<span id="next-text" class="visually-hidden">Weiter</span>"#))
-        // Large counter "3 / 12" for the eye, "Folie 3 von 12" for VoiceOver (UI text).
+        // Large counter "3 / 12" for the eye, "Slide 3 of 12" (German: "Folie 3 von 12") for VoiceOver (UI text).
         #expect(page.contains(#"<span id="counter" class="counter" aria-hidden="true">"#))
         #expect(page.contains(#"<span id="position-text" class="visually-hidden">"#))
         // One real input for VoiceOver and pasting; the four boxes are presentation only.

@@ -36,7 +36,7 @@ struct HTMLEditorField: NSViewRepresentable {
         textView.backgroundColor = .textBackgroundColor
         textView.textContainerInset = NSSize(width: 6, height: 8)
         textView.typingAttributes = EditorColors.baseAttributes(fontSize)
-        textView.setAccessibilityLabel("HTML der Slide")
+        textView.setAccessibilityLabel(String(localized: "HTML of the slide"))
         textView.setAccessibilityHelp(String(localized: "Tab indents, Shift-Tab outdents. Control-Tab leaves the field."))
         textView.string = text
         context.coordinator.color(textView)
@@ -101,7 +101,7 @@ struct HTMLEditorField: NSViewRepresentable {
             editor?.cursor[identifier] = textView.selectedRange().location
         }
 
-        /// "HTML einrücken": the whole text as one edit so that undo, cursor and VoiceOver are right.
+        /// "Indent HTML": the whole text as one edit so that undo, cursor and VoiceOver are right.
         private func advanceA(_ textView: NSTextView) {
             guard editor?.indentRequest == identifier, textView.string == text.wrappedValue else { return }
             editor?.indentRequest = nil
@@ -216,7 +216,7 @@ struct HTMLEditorField: NSViewRepresentable {
 /// All colors reach at least 4.5 : 1 on the editor background.
 @MainActor
 enum EditorColors {
-    /// Font size from the settings (Editor ▸ Schriftgröße).
+    /// Font size from the settings (Editor ▸ Font size).
     static func font(_ size: Double) -> NSFont {
         NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
     }

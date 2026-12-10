@@ -1,8 +1,8 @@
 import Testing
 @testable import DevDeckCore
 
-/// Table lines (ADR 0062): header row and row header thick, everything else thin; selectable are vertical lines and „alle dick“.
-@Suite("Linien der Tabellen")
+/// Table lines (ADR 0062): header row and row header thick, everything else thin; selectable are vertical lines and “all thick”.
+@Suite("Lines of tables")
 struct TablesStyleTests {
     private func css(_ values: [String: String] = [:]) -> String {
         SlidesScaffold.slidesStyle + "\n" + Design.css(for: Theme(name: "T", values: values))
@@ -29,7 +29,7 @@ struct TablesStyleTests {
         #expect(style.contains("table:not(.matrix) :is(th, td) { border-bottom: 1px solid var(--color-chart-grid); }"))
         #expect(style.contains(#"table:not(.matrix) th[scope="col"] { border-bottom: \#(thick) solid var(--color-heading); }"#))
         #expect(style.contains(#"table:not(.matrix) th[scope="row"] { border-right: \#(thick) solid var(--color-heading); }"#))
-        // Only the last row of the table, never the row in <thead>: it is also „letztes Kind“ there and would otherwise lose its thick line.
+        // Only the last row of the table, never the row in <thead>: it is also “last child” there and would otherwise lose its thick line.
         #expect(style.contains("table:not(.matrix) > :is(tbody, tfoot):last-of-type > tr:last-child > :is(th, td) { border-bottom: 0; }"))
         #expect(!style.contains("table:not(.matrix) tr:last-child > :is(th, td)"))
         #expect(!style.contains("th { background: var(--color-accent)"))
@@ -80,7 +80,7 @@ struct TablesStyleTests {
     }
 }
 
-@Suite("Hervorheben mit mark")
+@Suite("Highlighting with mark")
 struct MarkGapTests {
     @Test func textSticksNotInMarker() {
         // Padding all around, not only at the sides: otherwise the surface sits flush against the text. It does not change the line height.

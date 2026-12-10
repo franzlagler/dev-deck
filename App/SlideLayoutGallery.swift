@@ -2,8 +2,8 @@ import AppKit
 import DevDeckCore
 import SwiftUI
 
-/// Choice of the Vorlage for a new slide: previews in the deck's Theme, with the name below. Every new slide has a title
-/// and subtitle where the Vorlage provides one (ADR 0049). The previews look like in the Theme editor: slide with
+/// Choice of the layout for a new slide: previews in the deck's Theme, with the name below. Every new slide has a title
+/// and subtitle where the layout provides one (ADR 0049). The previews look like in the Theme editor: slide with
 /// hairline on a calm surface.
 /// Keyboard: arrow keys and space/Enter, digits 1–7 select directly, Esc closes.
 struct LayoutsGallery: View {

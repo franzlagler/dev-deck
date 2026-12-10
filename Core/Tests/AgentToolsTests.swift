@@ -101,12 +101,12 @@ struct AgentToolsTests {
     @Test func replaceAFromTheUserChangedPlaceIsWriteConflict() {
         var d = deck(); var w = AgentTools()
         _ = runFrom("slide_read", ["slide_id": "a"], &d, &w)
-        d.setHTML("<h2>Erste</h2><p>Grüß Gott</p>", for: "a")
+        d.setHTML("<h2>Erste</h2><p>Greetings</p>", for: "a")
         let e = runFrom("slide_replace", ["slide_id": "a", "alt": "Hallo", "new": "Servus"], &d, &w)
         #expect(e.isError)
         #expect(e.content["error"]?.text == "write_conflict")
         #expect(e.logger == "Schreibkonflikt bei Folie 1, lese neu")
-        #expect(d.slides[0].html == "<h2>Erste</h2><p>Grüß Gott</p>")
+        #expect(d.slides[0].html == "<h2>Erste</h2><p>Greetings</p>")
     }
 
     @Test func ambiguousTextRangeIsError() {

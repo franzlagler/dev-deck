@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Further built-in Themes: Use Case (case studies, architecture) and Terminal (live coding).
-@Suite("Use Case und Terminal")
+@Suite("Use case and terminal")
 struct UseCaseAndTerminalTests {
     @Test func inTheLibrary() {
         #expect(Array(ThemeLibrary.fixed.map(\.identifier).prefix(4)) == [ThemeLibrary.standardIdentifier, "editor", "usecase", "terminal"])
@@ -34,7 +34,7 @@ struct UseCaseAndTerminalTests {
         #expect(u.value("callout-style") == CalloutStyle.frame.value)
         // Boxes without fill: the surface is the background.
         #expect(u.value("color-surface") == u.value("color-background"))
-        // Title left-aligned at the bottom, Titelfolie without color surface.
+        // Title left-aligned at the bottom, title slide without color surface.
         #expect(u.design("title-align") == "start" && u.design("title-valign") == "bottom")
         #expect(u.ownBackground("title-background") == .color("var(--color-background)"))
         #expect(u.version == 1)

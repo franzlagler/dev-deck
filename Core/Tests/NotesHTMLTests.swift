@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Nested lists in the speaker notes: two spaces per level, like indenting with Tab in the editor.
-@Suite("Verschachtelte Listen in den Notizen")
+@Suite("Nested lists in the notes")
 struct NestedNoteListsTests {
     @Test func subpointsAreIndented() {
         #expect(NotesHTML.html("- A\n  - B\n  - C\n- D") == "<ul><li>A<ul><li>B</li><li>C</li></ul></li><li>D</li></ul>")

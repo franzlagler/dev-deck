@@ -12,12 +12,12 @@ struct CalloutVariantsTests {
 
     @Test func rule14ExistsEsNotMore() {
         #expect(!RuleID.allCases.map(\.rawValue).contains("14"))
-        // A callout without a label is not a Befund – the app adds it itself.
+        // A callout without a label is not a finding – the app adds it itself.
         #expect(Rules.standard.check(Slide(id: "s", html: #"<h2>T</h2><div class="callout-warning"><p>Vorsicht mit dem Cache.</p></div>"#)).isEmpty)
     }
 
     @Test func aElementWithDialog() {
-        // One entry „Callout“; the variant is chosen in the dialog (as with the code block).
+        // One entry “Callout”; the variant is chosen in the dialog (as with the code block).
         #expect(SlidesElement.callout.name == "Callout")
         #expect(SlidesElement.callout.group == "Building blocks")
         #expect(SlidesElement.callout.needsDialog)
@@ -48,8 +48,8 @@ struct CalloutVariantsTests {
     @Test func textLikeInTheNotes() {
         // The editor in the dialog writes Markdown like the notes: paragraphs, lists, bold, italic.
         let de = Deck(language: "de", slides: [])
-        #expect(SlidesElement.callout(.info, text: "**Neu** in *Swift 6*\n\n- Typed throws\n- Sendable-Prüfung", in: de)
-                == "<div class=\"callout-info\">\n  <p><strong>Neu</strong> in <em>Swift 6</em></p>\n  <ul><li>Typed throws</li><li>Sendable-Prüfung</li></ul>\n</div>")
+        #expect(SlidesElement.callout(.info, text: "**Neu** in *Swift 6*\n\n- Typed throws\n- Sendable check", in: de)
+                == "<div class=\"callout-info\">\n  <p><strong>Neu</strong> in <em>Swift 6</em></p>\n  <ul><li>Typed throws</li><li>Sendable check</li></ul>\n</div>")
         #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + SlidesElement.callout(.info, text: "- a\n- b", in: de))).isEmpty)
     }
 

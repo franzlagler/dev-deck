@@ -2,7 +2,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Fine-tuning of the built-in Themes from developer mode (ADR 0060), permanently in the source code.
-@Suite("Übernommene Feinabstimmung")
+@Suite("Adopted fine-tuning")
 struct ThemeAdoptionTests {
     @Test func lightAndDarkAgendaNumbersMd() {
         #expect(ThemeLibrary.light.value("shadow-offset") == "0px")

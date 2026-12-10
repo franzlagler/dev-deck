@@ -27,7 +27,7 @@ public struct Deck: Equatable, Sendable {
         self.pageTitle = pageTitle
     }
 
-    /// New deck: starts with a title slide from the Vorlage.
+    /// New deck: starts with a title slide from the layout.
     public static func new(language: String, theme: Theme = .standard) -> Deck {
         var deck = Deck(language: language, slides: [], theme: theme)
         let layout = SlideLayout.titleSlide
@@ -52,7 +52,7 @@ private struct Manifest: Codable {
     var textAlternatives: [String: TextAlternative]?
     var accessories: [String: VideoAccessories]?
     var pageTitle: String?
-    /// Folienart per slide, only if it is not the default.
+    /// Slide type per slide, only if it is not the default.
     var slideTypes: [String: SlideType]?
     /// Fade image and text color on image per slide, only where the slide deviates from the Theme (ADR 0029).
     var imageFade: [String: Bool]?
@@ -94,7 +94,7 @@ extension Deck {
                 .map { String(decoding: $0, as: UTF8.self) } ?? ""
             // Older decks had the background image in the HTML; it becomes a property of the slide (ADR 0012).
             let (withoutImage, oldImage) = Background.adopt(from: Headings.adopt(Classes.migrated(String(decoding: data, as: UTF8.self))))
-            // Older decks had the Vorlage as an outer wrapper in the HTML; it becomes the Folienart (ADR 0016).
+            // Older decks had the layout as an outer wrapper in the HTML; it becomes the slide type (ADR 0016).
             let (html, oldKind) = SlideType.adopt(from: withoutImage)
             let background = slideFiles[PackageNames.backgroundFile(id)]?.regularFileContents
                 .flatMap { try? JSONDecoder().decode(Background.self, from: $0) } ?? oldImage

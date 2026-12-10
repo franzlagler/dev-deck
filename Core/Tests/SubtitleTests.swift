@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Untertitel in Vorlagen")
+@Suite("Subtitles in layouts")
 struct SubtitleLayoutsTests {
     private let deck = Deck(language: "de", slides: [])
 
@@ -42,7 +42,7 @@ struct SubtitleLayoutsTests {
     }
 }
 
-@Suite("Gestaltung von Untertitel und Folientitel")
+@Suite("Design of subtitle and slide title")
 struct SubtitleDesignTests {
     private func css(_ values: [String: String] = [:]) -> String {
         Design.css(for: Theme(name: "T", design: values))
@@ -63,7 +63,7 @@ struct SubtitleDesignTests {
     }
 
     @Test func colorIsSelectableTheSizeNot() {
-        // The color of the subtitle belongs to the framed Titelfolie; on free slides it is always muted.
+        // The color of the subtitle belongs to the framed title slide; on free slides it is always muted.
         #expect(css(["subtitle-color": "accent"]).contains(".title-slide hgroup > p { color: var(--color-accent); }"))
         #expect(css(["subtitle-color": "accent"]).contains("hgroup > p { color: var(--color-text-muted); }"))
         let option = DesignSchema.option("subtitle-color")
@@ -73,7 +73,7 @@ struct SubtitleDesignTests {
     }
 
     @Test func subtitleFitsItselfTheAreaAn() {
-        // On a Titelfolie in accent color the secondary text takes the text color of the surface.
+        // On a title slide in accent color the secondary text takes the text color of the surface.
         #expect(css(["title-background": "accent"]).contains(".title-slide hgroup > p { color: var(--color-on-accent);"))
     }
 
@@ -102,7 +102,7 @@ struct SubtitleDesignTests {
     }
 }
 
-@Suite("Untertitel ohne Klasse")
+@Suite("Subtitle without class")
 struct SubtitleWithoutClassNameTests {
     @Test func classNameIsOnOpenRemoved() {
         #expect(Classes.migrated(#"<hgroup><h2>T</h2><p class="subtitle">U</p></hgroup>"#) == "<hgroup><h2>T</h2><p>U</p></hgroup>")

@@ -2,304 +2,350 @@
 
 Dev Deck ("HTML slides. Accessibility first.", ADR 0017) is a native macOS app for developers to build accessible presentations, by hand or together with an AI agent.
 
-The terms below are the canonical names in code, tests, commits and agent prompts, and they stay German (for example "Folientitel", "Befund"). The descriptions are in English. The English words of the user interface are in the table at the end.
+English is the canonical language of this project (ADR 0080). The terms below are the canonical names in code, tests, commits and agent prompts; where a term has a type or identifier in the code, it is named after it. The user interface is English in the source and translated into German (ADR 0013, ADR 0080). Where the German word shown in the app differs from the English term, it is given in a "German UI term" note, so that people who read the German app can find the term. Nothing in code or docs uses the German terms.
 
 ## Language
 
-### Präsentation (presentation)
+### Presentation
 
 **Deck**:
 A presentation: an ordered sequence of slides with a language, its media and the copy of exactly one theme. Self-contained, so it works on any machine without the theme library.
-_Avoid_: Präsentationsdatei, Projekt
+_Avoid_: Presentation file, project
 
 **Slide**:
 A single slide of a deck with exactly one slide title and optional speaker notes.
-_Avoid_: Seite, Folie (in code and in prompts)
+_Avoid_: Page, Folie
 
-**Folientitel** (slide title):
-The one level-2 heading (`<h2>`) of a slide, under which it appears in the slide overview and for screen readers. The `<h1>` belongs to the page the HTML export wraps around the slides (**Seitentitel**, ADR 0035).
-_Avoid_: Slide-Name, Überschrift
+**Slide title**:
+The one level-2 heading (`<h2>`) of a slide, under which it appears in the slide overview and for screen readers. The `<h1>` belongs to the page the HTML export wraps around the slides (**page title**, `Deck.pageTitle`, ADR 0035).
+_Avoid_: Slide name, heading
+German UI term: Titel der Folie
 
-**Unsichtbarer Folientitel** (hidden slide title):
-A slide title with the class `visually-hidden`: not visible on the slide, but present for screen readers, the slide list, the HTML export and the text version. For slides without a visible heading, such as a quote or a large image. It satisfies the rule "Folientitel" like any other slide title.
-_Avoid_: versteckter Titel, sr-only
+**Hidden slide title**:
+A slide title with the class `visually-hidden`: not visible on the slide, but present for screen readers, the slide list, the HTML export and the text version. For slides without a visible heading, such as a quote or a large image. It satisfies the rule "Slide title" like any other slide title.
+_Avoid_: invisible title, sr-only
 
-**Speaker Notes**:
+**Speaker notes**:
 Notes on a slide that only the presenter sees.
-_Avoid_: Kommentare, Notizen
+_Avoid_: Comments
 
-**Regieanweisung** (stage direction):
-A short hint in square brackets in the speaker notes, such as `[Pause]`, `[Demo]` or `[Klick]`. It appears in the editor and in the presenter view as a colored tag, and as plain text in the export. A Markdown link `[Text](address)` is not a stage direction.
-_Avoid_: Cue, Marker, Tag
+**Stage direction**:
+A short hint in square brackets in the speaker notes, such as `[Pause]`, `[Demo]` or `[Click]`. It appears in the editor and in the presenter view as a colored tag, and as plain text in the export. A Markdown link `[text](address)` is not a stage direction.
+_Avoid_: Cue, marker, tag
+German UI term: Regieanweisung
 
-**Medium** (media item):
-A file, for example an image, that lives in the deck and that slides refer to. Media are added, renamed and deleted in the media area on the right; renaming does not update references in slides.
-_Avoid_: Asset, Anhang, Ressource
+**Media item**:
+A file, for example an image, that lives in the deck and that slides refer to (`media/<name>`). Media are added, renamed and deleted in the media area on the right; renaming does not update references in slides.
+_Avoid_: Asset, attachment, resource
+German UI term: Medium (plural: Medien)
 
-**Bild-HTML** (image HTML):
-The finished `<img>` of a media item with `src` and the media item's text alternative as `alt` (decorative: `alt=""`; without a text alternative `alt` is missing, so the rule "Textalternativen" asks for it), to copy into a slide's HTML.
-_Avoid_: Snippet, Embed-Code
+**Image HTML**:
+The finished `<img>` of a media item with `src` and the media item's text alternative as `alt` (decorative: `alt=""`; without a text alternative `alt` is missing, so the rule "Text alternatives" asks for it), to copy into a slide's HTML.
+_Avoid_: Snippet, embed code
+German UI term: Bild-HTML
 
-**Aktives Deck** (active deck):
+**Active deck**:
 The deck in the frontmost Dev Deck window when the agent calls a tool.
-_Avoid_: aktuelles Dokument
+_Avoid_: current document
+German UI term: Aktives Deck
 
-### Erscheinungsbild (appearance)
+### Appearance
 
 **Theme**:
 The shared appearance of a deck: a complete set of values for the token schema. It is created and edited only in the theme library; a deck picks one.
-_Avoid_: Template, Vorlage, Design
+_Avoid_: Template, layout, design
 
 **Token**:
 A named design value of a theme, such as a text, background, syntax or chart color. Internal: slides are styled through classes, not tokens (ADR 0019); the theme editor shows title and description.
-_Avoid_: Variable, Stilwert
+_Avoid_: Variable, style value
 
-**Typo-Skala** (type scale):
+**Token schema** (`TokenSchema`):
+The set of token names, fixed by the app and not extensible by the user, with their default values, including which foreground tokens sit on which background tokens. Grows with new app versions; if a theme lacks a token, its default value applies.
+A token can **inherit** from another: without its own value, the other's value applies (for example `color-border` from `color-text-muted`), so existing themes keep their look when new tokens are added.
+_Avoid_: Theme structure
+
+**Default value**:
+The value the token schema gives a token, which applies as long as a theme does not set it itself.
+_Avoid_: Fallback
+
+**Type scale** (`TypoScale`):
 A theme's font sizes from a base size (`--size-base`, slide pixels) and a ratio (`--size-scale`); they give the size steps (ADR 0018). When the base size changes, everything grows with it.
-_Avoid_: Schriftgrößen-Tokens (einzeln), Type Scale
+_Avoid_: Font size tokens (individual)
+German UI term: Typo-Skala
 
-**Größenstufe** (size step):
+**Size step** (`SizeStep`):
 One step of the type scale in T-shirt sizes: `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`. In slides as the class `size-xl`, internally as the token `--size-xl`. Belongs to no HTML element; the scaffold decides which step text and headings get. Changes only the look, never the structure.
-_Avoid_: Überschriftengröße, `size-h1` … `size-text`, `s`/`m`/`l`
+_Avoid_: Heading size, `size-h1` … `size-text`, `s`/`m`/`l`
+German UI term: Größenstufe
 
-**Gestaltungsoption** (design option):
+**Design option** (`DesignOption`, `DesignSchema`):
 A choice among a few possibilities with which a theme sets the look of a layout or a building block, such as background, alignment or the style of the numbers. Uses only tokens; no CSS of its own (ADR 0009). If a theme lacks it, its default value applies.
-_Avoid_: Master, Folienmaster, Layout, Stil (allein)
+_Avoid_: Master, slide master, layout, style (alone)
+German UI term: Gestaltungsoption
 
-**Untertitel** (subtitle):
+**Subtitle**:
 A short addition to the slide title, in a group with it: `<hgroup><h2>…</h2><p>…</p></hgroup>`. Every paragraph in the group is a subtitle, before or after the title; it follows from the structure, without a class (ADR 0022, 0072). Semantically a paragraph, not a heading.
-_Avoid_: Subheadline, Unterüberschrift, h2 als Untertitel
+_Avoid_: Subheadline, subheading, h2 as subtitle
+German UI term: Untertitel
 
-**Dachzeile** (kicker):
+**Kicker**:
 A short line above the slide title, such as "Part 2" on a section slide. Semantically a paragraph, not a heading, so it does not break the heading order.
-_Avoid_: Oberzeile, Unterüberschrift, Kicker, Eyebrow
+_Avoid_: Overline, subheading, eyebrow
+German UI term: Dachzeile
 
-**Geschützter Export** (protected export):
+**Protected export**:
 An HTML export, a text version or a PDF with a password (ADR 0011). HTML and text version are then each one encrypted HTML file that decrypts in the browser after the password is entered; the PDF has only a password to open, no usage restrictions.
-_Avoid_: Passwort-ZIP, gesperrter Export
+_Avoid_: Password ZIP, locked export
+German UI term: Geschützter Export
 
-**Hintergrund** (background):
-How a slide is backed: in the theme per layout (color, gradient or image) and on the single slide as an exception in the tab "Hintergrund" (like the theme, color, gradient or image). A color is a theme color (a reference to the token) or a custom color; the app chooses the text colors automatically and checks the contrast everywhere (ADR 0012).
-_Avoid_: Folienhintergrund (für die Hintergrundfarbe des Themes), Background-CSS
+**Background** (`Background`):
+How a slide is backed: in the theme per layout (color, gradient or image) and on the single slide as an exception in the tab "Background" (like the theme, color, gradient or image). A color is a theme color (a reference to the token) or a custom color; the app chooses the text colors automatically and checks the contrast everywhere (ADR 0012). Stored per slide as `<id>.background.json`.
+_Avoid_: Slide background (for the theme's background color), background CSS
+German UI term: Hintergrund
 
-**Hintergrundbild** (background image):
-A background of the kind image: a decorative media item, edge to edge behind a slide's content, either filling or fitting, on every slide type (ADR 0015). The theme can bring an image per layout; a slide set to "like the theme" shows it, and a slide's own image takes precedence (ADR 0028). The scaffold inserts it as `<img class="background" alt="">`. Contrast is secured by "soften image" (a veil with an opacity computed for the worst case, a default per area in the theme, overridable per slide) or, on title slide, section and statement, by the title in a box (class `box`); with neither, the app checks the text against the image (rule "Text auf Bild", ADR 0029).
+**Background image**:
+A background of the kind image: a decorative media item, edge to edge behind a slide's content, either filling or fitting, on every slide type (ADR 0015). The theme can bring an image per layout (`theme-images/`); a slide set to "As in Theme" shows it, and a slide's own image takes precedence (ADR 0028). The scaffold inserts it as `<img class="background" alt="">`. Contrast is secured by "Soften image" (a veil with an opacity computed for the worst case, a default per area in the theme, overridable per slide) or, on title slide, section and statement, by the title in a box (class `box`); with neither, the app checks the text against the image (rule "Text on image", ADR 0029).
 _Avoid_: Wallpaper
+German UI term: Hintergrundbild
 
 **Video**:
 A media item (MP4, MOV, M4V) inserted as an element in a slide's content, never as a background. With sound it needs captions and a statement about audio description; without sound (`muted`) a description (rule "Videos", ADR 0014).
-_Avoid_: Clip, Film
+_Avoid_: Clip, film
 
-**Untertitel-Datei** (captions file):
-A WebVTT file (`.vtt`) that gives a video with sound its captions (`<track kind="captions">`). Belongs to its video and appears only in its details. Not to be confused with a slide's subtitle.
-_Avoid_: Subtitle-Datei, Caption-Datei
+**Captions file**:
+A WebVTT file (`.vtt`) that gives a video with sound its captions (`<track kind="captions">`). Belongs to its video (`VideoAccessories`) and appears only in its details. Not to be confused with a slide's subtitle.
+_Avoid_: Subtitle file, caption file
+German UI term: Untertitel-Datei
 
-**Audiodeskription** (audio description):
+**Audio description** (`AudioDescription`):
 A spoken description of what is visible in the video but not audible (WCAG 1.2.5). The slide states whether it is not needed or is contained in the sound (`data-audio-description`).
+German UI term: Audiodeskription
 
-**Standbild** (poster frame):
+**Poster frame**:
 The first frame of a video, which the app creates when the video is added (`poster`). Belongs to its video and appears in the PDF and while the video is not playing.
+German UI term: Standbild
 
-**Platzhalterbild** (placeholder image):
+**Placeholder image**:
 A gray image with an image symbol that the app shows while editing when the theme provides an image for a layout but the slide has not chosen one yet. Never appears in presenting or export.
-_Avoid_: Dummy-Bild
+_Avoid_: Dummy image
+German UI term: Platzhalterbild
 
-**Token-Schema** (token schema):
-The set of token names, fixed by the app and not extensible by the user, with their default values, including which foreground tokens sit on which background tokens. Grows with new app versions; if a theme lacks a token, its default value applies.
-A token can **inherit** from another: without its own value, the other's value applies (for example `color-border` from `color-text-muted`), so existing themes keep their look when new tokens are added.
-_Avoid_: Theme-Struktur
+**Theme library** (`ThemeLibrary`):
+The app-wide collection of all of a user's themes, edited in Settings. It always contains the fixed themes "Light" and "Dark" (ADR 0025) as well as "Use Case", "Terminal", "Studio", "Soft" and "Signal" (ADR 0075, 0079); they can be duplicated but not changed.
+_Avoid_: Theme gallery
+German UI term: Theme-Bibliothek
 
-**Standardwert** (default value):
-The value the token schema gives a token, which applies as long as a theme does not set it itself.
-_Avoid_: Fallback, Default (im UI)
+**Theme copy**:
+The unchanged version of a library theme that a deck carries in itself (`theme.json`), with its origin (which theme, which version). Makes the deck usable without the library.
+_Avoid_: local theme, deck theme
+German UI term: Theme-Kopie
 
-**Theme-Bibliothek** (theme library):
-The app-wide collection of all of a user's themes, edited in Settings. It always contains the fixed themes "Hell" and "Dunkel" (ADR 0025) as well as "Use Case", "Terminal", "Studio", "Weich" and "Signal" (ADR 0075, 0079); they can be duplicated but not changed.
-_Avoid_: Theme-Galerie
-
-**Theme-Kopie** (theme copy):
-The unchanged version of a library theme that a deck carries in itself, with its origin (which theme, which version). Makes the deck usable without the library.
-_Avoid_: lokales Theme, Deck-Theme
-
-**Theme-Update**:
+**Theme update**:
 The explicit replacement of a deck's theme copy with the newer version from the library.
 _Avoid_: Sync
 
-### Developer-Inhalte (developer content)
+### Developer content
 
-**Code-Block** (code block):
+**Code block** (`CodeBlock`):
 Source code on a slide, as text with syntax highlighting in theme colors.
-_Avoid_: Snippet, Codebild
+_Avoid_: Snippet, code image
+German UI term: Code-Block
 
-**Code-Hervorhebung** (code highlighting):
-Highlighting certain lines of a code block step by step during the talk. Lines that are not highlighted keep their full contrast.
-_Avoid_: Line-Highlighting, Code-Animation
+**Code highlighting** (`CodeSteps`):
+Highlighting certain lines of a code block step by step during the talk (`data-steps`). Lines that are not highlighted keep their full contrast.
+_Avoid_: Line highlighting, code animation
+German UI term: Code-Hervorhebung
 
-**Schritt** (step):
+**Step**:
 One state of the code highlighting: the lines of a code block that are highlighted together. The steps of a slide follow one another across all its code blocks.
-_Avoid_: Fragment, Build
+_Avoid_: Fragment, build
+German UI term: Schritt
 
-**Schrittfehler** (step error):
-A step specification that cannot be read or points to a line the code block does not have. Not a finding, but blocks agent changes.
-_Avoid_: Fehler (allein)
+**Step error** (`StepError`):
+A step specification that cannot be read or points to a line the code block does not have. Not a finding, but blocks agent changes (JSON key `step_error`).
+_Avoid_: Error (alone)
+German UI term: Schrittfehler
 
-**Element**:
+**Element** (`SlidesElement`, `Insert`):
 A piece of HTML that you insert at the cursor position of a slide via "Insert", such as a list, image, table, code block, box or columns, with accessible markup and placeholders. After insertion it is ordinary HTML. Unlike a layout it does not fill a whole slide.
-_Avoid_: Snippet, Komponente, Insert
+_Avoid_: Snippet, component
 
-**Hervorhebung** (highlight):
+**Highlight**:
 A spot or an entry that `<mark>` highlights: in text as a marking, directly in an entry of a building block as a highlighted box. Screen readers announce it (ADR 0024).
-_Avoid_: Akzent (als Klasse), Highlight-Klasse
+_Avoid_: Accent (as a class), highlight class
+German UI term: Hervorhebung
 
-**Baustein** (building block):
-A predefined graphical presentation of a list or a section, selected by class: flow (`flow-horizontal`, `flow-vertical`, boxes with arrows), group (`group-horizontal`, `group-vertical`, boxes without arrows), hierarchy (`hierarchy`, tree), cycle (`cycle`), pyramid (`pyramid`, levels), matrix (`matrix`, 2×2 table), comparison (`comparison`, table) or box (`box`); `<mark>` directly in an entry highlights it (ADR 0024, 0041). Class names are English, the domain terms stay German. The content remains text and is therefore accessible without a text alternative. Whether `ol` or `ul` says whether the order matters; the look is determined by the class alone.
-_Avoid_: SmartArt, Form, Shape
+**Building block** (`BuildingBlocks`):
+A predefined graphical presentation of a list or a section, selected by class: flow (`flow-horizontal`, `flow-vertical`, boxes with arrows), group (`group-horizontal`, `group-vertical`, boxes without arrows), hierarchy (`hierarchy`, tree), cycle (`cycle`), pyramid (`pyramid`, levels), matrix (`matrix`, 2×2 table), comparison (`comparison`, table) or box (`box`); `<mark>` directly in an entry highlights it (ADR 0024, 0041). The content remains text and is therefore accessible without a text alternative. Whether `ol` or `ul` says whether the order matters; the look is determined by the class alone.
+_Avoid_: SmartArt, shape
+German UI term: Baustein
 
-**Diagramm** (chart):
+**Chart** (`Charts`):
 A bar or donut chart, written as a table with `<caption>` and header cells and a class (`chart-bar`, `chart-bar-horizontal`, `chart-bar-stacked`, `chart-donut`). The scaffold draws the SVG from it in theme colors and leaves the table for screen readers (ADR 0042). A donut shows a total in the middle if the table has a `<tfoot>` row (ADR 0056).
-_Avoid_: Chart, Grafik, Bild
+_Avoid_: Graphic, image
+German UI term: Diagramm
 
-**Vorlage** (layout):
-The scaffold of a whole new slide, slide type and content with placeholder text, from which every new slide arises, in the order of the gallery: title slide, agenda, section, statement, full image (ADR 0027) and blank, only title and subtitle (ADR 0037, 0049). Every new slide has title and subtitle where the layout provides one. After insertion the content is ordinary HTML; a layout is never applied to an existing slide, but the slide type can be switched.
-_Avoid_: Template, Master, Folienmaster
+**Layout** (`SlideLayout`):
+The scaffold of a whole new slide, slide type and content with placeholder text, from which every new slide arises, in the order of the gallery: title slide, agenda, section, statement, full screen (ADR 0027) and blank, only title and subtitle (ADR 0037, 0049). Every new slide has title and subtitle where the layout provides one. After insertion the content is ordinary HTML; a layout is never applied to an existing slide, but the slide type can be switched.
+_Avoid_: Template, master, slide master
+German UI term: Vorlage
 
-**Vollbild** (full image):
-A framed slide (slide type) with an image that fills the whole slide (`<figure>` without a class; the scaffold marks it, ADR 0050). The image is content with a text alternative, the title only for screen readers; a caption goes in the box (ADR 0027).
-_Avoid_: Hintergrundbild (das ist immer Dekor), Full-Bleed
+**Full screen**:
+A framed slide (slide type `fullscreen`) with an image that fills the whole slide (`<figure>` without a class; the scaffold marks it, ADR 0050). The image is content with a text alternative, the title only for screen readers; a caption goes in the box (ADR 0027).
+_Avoid_: Background image (that is always decoration), full bleed
+German UI term: Vollbild
 
-**Folienart** (slide type):
-A property of a slide: free (internally `standard`), title slide, agenda, section or statement (ADR 0016, 0047). Determines how the scaffold wraps the content and which design of the theme applies; it is not in the HTML. Can be switched without changing the HTML.
-_Avoid_: Folientyp, Layout, Master
+**Slide type** (`SlideType`):
+A property of a slide: free (internally `standard`), title slide (`titleSlide`), agenda, section, statement or full screen (ADR 0016, 0047). Determines how the scaffold wraps the content and which design of the theme applies; it is not in the HTML. Can be switched without changing the HTML (agent tool `slide_type_set`).
+_Avoid_: Slide kind, layout, master
+German UI term: Folienart
 
-**Gerahmte Folie** (framed slide):
-A slide of the slide type title slide, agenda, section or statement. Its layout (alignment, vertical position, size, numbers) is set by the theme alone; layout classes in the HTML have no effect there (ADR 0047).
-_Avoid_: Fester Folientyp
+**Framed slide**:
+A slide of the slide type title slide, agenda, section, statement or full screen. Its layout (alignment, vertical position, size, numbers) is set by the theme alone; layout classes in the HTML have no effect there (ADR 0047).
+_Avoid_: Fixed slide type
+German UI term: Gerahmte Folie
 
-**Freie Folie** (free slide):
+**Free slide**:
 A slide of the slide type free. There the HTML decides the arrangement with classes (`columns`, `push-…`); the theme supplies only tokens (ADR 0047).
-_Avoid_: Standardfolie, Leerfolie
+_Avoid_: Default slide, blank slide
+German UI term: Freie Folie
 
 **Agenda**:
 A framed slide: `<h2>Agenda</h2>` and an ordinary list in which each item has a main text and optionally a sub line (`<li>Main text<p>Sub line</p></li>`). The layout creates every item with a sub line so you find it; you delete it where you do not need it. If no item has a sub line, the main text gets larger. The theme chooses direction (vertical or horizontal), for horizontal the structure (number left or above) and width (by content or equal), counting style, a free number format with `{n}`, size, color and font of the number, and a background of color or gradient (ADR 0047, 0053).
-_Avoid_: Inhaltsverzeichnis
+_Avoid_: Table of contents
 
-**Spalten** (columns):
+**Columns**:
 Content side by side: `columns` in equally wide columns (wraps when there are many elements), `columns-2-1` and `columns-1-2` with fixed proportions, each digit one column (ADR 0024). Directly under the title they fill the height.
-_Avoid_: Raster, Grid, Split, Kacheln
+_Avoid_: Grid, split, tiles
+German UI term: Spalten
 
-**Hinweis** (callout):
-A tinted box for info, success, warning or error (`<div class="callout-warning">`): surface and stripe or border in the variant's color, text in the text color. The app puts a symbol in front that names the variant for screen readers too (ADR 0026); the text itself carries no label.
-_Avoid_: Alert, Admonition, Akzentbox
+**Callout** (`CalloutVariant`, `CalloutStyle`):
+A tinted box for info, success, warning or error (`<div class="callout-warning">`): surface and stripe or border in the variant's color, text in the text color. The app puts a symbol in front that names the variant for screen readers too (ADR 0026); the text itself carries no label. Not to be confused with a **notice**, the level of a finding.
+_Avoid_: Alert, admonition, accent box
+German UI term: Hinweis (Info, Erfolg, Warnung, Fehler)
 
-**Textalternative** (text alternative):
+**Text alternative** (`TextAlternative`):
 The verbal equivalent of an image: a short description in the alt attribute. A media item can bring a text alternative as a default; it goes into `alt` through the image HTML and is independent afterwards, so later changes to the media item change no slide.
-_Avoid_: Alt-Text (nur für die Kurzbeschreibung eines Bildes), Bildunterschrift
+_Avoid_: Alt text (only for the short description of an image), caption
+German UI term: Textalternative
 
-### Barrierefreiheit (accessibility)
+### Accessibility
 
-**Regelwerk** (rule set):
-The rules every slide is checked against: the automatically checkable part of WCAG 2.1 AA (EN 301 549), equally for manual and agent changes. The rules have titles and a stable identifier, no numbers, and are grouped by topic (ADR 0034). Each has a **Prüfart** (type of check): automatic, partial or to be checked by yourself. Separate from them are **Schreibhilfen** (writing aids): guidance for the agent only, without a finding.
-_Avoid_: Linter, Checkliste
+**Rule set** (`Rules`, `RuleCatalog`, `Rule`):
+The rules every slide is checked against: the automatically checkable part of WCAG 2.1 AA (EN 301 549), equally for manual and agent changes. The rules have titles and a stable identifier (`RuleID`), no numbers, and are grouped by topic (`RuleGroup`, ADR 0034). Each has a **check type** (`CheckType`): automatic, partial or to be checked by yourself. Separate from them are **writing aids** (`AgentWritingAids`): guidance for the agent only, without a finding.
+_Avoid_: Linter, checklist
+German UI term: Regelwerk (the rules page: Regeln)
 
-**Befund** (finding):
-A concrete violation of a rule of the rule set by a slide or by the deck as a whole. It has a level: **Verstoß** (violation; proven, blocks the agent and warns before presenting and export) or **Hinweis** (note; the app cannot judge it reliably, the user decides; neither block nor warning), ADR 0031, 0039. Not to be confused with the notice bar in the theme.
-_Avoid_: Fehler, Warnung, Issue
+**Finding** (`Finding`):
+A concrete violation of a rule of the rule set by a slide or by the deck as a whole. It has a level (`Finding.Step`): **Violation** (`violation`; proven, blocks the agent and warns before presenting and export) or **Notice** (`to_check` in the agent's JSON, `toCheck` in code; the app cannot judge it reliably, the user decides; neither block nor warning), ADR 0031, 0039. Not to be confused with the notice bar in the theme or with a callout.
+_Avoid_: Error, warning, issue (in code)
+German UI term: Befund (English UI: Issue); Violation = Verstoß, Notice = Hinweis
 
-**Verweisfehler** (broken reference):
-A reference in a slide to a media item that does not exist in the deck. Not a finding, because it breaks no rule of the rule set, but it blocks agent changes likewise.
-_Avoid_: kaputter Link, Broken Link
+**Broken reference** (`ReferenceErrors`):
+A reference in a slide to a media item that does not exist in the deck. Not a finding, because it breaks no rule of the rule set, but it blocks agent changes likewise (JSON key `reference_errors`).
+_Avoid_: Broken link
+German UI term: Verweisfehler
 
-### KI-Unterstützung (AI support)
+### AI support
 
 **Agent**:
-Claude in Claude Desktop or Claude Code, which reads and changes the active deck through Dev Deck's tools and cannot apply a change that has a finding.
-_Avoid_: Bot, Copilot, KI
+Claude in Claude Desktop or Claude Code, which reads and changes the active deck through Dev Deck's tools (`AgentTools`) and cannot apply a change that has a finding.
+_Avoid_: Bot, copilot, AI
 
 **Chat**:
 A conversation with the agent in Claude Desktop or Claude Code. Belongs to no deck and does not live in Dev Deck.
-_Avoid_: Session, Konversation
+_Avoid_: Session, conversation
 
-**Agent-Auftrag** (agent task):
+**Agent task**:
 A chat message together with all the changes the agent then makes to exactly one deck; every change is applied immediately while the deck stays editable.
-_Avoid_: Prompt, Anfrage
+_Avoid_: Prompt, request
+German UI term: Agent-Auftrag
 
-**Schreibkonflikt** (write conflict):
-An attempt by the agent to write to a slide that has changed since it last read it, or to a text passage that no longer exists. It is rejected; the agent reads again and retries.
-_Avoid_: Merge-Konflikt, Kollision
+**Write conflict**:
+An attempt by the agent to write to a slide that has changed since it last read it, or to a text passage that no longer exists. It is rejected; the agent reads again and retries (JSON key `write_conflict`).
+_Avoid_: Merge conflict, collision
+German UI term: Schreibkonflikt
 
-### Vorführen und Weitergeben (presenting and sharing)
+### Presenting and sharing
 
-**Präsentieren** (present):
+**Present**:
 Showing a deck full screen within the app.
-_Avoid_: Abspielen, Slideshow
+_Avoid_: Play, slideshow
+German UI term: Präsentieren
 
-**Presenter-Ansicht** (presenter view):
+**Presenter view**:
 The presenter's view with current and next slide, speaker notes, time and position; with two screens on their own, otherwise switchable.
-_Avoid_: Referentenansicht
+German UI term: Presenter-Ansicht
 
-**Fernbedienung** (remote control):
+**Remote control** (`RemoteControl`):
 A compact page on the local network with which an iPhone or another device moves forward and back while presenting, ends the talk after a short countdown and shows position and time (ADR 0020, 0064). The QR code only opens the page; only someone who enters the remote's PIN may control. The app generates the PIN.
-_Avoid_: Remote, Clicker
+_Avoid_: Remote, clicker
+German UI term: Fernbedienung
 
-**Publikumsansicht** (audience view):
+**Audience view**:
 The current slide full screen for the audience, in the current step of the code highlighting.
-_Avoid_: Beamer-Ansicht, Slideshow
+_Avoid_: Projector view, slideshow
+German UI term: Publikumsansicht
 
-**HTML-Export** (HTML export):
+**HTML export** (`HTMLExport`):
 The accessible version of a deck that plays in the browser, with all theme values.
-_Avoid_: Web-Export, Quellcode-Export
+_Avoid_: Web export, source export
 
-**Visueller Export** (visual export):
+**Visual export** (`VisualExport`):
 An export as PDF, explicitly not accessible and by default together with a text version.
-_Avoid_: Druckversion, PNG-Export
+_Avoid_: Print version, PNG export
+German UI term: Visueller Export
 
-**Textfassung** (text version):
+**Text version** (`TextVersion`):
 The accessible companion text to a visual export: a single HTML file without styling with all slide titles, contents and text alternatives in reading order; images appear in it as their text alternative. It contains speaker notes exactly when they are also in the PDF.
-_Avoid_: Transkript, Handout
+_Avoid_: Transcript, handout
+German UI term: Textfassung
 
-## English user interface
+## German UI terms
 
-Terms of the English interface (ADR 0013). Code and glossary terms stay German; only the interface uses these words.
+The app's user interface is English in the source and translated into German (ADR 0080). The German words below appear only in the German translation (`Core/Sources/Resources/de.lproj`, `App/Localizable.xcstrings`). Code, docs and prompts use the English term.
 
-| German | English |
+| English (canonical) | German UI term |
 |---|---|
 | Deck | Deck |
-| Slide / Folie | Slide |
-| Folientitel | Slide title |
-| Unsichtbarer Folientitel | Hidden slide title |
-| Speaker Notes | Speaker notes |
-| Regieanweisung | Stage direction |
-| Medium / Medien | Media item / Media |
-| Textalternative | Text alternative |
+| Slide | Folie |
+| Slide title | Folientitel / Titel der Folie |
+| Hidden slide title | Unsichtbarer Folientitel |
+| Speaker notes | Speaker Notes / Notizen |
+| Stage direction | Regieanweisung |
+| Media item / Media | Medium / Medien |
+| Text alternative | Textalternative |
 | Theme, Token | Theme, Token |
-| Theme-Bibliothek | Theme library |
-| Typo-Skala | Type scale |
-| Größenstufe | Size step |
-| Gestaltungsoption | Design option |
-| Vorlage | Layout |
-| Folienart | Slide type |
-| Gerahmte Folie | Framed slide |
-| Freie Folie | Free slide |
-| Spalten | Columns |
-| Untertitel | Subtitle |
-| Dachzeile | Kicker |
-| Hintergrund, Hintergrundbild | Background, Background image |
-| Platzhalterbild | Placeholder image |
+| Theme library | Theme-Bibliothek |
+| Theme copy | Theme-Kopie |
+| Type scale | Typo-Skala |
+| Size step | Größenstufe |
+| Design option | Gestaltungsoption |
+| Layout | Vorlage |
+| Slide type | Folienart |
+| Framed slide | Gerahmte Folie |
+| Free slide | Freie Folie |
+| Full screen | Vollbild |
+| Columns | Spalten |
+| Subtitle | Untertitel |
+| Kicker | Dachzeile |
+| Background, Background image | Hintergrund, Hintergrundbild |
+| Placeholder image | Platzhalterbild |
 | Element | Element |
-| Hinweis (Info, Erfolg, Warnung, Fehler) | Callout (Info, Success, Warning, Error) |
-| Baustein | Building block |
-| Diagramm | Chart |
-| Hervorhebung | Highlight (`<mark>`) |
-| Code-Block, Code-Hervorhebung, Schritt | Code block, Code highlighting, Step |
-| Video, Untertitel-Datei, Audiodeskription, Standbild | Video, Captions file, Audio description, Poster frame |
-| Regelwerk | Rules |
-| Befund | Issue |
-| Verweisfehler | Broken reference |
-| Schrittfehler | Step error |
-| Agent, Agent-Auftrag | Agent, Agent task |
-| Schreibkonflikt | Write conflict |
-| Präsentieren | Present |
-| Presenter-Ansicht, Publikumsansicht | Presenter view, Audience view |
-| Fernbedienung, PIN der Fernbedienung | Remote control, Remote PIN |
-| HTML-Export, Visueller Export | HTML export, Visual export |
-| Textfassung | Text version |
+| Callout (Info, Success, Warning, Error) | Hinweis (Info, Erfolg, Warnung, Fehler) |
+| Building block | Baustein |
+| Chart | Diagramm |
+| Highlight (`<mark>`) | Hervorhebung |
+| Code block, Code highlighting, Step | Code-Block, Code-Hervorhebung, Schritt |
+| Video, Captions file, Audio description, Poster frame | Video, Untertitel-Datei, Audiodeskription, Standbild |
+| Rule set / Rules | Regelwerk / Regeln |
+| Finding (UI: Issue), Violation, Notice | Befund, Verstoß, Hinweis |
+| Broken reference | Verweisfehler |
+| Step error | Schrittfehler |
+| Agent, Agent task | Agent, Agent-Auftrag |
+| Write conflict | Schreibkonflikt |
+| Present | Präsentieren |
+| Presenter view, Audience view | Presenter-Ansicht, Publikumsansicht |
+| Remote control, Remote PIN | Fernbedienung, PIN der Fernbedienung |
+| HTML export, Visual export | HTML-Export, Visueller Export |
+| Text version | Textfassung |

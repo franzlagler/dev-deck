@@ -3,12 +3,12 @@ import Testing
 @testable import DevDeckCore
 
 /// A framed slide overrides individual design options of the Theme (ADR 0054).
-@Suite("Format der Folie")
+@Suite("Format of the slide")
 struct SlideFormatTests {
     private let title = Slide(id: "t", html: "<h2>Titel</h2>", slideType: .titleSlide)
     private func with(_ slide: Slide, _ values: [String: String]) -> Slide { var s = slide; s.design = values; return s }
 
-    // MARK: Speicher
+    // MARK: Storage
 
     @Test func isInPackageStored() throws {
         let a = with(title, ["title-align": "start", "title-size": "2xl"])
@@ -25,7 +25,7 @@ struct SlideFormatTests {
         #expect(!String(decoding: manifest, as: UTF8.self).contains("design"))
     }
 
-    // MARK: Welche Optionen
+    // MARK: Which options
 
     @Test func onlyTheOptionsTheSlideTypeAreOverridable() {
         let titleSlide = DesignSchema.overridable(for: .titleSlide).map(\.name)
@@ -70,7 +70,7 @@ struct SlideFormatTests {
         #expect(slide.effectiveFormat == ["title-align": "start"])
     }
 
-    // MARK: Darstellung
+    // MARK: Appearance
 
     @Test func thePreviewTakesTheThemeTheSlide() {
         let slide = with(title, ["title-align": "start"])
@@ -103,7 +103,7 @@ struct SlideFormatTests {
     }
 }
 
-@Suite("Vorschau beim Zoomen")
+@Suite("Preview while zooming")
 struct PreviewZoomTests {
     @Test func fontStaysOnZoomingInForm() {
         let slide = Slide(id: "a", html: "<h2>A</h2>")

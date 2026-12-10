@@ -1,7 +1,7 @@
 import Foundation
 
-/// Rule „Kontrast im Theme“: the color Tokens of the Theme keep their minimum contrast (WCAG 1.4.3).
-/// In version 1 only the Theme is checked; together with the rule „Farben aus dem Theme“ this holds for every slide.
+/// Rule “Contrast in the theme”: the color Tokens of the Theme keep their minimum contrast (WCAG 1.4.3).
+/// In version 1 only the Theme is checked; together with the rule “Colors from the theme” this holds for every slide.
 struct ContrastRule: Rule {
     let id = RuleID.contrast
 
@@ -26,7 +26,7 @@ struct ContrastRule: Rule {
     }
 }
 
-/// Rule „Farben aus dem Theme“: colors in slides preferably come from Theme Tokens so that the Theme's contrast check holds for the
+/// Rule “Colors from the theme”: colors in slides preferably come from Theme Tokens so that the Theme's contrast check holds for the
 /// whole slide. Fixed colors are a hint (ADR 0040). Checked are CSS (blocks and style attributes) and color attributes in inline SVG;
 /// media (image files) are not.
 struct TokenColorsRule: Rule {
@@ -80,7 +80,7 @@ struct TokenColorsRule: Rule {
         return result
     }
 
-    /// Color literals in a single value. Names like „red“ count only for color properties.
+    /// Color literals in a single value. Names like “red” count only for color properties.
     static func literals(inValue value: String, colorProperty: Bool) -> [String] {
         var result: [String] = []
         for hits in value.matches(of: /#[0-9a-fA-F]{3,8}\b/) {

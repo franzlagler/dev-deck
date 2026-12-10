@@ -97,7 +97,7 @@ struct ImageAndTextTests {
         let css = Design.css(for: ThemeLibrary.light)
         #expect(css.contains("section[aria-roledescription]:has(> img.background):not([data-image-plain]) > .title-slide::before"))
         #expect(css.contains("section[aria-roledescription]:has(> img.background):not([data-image-plain]):not(:has(> .title-slide, > .section, > .statement))::after"))
-        // The box of the Vorlage no longer exists – it is a class.
+        // The box of the layout no longer exists – it is a class.
         #expect(!css.contains("max-width: 75%; }"))
         #expect(SlidesScaffold.slidesStyle.contains(":is(.title-slide, .section, .statement) > .box { flex: none; width: fit-content; max-width: 75%; margin: 0; }"))
         var s = titleSlide(); s.imageFade = false
@@ -185,7 +185,7 @@ struct ImageAndTextTests {
     }
 
     @Test func checkedIsTheVisibleViewport() {
-        // „Füllen“ shows only the middle of a portrait image; the black top third is not visible.
+        // “Fill” shows only the middle of a portrait image; the black top third is not visible.
         // On the visible white, dark text suffices – only the general notice.
         let s = Slide(id: "i", html: "<h2>Titel</h2><p>Text</p>", background: .image("foto.png"), imageFade: false)
         #expect(findings(deck(s, image: Self.portrait())).allSatisfy { !$0.message.contains(" : 1") })

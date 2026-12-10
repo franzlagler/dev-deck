@@ -14,6 +14,6 @@ final class EditorState {
     var cursor: [Slide.ID: Int] = [:]
     /// After insertion: set the cursor there, focus the field and scroll to it.
     var request: Request?
-    /// The "HTML einrücken" button was pressed for this slide; the field indents the text (ADR 0036).
+    /// The "Indent HTML" button was pressed for this slide; the field indents the text (ADR 0036).
     var indentRequest: Slide.ID?
 }

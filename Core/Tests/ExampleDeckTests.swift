@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// Ensures that the bundled example deck is readable and shows the expected Befunde.
+/// Ensures that the bundled example deck is readable and shows the expected findings.
 @Suite("Example deck")
 struct ExampleDeckTests {
     private var demoURL: URL {

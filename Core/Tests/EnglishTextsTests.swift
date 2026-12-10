@@ -19,7 +19,7 @@ struct EnglishTextsTests {
         let (de, en) = texts(generate)
         #expect(!de.isEmpty && de.count == en.count, sourceLocation: sourceLocation)
         for (d, e) in zip(de, en) where !identical.contains(d) {
-            #expect(d != e, "keine Übersetzung: \(d)", sourceLocation: sourceLocation)
+            #expect(d != e, "no translation: \(d)", sourceLocation: sourceLocation)
         }
     }
 
@@ -105,7 +105,7 @@ struct EnglishTextsTests {
     }
 
     @Test func masterSlidesOfTheThemeEditor() {
-        // The preview in the Theme editor follows the app language – sample slides of the groups and of the Vorlagen.
+        // The preview in the Theme editor follows the app language – sample slides of the groups and of the layouts.
         func slides() -> [Slide] {
             TokenGroup.allCases.flatMap(\.masterSlides) + DesignSchema.ranges.map { DesignSchema.sampleSlide(for: $0) }
         }

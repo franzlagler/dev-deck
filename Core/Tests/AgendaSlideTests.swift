@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-/// The agenda is a framed slide: Folienart instead of a class in the HTML, layout and numbers are set by the Theme (ADR 0047).
+/// The agenda is a framed slide: Slide type instead of a class in the HTML, layout and numbers are set by the Theme (ADR 0047).
 @Suite("Agenda as a framed slide")
 struct AgendaSlideTests {
     private let deck = Deck(language: "de", slides: [])
@@ -12,7 +12,7 @@ struct AgendaSlideTests {
         #expect(SlideType.allCases == [.standard, .titleSlide, .agenda, .section, .statement, .fullscreen])
         #expect(SlideType.agenda.className == nil)
         #expect(SlideType.agenda.name == "Agenda")
-        // „Standard“ is called „Frei“ in the UI: there the HTML decides (ADR 0047).
+        // “Standard” is called “Free” in the UI: there the HTML decides (ADR 0047).
         #expect(SlideType.standard.name == "Free")
         Localization.$overwritten.withValue("en") { #expect(SlideType.standard.name == "Free") }
     }
@@ -46,7 +46,7 @@ struct AgendaSlideTests {
     }
 
     @Test func subtitleJePointIsOptional() {
-        let html = "<h2>Agenda</h2>\n<ol>\n  <li>Einführung<p>Ziele und Rahmen</p></li>\n  <li>Architektur</li>\n</ol>"
+        let html = "<h2>Agenda</h2>\n<ol>\n  <li>Introduction<p>Goals and scope</p></li>\n  <li>Architektur</li>\n</ol>"
         let slide = Slide(id: "a", html: html, slideType: .agenda)
         #expect(Rules.standard.check(slide).isEmpty)
         // The subline sits muted below the main text, in the second column.
@@ -251,7 +251,7 @@ struct AgendaSlideTests {
             #expect(!html.contains("<li><p>") && HTMLFragment(html).elements("li").allSatisfy { $0.descendants("p").isEmpty }, "gleich \(equal)")
             let widths = HTMLFragment(html).elements("li").map { Double($0.normalizedText.count) * 1.1 }
             #expect(widths.count == 4)
-            // Even without a subtitle, „Nach Inhalt“ and „Gleich breit“ differ in the length of the entries.
+            // Even without a subtitle, “By content” and “Equal width” differ in the length of the entries.
             if equal { #expect(widths.max()! / widths.min()! <= 1.25) } else { #expect(widths.max()! / widths.min()! >= 2.5) }
         }
     }

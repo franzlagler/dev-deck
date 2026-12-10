@@ -1,4 +1,4 @@
-/// Identifier of a check rule of the Regelwerk. It stays stable; the number users see is in the rule catalog (ADR 0034).
+/// Identifier of a check rule of the rule set. It stays stable; the number users see is in the rule catalog (ADR 0034).
 public enum RuleID: String, Sendable, CaseIterable {
     case slideTitle, headings, textAlternative, contrast, language, links, tables, motion
     case tablesNames = "tables-names"
@@ -13,7 +13,7 @@ public enum RuleID: String, Sendable, CaseIterable {
 
 /// A concrete violation of a rule by a slide or by the deck as a whole.
 public struct Finding: Equatable, Sendable {
-    /// How certain the Befund is (ADR 0031).
+    /// How certain the finding is (ADR 0031).
     public enum Step: String, CaseIterable, Sendable {
         /// The violation is proven. A hard block for the agent, a warning before presenting and export.
         case violation
@@ -27,7 +27,7 @@ public struct Finding: Equatable, Sendable {
     }
 
     public let rule: RuleID
-    /// The affected slide; `nil` if the Befund concerns the deck as a whole.
+    /// The affected slide; `nil` if the finding concerns the deck as a whole.
     public let slideID: Slide.ID?
     public let message: String
     public let step: Step
@@ -42,12 +42,12 @@ public struct Finding: Equatable, Sendable {
     public var concernsDeck: Bool { slideID == nil }
 }
 
-/// A single rule of the Regelwerk. It can check slides, the deck as a whole, or both.
+/// A single rule of the rule set. It can check slides, the deck as a whole, or both.
 public protocol Rule: Sendable {
     var id: RuleID { get }
     func check(_ slide: Slide) -> [Finding]
     func checkDeck(_ deck: Deck) -> [Finding]
-    /// Level of this rule's Befunde when a message names none of its own (ADR 0040): Verstoß only for clearly measurable things.
+    /// Level of this rule's findings when a message names none of its own (ADR 0040): Violation only for clearly measurable things.
     var standardStep: Finding.Step { get }
 }
 
@@ -97,7 +97,7 @@ public struct Rules: Sendable {
         rules.flatMap { $0.check(slide) }
     }
 
-    /// All Befunde of a deck: first those of the deck as a whole, then those of the slides.
+    /// All findings of a deck: first those of the deck as a whole, then those of the slides.
     public func check(_ deck: Deck) -> [Finding] {
         rules.flatMap { $0.checkDeck(deck) } + deck.slides.flatMap(check)
     }
@@ -106,6 +106,6 @@ public struct Rules: Sendable {
 extension Sequence where Element == Finding {
     /// Proven violations.
     public var violations: [Finding] { filter { $0.step == .violation } }
-    /// Befunde the user has to check themselves.
+    /// Findings the user has to check themselves.
     public var toCheck: [Finding] { filter { $0.step == .toCheck } }
 }

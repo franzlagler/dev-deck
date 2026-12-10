@@ -21,7 +21,7 @@ struct HTMLExportDocument: FileDocument {
 
     /// The export as a folder – also for "Kopie senden".
     static func folder(`for` deck: Deck) -> FileWrapper {
-        // Translate paths like "medien/logo.png" into nested folders.
+        // Translate paths like "media/logo.png" into nested folders.
         var root: [String: Any] = [:]
         for (path, data) in HTMLExport.files(for: deck, author: Setting.authorName) {
             let parts = path.split(separator: "/").map(String.init)

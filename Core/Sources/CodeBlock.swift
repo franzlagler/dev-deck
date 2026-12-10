@@ -4,7 +4,7 @@ import Foundation
 /// Coloring only happens on display (scaffold); the slide file stays free of color information.
 public enum CodeBlock {
     /// HTML for a code block with the code taken over unchanged.
-    /// `datei` appears as a header line (`data-file` on the `<pre>`), `zeilennummern` sets `data-line-numbers` on the `<code>`.
+    /// `file` appears as a header line (`data-file` on the `<pre>`), `lineNumbers` sets `data-line-numbers` on the `<code>`.
     public static func html(code: String, language: String?, steps: [[Int]] = [], file: String? = nil, lineNumbers: Bool = false) -> String {
         let fileAttribute = file.map { #" data-file="\#(masked($0).replacingOccurrences(of: "\"", with: "&quot;"))""# } ?? ""
         let numbersAttribute = lineNumbers ? " data-line-numbers" : ""

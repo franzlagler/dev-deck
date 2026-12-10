@@ -73,7 +73,7 @@ struct ElementsTests {
         let html = SlidesElement.table(lines: 2, columns: 2, label: "", headerRow: false, headerColumn: true, in: deck)
         #expect(!html.contains("<caption>"))
         #expect(html.components(separatedBy: #"<th scope="row">"#).count == 3)
-        // Without a label only the notice „Tabellen mit Namen“ remains.
+        // Without a label only the notice “Tables with names” remains.
         #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + html)).map(\.rule) == [.tablesNames])
     }
 
@@ -110,7 +110,7 @@ struct InsertionPointTests {
     }
 
     @Test func anTheCursorPositionInOwnLineIndented() {
-        // Cursor at the end of the line „    <p>Links</p>“
+        // Cursor at the end of the line “    <p>Links</p>”
         let cursor = offset(of: "</p>", in: html) + 4
         let e = Insert.addA("<ul>\n  <li>A</li>\n</ul>", in: html, cursor: cursor)
         #expect(e.html.contains("    <p>Links</p>\n    <ul>\n      <li>A</li>\n    </ul>\n  </div>"))

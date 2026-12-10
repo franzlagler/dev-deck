@@ -2,16 +2,16 @@ import Foundation
 
 /// Themes that are built into the app – not editable, but duplicable (ADR 0025).
 /// A finished Theme is registered here; its identifier stays the same permanently, and whoever changes it
-/// increments `version`, so decks are offered the update. Each must pass without a contrast Befund
-/// (test „Mitgelieferte Themes“).
+/// increments `version`, so decks are offered the update. Each must pass without a contrast finding
+/// (test “Bundled themes”).
 extension ThemeLibrary {
-    /// Fixed Themes alongside „Hell“, which carries the identifier of the former „Standard“.
+    /// Fixed Themes alongside “Light”, which carries the identifier of the former “Standard”.
     public static let bundled: [Theme] = [dark, usecase, terminal, studio, soft, signal]
 
-    /// „Hell“, then the bundled ones, exactly as in the source code.
+    /// “Light”, then the bundled ones, exactly as in the source code.
     public static var fixedOriginals: [Theme] { [light] + bundled }
 
-    /// All fixed Themes: „Hell“, then the bundled ones, with the changes of developer mode (ADR 0060).
+    /// All fixed Themes: “Light”, then the bundled ones, with the changes of developer mode (ADR 0060).
     public static var fixed: [Theme] {
         let changes = ThemeOverrides.current
         return fixedOriginals.map { changes.applied(on: $0) }
@@ -24,7 +24,7 @@ extension ThemeLibrary {
 }
 
 extension Theme {
-    /// Name in the interface: fixed Themes are translated („Hell“ → „Light“), custom ones are called what they are named.
+    /// Name in the interface: fixed Themes are translated (“Hell” → “Light”), custom ones are called what they are named.
     public var displayName: String {
         ThemeLibrary.isFixed(identifier) ? Localization.display(name) : name
     }
@@ -70,7 +70,7 @@ extension ThemeLibrary {
     }
 
     /// Hell: white, almost black text, system blue (a touch darker for white text), syntax colors of a light
-    /// editor. Carries the identifier of the former „Standard“.
+    /// editor. Carries the identifier of the former “Standard”.
     public static let light = editorTheme("Light", identifier: standardIdentifier, version: 1, design: ["chart-grid": "dots", "agenda-number-size": "md"], colors: [
         "shadow-offset": "0px",
         "space-box-x": "32px", "space-box-y": "16px",
@@ -90,7 +90,7 @@ extension ThemeLibrary {
     ])
 
     /// Dunkel: anthracite, system blue as a surface with white text, lighter links, syntax colors of a dark
-    /// editor (slightly lightened for 4.5 : 1). Carries the identifier of the former „Editor“.
+    /// editor (slightly lightened for 4.5 : 1). Carries the identifier of the former “Editor”.
     public static let dark = editorTheme("Dark", identifier: "editor", version: 1, design: [
         "title-size": "2xl", "chart-grid": "dots", "agenda-number-size": "md",
         // The accent blue carries white text (surface) and reaches only 3.5 : 1 on anthracite; numbers are text and need 4.5 : 1.
@@ -165,7 +165,7 @@ extension ThemeLibrary {
     }()
 
     /// Terminal: neutral black, green only as accent, titles in SF Mono, body text in SF Pro for readability.
-    /// Agenda with „❯“ like a prompt. For live coding and a playful tone.
+    /// Agenda with “❯” like a prompt. For live coding and a playful tone.
     public static let terminal: Theme = {
         var t = Theme(name: "Terminal", values: [
             "font-heading": mono, "font-body": inter, "font-code": mono,
@@ -202,7 +202,7 @@ extension ThemeLibrary {
         t.backgrounds = [
             "statement-background": .color("var(--color-background)"),
         ]
-        // Titelfolie and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
+        // Title slide and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
         t.designValues["title-background"] = "image"; t.designValues["section-background"] = "image"
         t.designValues["title-image-soften"] = "off"; t.designValues["section-image-soften"] = "off"
         let image = bundledImage("terminal-title")
@@ -258,7 +258,7 @@ extension ThemeLibrary {
         t.backgrounds = [
             "statement-background": .color("var(--color-background)"),
         ]
-        // Titelfolie and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
+        // Title slide and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
         t.designValues["title-background"] = "image"; t.designValues["section-background"] = "image"
         t.designValues["title-image-soften"] = "off"; t.designValues["section-image-soften"] = "off"
         let image = bundledImage("studio-title")
@@ -313,7 +313,7 @@ extension ThemeLibrary {
     }()
 
     /// Signal: bluish-white ground, deep black, strong blue as accent, 10 px thick borders and lines, Inter Tight
-    /// for headings and JetBrains Mono for code. Derived from a custom Theme (ADR 0079). Titelfolie and Section
+    /// for headings and JetBrains Mono for code. Derived from a custom Theme (ADR 0079). Title slide and Section
     /// start at the top left.
     public static let signal: Theme = {
         var t = Theme(name: "Signal", values: [
@@ -351,7 +351,7 @@ extension ThemeLibrary {
             "section-background": .color("var(--color-background)"),
             "statement-background": .color("var(--color-background)"),
         ]
-        // Titelfolie and Section show the same wave image, unchanged and with light text; the app checks the text on it (ADR 0029, 0053).
+        // Title slide and Section show the same wave image, unchanged and with light text; the app checks the text on it (ADR 0029, 0053).
         t.designValues["title-background"] = "image"; t.designValues["section-background"] = "image"
         t.designValues["title-image-soften"] = "off"; t.designValues["section-image-soften"] = "off"
         t.designValues["title-image-color"] = "light"; t.designValues["section-image-color"] = "light"

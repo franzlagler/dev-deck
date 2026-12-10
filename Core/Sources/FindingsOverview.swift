@@ -1,6 +1,6 @@
 import Foundation
 
-/// Overview of the „Befunde“ tab: Befunde per slide and those that concern the whole deck.
+/// Overview of the “Findings” tab: Findings per slide and those that concern the whole deck.
 public struct FindingsOverview: Equatable, Sendable {
     public struct SlideInfo: Equatable, Sendable {
         public let slideID: Slide.ID
@@ -11,9 +11,9 @@ public struct FindingsOverview: Equatable, Sendable {
         public let toCheck: Int
     }
 
-    /// Only slides with Befunde, in deck order.
+    /// Only slides with findings, in deck order.
     public let slides: [SlideInfo]
-    /// Befunde that concern the deck as a whole.
+    /// Findings that concern the deck as a whole.
     public let deck: [Finding]
     public let violations: Int
     public let toCheck: Int

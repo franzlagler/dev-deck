@@ -14,7 +14,7 @@ struct ClassesCatalogTests {
         }
         let names = Classes.catalog.map(\.name)
         #expect(Set(names).count == names.count)
-        // Internal wrappers of the Folienart are not suggestions (ADR 0016).
+        // Internal wrappers of the slide type are not suggestions (ADR 0016).
         for `internal` in ["title-slide", "section", "statement"] { #expect(!names.contains(`internal`), "\(`internal`)") }
         for step in SizeStep.allCases { #expect(names.contains(step.className)) }
     }
