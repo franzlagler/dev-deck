@@ -7,7 +7,7 @@ import Testing
 struct DeckTextsTests {
     private func deck(_ language: String, notes: String = "") -> Deck {
         Deck(language: language, slides: [
-            Slide(id: "a", html: #"<h2>Hello</h2><img src="medien/x.png" alt="Logo"><pre><code class="language-swift" data-steps="1 | 2-3">a&#10;b&#10;c</code></pre>"#, notes: notes),
+            Slide(id: "a", html: #"<h2>Hello</h2><img src="media/x.png" alt="Logo"><pre><code class="language-swift" data-steps="1 | 2-3">a&#10;b&#10;c</code></pre>"#, notes: notes),
             Slide(id: "b", html: "<h2>Second</h2>"),
         ])
     }
@@ -50,7 +50,7 @@ struct DeckTextsTests {
     @Test func htmlExportOnEnglish() throws {
         let files = HTMLExport.files(for: deck("en", notes: "Say hello"))
         let index = String(decoding: try #require(files["index.html"]), as: UTF8.self)
-        let script = String(decoding: try #require(files["steuerung.js"]), as: UTF8.self)
+        let script = String(decoding: try #require(files["controls.js"]), as: UTF8.self)
         for text in [#"aria-label="Presentation""#, ">Back<", ">Next<", ">Notes<", ">Start presentation<",
                      #"aria-roledescription="Slide" aria-label="Slide 1 of 2: Hello""#, "Lines 2 to 3", #"aria-label="Notes for slide"#] {
             #expect(index.contains(text), "\(text)")
@@ -64,8 +64,8 @@ struct DeckTextsTests {
 
     @Test func htmlExportStaysGerman() throws {
         let files = HTMLExport.files(for: deck("de"))
-        let script = String(decoding: try #require(files["steuerung.js"]), as: UTF8.self)
-        #expect(script.contains("ReadingMode") && script.contains("Schritt ${"))
+        let script = String(decoding: try #require(files["controls.js"]), as: UTF8.self)
+        #expect(script.contains("Lesemodus") && script.contains("Schritt ${"))
     }
 
     @Test func textVersionOnEnglish() {

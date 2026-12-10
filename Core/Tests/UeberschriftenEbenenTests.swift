@@ -63,7 +63,7 @@ struct HeadingsLevelsTests {
                         pageTitle: "Vortrag <Swift>")
         let html = HTMLExport.index(deck)
         #expect(!html.contains("<article"))
-        #expect(html.contains(#"<section class="slide" id="folie-1">"#) && html.contains(#"<section class="slide" id="folie-2">"#))
+        #expect(html.contains(#"<section class="slide" id="slide-1">"#) && html.contains(#"<section class="slide" id="slide-2">"#))
         #expect(html.components(separatedBy: "<h1>").count == 2)
         #expect(html.contains("<h1>Vortrag &lt;Swift&gt;</h1>"))
         #expect(html.contains("<title>Vortrag &lt;Swift&gt;</title>"))

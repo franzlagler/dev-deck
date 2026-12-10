@@ -33,7 +33,7 @@ struct HTMLExportTests {
         var d = Deck(language: "de", slides: [
             Slide(id: "a", html: "<h2>Willkommen</h2><p>Hallo</p>", notes: "Begrüßen"),
             Slide(id: "b", html: #"<h2>Code</h2><pre><code class="language-swift" data-steps="1 | 2">let x = 1"# + "\n" + "let y = 2</code></pre>"),
-            Slide(id: "c", html: #"<h2>Bild</h2><img src="medien/logo.png" alt="Logo">"#),
+            Slide(id: "c", html: #"<h2>Bild</h2><img src="media/logo.png" alt="Logo">"#),
         ], theme: Theme(name: "Firma", values: ["color-accent": "#004488"]))
         d.media["logo.png"] = Data([1, 2, 3])
         return d
@@ -44,7 +44,7 @@ struct HTMLExportTests {
     }
 
     @Test func exportSwitchesMotionAtReducedMotionFrom() {
-        let css = String(decoding: HTMLExport.files(for: Deck(language: "de", slides: [Slide(id: "a", html: "<h2>T</h2>")]))["stil.css"] ?? Data(), as: UTF8.self)
+        let css = String(decoding: HTMLExport.files(for: Deck(language: "de", slides: [Slide(id: "a", html: "<h2>T</h2>")]))["style.css"] ?? Data(), as: UTF8.self)
         #expect(css.contains("@media (prefers-reduced-motion: reduce)"))
         #expect(css.contains("animation-duration: 0.01ms !important"))
         #expect(css.contains("transition-duration: 0.01ms !important"))
@@ -52,8 +52,8 @@ struct HTMLExportTests {
 
     @Test func filesInFolder() {
         let files = HTMLExport.files(for: deck)
-        #expect(Set(files.keys) == Set(["index.html", "stil.css", "steuerung.js", "medien/logo.png"]).union(Fonts.all.keys))
-        #expect(files["medien/logo.png"] == Data([1, 2, 3]))
+        #expect(Set(files.keys) == Set(["index.html", "style.css", "controls.js", "media/logo.png"]).union(Fonts.all.keys))
+        #expect(files["media/logo.png"] == Data([1, 2, 3]))
     }
 
     @Test func documentHeader() {
@@ -62,8 +62,8 @@ struct HTMLExportTests {
         #expect(index.contains(#"<html lang="de">"#))
         #expect(index.contains("<title>Willkommen</title>"))
         #expect(index.contains(#"<meta name="viewport""#))
-        #expect(index.contains(#"<link rel="stylesheet" href="stil.css">"#))
-        #expect(index.contains(#"<script src="steuerung.js"></script>"#))
+        #expect(index.contains(#"<link rel="stylesheet" href="style.css">"#))
+        #expect(index.contains(#"<script src="controls.js"></script>"#))
     }
 
     @Test func startsInReadingMode() {
@@ -72,7 +72,7 @@ struct HTMLExportTests {
 
     @Test func slidesWithAnnouncementAndAnchor() {
         let index = text("index.html")
-        #expect(index.contains(#"id="folie-1""#))
+        #expect(index.contains(#"id="slide-1""#))
         #expect(index.contains(#"aria-roledescription="Folie" aria-label="Folie 2 von 3: Code""#))
     }
 
@@ -100,7 +100,7 @@ struct HTMLExportTests {
     }
 
     @Test func styleWithConcreteThemeValues() {
-        let style = text("stil.css")
+        let style = text("style.css")
         #expect(style.contains(":root {"))
         #expect(style.contains("--color-accent: #004488;"))
         #expect(style.contains(".reading-mode"))
@@ -109,11 +109,11 @@ struct HTMLExportTests {
     }
 
     @Test func narrowWindowShrinkTheSlides() {
-        #expect(text("stil.css").contains("grid-template-columns: minmax(0, 1fr)"))
+        #expect(text("style.css").contains("grid-template-columns: minmax(0, 1fr)"))
     }
 
     @Test func controlsKnowsKeys() {
-        let js = text("steuerung.js")
+        let js = text("controls.js")
         for key in ["ArrowRight", "ArrowLeft", "PageDown", "Escape", "Home", "End"] {
             #expect(js.contains(key), "\(key)")
         }
@@ -122,7 +122,7 @@ struct HTMLExportTests {
 
     @Test func withoutTargetANetwork() {
         // The SVG namespace in embedded symbols is an identifier, not a target – the browser loads nothing there.
-        let all = (text("index.html") + text("stil.css") + text("steuerung.js"))
+        let all = (text("index.html") + text("style.css") + text("controls.js"))
             .replacingOccurrences(of: "xmlns='http://www.w3.org/2000/svg'", with: "")
         #expect(!all.contains("http://"))
         #expect(!all.contains("https://cdn"))

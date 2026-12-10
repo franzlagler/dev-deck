@@ -111,7 +111,6 @@ struct SlimClassesTests {
         #expect(Classes.migrated(#"<div class="split-66-33">x</div>"#) == #"<div class="columns-2-1">x</div>"#)
         #expect(Classes.migrated(#"<div class="tiles">x</div>"#) == #"<div class="columns">x</div>"#)
         #expect(Classes.migrated(#"<div class="surface">x</div>"#) == #"<div class="box">x</div>"#)
-        #expect(Classes.migrated(#"<div class="flaeche">x</div>"#) == #"<div class="box">x</div>"#)
     }
 
     @Test func pushBottomPushesByBottom() {

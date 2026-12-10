@@ -48,9 +48,9 @@ struct ChartTokensTests {
         #expect(html.contains("var(--color-chart-1)") && html.contains("var(--color-chart-2)"))
         #expect(!html.contains("var(--color-accent)") && !html.contains("var(--color-info)"))
         let style = SlidesScaffold.slidesStyle
-        #expect(style.contains(".chart .gitter { stroke: var(--color-chart-grid);"))
-        #expect(style.contains(".chart .nulllinie { stroke: var(--color-chart-border);"))
-        #expect(style.contains(".chart :is(.bar, .segment, .legende) { stroke: var(--color-chart-border);"))
+        #expect(style.contains(".chart .grid { stroke: var(--color-chart-grid);"))
+        #expect(style.contains(".chart .zero-line { stroke: var(--color-chart-border);"))
+        #expect(style.contains(".chart :is(.bar, .segment, .legend) { stroke: var(--color-chart-border);"))
     }
 
     @Test func contrastTheRowsAndOfTheBorder() {

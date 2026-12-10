@@ -35,20 +35,20 @@ public struct DeckTexts: Sendable {
     public var notes: String { t("Notizen", "Notes") }
     public func notesToSlide(_ number: Int) -> String { t("Notizen zu Folie \(number)", "Notes for slide \(number)") }
     public var talkStart: String { t("Vortrag starten", "Start presentation") }
-    public var readingMode: String { t("ReadingMode", "Reading mode") }
-    public var presentationMode: String { t("PresentationMode", "Presentation mode") }
+    public var readingMode: String { t("Lesemodus", "Reading mode") }
+    public var presentationMode: String { t("Vortragsmodus", "Presentation mode") }
     public var notesShown: String { t("Notizen eingeblendet", "Notes shown") }
     public var notesHidden: String { t("Notizen ausgeblendet", "Notes hidden") }
     /// Words for „Schritt 2 von 5“ in the controls of the HTML export.
-    public var step: String { t("Step", "Step") }
-    public var of: String { t("of", "of") }
+    public var step: String { t("Schritt", "Step") }
+    public var of: String { t("von", "of") }
 
     // MARK: Text version and PDF
 
-    public var textVersion: String { t("TextVersion", "Text version") }
+    public var textVersion: String { t("Textfassung", "Text version") }
     public func textVersionIntroduction(_ count: Int) -> String {
         german
-            ? "Textfassung der Präsentation mit \(count) \(count == 1 ? "SlideInfo" : "Slides")."
+            ? "Textfassung der Präsentation mit \(count) \(count == 1 ? "Folie" : "Folien")."
             : "Text version of the presentation with \(count) \(count == 1 ? "slide" : "slides")."
     }
     public var speakerNotes: String { t("Speaker Notes", "Speaker notes") }
@@ -60,12 +60,12 @@ public struct DeckTexts: Sendable {
 
     /// „Zeilen 2 bis 4 und 7“ or „Lines 2 to 4 and 7“.
     func lines(_ groups: [[Int]], count: Int) -> String {
-        let parts = groups.map { $0.count == 1 ? "\($0[0])" : "\($0.first!) \(t("to", "to")) \($0.last!)" }
+        let parts = groups.map { $0.count == 1 ? "\($0[0])" : "\($0.first!) \(t("bis", "to")) \($0.last!)" }
         let list: String
         switch parts.count {
         case 0: return t("keine Zeilen", "no lines")
         case 1: list = parts[0]
-        default: list = parts.dropLast().joined(separator: ", ") + " \(t("and", "and")) " + parts.last!
+        default: list = parts.dropLast().joined(separator: ", ") + " \(t("und", "and")) " + parts.last!
         }
         return (count == 1 ? t("Zeile ", "Line ") : t("Zeilen ", "Lines ")) + list
     }

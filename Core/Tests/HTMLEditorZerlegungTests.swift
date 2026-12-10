@@ -42,7 +42,7 @@ struct HTMLEditorDecompositionTests {
     }
 
     @Test func completeTag() {
-        let text = #"<img src="medien/a.png" alt="A"/>"#
+        let text = #"<img src="media/a.png" alt="A"/>"#
         #expect(contains(text, "hljs-name", "img"))
         #expect(contains(text, "hljs-attr", "alt"))
         #expect(contains(text, "hljs-tag", "/>"))

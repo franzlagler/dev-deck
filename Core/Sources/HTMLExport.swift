@@ -9,8 +9,8 @@ public enum HTMLExport {
     public static func files(`for` deck: Deck, author: String = "") -> [String: Data] {
         var files: [String: Data] = [
             "index.html": Data(index(deck, author: author).utf8),
-            "stil.css": Data((style(deck.theme) + "\n" + Design.slidesCss(for: deck) + "\n" + Background.css(for: deck)).utf8),
-            "steuerung.js": Data(controls(DeckTexts(language: deck.language)).utf8),
+            "style.css": Data((style(deck.theme) + "\n" + Design.slidesCss(for: deck) + "\n" + Background.css(for: deck)).utf8),
+            "controls.js": Data(controls(DeckTexts(language: deck.language)).utf8),
         ]
         files.merge(Fonts.all) { _, new in new }
         for (name, data) in deck.media {
@@ -37,7 +37,7 @@ public enum HTMLExport {
                 + #" data-step-announcements="\#(SlidesScaffold.masked(steps.map { CodeSteps.description($0.lines, language: deck.language) }.joined(separator: "|")))""#
             let content = SlidesScaffold.content(for: slide, step: nil, language: deck.language, theme: deck.theme)
             let notes = NotesHTML.html(slide.notes)
-            var block = #"<section class="slide" id="folie-\#(number)">"#
+            var block = #"<section class="slide" id="slide-\#(number)">"#
             block += #"<div class="stage"><section aria-roledescription="\#(texts.slide)" aria-label="\#(SlidesScaffold.masked(label))"\#(Background.attribute(for: slide, number: number, in: deck))\#(Background.formatAttribute(for: slide, number: number))\#(stepData)>"#
             block += "\n\(content)\n</section></div>"
             if !notes.isEmpty {
@@ -53,7 +53,7 @@ public enum HTMLExport {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">\(authorMeta(author))
         <title>\(CodeBlock.masked(title))</title>
-        <link rel="stylesheet" href="stil.css">
+        <link rel="stylesheet" href="style.css">
         </head>
         <body class="reading-mode no-js">
         <nav class="controls" aria-label="\(texts.presentation)" hidden>
@@ -67,8 +67,8 @@ public enum HTMLExport {
         <h1>\(CodeBlock.masked(title))</h1>
         \(slides)
         </main>
-        <div id="ansage" class="visually-hidden" aria-live="polite"></div>
-        <script src="steuerung.js"></script>
+        <div id="announcement" class="visually-hidden" aria-live="polite"></div>
+        <script src="controls.js"></script>
         </body>
         </html>
         """
@@ -80,7 +80,7 @@ public enum HTMLExport {
         return name.isEmpty ? "" : "\n" + #"<meta name="author" content="\#(SlidesScaffold.masked(name))">"#
     }
 
-    // MARK: stil.css
+    // MARK: style.css
 
     static func style(_ theme: Theme) -> String {
         theme.css + "\n" + SlidesScaffold.slidesStyle + "\n" + Design.css(for: theme) + "\n" + exportStyle
@@ -132,13 +132,13 @@ public enum HTMLExport {
     .presenting-mode .controls:hover, .presenting-mode .controls:focus-within { opacity: 1; }
     """#
 
-    // MARK: steuerung.js
+    // MARK: controls.js
 
     /// Controls with the texts in the language of the deck.
     static func controls(_ texts: DeckTexts) -> String {
-        let replacements = [("__LESEMODUS__", texts.readingMode), ("__VORTRAG_STARTEN__", texts.talkStart),
-                           ("__VORTRAGSMODUS__", texts.presentationMode), ("__NOTIZEN_EIN__", texts.notesShown),
-                           ("__NOTIZEN_AUS__", texts.notesHidden), ("__SCHRITT__", texts.step), ("__VON__", texts.of)]
+        let replacements = [("__READING_MODE__", texts.readingMode), ("__START_TALK__", texts.talkStart),
+                           ("__PRESENTATION_MODE__", texts.presentationMode), ("__NOTES_SHOWN__", texts.notesShown),
+                           ("__NOTES_HIDDEN__", texts.notesHidden), ("__STEP__", texts.step), ("__OF__", texts.of)]
         return replacements.reduce(controlLayout) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
     }
 
@@ -150,126 +150,126 @@ public enum HTMLExport {
       body.classList.remove("no-js");
       const nav = document.querySelector(".controls");
       nav.hidden = false;
-      const knopf = (aktion) => nav.querySelector(`[data-action="${aktion}"]`);
-      const bloecke = [...document.querySelectorAll(".slide")];
-      const ansage = document.getElementById("ansage");
+      const button = (action) => nav.querySelector(`[data-action="${action}"]`);
+      const blocks = [...document.querySelectorAll(".slide")];
+      const announcement = document.getElementById("announcement");
       const position = nav.querySelector(".position");
-      let folie = 0, schritt = 0, sprung = "";
+      let slide = 0, step = 0, jump = "";
 
-      const vortrag = () => body.classList.contains("presenting-mode");
-      const abschnitt = (i) => bloecke[i].querySelector("section");
-      const schritte = (i) => JSON.parse(abschnitt(i).dataset.stepLines || "[]");
-      const titel = (i) => abschnitt(i).getAttribute("aria-label");
-      const schrittAnsage = (i, s) => (abschnitt(i).dataset.stepAnnouncements || "").split("|")[s - 1] || "";
+      const presenting = () => body.classList.contains("presenting-mode");
+      const sectionOf = (i) => blocks[i].querySelector("section");
+      const steps = (i) => JSON.parse(sectionOf(i).dataset.stepLines || "[]");
+      const title = (i) => sectionOf(i).getAttribute("aria-label");
+      const stepAnnouncement = (i, s) => (sectionOf(i).dataset.stepAnnouncements || "").split("|")[s - 1] || "";
 
-      function sage(text) {
-        ansage.textContent = "";
-        requestAnimationFrame(() => { ansage.textContent = text; });
+      function say(text) {
+        announcement.textContent = "";
+        requestAnimationFrame(() => { announcement.textContent = text; });
       }
 
       function zoom() {
-        for (const block of bloecke) {
-          const faktor = vortrag()
+        for (const block of blocks) {
+          const factor = presenting()
             ? Math.min(innerWidth / 1920, innerHeight / 1080)
             : block.querySelector(".stage").clientWidth / 1920;
-          block.querySelector("section").style.setProperty("--zoom", faktor);
+          block.querySelector("section").style.setProperty("--zoom", factor);
         }
       }
 
-      function hebeHervor() {
-        for (const zeile of document.querySelectorAll(".line.highlighted")) zeile.classList.remove("highlighted");
-        if (!vortrag() || schritt === 0) return;
-        const [block, zeilen] = schritte(folie)[schritt - 1];
-        const code = abschnitt(folie).querySelectorAll("code")[block];
-        const alle = code ? code.querySelectorAll(".line") : [];
-        for (const nummer of zeilen) alle[nummer - 1]?.classList.add("highlighted");
+      function highlight() {
+        for (const line of document.querySelectorAll(".line.highlighted")) line.classList.remove("highlighted");
+        if (!presenting() || step === 0) return;
+        const [block, lineNumbers] = steps(slide)[step - 1];
+        const code = sectionOf(slide).querySelectorAll("code")[block];
+        const all = code ? code.querySelectorAll(".line") : [];
+        for (const lineNumber of lineNumbers) all[lineNumber - 1]?.classList.add("highlighted");
       }
 
-      function zeige(neueFolie, neuerSchritt, ansagen = true) {
-        if (neueFolie !== folie) for (const v of document.querySelectorAll("video")) v.pause();
-        folie = Math.max(0, Math.min(neueFolie, bloecke.length - 1));
-        schritt = neuerSchritt;
-        bloecke.forEach((block, i) => {
-          block.classList.toggle("active", i === folie);
-          block.hidden = vortrag() && i !== folie;
+      function show(newSlide, newStep, announce = true) {
+        if (newSlide !== slide) for (const v of document.querySelectorAll("video")) v.pause();
+        slide = Math.max(0, Math.min(newSlide, blocks.length - 1));
+        step = newStep;
+        blocks.forEach((block, i) => {
+          block.classList.toggle("active", i === slide);
+          block.hidden = presenting() && i !== slide;
         });
-        hebeHervor();
-        position.textContent = `${folie + 1} / ${bloecke.length}`;
-        history.replaceState(null, "", `#folie-${folie + 1}`);
-        if (!vortrag() && ansagen) bloecke[folie].scrollIntoView({ block: "start" });
-        if (ansagen) sage(schritt > 0 ? `__SCHRITT__ ${schritt} __VON__ ${schritte(folie).length}: ${schrittAnsage(folie, schritt)}` : titel(folie));
+        highlight();
+        position.textContent = `${slide + 1} / ${blocks.length}`;
+        history.replaceState(null, "", `#slide-${slide + 1}`);
+        if (!presenting() && announce) blocks[slide].scrollIntoView({ block: "start" });
+        if (announce) say(step > 0 ? `__STEP__ ${step} __OF__ ${steps(slide).length}: ${stepAnnouncement(slide, step)}` : title(slide));
       }
 
-      function weiter() {
-        if (vortrag() && schritt < schritte(folie).length) zeige(folie, schritt + 1);
-        else if (folie < bloecke.length - 1) zeige(folie + 1, 0);
+      function next() {
+        if (presenting() && step < steps(slide).length) show(slide, step + 1);
+        else if (slide < blocks.length - 1) show(slide + 1, 0);
       }
 
-      function zurueck() {
-        if (vortrag() && schritt > 0) zeige(folie, schritt - 1);
-        else if (folie > 0) zeige(folie - 1, vortrag() ? schritte(folie - 1).length : 0);
+      function back() {
+        if (presenting() && step > 0) show(slide, step - 1);
+        else if (slide > 0) show(slide - 1, presenting() ? steps(slide - 1).length : 0);
       }
 
-      function modus(neuVortrag) {
-        body.classList.toggle("presenting-mode", neuVortrag);
-        body.classList.toggle("reading-mode", !neuVortrag);
-        knopf("mode").textContent = neuVortrag ? "__LESEMODUS__" : "__VORTRAG_STARTEN__";
-        knopf("notes").hidden = !neuVortrag;
+      function setMode(newPresenting) {
+        body.classList.toggle("presenting-mode", newPresenting);
+        body.classList.toggle("reading-mode", !newPresenting);
+        button("mode").textContent = newPresenting ? "__READING_MODE__" : "__START_TALK__";
+        button("notes").hidden = !newPresenting;
         zoom();
-        zeige(folie, 0, false);
-        if (!neuVortrag) bloecke[folie].scrollIntoView({ block: "start" });
-        sage(neuVortrag ? `__VORTRAGSMODUS__. ${titel(folie)}` : "__LESEMODUS__");
-        if (neuVortrag && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-        if (!neuVortrag && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        show(slide, 0, false);
+        if (!newPresenting) blocks[slide].scrollIntoView({ block: "start" });
+        say(newPresenting ? `__PRESENTATION_MODE__. ${title(slide)}` : "__READING_MODE__");
+        if (newPresenting && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        if (!newPresenting && document.fullscreenElement) document.exitFullscreen().catch(() => {});
       }
 
-      function notizen() {
-        const sichtbar = body.classList.toggle("notes-visible");
-        knopf("notes").setAttribute("aria-pressed", String(sichtbar));
-        sage(sichtbar ? "__NOTIZEN_EIN__" : "__NOTIZEN_AUS__");
+      function toggleNotes() {
+        const visible = body.classList.toggle("notes-visible");
+        button("notes").setAttribute("aria-pressed", String(visible));
+        say(visible ? "__NOTES_SHOWN__" : "__NOTES_HIDDEN__");
       }
 
-      nav.addEventListener("click", (ereignis) => {
-        const aktion = ereignis.target.closest("button")?.dataset.action;
-        if (aktion === "next") weiter();
-        else if (aktion === "back") zurueck();
-        else if (aktion === "mode") modus(!vortrag());
-        else if (aktion === "notes") notizen();
+      nav.addEventListener("click", (event) => {
+        const action = event.target.closest("button")?.dataset.action;
+        if (action === "next") next();
+        else if (action === "back") back();
+        else if (action === "mode") setMode(!presenting());
+        else if (action === "notes") toggleNotes();
       });
 
       // Start or pause the video of the current slide (key V, ADR 0014).
       function video() {
-        const v = abschnitt(folie).querySelector("video");
+        const v = sectionOf(slide).querySelector("video");
         if (v) { if (v.paused) v.play(); else v.pause(); }
       }
 
-      document.addEventListener("keydown", (ereignis) => {
-        if (ereignis.altKey || ereignis.ctrlKey || ereignis.metaKey) return;
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
         // In the controls of a video the keys belong to the video.
-        if (ereignis.target.closest?.("video")) return;
-        if (!vortrag()) {
-          if (ereignis.key === "f" || ereignis.key === "F") { modus(true); ereignis.preventDefault(); }
+        if (event.target.closest?.("video")) return;
+        if (!presenting()) {
+          if (event.key === "f" || event.key === "F") { setMode(true); event.preventDefault(); }
           return;
         }
-        const taste = ereignis.key;
-        if (["ArrowRight", "PageDown", " "].includes(taste)) weiter();
-        else if (["ArrowLeft", "PageUp"].includes(taste)) zurueck();
-        else if (taste === "Home") zeige(0, 0);
-        else if (taste === "End") zeige(bloecke.length - 1, 0);
-        else if (taste === "Escape") modus(false);
-        else if (taste === "n" || taste === "N") notizen();
-        else if (taste === "v" || taste === "V") video();
-        else if (/^[0-9]$/.test(taste)) { sprung += taste; return; }
-        else if (taste === "Enter" && sprung) { zeige(Number(sprung) - 1, 0); sprung = ""; }
+        const key = event.key;
+        if (["ArrowRight", "PageDown", " "].includes(key)) next();
+        else if (["ArrowLeft", "PageUp"].includes(key)) back();
+        else if (key === "Home") show(0, 0);
+        else if (key === "End") show(blocks.length - 1, 0);
+        else if (key === "Escape") setMode(false);
+        else if (key === "n" || key === "N") toggleNotes();
+        else if (key === "v" || key === "V") video();
+        else if (/^[0-9]$/.test(key)) { jump += key; return; }
+        else if (key === "Enter" && jump) { show(Number(jump) - 1, 0); jump = ""; }
         else return;
-        ereignis.preventDefault();
+        event.preventDefault();
       });
 
       addEventListener("resize", zoom);
-      const start = /^#folie-(\d+)$/.exec(location.hash);
-      folie = start ? Number(start[1]) - 1 : 0;
+      const start = /^#slide-(\d+)$/.exec(location.hash);
+      slide = start ? Number(start[1]) - 1 : 0;
       zoom();
-      zeige(folie, 0, false);
+      show(slide, 0, false);
     })();
     """#
 }

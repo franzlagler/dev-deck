@@ -65,8 +65,8 @@ struct FrameAndLinesTests {
 
     @Test func hierarchyDrawsWithTheLineWidth() {
         let style = SlidesScaffold.slidesStyle
-        // The return path of the cycle has the stroke width of the arrows (--strich), not the line weight of the Theme: it belongs to the arrows.
-        let lines = style.split(separator: "\n").filter { $0.contains("solid var(--color-border)") && !$0.contains("--strich") }
+        // The return path of the cycle has the stroke width of the arrows (--stroke), not the line weight of the Theme: it belongs to the arrows.
+        let lines = style.split(separator: "\n").filter { $0.contains("solid var(--color-border)") && !$0.contains("--stroke") }
         #expect(lines.count >= 4)
         for line in lines { #expect(line.contains("var(--line-width) solid"), "\(line)") }
         #expect(style.contains("border: var(--border-width) solid var(--color-box-border)"))

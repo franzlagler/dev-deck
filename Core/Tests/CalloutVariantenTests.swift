@@ -22,7 +22,7 @@ struct CalloutVariantsTests {
         #expect(SlidesElement.callout.group == "Bausteine")
         #expect(SlidesElement.callout.needsDialog)
         #expect(SlidesElement.callout.html(in: Deck(language: "de", slides: [])) == nil)
-        for search in ["callout", "warning", "warning", "error", "info", "hint"] {
+        for search in ["callout", "hinweis", "warnung", "fehler", "info", "achtung"] {
             #expect(SlidesElement.search(search) == [.callout], "\(search)")
         }
         #expect(CalloutVariant.allCases.map(\.name) == ["Info", "Erfolg", "Warnung", "Fehler"])

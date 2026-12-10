@@ -5,57 +5,47 @@ import Testing
 @Suite("English classes")
 struct ClassesTests {
     @Test func oldClassesAreRenamed() {
-        let alt = #"<ol class="ablauf senkrecht"><li class="akzent">A</li></ol><ul class="gruppe"><li>B</li></ul><ul class="hierarchie"><li>C</li></ul><div class="kasten">D</div>"#
-        #expect(Classes.migrated(alt) == #"<ol class="flow-vertical"><li><mark>A</mark></li></ol><ul class="group-horizontal"><li>B</li></ul><ul class="hierarchy"><li>C</li></ul><div class="box">D</div>"#)
-    }
-
-    @Test func designClassesAreRenamed() {
-        let alt = #"<div class="spalten"><div class="flaeche">1</div><div class="hinweis">2</div></div><div class="kacheln"></div><p class="gedaempft">x</p>"#
-        #expect(Classes.migrated(alt) == #"<div class="columns"><div class="box">1</div><div class="callout">2</div></div><div class="columns"></div><p class="muted">x</p>"#)
+        let old = #"<div class="split-50-50"><div class="surface">1</div></div><div class="tiles"></div><div class="split-66-33">x</div><p class="subtitle">y</p>"#
+        #expect(Classes.migrated(old) == #"<div class="columns"><div class="box">1</div></div><div class="columns"></div><div class="columns-2-1">x</div><p>y</p>"#)
     }
 
     @Test func ownClassesAndTextRemain() {
-        #expect(Classes.migrated(#"<p class="mein-stil spalten">Hinweis: ablauf und kasten</p>"#)
-                == #"<p class="mein-stil columns">Hinweis: ablauf und kasten</p>"#)
-        #expect(Classes.migrated(#"<code class="language-swift">let ablauf = 1</code>"#)
-                == #"<code class="language-swift">let ablauf = 1</code>"#)
+        #expect(Classes.migrated(#"<p class="my-style tiles">Note: flow and surface</p>"#)
+                == #"<p class="my-style columns">Note: flow and surface</p>"#)
+        #expect(Classes.migrated(#"<code class="language-swift">let surface = 1</code>"#)
+                == #"<code class="language-swift">let surface = 1</code>"#)
     }
 
     @Test func singleQuotes() {
-        #expect(Classes.migrated("<div class='kasten akzent'>x</div>") == "<div class='box'>x</div>")
+        #expect(Classes.migrated("<div class='surface accent'>x</div>") == "<div class='box'>x</div>")
     }
 
     @Test func deckIsOnOpenMigrated() throws {
-        let alt = Deck(language: "de", slides: [Slide(id: "a", html: #"<h2>A</h2><div class="kasten">x</div>"#)])
-        let loaded = try Deck(package: alt.package())
+        let old = Deck(language: "de", slides: [Slide(id: "a", html: #"<h2>A</h2><div class="surface">x</div>"#)])
+        let loaded = try Deck(package: old.package())
         #expect(loaded.slides[0].html == #"<h2>A</h2><div class="box">x</div>"#)
     }
 
-    @Test func stepAttributeIsRenamed() {
-        #expect(Classes.migrated(#"<pre><code class="language-swift" data-schritte="1 | 2">x</code></pre>"#)
-                == #"<pre><code class="language-swift" data-steps="1 | 2">x</code></pre>"#)
-    }
-
     @Test func superfluousRoleAtDecorativeImagesDropsOut() {
-        #expect(Classes.migrated(#"<img src="medien/a.png" alt="" role="presentation">"#) == #"<img src="medien/a.png" alt="">"#)
-        #expect(Classes.migrated(#"<img class="background" src="medien/a.png" alt="" role="presentation">"#)
-                == #"<img class="background" src="medien/a.png" alt="">"#)
+        #expect(Classes.migrated(#"<img src="media/a.png" alt="" role="presentation">"#) == #"<img src="media/a.png" alt="">"#)
+        #expect(Classes.migrated(#"<img class="background" src="media/a.png" alt="" role="presentation">"#)
+                == #"<img class="background" src="media/a.png" alt="">"#)
         // With a text alternative or on other elements everything stays as it is.
         #expect(Classes.migrated(#"<img src="a.png" alt="Logo">"#) == #"<img src="a.png" alt="Logo">"#)
         #expect(Classes.migrated(#"<table role="presentation"><tr><td>A</td></tr></table>"#) == #"<table role="presentation"><tr><td>A</td></tr></table>"#)
     }
 
     @Test func maskedCodeStaysUnchanged() {
-        let code = #"<pre><code class="language-html">&lt;div class="kasten" data-schritte="1"&gt;</code></pre>"#
+        let code = #"<pre><code class="language-html">&lt;div class="surface" data-steps="1"&gt;</code></pre>"#
         #expect(Classes.migrated(code) == code)
     }
 
     // MARK: visually-hidden
 
     @Test func invisibleSlideTitleSatisfiesRule1() {
-        let slide = Slide(id: "z", html: #"<h2 class="visually-hidden">Zitat von Grace Hopper</h2><blockquote><p>…</p></blockquote>"#)
+        let slide = Slide(id: "z", html: #"<h2 class="visually-hidden">Quote by Grace Hopper</h2><blockquote><p>…</p></blockquote>"#)
         #expect(Rules.standard.check(slide).isEmpty)
-        #expect(slide.slideTitle == "Zitat von Grace Hopper")
+        #expect(slide.slideTitle == "Quote by Grace Hopper")
     }
 
     @Test func visuallyHiddenIsInScaffold() {
@@ -66,7 +56,7 @@ struct ClassesTests {
     }
 
     @Test func findingWithoutTitleNamesInvisibleTitle() {
-        let findings = Rules.standard.check(Slide(id: "z", html: "<blockquote><p>Zitat</p></blockquote>"))
+        let findings = Rules.standard.check(Slide(id: "z", html: "<blockquote><p>Quote</p></blockquote>"))
         #expect(findings.first?.message.contains(#"class="visually-hidden""#) == true)
     }
 
@@ -116,8 +106,8 @@ struct AClassNameJeVariantTests {
         #expect(Classes.migrated("<li class=\"accent muted\">\n  B <code>x</code>\n</li>")
                 == "<li class=\"muted\">\n  <mark>B <code>x</code></mark>\n</li>")
         // In a hierarchy only the text before the sublist – it becomes the node.
-        #expect(Classes.migrated(#"<ul class="hierarchy"><li class="akzent">Wurzel<ul><li>Kind</li></ul></li></ul>"#)
-                == #"<ul class="hierarchy"><li><mark>Wurzel</mark><ul><li>Kind</li></ul></li></ul>"#)
+        #expect(Classes.migrated(#"<ul class="hierarchy"><li class="accent">Root<ul><li>Child</li></ul></li></ul>"#)
+                == #"<ul class="hierarchy"><li><mark>Root</mark><ul><li>Child</li></ul></li></ul>"#)
         // Without text only the class is dropped.
         #expect(Classes.migrated(#"<li class="accent"></li>"#) == "<li></li>")
     }

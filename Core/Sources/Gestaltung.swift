@@ -557,19 +557,19 @@ public enum Design {
         let ends = round ? "round" : "butt"
         // Capped: a thick line weight of the Theme would let the guide lines overwhelm the axis labels.
         let width = "min(var(--line-width), 2px)"
-        lines.append(".chart .nulllinie { stroke-linecap: \(ends); }")
+        lines.append(".chart .zero-line { stroke-linecap: \(ends); }")
         switch g("chart-grid") {
         case "none":
-            lines.append(".chart .gitter { display: none; }")
+            lines.append(".chart .grid { display: none; }")
         case "solid":
-            lines.append(".chart .gitter { stroke-dasharray: none; }")
+            lines.append(".chart .grid { stroke-dasharray: none; }")
         case "dashes":
-            lines.append(".chart .gitter { stroke-dasharray: calc(\(width) * 3) calc(\(width) * 4); stroke-linecap: \(ends); }")
+            lines.append(".chart .grid { stroke-dasharray: calc(\(width) * 3) calc(\(width) * 4); stroke-linecap: \(ends); }")
         default:
             // Dots: with round ends a stroke of length zero whose cap draws the dot.
             lines.append(round
-                ? ".chart .gitter { stroke-dasharray: 0 calc(\(width) * 4); stroke-linecap: round; }"
-                : ".chart .gitter { stroke-dasharray: \(width) calc(\(width) * 3); stroke-linecap: butt; }")
+                ? ".chart .grid { stroke-dasharray: 0 calc(\(width) * 4); stroke-linecap: round; }"
+                : ".chart .grid { stroke-dasharray: \(width) calc(\(width) * 3); stroke-linecap: butt; }")
         }
 
         return lines.map { "  " + $0 }.joined(separator: "\n")
@@ -722,18 +722,18 @@ extension DesignSchema {
         // Content as from a developer talk, matching the sample slides of the token groups.
         let html: String = switch range {
         case "Titelfolie":
-            "<hgroup>\n  <h2>\(w("Async/Await in the Practice"))</h2>\n  <p>\(w("Swift Concurrency without Callback-Chaos"))</p>\n</hgroup>"
+            "<hgroup>\n  <h2>\(w("Async/Await in der Praxis"))</h2>\n  <p>\(w("Swift Concurrency ohne Callback-Chaos"))</p>\n</hgroup>"
         case "Section":
-            "<p>\(w("Part 2"))</p><h2>\(w("ErrorHandling with Tasks"))</h2>"
+            "<p>\(w("Teil 2"))</p><h2>\(w("Fehlerbehandlung mit Tasks"))</h2>"
         case "Statement":
-            "<h2>\(w("What happens, when a Task cancelled `is`?"))</h2>\n<p>\(w("Spoiler: fewer, `as` man thinks."))</p>"
+            "<h2>\(w("Was passiert, wenn ein Task abgebrochen wird?"))</h2>\n<p>\(w("Spoiler: weniger, als man denkt."))</p>"
         case "Agenda": agendaHTML()
         case "Diagramme":
-            "<h2>\(w("Requests per Quarter"))</h2>\n<table class=\"chart-bar\">\n  <caption>\(w("Revenue je Quarter"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Web"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q1</th>\n    <td>30</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q2</th>\n    <td>50</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q3</th>\n    <td>38</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q4</th>\n    <td>62</td>\n  </tr>\n</table>"
+            "<h2>\(w("Anfragen pro Quartal"))</h2>\n<table class=\"chart-bar\">\n  <caption>\(w("Umsatz je Quartal"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Web"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q1</th>\n    <td>30</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q2</th>\n    <td>50</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q3</th>\n    <td>38</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q4</th>\n    <td>62</td>\n  </tr>\n</table>"
         case "Titel + Inhalt":
-            "<hgroup>\n  <h2>\(w("Tasks `in` Üoverview"))</h2>\n  <p>\(w("What Swift für us manages"))</p>\n</hgroup>\n<ul>\n  <li>\(w("Every Task has a Owner"))</li>\n  <li>\(w("Abort `is` passedOn"))</li>\n  <li>\(w("Prioritäten are inherited"))</li>\n</ul>"
+            "<hgroup>\n  <h2>\(w("Tasks im Überblick"))</h2>\n  <p>\(w("Was Swift für uns verwaltet"))</p>\n</hgroup>\n<ul>\n  <li>\(w("Jeder Task hat einen Besitzer"))</li>\n  <li>\(w("Abbruch wird weitergegeben"))</li>\n  <li>\(w("Prioritäten werden vererbt"))</li>\n</ul>"
         default:
-            #"<h2>\#(w("Before and after"))</h2><div class="columns"><div><p>\#(w("Nested Callbacks, ErrorHandling in each Branch."))</p></div><div><p>\#(w("Linear Code with try await and a single catch."))</p></div></div>"#
+            #"<h2>\#(w("Vorher und nachher"))</h2><div class="columns"><div><p>\#(w("Verschachtelte Callbacks, Fehlerbehandlung in jedem Zweig."))</p></div><div><p>\#(w("Linearer Code mit try await und einem einzigen catch."))</p></div></div>"#
         }
         let kind: SlideType = switch range {
         case "Titelfolie": .titleSlide
@@ -742,6 +742,6 @@ extension DesignSchema {
         case "Agenda": .agenda
         default: .standard
         }
-        return Slide(id: "muster-\(range)", html: html, slideType: kind)
+        return Slide(id: "sample-\(range)", html: html, slideType: kind)
     }
 }

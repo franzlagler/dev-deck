@@ -185,7 +185,7 @@ struct BackgroundTests {
         d.slides.append(Slide(id: "t", html: title, background: .image("welle.png"), slideType: .titleSlide))
         let files = HTMLExport.files(for: d)
         let index = String(decoding: try #require(files["index.html"]), as: UTF8.self)
-        let style = String(decoding: try #require(files["stil.css"]), as: UTF8.self)
+        let style = String(decoding: try #require(files["style.css"]), as: UTF8.self)
         #expect(index.contains(#"data-background="1""#))
         #expect(index.contains(#"<img class="background" src="medien/welle.png" alt="">"#))
         #expect(style.contains(#"section[data-background="1"] { background: #fff8e1; }"#))

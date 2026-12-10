@@ -41,8 +41,8 @@ struct ShadowTests {
 
     @Test func arrowsSitBehindTheShadow() {
         let style = SlidesScaffold.slidesStyle
-        #expect(style.contains(":is(.flow-horizontal, .cycle) > li + li::before { left: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand) + var(--shadow-offset)); width: calc(var(--space-gap) - 2 * var(--abstand) - var(--shadow-offset)); }"))
-        #expect(style.contains("top: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand) + var(--shadow-offset)); height: calc(var(--space-gap) - 2 * var(--abstand) - var(--shadow-offset));"))
+        #expect(style.contains(":is(.flow-horizontal, .cycle) > li + li::before { left: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset) + var(--shadow-offset)); width: calc(var(--space-gap) - 2 * var(--inset) - var(--shadow-offset)); }"))
+        #expect(style.contains("top: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset) + var(--shadow-offset)); height: calc(var(--space-gap) - 2 * var(--inset) - var(--shadow-offset));"))
     }
 
     @Test func calloutsWithFrameCastTheShadowInTheirColor() {

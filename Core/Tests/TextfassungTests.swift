@@ -7,7 +7,7 @@ struct TextVersionTests {
     private let deck = Deck(language: "de", slides: [
         Slide(id: "a", html: "<h2>Willkommen</h2><p>Hallo <strong>Welt</strong></p><h3>Ziel</h3>", notes: "Begrüßen"),
         Slide(id: "b", html: #"<h2>Code</h2><pre><code class="language-swift" data-steps="1 | 2">let x = 1 &lt; 2"# + "\n" + "let y = 2</code></pre>"),
-        Slide(id: "c", html: #"<h2>Bild</h2><img src="medien/logo.png" alt="Logo der Firma"><p>Text <img src="medien/pfeil.png" alt="" role="presentation"> weiter</p>"#),
+        Slide(id: "c", html: #"<h2>Bild</h2><img src="media/logo.png" alt="Logo der Firma"><p>Text <img src="media/pfeil.png" alt="" role="presentation"> weiter</p>"#),
     ])
 
     private func html(withNotes: Bool = false, _ d: Deck? = nil) -> String {

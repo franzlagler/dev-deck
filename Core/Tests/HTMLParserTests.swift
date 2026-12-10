@@ -17,9 +17,9 @@ struct HTMLParserTests {
     }
 
     @Test func readsAttributeInAllNotations() {
-        let img = HTMLFragment(#"<IMG SRC="a.png" alt='Ein "Bild"' data-x=roh hidden>"#).elements("img").first
+        let img = HTMLFragment(#"<IMG SRC="a.png" alt='A "picture"' data-x=raw hidden>"#).elements("img").first
         #expect(img?.attribute("src") == "a.png")
-        #expect(img?.attribute("alt") == #"Ein "Bild""#)
+        #expect(img?.attribute("alt") == #"A "picture""#)
         #expect(img?.attribute("data-x") == "raw")
         #expect(img?.attribute("hidden") == "")
         #expect(img?.attribute("title") == nil)
@@ -38,7 +38,7 @@ struct HTMLParserTests {
     @Test func notClosedElementsAreOnParentEndClosed() {
         let f = HTMLFragment("<ul><li>a<li>b</ul><p>x</p>")
         #expect(f.elements("p").count == 1)
-        #expect(f.elements("ul").first?.normalizedText == "from")
+        #expect(f.elements("ul").first?.normalizedText == "ab")
     }
 
     @Test func superfluousEndTagsAreIgnored() {
@@ -53,7 +53,7 @@ struct HTMLParserTests {
     }
 
     @Test func commentsAreSkipped() {
-        let f = HTMLFragment("<!-- <h1>nein</h1> --><h1>ja</h1>")
+        let f = HTMLFragment("<!-- <h1>no</h1> --><h1>yes</h1>")
         #expect(f.elements("h1").map(\.normalizedText) == ["yes"])
     }
 
