@@ -97,7 +97,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         // slide edge and ends just before the box so that it sticks nowhere.
         let gapX = 0.008, gapY = 0.014, padX = 0.008, padY = 0.014
         let margin = SpacingSchema(
-            title: "\(w("SlideMargin")) \(number("space-slide")) px",
+            title: "\(w("Slide margin")) \(number("space-slide")) px",
             schema: ClassesSchema(areas: [
                 F(x: rx, y: ry, width: 1 - 2 * rx, height: 1 - 2 * ry, kind: .box),
             ] + horizontal(gapX, 0.5, rx - gapX - padX) + horizontal(1 - rx + padX, 0.5, rx - gapX - padX)
@@ -118,7 +118,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         let yBand = y0 + paragraph
         let bracketX = bx + bb + 0.03
         let block = SpacingSchema(
-            title: "\(w("BlockSpacing")) \(number("space-block")) px",
+            title: "\(w("Block spacing")) \(number("space-block")) px",
             schema: ClassesSchema(areas: lines(x: bx, y: y0, width: bb) + lines(x: bx, y: yBand + band, width: bb)
                                   + vertical(bracketX, yBand, band)),
             dimensions: [.init(text: number("space-block"), x: bracketX + 0.05, y: yBand + band / 2, onAccent: false)])
@@ -127,7 +127,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         let gap = fx(px("space-gap")), column = (1 - 2 * rx - gap) / 2
         let up = 0.2, height = 0.5
         let columns = SpacingSchema(
-            title: "\(w("ColumnGap")) \(number("space-gap")) px",
+            title: "\(w("Column spacing")) \(number("space-gap")) px",
             schema: ClassesSchema(areas: [
                 F(x: rx, y: up, width: column, height: height, kind: .box),
                 F(x: rx + column + gap, y: up, width: column, height: height, kind: .box),

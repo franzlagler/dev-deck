@@ -9,7 +9,7 @@ struct SpacingDisplayTests {
     private var schemes: [SpacingSchema] { TokenGroup.spacing.spacingSchemes(for: t) }
 
     @Test func threeSchemesForMarginRhythmAndColumns() {
-        #expect(schemes.map(\.title) == ["Folienrand 96 px", "Blockabstand 54 px", "Spaltenabstand 48 px"])
+        #expect(schemes.map(\.title) == ["Slide margin 96 px", "Block spacing 54 px", "Column spacing 48 px"])
         #expect(TokenGroup.colors.spacingSchemes(for: t).isEmpty)
         #expect(TokenGroup.spacing.masterSlides(for: t).isEmpty)
     }

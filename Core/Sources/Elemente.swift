@@ -84,8 +84,8 @@ public enum SlidesElement: String, CaseIterable, Sendable {
 
     private var sourceHint: String? {
         switch self {
-        case .flow: #"Untereinander: class="flow-vertical""#
-        case .barChart: #"Waagerecht: class="chart-bar-horizontal", gestapelt: class="chart-bar-stacked""#
+        case .flow: #"Vertical: class="flow-vertical""#
+        case .barChart: #"Horizontal: class="chart-bar-horizontal", stacked: class="chart-bar-stacked""#
         default: nil
         }
     }

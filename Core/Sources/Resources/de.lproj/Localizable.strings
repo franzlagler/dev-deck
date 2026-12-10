@@ -209,7 +209,7 @@
 "Downward" = "Nach unten";
 "Draft" = "Entwurf";
 "Draws attention to something worth noting." = "Macht auf etwas aufmerksam, das man beachten sollte.";
-"Each item in the list has a main text and can have a subline: <li>Main text<p>Subline</p></li>. The template creates every item with a subline. Delete it where you don't need it; without sublines the main text gets larger." = "Jeder Punkt der Liste hat einen Haupttext und kann eine Unterzeile haben: <li>Haupttext<p>Unterzeile</p></li>. Die Vorlage legt jeden Punkt mit einer Unterzeile an. Lösche sie, wo du sie nicht brauchst; ohne Unterzeilen wird der Haupttext größer.";
+"Each item in the list has a main text and can have a subline: <li>Main text<p>Subline</p></li>. The layout creates every item with a subline. Delete it where you don't need it; without sublines the main text gets larger." = "Jeder Punkt der Liste hat einen Haupttext und kann eine Unterzeile haben: <li>Haupttext<p>Unterzeile</p></li>. Die Vorlage legt jeden Punkt mit einer Unterzeile an. Lösche sie, wo du sie nicht brauchst; ohne Unterzeilen wird der Haupttext größer.";
 "Each level is larger than the previous one by this factor" = "Jede Stufe ist um diesen Faktor größer als die vorige";
 "Easy to read from the back row" = "Gut lesbar aus der letzten Reihe";
 "Effort and impact" = "Aufwand und Nutzen";
@@ -721,3 +721,5 @@
 "“%@” is not a valid specification." = "„%@“ ist keine gültige Angabe.";
 "“%@” is not allowed. Allowed: %@." = "„%@“ ist nicht erlaubt. Erlaubt: %@.";
 "“%@” is not an allowed letter spacing. Allowed are values in em from %@ to %@, e.g. “-0.02em”." = "„%@“ ist keine erlaubte Laufweite. Erlaubt sind Werte in em von %@ bis %@, z. B. „-0.02em“.";
+"Slide margin" = "Folienrand";
+"Column spacing" = "Spaltenabstand";

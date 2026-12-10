@@ -58,7 +58,7 @@ public enum Help {
                 section("Framed slides",
                           "The theme sets title slide, agenda, section, statement and full screen: alignment, size, background and numbers. A single slide can differ from this in the “Format” tab (⌥⌘3); whatever differs from the theme is marked and can be reset. The HTML contains only the content. Layout classes such as columns or push-bottom have no effect there."),
                 section("Agenda",
-                          "Each item in the list has a main text and can have a subline: <li>Main text<p>Subline</p></li>. The template creates every item with a subline. Delete it where you don't need it; without sublines the main text gets larger."),
+                          "Each item in the list has a main text and can have a subline: <li>Main text<p>Subline</p></li>. The layout creates every item with a subline. Delete it where you don't need it; without sublines the main text gets larger."),
                 section("Free slides",
                           "Blank is a free slide. You design it with classes: columns (columns), pushing (push-…), building blocks and charts. The theme only provides colors, borders and sizes."),
                 section("The slide type",

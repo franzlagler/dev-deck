@@ -29,7 +29,7 @@ struct HelpTests {
             #expect(!text.contains(forbidden), "\(forbidden)")
         }
         // Terms of the glossary are included.
-        for term in ["Theme", "Findings", "Notice", "Violation", "framed", "Slide type"] { #expect(text.contains(term), "\(term)") }
+        for term in ["theme", "findings", "notice", "violation", "framed", "slide type"] { #expect(text.lowercased().contains(term), "\(term)") }
     }
 
     @Test func exportHasAShortcutLikeInMenu() {
@@ -42,15 +42,15 @@ struct HelpTests {
     @Test func theKeysOnPresentStandInTheHelp() {
         let section = Help.chapter.flatMap(\.sections).first { $0.heading == "Keys while presenting" }
         let text = section?.text ?? ""
-        for key in ["SpaceBar", "Pos1", "End", "Esc", "B schaltet", "V startet", "P zeigt", "S die", "Eingabetaste"] {
+        for key in ["space bar", "Home", "End", "Esc", "B blacks out", "V plays", "P shows", "S swaps", "Return"] {
             #expect(text.contains(key), "\(key)")
         }
     }
 
     @Test func theRemoteControlStandsInTheHelp() {
         let text = Help.chapter.flatMap { $0.sections.map(\.text) }.joined(separator: " ")
-        #expect(text.contains("Remote control") && text.contains("iPhone"))
-        #expect(text.contains("Exportieren … (⇧⌘E)"))
+        #expect(text.contains("remote control") && text.contains("iPhone"))
+        #expect(text.contains("Export … (⇧⌘E)"))
     }
 
     @Test func shortcutsAreUniqueAndCompletely() {

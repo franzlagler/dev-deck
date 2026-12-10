@@ -33,7 +33,7 @@ struct EnglishTextsTests {
             #expect(CodeSteps.error(in: Slide(id: "a", html: #"<pre><code data-steps="x">a</code></pre>"#)).first?.message
                     == "Code block 1: “x” is not a valid step specification. Example: 2 | 3-5 | 7, 9")
         }
-        #expect(SlidesElement.table.name == "Tabelle")
+        Localization.$overwritten.withValue("de") { #expect(SlidesElement.table.name == "Tabelle") }
     }
 
     @Test func findingsTheSlides() {
@@ -113,7 +113,7 @@ struct EnglishTextsTests {
         let en = Localization.$overwritten.withValue("en") { slides() }
         for (d, e) in zip(de, en) { #expect(d.html != e.html, "\(d.id)") }
         let english = en.map(\.html).joined()
-        for german in ["Quelle", "Before", "After", "Teil 2", "Lädt alle", "Abbruch", "Why", "Practice", "Überblick", "Fragen"] {
+        for german in ["Quelle", "Teil 2", "Lädt alle", "Abbruch", "Überblick", "Fragen"] {
             #expect(!english.contains(german), "\(german)")
         }
     }
