@@ -1,12 +1,12 @@
 import Foundation
 import Network
 
-/// Serves the Fernbedienung on the local network (ADR 0020): plain HTTP/1.1 over Network.framework.
+/// Serves the remote control on the local network (ADR 0020): plain HTTP/1.1 over Network.framework.
 /// Only listens, never connects on its own. Runs only during a talk; `beende()` closes everything.
 public final class RemoteControlServer: @unchecked Sendable {
     public typealias CommandExecute = @Sendable (RemoteControl.Command) -> Void
 
-    private let queue = DispatchQueue(label: "com.example.devdeck.fernbedienung")
+    private let queue = DispatchQueue(label: "com.example.devdeck.remote-control")
     private let listener: NWListener
     private let command: CommandExecute
     // Everything below only on `warteschlange`.

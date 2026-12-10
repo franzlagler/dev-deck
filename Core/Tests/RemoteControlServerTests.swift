@@ -43,25 +43,25 @@ struct RemoteControlServerTests {
         #expect(status == 200)
         #expect(String(decoding: page, as: UTF8.self).contains(#"<input id="pin""#))
 
-        #expect(try await fetch(port, "/zustand").0 == 403)
-        #expect(try await fetch(port, "/koppeln", method: "POST", body: "pin=0000").0 == 403)
-        let (ok, json) = try await fetch(port, "/koppeln", method: "POST", body: "pin=4829")
+        #expect(try await fetch(port, "/state").0 == 403)
+        #expect(try await fetch(port, "/pair", method: "POST", body: "pin=0000").0 == 403)
+        let (ok, json) = try await fetch(port, "/pair", method: "POST", body: "pin=4829")
         #expect(ok == 200)
         let token = try #require(try JSONSerialization.jsonObject(with: json) as? [String: String])["token"]
         #expect(token == String(repeating: "b", count: 32))
 
-        let (zStatus, zData) = try await fetch(port, "/zustand?t=\(token!)")
+        let (zStatus, zData) = try await fetch(port, "/state?t=\(token!)")
         #expect(zStatus == 200)
         #expect(try JSONDecoder().decode(RemoteControl.State.self, from: zData).count == 2)
 
-        #expect(try await fetch(port, "/befehl?t=\(token!)&b=weiter", method: "POST").0 == 204)
+        #expect(try await fetch(port, "/command?t=\(token!)&c=next", method: "POST").0 == 204)
         #expect(logger.all == [.next])
     }
 
     @Test func eventStreamReturnsTheState() async throws {
         let (server, port) = try await start(Logger())
         defer { server.end() }
-        let url = URL(string: "http://127.0.0.1:\(port)/ereignisse?t=\(String(repeating: "b", count: 32))")!
+        let url = URL(string: "http://127.0.0.1:\(port)/events?t=\(String(repeating: "b", count: 32))")!
         let (bytes, response) = try await URLSession.shared.bytes(from: url)
         #expect((response as! HTTPURLResponse).value(forHTTPHeaderField: "content-type") == "text/event-stream")
         var lines = bytes.lines.makeAsyncIterator()

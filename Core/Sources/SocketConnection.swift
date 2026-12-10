@@ -48,7 +48,7 @@ public struct ConnectionData: Codable, Equatable, Sendable {
     }
 }
 
-/// Listens on 127.0.0.1 and answers every line of authenticated connections via `bearbeite`.
+/// Listens on 127.0.0.1 and answers every line of authenticated connections via `edit`.
 public final class SocketServer: @unchecked Sendable {
     public typealias Editor = @Sendable (String) async -> String
 
@@ -65,8 +65,8 @@ public final class SocketServer: @unchecked Sendable {
 
         let sock = socket(AF_INET, SOCK_STREAM, 0)
         guard sock >= 0 else { throw SocketError.create(errno) }
-        var an: Int32 = 1
-        setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &an, socklen_t(MemoryLayout<Int32>.size))
+        var on: Int32 = 1
+        setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &on, socklen_t(MemoryLayout<Int32>.size))
 
         var address = Self.loopback(port: 0)
         let result = withUnsafePointer(to: &address) {
@@ -94,7 +94,7 @@ public final class SocketServer: @unchecked Sendable {
         port = UInt16(bigEndian: bound.sin_port)
 
         let thread = Thread { [weak self] in self?.takeAn() }
-        thread.name = "devdeck.verbindung"
+        thread.name = "devdeck.connection"
         thread.start()
     }
 
@@ -132,7 +132,7 @@ public final class SocketServer: @unchecked Sendable {
         var reader = LinesReader(fd: connection)
         // Login: the first line must be the secret.
         guard let registration = reader.nextLine(), equal(registration, secret),
-              write("ok", an: connection) else { return }
+              write("ok", to: connection) else { return }
 
         while let line = reader.nextLine() {
             let semaphore = DispatchSemaphore(value: 0)
@@ -142,7 +142,7 @@ public final class SocketServer: @unchecked Sendable {
                 semaphore.signal()
             }
             semaphore.wait()
-            guard write(response.value ?? "", an: connection) else { return }
+            guard write(response.value ?? "", to: connection) else { return }
         }
     }
 
@@ -169,7 +169,7 @@ public final class SocketClient: @unchecked Sendable {
     private var fd: Int32 = -1
     private var reader: LinesReader?
 
-    /// - Parameter verbindungsdaten: read on every (re)connect, e.g. from the connection file.
+    /// - Parameter connectionData: read on every (re)connect, e.g. from the connection file.
     public init(connectionData: @escaping () -> ConnectionData?) {
         self.connectionData = connectionData
     }
@@ -179,13 +179,13 @@ public final class SocketClient: @unchecked Sendable {
     /// Sends a line and waits for the response line. Connects (again) if needed.
     public func send(_ line: String) throws -> String {
         if fd < 0 { try openConnection() }
-        if write(line, an: fd), let response = reader?.nextLine() {
+        if write(line, to: fd), let response = reader?.nextLine() {
             return response
         }
         // Connection was stale (e.g. app restarted): reconnect once.
         separate()
         try openConnection()
-        guard write(line, an: fd), let response = reader?.nextLine() else {
+        guard write(line, to: fd), let response = reader?.nextLine() else {
             separate()
             throw SocketError.separate
         }
@@ -196,8 +196,8 @@ public final class SocketClient: @unchecked Sendable {
         guard let data = connectionData() else { throw SocketError.noConnection }
         let new = socket(AF_INET, SOCK_STREAM, 0)
         guard new >= 0 else { throw SocketError.create(errno) }
-        var an: Int32 = 1
-        setsockopt(new, SOL_SOCKET, SO_NOSIGPIPE, &an, socklen_t(MemoryLayout<Int32>.size))
+        var on: Int32 = 1
+        setsockopt(new, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
         var address = SocketServer.loopback(port: data.port)
         let result = withUnsafePointer(to: &address) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
@@ -209,7 +209,7 @@ public final class SocketClient: @unchecked Sendable {
             throw SocketError.noConnection
         }
         var newReader = LinesReader(fd: new)
-        guard write(data.secret, an: new), newReader.nextLine() == "ok" else {
+        guard write(data.secret, to: new), newReader.nextLine() == "ok" else {
             close(new)
             throw SocketError.rejected
         }
@@ -227,9 +227,9 @@ public final class SocketClient: @unchecked Sendable {
 // MARK: - Helpers
 
 /// Writes a line completely; `false` if the other side is gone.
-private func write(_ line: String, an fd: Int32) -> Bool {
-    var an: Int32 = 1
-    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &an, socklen_t(MemoryLayout<Int32>.size))
+private func write(_ line: String, to fd: Int32) -> Bool {
+    var on: Int32 = 1
+    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
     let data = Array((line.replacingOccurrences(of: "\n", with: " ") + "\n").utf8)
     var sent = 0
     while sent < data.count {

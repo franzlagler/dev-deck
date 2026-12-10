@@ -2,11 +2,11 @@ import Foundation
 
 // Remote control on the local network (ADR 0020): a device with a browser controls the talk.
 // Everything that can be tested without a network lives here – reading requests, routes, pairing, state and page.
-// The server (`FernbedienungServer`) connects it to the network.
+// The server (`RemoteControlServer`) connects it to the network.
 
 // MARK: - HTTP
 
-/// An HTTP/1.1 request, as far as the Fernbedienung needs it.
+/// An HTTP/1.1 request, as far as the remote control needs it.
 public struct HTTPRequest: Equatable, Sendable {
     public let method: String
     public let path: String
@@ -106,7 +106,7 @@ public struct HTTPResponse: Sendable {
     }
 }
 
-// MARK: - Fernbedienung
+// MARK: - Remote control
 
 public enum RemoteControl {
     /// The page can go forward, back and end the talk – compact, and none of the content goes over the network.
@@ -169,9 +169,9 @@ public enum RemoteControl {
         let get = request.method == "GET", post = request.method == "POST"
         switch request.path {
         case "/": return get ? .page : .wrongMethod
-        case "/fernbedienung.js": return get ? .script : .wrongMethod
-        case "/fernbedienung.css": return get ? .style : .wrongMethod
-        case "/koppeln":
+        case "/remote.js": return get ? .script : .wrongMethod
+        case "/remote.css": return get ? .style : .wrongMethod
+        case "/pair":
             guard post else { return .wrongMethod }
             guard pairing.failedAttempts < Pairing.maxFailedAttempts else { return .locked }
             let pin = (request.form["pin"] ?? "").filter { !$0.isWhitespace }
@@ -182,12 +182,12 @@ public enum RemoteControl {
         }
         guard pairing.fits(token: request.query["t"]) else { return .forbidden }
         switch request.path {
-        case "/zustand": return get ? .state : .wrongMethod
-        case "/ereignisse": return get ? .events : .wrongMethod
-        case "/befehl":
+        case "/state": return get ? .state : .wrongMethod
+        case "/events": return get ? .events : .wrongMethod
+        case "/command":
             // Only via POST: a prefetched link must not trigger anything.
             guard post else { return .wrongMethod }
-            return request.query["b"].flatMap(Command.init(rawValue:)).map(Route.command) ?? .notFound
+            return request.query["c"].flatMap(Command.init(rawValue:)).map(Route.command) ?? .notFound
         default: return .notFound
         }
     }
@@ -234,14 +234,14 @@ public enum RemoteControl {
     /// Texts of the page in the app language; `{1}` and `{2}` are filled in by the script.
     public static var texts: [String: String] {
         [
-            "position": L("Folie \("{1}") von \("{2}")"),
-            "vergangen": L("\("{1}") vergangen"),
-            "yet": L("\("{1}") übrig"),
-            "ueberzogen": L("\("{1}") überzogen"),
-            "separate": L("Verbindung getrennt – wird wiederhergestellt …"),
+            "position": L("Folie \("{1}") from \("{2}")"),
+            "elapsed": L("\("{1}") elapsed"),
+            "remaining": L("\("{1}") übrig"),
+            "overdue": L("\("{1}") überzogen"),
+            "disconnected": L("Verbindung getrennt – wird wiederhergestellt …"),
             "wrongPin": L("Falsche PIN. Bitte noch einmal."),
             "locked": L("Zu viele falsche PINs. Starte den Vortrag neu, um es erneut zu versuchen."),
-            "newPair": L("Der Vortrag wurde beendet oder neu gestartet. Gib die PIN erneut ein."),
+            "pairAgain": L("Der Vortrag wurde beendet oder neu gestartet. Gib die PIN erneut ein."),
             "next": L("Weiter"),
             "endShort": L("Beenden"),
             "endTitle": L("Vortrag endet in \("{1}")"),
@@ -269,340 +269,340 @@ public enum RemoteControl {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="color-scheme" content="light dark">
-        <title>\(m(L("RemoteControl"))) – \(m(Product.name))</title>
-        <link rel="stylesheet" href="fernbedienung.css">
+        <title>\(m(L("Fernbedienung"))) – \(m(Product.name))</title>
+        <link rel="stylesheet" href="remote.css">
         </head>
         <body>
-        <script type="application/json" id="texte">\(textsJSON)</script>
+        <script type="application/json" id="texts">\(textsJSON)</script>
         <main>
-        <section id="kopplung" hidden aria-labelledby="kopplung-titel">
-        <h1 id="kopplung-titel">\(m(L("With the Mac connect")))</h1>
-        <form id="kopplungsformular">
+        <section id="pairing" hidden aria-labelledby="pairing-title">
+        <h1 id="pairing-title">\(m(L("Mit dem Mac verbinden")))</h1>
+        <form id="pairing-form">
         <label for="pin">PIN</label>
-        <p id="pin-hinweis" class="hinweis">\(m(L("Stands in Dev Deck below Settings ▸ Präsent.")))</p>
-        <div class="pin-feld">
-        <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="pin-hinweis kopplungsfehler" required>
-        <div class="kaesten" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <p id="pin-hint" class="hint">\(m(L("Steht in Dev Deck unter Einstellungen ▸ Präsentieren.")))</p>
+        <div class="pin-field">
+        <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="pin-hint pairing-error" required>
+        <div class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         </div>
-        <p id="kopplungsfehler" class="fehler" role="alert"></p>
+        <p id="pairing-error" class="error" role="alert"></p>
         </form>
         </section>
-        <section id="steuerung" hidden aria-labelledby="position">
-        <h1 class="visually-hidden">\(m(L("RemoteControl")))</h1>
+        <section id="controls" hidden aria-labelledby="position">
+        <h1 class="visually-hidden">\(m(L("Fernbedienung")))</h1>
         <p id="status" class="status" role="status"></p>
-        <div class="anzeige">
-        <p id="position" class="position"><span id="zaehler" class="zaehler" aria-hidden="true"></span><span id="position-text" class="visually-hidden"></span></p>
-        <p class="zeiten"><span id="vergangen"></span><span id="rest"></span></p>
+        <div class="display">
+        <p id="position" class="position"><span id="counter" class="counter" aria-hidden="true"></span><span id="position-text" class="visually-hidden"></span></p>
+        <p class="times"><span id="elapsed"></span><span id="rest"></span></p>
         </div>
-        <div class="tasten">
-        <button type="button" class="rund zurueck" data-befehl="zurueck">\(arrow("M15 5l-7 7 7 7"))<span class="visually-hidden">\(m(L("Forück")))</span></button>
-        <button type="button" class="rund weiter" data-befehl="weiter">\(arrow("M9 5l7 7-7 7"))\(arrow("M6 6l12 12M18 6L6 18"))<span id="weiter-text" class="visually-hidden">\(m(L("Next")))</span></button>
+        <div class="buttons">
+        <button type="button" class="round back" data-command="back">\(arrow("M15 5l-7 7 7 7"))<span class="visually-hidden">\(m(L("Zurück")))</span></button>
+        <button type="button" class="round next" data-command="next">\(arrow("M9 5l7 7-7 7"))\(arrow("M6 6l12 12M18 6L6 18"))<span id="next-text" class="visually-hidden">\(m(L("Weiter")))</span></button>
         </div>
-        <button type="button" class="beenden" id="beenden-oeffnen">\(m(L("Talk end")))</button>
+        <button type="button" class="end" id="end-open">\(m(L("Vortrag beenden")))</button>
         </section>
-        <section id="ende" hidden aria-labelledby="ende-titel">
-        <h1 id="ende-titel">\(m(L("Talk finished.")))</h1>
+        <section id="finished" hidden aria-labelledby="finished-title">
+        <h1 id="finished-title">\(m(L("Vortrag beendet.")))</h1>
         </section>
-        <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-titel" hidden>
-        <div id="drawer-balken" class="balken" aria-hidden="true"><span></span></div>
-        <p id="drawer-titel" class="drawer-titel"></p>
-        <div class="drawer-tasten">
-        <button type="button" class="haupt" id="drawer-abbrechen">\(m(L("Cancel")))</button>
-        <button type="button" id="drawer-jetzt">\(m(L("Now end")))</button>
+        <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+        <div id="drawer-bar" class="bar" aria-hidden="true"><span></span></div>
+        <p id="drawer-title" class="drawer-title"></p>
+        <div class="drawer-buttons">
+        <button type="button" class="primary" id="drawer-cancel">\(m(L("Abbrechen")))</button>
+        <button type="button" id="drawer-now">\(m(L("Jetzt beenden")))</button>
         </div>
         </div>
-        <div id="ansage" class="visually-hidden" aria-live="polite"></div>
+        <div id="announcement" class="visually-hidden" aria-live="polite"></div>
         </main>
-        <script src="fernbedienung.js"></script>
+        <script src="remote.js"></script>
         </body>
         </html>
         """
     }
 
     public static let style = #"""
-    :root { color-scheme: light dark; --grund: #f2f2f7; --flaeche: #ffffff; --text: #1c1c1e; --neben: #3a3a3c;
-      --akzent: #0a58ca; --auf-akzent: #ffffff; --rand: #8e8e93; --warnung: #8a4b00; }
+    :root { color-scheme: light dark; --ground: #f2f2f7; --surface: #ffffff; --text: #1c1c1e; --secondary: #3a3a3c;
+      --accent: #0a58ca; --on-accent: #ffffff; --border: #8e8e93; --warning: #8a4b00; }
     @media (prefers-color-scheme: dark) {
-      :root { --grund: #000000; --flaeche: #1c1c1e; --text: #f2f2f7; --neben: #c7c7cc; --akzent: #4c8dff; --auf-akzent: #000000;
-        --rand: #8e8e93; --warnung: #ffb340; }
+      :root { --ground: #000000; --surface: #1c1c1e; --text: #f2f2f7; --secondary: #c7c7cc; --accent: #4c8dff; --on-accent: #000000;
+        --border: #8e8e93; --warning: #ffb340; }
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     /* Follows the device's text size (Dynamic Type). */
     html { font: -apple-system-body; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--grund); color: var(--text); font-family: -apple-system, system-ui, sans-serif; }
+    body { margin: 0; background: var(--ground); color: var(--text); font-family: -apple-system, system-ui, sans-serif; }
     main { min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
       max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); max-width: 720px; margin: 0 auto;
       display: flex; flex-direction: column; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    button { font: inherit; min-height: 44px; border-radius: 16px; border: 2px solid var(--rand); background: var(--flaeche); color: var(--text); }
-    button:focus-visible { outline: 4px solid var(--akzent); outline-offset: 2px; }
+    button { font: inherit; min-height: 44px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); color: var(--text); }
+    button:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
 
     /* Pairing: PIN in four boxes, below them a real input (VoiceOver, paste). */
-    #kopplung { margin: auto 0; display: grid; gap: 12px; justify-items: center; text-align: center; }
-    #kopplung h1 { font-size: 1.4em; margin: 0 0 8px; }
+    #pairing { margin: auto 0; display: grid; gap: 12px; justify-items: center; text-align: center; }
+    #pairing h1 { font-size: 1.4em; margin: 0 0 8px; }
     form { display: grid; gap: 8px; justify-items: center; }
     label { font-weight: 700; }
-    .hinweis { margin: 0 0 8px; color: var(--neben); }
-    .pin-feld { position: relative; }
-    .kaesten { display: grid; grid-template-columns: repeat(4, 56px); gap: 12px; pointer-events: none; }
-    .kaesten span { height: 68px; display: grid; place-items: center; font-size: 2em; font-weight: 600;
-      border: 2px solid var(--rand); border-radius: 12px; background: var(--flaeche); font-variant-numeric: tabular-nums; }
-    .pin-feld:focus-within .kaesten span.aktiv { border-color: var(--akzent); box-shadow: 0 0 0 2px var(--akzent); }
+    .hint { margin: 0 0 8px; color: var(--secondary); }
+    .pin-field { position: relative; }
+    .boxes { display: grid; grid-template-columns: repeat(4, 56px); gap: 12px; pointer-events: none; }
+    .boxes span { height: 68px; display: grid; place-items: center; font-size: 2em; font-weight: 600;
+      border: 2px solid var(--border); border-radius: 12px; background: var(--surface); font-variant-numeric: tabular-nums; }
+    .pin-field:focus-within .boxes span.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
     /* Invisible over the boxes; below 16 px Safari zooms into the page when typing. */
     #pin { font-size: 16px; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; caret-color: transparent; }
-    .fehler:empty, .status:empty { display: none; }
-    .fehler { margin: 8px 0 0; color: var(--warnung); font-weight: 600; }
+    .error:empty, .status:empty { display: none; }
+    .error { margin: 8px 0 0; color: var(--warning); font-weight: 600; }
 
     /* Control: large counter and times in the middle, round buttons below in the thumb's reach. */
-    #steuerung { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-    .status { margin: 0; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--rand); background: var(--flaeche); }
-    .anzeige { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+    #controls { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+    .status { margin: 0; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); }
+    .display { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
     .position { margin: 0; }
-    .zaehler { font-size: clamp(3em, 18vmin, 6em); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-    .zaehler .gesamt { font-size: 0.45em; font-weight: 600; color: var(--neben); }
-    .zeiten { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--neben); font-size: 1.15em; font-variant-numeric: tabular-nums; }
-    .zeiten span:empty { display: none; }
-    .zeiten .ueberzogen { color: var(--warnung); font-weight: 600; }
-    .tasten { --gross: clamp(96px, 34vmin, 168px); display: flex; align-items: center; justify-content: center; gap: clamp(20px, 8vmin, 48px);
+    .counter { font-size: clamp(3em, 18vmin, 6em); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .counter .total { font-size: 0.45em; font-weight: 600; color: var(--secondary); }
+    .times { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--secondary); font-size: 1.15em; font-variant-numeric: tabular-nums; }
+    .times span:empty { display: none; }
+    .times .overdue { color: var(--warning); font-weight: 600; }
+    .buttons { --large: clamp(96px, 34vmin, 168px); display: flex; align-items: center; justify-content: center; gap: clamp(20px, 8vmin, 48px);
       padding-bottom: 8px; }
-    .rund { min-height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; transition: transform 0.08s ease-out; }
-    .rund svg { width: 42%; height: 42%; }
-    .rund.weiter { width: var(--gross); height: var(--gross); background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
-    .rund.zurueck { width: calc(var(--gross) * 0.62); height: calc(var(--gross) * 0.62); }
-    .rund:active:not(:disabled) { transform: scale(0.92); filter: brightness(0.85); }
-    .rund:disabled { opacity: 0.4; }
-    /* On the last slide the large button shows „Beenden“ instead of the arrow. */
-    .rund.weiter svg + svg, .rund.weiter.ende svg:first-of-type { display: none; }
-    .rund.weiter.ende svg + svg { display: block; }
-    .beenden { align-self: center; padding: 0 20px; color: var(--neben); border-width: 1px; }
-    #ende { flex: 1; display: grid; place-items: center; text-align: center; }
-    #ende h1 { font-size: 1.6em; margin: 0; }
+    .round { min-height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; transition: transform 0.08s ease-out; }
+    .round svg { width: 42%; height: 42%; }
+    .round.next { width: var(--large); height: var(--large); background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .round.back { width: calc(var(--large) * 0.62); height: calc(var(--large) * 0.62); }
+    .round:active:not(:disabled) { transform: scale(0.92); filter: brightness(0.85); }
+    .round:disabled { opacity: 0.4; }
+    /* On the last slide the large button shows "End" instead of the arrow. */
+    .round.next svg + svg, .round.next.final svg:first-of-type { display: none; }
+    .round.next.final svg + svg { display: block; }
+    .end { align-self: center; padding: 0 20px; color: var(--secondary); border-width: 1px; }
+    #finished { flex: 1; display: grid; place-items: center; text-align: center; }
+    #finished h1 { font-size: 1.6em; margin: 0; }
     /* Drawer from below: the bar runs down, Cancel is the main action. */
-    .drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--flaeche); border-top: 2px solid var(--rand);
+    .drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); border-top: 2px solid var(--border);
       border-radius: 20px 20px 0 0; padding: 28px max(20px, env(safe-area-inset-right)) calc(max(16px, env(safe-area-inset-bottom)) + 28px)
-      max(20px, env(safe-area-inset-left)); display: grid; gap: 20px; animation: drawer-hoch 0.22s ease-out; }
-    @keyframes drawer-hoch { from { translate: 0 100%; } to { translate: 0 0; } }
-    .drawer-titel { margin: 0; text-align: center; font-weight: 700; font-size: 1.2em; font-variant-numeric: tabular-nums; }
-    .balken { height: 10px; border-radius: 5px; background: var(--grund); overflow: hidden; }
-    .balken span { display: block; height: 100%; width: 100%; background: var(--akzent); }
-    .drawer-tasten { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
-    .drawer-tasten button { min-height: 68px; font-weight: 600; }
-    .drawer-tasten .haupt { background: var(--akzent); color: var(--auf-akzent); border-color: var(--akzent); }
-    @media (prefers-reduced-motion: reduce) { .rund { transition: none; } .rund:active { transform: none; } .drawer { animation: none; } }
+      max(20px, env(safe-area-inset-left)); display: grid; gap: 20px; animation: drawer-up 0.22s ease-out; }
+    @keyframes drawer-up { from { translate: 0 100%; } to { translate: 0 0; } }
+    .drawer-title { margin: 0; text-align: center; font-weight: 700; font-size: 1.2em; font-variant-numeric: tabular-nums; }
+    .bar { height: 10px; border-radius: 5px; background: var(--ground); overflow: hidden; }
+    .bar span { display: block; height: 100%; width: 100%; background: var(--accent); }
+    .drawer-buttons { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+    .drawer-buttons button { min-height: 68px; font-weight: 600; }
+    .drawer-buttons .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) { .round { transition: none; } .round:active { transform: none; } .drawer { animation: none; } }
     /* Landscape: display on the left, buttons on the right. */
     @media (orientation: landscape) and (max-height: 500px) {
-      #steuerung { flex-direction: row; align-items: center; }
-      .anzeige { flex: 1; }
-      .tasten { flex: 1; padding-bottom: 0; }
+      #controls { flex-direction: row; align-items: center; }
+      .display { flex: 1; }
+      .buttons { flex: 1; padding-bottom: 0; }
     }
     """#
 
     public static let script = #"""
-    // Dev Deck – Fernbedienung (ADR 0020).
+    // Dev Deck – remote control (ADR 0020).
     (() => {
       "use strict";
-      const texte = JSON.parse(document.getElementById("texte").textContent);
+      const texts = JSON.parse(document.getElementById("texts").textContent);
       const $ = (id) => document.getElementById(id);
-      const setze = (vorlage, a, b) => vorlage.replace("{1}", a).replace("{2}", b ?? "");
+      const fill = (vorlage, a, b) => vorlage.replace("{1}", a).replace("{2}", b ?? "");
       const pin = $("pin");
-      const kaesten = [...document.querySelectorAll(".kaesten span")];
+      const boxes = [...document.querySelectorAll(".boxes span")];
       let token = null;
       try { token = sessionStorage.getItem("devdeck-token"); } catch {}
-      let zustand = null, quelle = null, sendet = false, beendet = false;
-      const sekunden = 6;
-      let ablauf = null, endeZeit = 0, anzeige = -1, fokusZurueck = null;
+      let state = null, source = null, sending = false, ended = false;
+      const seconds = 6;
+      let timer = null, endTime = 0, display = -1, returnFocus = null;
 
-      function sage(text) {
-        const ansage = $("ansage");
-        ansage.textContent = "";
-        requestAnimationFrame(() => { ansage.textContent = text; });
+      function announce(text) {
+        const announcement = $("announcement");
+        announcement.textContent = "";
+        requestAnimationFrame(() => { announcement.textContent = text; });
       }
 
-      function merke(neu) {
+      function remember(neu) {
         token = neu;
         try { neu ? sessionStorage.setItem("devdeck-token", neu) : sessionStorage.removeItem("devdeck-token"); } catch {}
       }
 
-      function zeichneKaesten() {
-        const ziffern = pin.value;
-        kaesten.forEach((kasten, i) => {
-          kasten.textContent = ziffern[i] ?? "";
-          kasten.classList.toggle("aktiv", i === Math.min(ziffern.length, 3));
+      function drawBoxes() {
+        const digits = pin.value;
+        boxes.forEach((box, i) => {
+          box.textContent = digits[i] ?? "";
+          box.classList.toggle("active", i === Math.min(digits.length, 3));
         });
       }
 
-      function zeigeKopplung(meldung) {
-        quelle?.close();
-        quelle = null;
-        zustand = null;
-        $("steuerung").hidden = true;
-        $("kopplung").hidden = false;
-        $("kopplungsfehler").textContent = meldung || "";
+      function showPairing(message) {
+        source?.close();
+        source = null;
+        state = null;
+        $("controls").hidden = true;
+        $("pairing").hidden = false;
+        $("pairing-error").textContent = message || "";
         pin.value = "";
-        zeichneKaesten();
+        drawBoxes();
         pin.focus();
       }
 
       const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-      function zeit() {
-        if (!zustand) return;
-        const s = Math.max(0, Math.floor(Date.now() / 1000 - zustand.beginn));
-        $("vergangen").textContent = setze(texte.vergangen, mmss(s));
+      function updateTimes() {
+        if (!state) return;
+        const s = Math.max(0, Math.floor(Date.now() / 1000 - state.start));
+        $("elapsed").textContent = fill(texts.elapsed, mmss(s));
         const rest = $("rest");
-        if (zustand.zielzeitMinuten > 0) {
-          const uebrig = zustand.zielzeitMinuten * 60 - s;
-          rest.textContent = uebrig >= 0 ? setze(texte.noch, mmss(uebrig)) : setze(texte.ueberzogen, mmss(-uebrig));
-          rest.classList.toggle("ueberzogen", uebrig < 0);
+        if (state.targetTimeMinutes > 0) {
+          const left = state.targetTimeMinutes * 60 - s;
+          rest.textContent = left >= 0 ? fill(texts.remaining, mmss(left)) : fill(texts.overdue, mmss(-left));
+          rest.classList.toggle("overdue", left < 0);
         } else {
           rest.textContent = "";
         }
       }
 
-      function zeige(z) {
-        const geaendert = zustand && z.ansage !== zustand.ansage;
-        zustand = z;
-        $("kopplung").hidden = true;
-        $("steuerung").hidden = false;
+      function show(z) {
+        const changed = state && z.announcement !== state.announcement;
+        state = z;
+        $("pairing").hidden = true;
+        $("controls").hidden = false;
         $("status").textContent = "";
-        const zaehler = $("zaehler");
-        zaehler.textContent = String(z.folie);
-        const gesamt = document.createElement("span");
-        gesamt.className = "gesamt";
-        gesamt.textContent = ` / ${z.anzahl}`;
-        zaehler.append(gesamt);
-        $("position-text").textContent = setze(texte.position, z.folie, z.anzahl);
+        const counter = $("counter");
+        counter.textContent = String(z.slide);
+        const total = document.createElement("span");
+        total.className = "total";
+        total.textContent = ` / ${z.count}`;
+        counter.append(total);
+        $("position-text").textContent = fill(texts.position, z.slide, z.count);
         // On the last slide the large button ends the talk instead of moving on.
-        const letzte = z.folie >= z.anzahl;
-        document.querySelector(".rund.weiter").classList.toggle("ende", letzte);
-        document.querySelector(".rund.zurueck").disabled = z.folie <= 1;
-        $("weiter-text").textContent = letzte ? texte.beendenKurz : texte.weiter;
-        zeit();
-        if (geaendert) sage(z.ansage);
+        const last = z.slide >= z.count;
+        document.querySelector(".round.next").classList.toggle("final", last);
+        document.querySelector(".round.back").disabled = z.slide <= 1;
+        $("next-text").textContent = last ? texts.endShort : texts.next;
+        updateTimes();
+        if (changed) announce(z.announcement);
       }
 
-      function verbinde() {
-        if (beendet) return;
-        quelle?.close();
-        quelle = new EventSource(`/ereignisse?t=${token}`);
-        quelle.onmessage = (e) => zeige(JSON.parse(e.data));
-        quelle.onerror = async () => {
-          $("status").textContent = texte.getrennt;
+      function connect() {
+        if (ended) return;
+        source?.close();
+        source = new EventSource(`/events?t=${token}`);
+        source.onmessage = (e) => show(JSON.parse(e.data));
+        source.onerror = async () => {
+          $("status").textContent = texts.disconnected;
           // If the token is no longer valid (new talk), the PIN must be entered again.
           try {
-            const antwort = await fetch(`/zustand?t=${token}`, { cache: "no-store" });
-            if (antwort.status === 403) { merke(null); zeigeKopplung(texte.neuKoppeln); }
+            const response = await fetch(`/state?t=${token}`, { cache: "no-store" });
+            if (response.status === 403) { remember(null); showPairing(texts.pairAgain); }
           } catch {}
         };
       }
 
-      async function befehl(name) {
+      async function sendCommand(name) {
         if (!token) return false;
         try {
-          const antwort = await fetch(`/befehl?t=${token}&b=${name}`, { method: "POST" });
-          if (antwort.status === 403) { merke(null); zeigeKopplung(texte.neuKoppeln); }
-          return antwort.ok;
-        } catch { $("status").textContent = texte.getrennt; return false; }
+          const response = await fetch(`/command?t=${token}&c=${name}`, { method: "POST" });
+          if (response.status === 403) { remember(null); showPairing(texts.pairAgain); }
+          return response.ok;
+        } catch { $("status").textContent = texts.disconnected; return false; }
       }
 
-      // Drawer from below: the talk ends by itself after the countdown, „Abbrechen“ stops it.
-      function oeffneDrawer(von) {
-        if (!$("drawer").hidden || beendet) return;
-        fokusZurueck = von;
-        endeZeit = Date.now() + sekunden * 1000;
-        anzeige = -1;
-        $("steuerung").inert = true;
+      // Drawer from below: the talk ends by itself after the countdown, "Cancel" stops it.
+      function openDrawer(from) {
+        if (!$("drawer").hidden || ended) return;
+        returnFocus = from;
+        endTime = Date.now() + seconds * 1000;
+        display = -1;
+        $("controls").inert = true;
         $("drawer").hidden = false;
-        sage(setze(texte.beendenAnsage, sekunden));
-        $("drawer-abbrechen").focus();
+        announce(fill(texts.endAnnouncement, seconds));
+        $("drawer-cancel").focus();
         tick();
-        ablauf = setInterval(tick, 100);
+        timer = setInterval(tick, 100);
       }
 
-      function schliesseDrawer() {
-        clearInterval(ablauf);
-        ablauf = null;
+      function closeDrawer() {
+        clearInterval(timer);
+        timer = null;
         $("drawer").hidden = true;
-        $("steuerung").inert = false;
-        fokusZurueck?.focus();
+        $("controls").inert = false;
+        returnFocus?.focus();
       }
 
       function tick() {
-        const rest = Math.max(0, endeZeit - Date.now());
-        const ganz = Math.ceil(rest / 1000);
-        if (ganz !== anzeige) { anzeige = ganz; $("drawer-titel").textContent = setze(texte.beendenTitel, ganz); }
-        $("drawer-balken").firstElementChild.style.width = `${(rest / (sekunden * 1000)) * 100}%`;
-        if (rest === 0) beendeJetzt();
+        const rest = Math.max(0, endTime - Date.now());
+        const whole = Math.ceil(rest / 1000);
+        if (whole !== display) { display = whole; $("drawer-title").textContent = fill(texts.endTitle, whole); }
+        $("drawer-bar").firstElementChild.style.width = `${(rest / (seconds * 1000)) * 100}%`;
+        if (rest === 0) endNow();
       }
 
-      async function beendeJetzt() {
-        if (beendet) return;
-        clearInterval(ablauf);
-        ablauf = null;
-        if (await befehl("beenden")) {
-          beendet = true;
-          quelle?.close();
-          quelle = null;
+      async function endNow() {
+        if (ended) return;
+        clearInterval(timer);
+        timer = null;
+        if (await sendCommand("end")) {
+          ended = true;
+          source?.close();
+          source = null;
           $("drawer").hidden = true;
-          $("steuerung").inert = false;
-          $("steuerung").hidden = true;
-          $("ende").hidden = false;
-          sage(texte.beendet);
+          $("controls").inert = false;
+          $("controls").hidden = true;
+          $("finished").hidden = false;
+          announce(texts.finished);
         } else {
-          schliesseDrawer();
+          closeDrawer();
         }
       }
 
-      async function koppeln() {
-        if (sendet || pin.value.length !== 4) return;
-        sendet = true;
+      async function pair() {
+        if (sending || pin.value.length !== 4) return;
+        sending = true;
         try {
-          const antwort = await fetch("/koppeln", { method: "POST", body: new URLSearchParams({ pin: pin.value }) });
-          if (antwort.ok) { merke((await antwort.json()).token); pin.blur(); verbinde(); }
-          else zeigeKopplung(antwort.status === 429 ? texte.gesperrt : texte.falschePin);
-        } catch { zeigeKopplung(texte.getrennt); }
-        sendet = false;
+          const response = await fetch("/pair", { method: "POST", body: new URLSearchParams({ pin: pin.value }) });
+          if (response.ok) { remember((await response.json()).token); pin.blur(); connect(); }
+          else showPairing(response.status === 429 ? texts.locked : texts.wrongPin);
+        } catch { showPairing(texts.disconnected); }
+        sending = false;
       }
 
       // Digits only; after the fourth one it connects immediately.
       pin.addEventListener("input", () => {
         pin.value = pin.value.replace(/\D/g, "").slice(0, 4);
-        $("kopplungsfehler").textContent = "";
-        zeichneKaesten();
-        if (pin.value.length === 4) koppeln();
+        $("pairing-error").textContent = "";
+        drawBoxes();
+        if (pin.value.length === 4) pair();
       });
-      pin.addEventListener("focus", zeichneKaesten);
-      $("kopplungsformular").addEventListener("submit", (e) => { e.preventDefault(); koppeln(); });
+      pin.addEventListener("focus", drawBoxes);
+      $("pairing-form").addEventListener("submit", (e) => { e.preventDefault(); pair(); });
 
       document.addEventListener("click", (e) => {
-        const knopf = e.target.closest("[data-befehl]");
-        if (!knopf) return;
-        if (knopf.dataset.befehl === "weiter" && zustand && zustand.folie >= zustand.anzahl) oeffneDrawer(knopf);
-        else befehl(knopf.dataset.befehl);
+        const button = e.target.closest("[data-command]");
+        if (!button) return;
+        if (button.dataset.command === "next" && state && state.slide >= state.count) openDrawer(button);
+        else sendCommand(button.dataset.command);
       });
-      $("beenden-oeffnen").addEventListener("click", (e) => oeffneDrawer(e.currentTarget));
-      $("drawer-abbrechen").addEventListener("click", schliesseDrawer);
-      $("drawer-jetzt").addEventListener("click", beendeJetzt);
+      $("end-open").addEventListener("click", (e) => openDrawer(e.currentTarget));
+      $("drawer-cancel").addEventListener("click", closeDrawer);
+      $("drawer-now").addEventListener("click", endNow);
 
       // With a keyboard (e.g. Bluetooth on the iPad): arrows as on the Mac.
       document.addEventListener("keydown", (e) => {
-        if (!$("drawer").hidden) { if (e.key === "Escape") { schliesseDrawer(); e.preventDefault(); } return; }
+        if (!$("drawer").hidden) { if (e.key === "Escape") { closeDrawer(); e.preventDefault(); } return; }
         if (e.target.closest("input") || e.altKey || e.ctrlKey || e.metaKey) return;
         if (["ArrowRight", "PageDown"].includes(e.key)) {
-          if (zustand && zustand.folie >= zustand.anzahl) oeffneDrawer(document.querySelector(".rund.weiter"));
-          else befehl("weiter");
+          if (state && state.slide >= state.count) openDrawer(document.querySelector(".round.next"));
+          else sendCommand("next");
           e.preventDefault();
         }
-        else if (["ArrowLeft", "PageUp"].includes(e.key)) { befehl("zurueck"); e.preventDefault(); }
+        else if (["ArrowLeft", "PageUp"].includes(e.key)) { sendCommand("back"); e.preventDefault(); }
       });
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && token && !beendet && (!quelle || quelle.readyState === 2)) verbinde();
+        if (document.visibilityState === "visible" && token && !ended && (!source || source.readyState === 2)) connect();
       });
 
-      setInterval(zeit, 1000);
-      if (token) verbinde(); else zeigeKopplung();
+      setInterval(updateTimes, 1000);
+      if (token) connect(); else showPairing();
     })();
     """#
 }
