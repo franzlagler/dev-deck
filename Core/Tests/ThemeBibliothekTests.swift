@@ -97,7 +97,7 @@ struct ThemeOriginTests {
     }
 
     @Test func oldThemeWithoutIdentifierGetsA() throws {
-        let json = ##"{"name":"Alt","schemaVersion":1,"werte":{"color-accent":"#004488"}}"##
+        let json = ##"{"name":"Alt","schemaVersion":1,"values":{"color-accent":"#004488"}}"##
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(!theme.identifier.isEmpty)
         #expect(theme.identifier != ThemeLibrary.standardIdentifier)
@@ -105,7 +105,7 @@ struct ThemeOriginTests {
     }
 
     @Test func oldStandardThemeStaysStandard() throws {
-        let json = #"{"name":"Standard","schemaVersion":1,"werte":{}}"#
+        let json = #"{"name":"Standard","schemaVersion":1,"values":{}}"#
         #expect(try JSONDecoder().decode(Theme.self, from: Data(json.utf8)).identifier == ThemeLibrary.standardIdentifier)
     }
 }

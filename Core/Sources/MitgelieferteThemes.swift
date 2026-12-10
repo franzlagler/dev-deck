@@ -212,7 +212,7 @@ extension ThemeLibrary {
 }
 
 extension ThemeLibrary {
-    /// A background image that belongs to the app (JPEG in `Resources/theme-bilder`).
+    /// A background image that belongs to the app (JPEG in `Resources/theme-images`).
     static func bundledImage(_ name: String) -> Data {
         guard let url = Bundle.module.url(forResource: name, withExtension: "jpg", subdirectory: "theme-images"),
               let data = try? Data(contentsOf: url) else { preconditionFailure("Hintergrundbild \(name) fehlt im Paket") }

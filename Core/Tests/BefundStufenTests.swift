@@ -91,6 +91,6 @@ struct FindingStepsTests {
     @Test func agentWhiteWhatToCheckMeans() {
         let text = AgentContext.systemPrompt
         #expect(text.contains("to_check"))
-        #expect(text.contains("sperrt nicht"))
+        #expect(text.contains("does not block"))
     }
 }

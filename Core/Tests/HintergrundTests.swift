@@ -222,7 +222,7 @@ struct AgentBackgroundTests {
         let e = set(["slide_id": "s", "kind": "color", "colors": ["#101820"]], &d)
         #expect(!e.isError)
         #expect(d.slides[1].background == .color("#101820"))
-        #expect(e.content["fontColors"]?.text == "onAccent")
+        #expect(e.content["font_colors"]?.text == "onAccent")
         #expect(e.logger == "Hintergrund von Folie 2 geändert")
     }
 
@@ -252,7 +252,7 @@ struct AgentBackgroundTests {
     @Test func remove() {
         var d = deck()
         _ = set(["slide_id": "s", "kind": "color", "colors": ["#101820"]], &d)
-        #expect(!set(["slide_id": "s", "kind": "keiner"], &d).isError)
+        #expect(!set(["slide_id": "s", "kind": "none"], &d).isError)
         #expect(d.slides[1].background == nil)
     }
 

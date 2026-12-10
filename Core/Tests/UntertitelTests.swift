@@ -111,8 +111,8 @@ struct SubtitleWithoutClassNameTests {
 
     @Test func notMoreInClassSystem() {
         #expect(!Classes.catalog.map(\.name).contains("subtitle"))
-        #expect(!AgentContext.systemPrompt.contains("subtitle"))
-        #expect(AgentContext.systemPrompt.contains("<hgroup><h2>Titel</h2><p>Untertitel</p></hgroup>"))
+        #expect(!AgentContext.systemPrompt.contains("class=\"subtitle"))
+        #expect(AgentContext.systemPrompt.contains("<hgroup><h2>Title</h2><p>Subtitle</p></hgroup>"))
         #expect(!SlidesScaffold.slidesStyle.contains(".subtitle"))
         #expect(SlidesScaffold.slidesStyle.contains("hgroup > p {"))
     }
@@ -122,6 +122,6 @@ struct SubtitleWithoutClassNameTests {
         for source in [SlidesScaffold.slidesStyle, Design.css(for: Theme(name: "T")), Design.css(for: Theme(name: "T", design: ["subtitle-color": "accent"]))] {
             #expect(!source.contains("hgroup > h2 ~ p"))
         }
-        #expect(AgentContext.systemPrompt.contains("vor oder nach dem Titel"))
+        #expect(AgentContext.systemPrompt.contains("before or after the title"))
     }
 }

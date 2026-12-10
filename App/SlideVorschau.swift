@@ -256,7 +256,7 @@ final class MediaSchema: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         let parts = url.path.split(separator: "/").map(String.init)
-        // "medien/<name>" from the deck, "theme-bilder/<option>.jpg" from the Theme (ADR 0028, Deck.medienFuerAnzeige).
+        // "medien/<name>" from the deck, "theme-images/<option>.jpg" from the Theme (ADR 0028, Deck.medienFuerAnzeige).
         guard parts.count == 2, parts[0] == "media" || parts[0] == "theme-images" || parts[0] == Deck.fontsFolder,
               let name = parts[1].removingPercentEncoding,
               let data = parts[0] == "media" ? media[name] : media["\(parts[0])/\(name)"] else {
@@ -267,24 +267,24 @@ final class MediaSchema: NSObject, WKURLSchemeHandler {
         // WebKit loads videos in pieces: `Range` requests get a partial response (ADR 0014).
         let total = data.count
         // Without "no-store", WebKit holds on to the first image under an address: The images of two Themes have the same name
-        // (`theme-bilder/title-background.jpg`), and the preview showed the old one after a Theme change.
+        // (`theme-images/title-background.jpg`), and the preview showed the old one after a Theme change.
         // Fonts are the same for all Themes and stay in the cache.
-        var header = ["content-type": ByteRange.mimeType(for: name), "accept-ranges": "bytes",
-                    "cache-control": parts[0] == Deck.fontsFolder ? "max-age=3600" : "no-store"]
+        var header = ["Content-Type": ByteRange.mimeType(for: name), "Accept-Ranges": "bytes",
+                    "Cache-Control": parts[0] == Deck.fontsFolder ? "max-age=3600" : "no-store"]
         var range = 0..<total
         var status = 200
         if let request = task.request.value(forHTTPHeaderField: "Range") {
             guard let part = ByteRange.read(request, total: total) else {
-                header["content-range"] = "bytes */\(total)"
+                header["Content-Range"] = "bytes */\(total)"
                 task.didReceive(HTTPURLResponse(url: url, statusCode: 416, httpVersion: "HTTP/1.1", headerFields: header)!)
                 task.didFinish()
                 return
             }
             range = part
             status = 206
-            header["content-range"] = ByteRange.contentRange(part, total: total)
+            header["Content-Range"] = ByteRange.contentRange(part, total: total)
         }
-        header["content-length"] = String(range.count)
+        header["Content-Length"] = String(range.count)
         task.didReceive(HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: header)!)
         task.didReceive(data.subdata(in: range))
         task.didFinish()

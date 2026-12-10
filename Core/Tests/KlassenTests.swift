@@ -69,7 +69,7 @@ struct ClassesTests {
             #expect(!prompt.contains("\"\(alt)\""), "\(alt)")
             #expect(!prompt.contains("class=\"\(alt)"), "\(alt)")
         }
-        for alt in ["wide-left", "wide-right", "class=\"flow\"", "class=\"group\"", "flow vertical", "accent"] {
+        for alt in ["wide-left", "wide-right", "class=\"flow\"", "class=\"group\"", "flow vertical", "class=\"accent\""] {
             #expect(!prompt.contains(alt), "\(alt)")
         }
         #expect(prompt.contains("<li><mark>"))

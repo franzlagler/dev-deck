@@ -11,8 +11,8 @@ struct NotesMarkdownTests {
     }
 
     @Test func boldAndItalic() {
-        #expect(kinds("Ein **wichtiger** Punkt") == ["zeichen:**", "fett:wichtiger", "zeichen:**"])
-        #expect(kinds("ganz *leise*") == ["zeichen:*", "kursiv:leise", "zeichen:*"])
+        #expect(kinds("Ein **wichtiger** Punkt") == ["character:**", "bold:wichtiger", "character:**"])
+        #expect(kinds("ganz *leise*") == ["character:*", "italic:leise", "character:*"])
     }
 
     @Test func noCodeInNotes() {
@@ -22,8 +22,8 @@ struct NotesMarkdownTests {
     }
 
     @Test func listMarkerAtLineStart() {
-        #expect(kinds("- Erster\n- Zweiter") == ["zeichen:- ", "zeichen:- "])
-        #expect(kinds("1. Eins\n12. Zwölf") == ["zeichen:1. ", "zeichen:12. "])
+        #expect(kinds("- Erster\n- Zweiter") == ["character:- ", "character:- "])
+        #expect(kinds("1. Eins\n12. Zwölf") == ["character:1. ", "character:12. "])
         #expect(kinds("kein - Strich") == [])
     }
 
@@ -40,8 +40,8 @@ struct NotesMarkdownTests {
     // MARK: Regieanweisungen
 
     @Test func stageDirectionsInParentheses() {
-        #expect(kinds("Dann [Pause] und weiter") == ["regie:[Pause]"])
-        #expect(kinds("[Demo] zeigen, [Klick]") == ["regie:[Demo]", "regie:[Klick]"])
+        #expect(kinds("Dann [Pause] und weiter") == ["direction:[Pause]"])
+        #expect(kinds("[Demo] zeigen, [Klick]") == ["direction:[Demo]", "direction:[Klick]"])
         // A Markdown link is not a stage direction, and neither is an open bracket.
         #expect(kinds("[Doku](https://example.com)") == [])
         #expect(kinds("nur [ offen") == [])
@@ -60,7 +60,7 @@ struct NotesLinesTests {
         #expect(lines[0].list == nil)
         #expect(lines[0].runs == [L(text: "Ein "), L(text: "wichtiger", bold: true), L(text: " "), L(text: "leiser", italic: true),
                                      L(text: " `Code` [Pause]")])
-        #expect(lines[1] == Z(list: .init(layer: 0, numbered: false), runs: [L(text: "Point")]))
+        #expect(lines[1] == Z(list: .init(layer: 0, numbered: false), runs: [L(text: "Punkt")]))
         #expect(lines[2].list == .init(layer: 1, numbered: false))
         #expect(lines[3].list == .init(layer: 0, numbered: true))
     }
@@ -90,6 +90,6 @@ struct NotesLinesTests {
 
     @Test func boldAndItalicSimultaneously() {
         let line = Z(list: nil, runs: [L(text: "both", bold: true, italic: true)])
-        #expect(NotesMarkdown.markdown(from: [line]) == "***beides***")
+        #expect(NotesMarkdown.markdown(from: [line]) == "***both***")
     }
 }

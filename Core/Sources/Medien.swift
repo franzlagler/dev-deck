@@ -29,7 +29,7 @@ extension Deck {
     /// Folder of the bundled fonts (ADR 0078) in preview and export.
     public static let fontsFolder = "fonts"
 
-    /// Relative reference to an image of the Theme (ADR 0028), e.g. `theme-bilder/title-background.jpg`.
+    /// Relative reference to an image of the Theme (ADR 0028), e.g. `theme-images/title-background.jpg`.
     public static func reference(onThemeImage option: String) -> String { "\(PackageNames.themeImages)/\(option).jpg" }
 
     /// Media for preview, presentation and PDF: those of the deck and the images of the Theme under their reference

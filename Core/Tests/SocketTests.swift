@@ -14,8 +14,8 @@ struct SocketTests {
         let (server, data) = try server { "echo:" + $0 }
         defer { server.end() }
         let client = SocketClient { data }
-        #expect(try client.send("hallo") == "echo:hallo")
-        #expect(try client.send("two") == "echo:zwei")
+        #expect(try client.send("hello") == "echo:hello")
+        #expect(try client.send("two") == "echo:two")
     }
 
     @Test func wrongSecretIsRejected() throws {

@@ -25,9 +25,9 @@ struct SignalTests {
     }
 
     @Test func interTightIsBundled() {
-        #expect((Fonts.all["schriften/InterTight.ttf"]?.count ?? 0) > 100_000)
-        #expect(Fonts.all["schriften/OFL-InterTight.txt"] != nil)
-        #expect(SlidesScaffold.slidesStyle.contains(#"font-family: "Inter Tight"; src: url("schriften/InterTight.ttf")"#))
+        #expect((Fonts.all["fonts/InterTight.ttf"]?.count ?? 0) > 100_000)
+        #expect(Fonts.all["fonts/OFL-InterTight.txt"] != nil)
+        #expect(SlidesScaffold.slidesStyle.contains(#"font-family: "Inter Tight"; src: url("fonts/InterTight.ttf")"#))
     }
 
     @Test func titleSlideWithWaveImage() {

@@ -454,7 +454,7 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
     /// Apply only if the option „Eigene Farbe“ or „Verlauf“ is chosen.
     public var backgrounds: [String: Background] = [:]
     /// Background images per area (Gestaltungsoption, e.g. `title-background`) as JPEG (ADR 0028). Not in the JSON:
-    /// they live in the library next to `themes.json` and in the deck package under `theme-bilder/`.
+    /// they live in the library next to `themes.json` and in the deck package under `theme-images/`.
     public var images: [String: Data] = [:]
 
     public init(name: String, values: [String: String] = [:], design: [String: String] = [:],

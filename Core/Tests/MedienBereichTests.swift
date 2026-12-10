@@ -132,7 +132,7 @@ struct AgentMediaTests {
         var w = AgentTools()
         let result = w.runFrom(name: "media_list", input: [:], deck: &d)
         let medium = result.content["media"]?.list?.first
-        #expect(medium?["textAlternative"]?.text == "Company logo")
+        #expect(medium?["text_alternative"]?.text == "Company logo")
         #expect(medium?["decorative"]?.bool == false)
         #expect(medium?["img"]?.text == #"<img src="media/logo.png" alt="Company logo">"#)
     }

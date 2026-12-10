@@ -10,8 +10,8 @@ struct SpeakerNotesTests {
         let deck = Deck(language: "de", slides: [slide, Slide(id: "b", html: "<h2>B</h2>")])
         let package = try deck.package()
         let files = package.fileWrappers?["slides"]?.fileWrappers ?? [:]
-        #expect(files["a.notizen.md"]?.regularFileContents == Data(slide.notes.utf8))
-        #expect(files["b.notizen.md"] == nil)  // empty notes produce no file
+        #expect(files["a.notes.md"]?.regularFileContents == Data(slide.notes.utf8))
+        #expect(files["b.notes.md"] == nil)  // empty notes produce no file
         #expect(try Deck(package: package) == deck)
     }
 

@@ -41,6 +41,6 @@ public enum ByteRange {
 extension Deck {
     /// Name of the still image the app creates when adding a video.
     public static func stillImageName(forVideo name: String) -> String {
-        (name as NSString).deletingPathExtension + "-standbild.jpg"
+        (name as NSString).deletingPathExtension + "-still.jpg"
     }
 }

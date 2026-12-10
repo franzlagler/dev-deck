@@ -147,7 +147,7 @@ private struct Placeholder {
     var subline: String { german ? "Unterzeile" : "Subline" }
     var statement: String { german ? "Eine Aussage oder Frage" : "A statement or question" }
     var postscript: String { german ? "Optionaler Nachsatz" : "Optional follow-up" }
-    var part: String { german ? "Part" : "Part" }
+    var part: String { german ? "Teil" : "Part" }
     var section: String { german ? "Titel des Abschnitts" : "Section title" }
     var sections: [String] { german ? ["Erster Abschnitt", "Zweiter Abschnitt", "Dritter Abschnitt"] : ["First section", "Second section", "Third section"] }
 }

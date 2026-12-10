@@ -63,7 +63,7 @@ struct NewTokensTests {
         let code = TokenSchema.token("size-code")!
         #expect(code.check("0.85") == nil)
         #expect(code.check("1.4") != nil)
-        let lineWidth = TokenSchema.token("lineWidth-width")!
+        let lineWidth = TokenSchema.token("line-width")!
         #expect(lineWidth.check("2px") == nil)
         #expect(lineWidth.check("0px") != nil)
         #expect(lineWidth.check("12px") != nil)

@@ -15,7 +15,7 @@ struct VideoAccessoriesTests {
     @Test func stillImageBelongsToTheVideo() {
         var d = deck()
         let name = d.addStillImageAdd(Data([3]), toVideo: "demo.mp4")
-        #expect(name == "demo-standbild.jpg")
+        #expect(name == "demo-still.jpg")
         #expect(d.media[name] == Data([3]))
         #expect(d.accessories(ofVideo: "demo.mp4").stillImage == name)
         #expect(d.isAccessories(name))
@@ -28,9 +28,9 @@ struct VideoAccessoriesTests {
                                                           description: "B", stillImage: d.addStillImageAdd(Data([3]), toVideo: "demo.mp4")))
         // A self-chosen image replaces the first image – under the same name so that slides get no reference error.
         let new = d.addStillImageAdd(Data([9]), toVideo: "demo.mp4")
-        #expect(new == "demo-standbild.jpg")
+        #expect(new == "demo-still.jpg")
         #expect(d.media[new] == Data([9]))
-        #expect(d.media.keys.filter { $0.contains("stillImage") }.count == 1)
+        #expect(d.media.keys.filter { $0.contains("-still") }.count == 1)
         #expect(ReferenceCheck.check(d).isEmpty)
     }
 
@@ -84,7 +84,7 @@ struct VideoAccessoriesTests {
         d.addStillImageAdd(Data([3]), toVideo: "demo.mp4")
         let html = d.videoHTML(.init(medium: "demo.mp4", withTone: false, subtitle: nil, audioDescription: nil,
                                      description: "B", stillImage: d.accessories(ofVideo: "demo.mp4").stillImage))
-        #expect(html.contains(#"poster="media/demo-standbild.jpg""#))
+        #expect(html.contains(#"poster="media/demo-still.jpg""#))
     }
 }
 
@@ -101,7 +101,7 @@ struct AgentVideoTests {
         #expect(list.map { $0["name"]?.text } == ["demo.mp4", "logo.png"])
         let video = list[0]
         #expect(video["kind"]?.text == "video")
-        #expect(video["stillImage"]?.text == "media/demo-standbild.jpg")
+        #expect(video["still_image"]?.text == "media/demo-still.jpg")
         #expect(video["subtitle"]?.list == ["media/demo.vtt"])
         #expect(video["img"] == nil)
         #expect(list[1]["kind"]?.text == "image")

@@ -11,7 +11,7 @@ Dev Deck bundles the following components. They keep their own licenses; the lic
 
 ## Images
 
-- `Core/Sources/Resources/theme-bilder/terminal-titel.jpg` and `studio-titel.jpg` were drawn for this project.
+- `Core/Sources/Resources/theme-images/terminal-title.jpg` and `studio-title.jpg` were drawn for this project.
 - `signal-titel.jpg` (title image of the Signal theme) was generated with an AI tool, loosely inspired by a template. No copyright is claimed for it.
 
 The Apple system fonts (SF Pro, SF Mono) are not bundled; older decks may still name them.

@@ -59,7 +59,7 @@ struct HeadingsLevelsTests {
     // MARK: Export
 
     @Test func exportUsesSectionsAndAPagesH1() {
-        let deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>Erste</h2>"), Slide(id: "b", html: "<h2>Zweite</h2>")],
+        let deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>First</h2>"), Slide(id: "b", html: "<h2>Zweite</h2>")],
                         pageTitle: "Vortrag <Swift>")
         let html = HTMLExport.index(deck)
         #expect(!html.contains("<article"))
@@ -70,9 +70,9 @@ struct HeadingsLevelsTests {
     }
 
     @Test func withoutPageTitleTakesTheExportTheTitleTheFirstSlide() {
-        let deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>Erste</h2>")])
+        let deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>First</h2>")])
         #expect(deck.pageHeading == "First")
-        #expect(HTMLExport.index(deck).contains("<h1>Erste</h1>"))
+        #expect(HTMLExport.index(deck).contains("<h1>First</h1>"))
         #expect(Deck(language: "de", slides: [], pageTitle: "   ").pageHeading == DeckTexts(language: "de").presentation)
     }
 

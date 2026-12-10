@@ -39,7 +39,7 @@ struct VideoRuleTests {
     @Test func withoutToneWithoutDescription() {
         let found = findings(#"<video src="media/demo.mp4" controls muted></video>"#)
         #expect(found.count == 1)
-        #expect(found.first?.message.contains("Description") == true)
+        #expect(found.first?.message.contains("Beschreibung") == true)
         #expect(findings(#"<figure><video src="media/demo.mp4" controls muted></video><figcaption> </figcaption></figure>"#).count == 1)
     }
 
@@ -63,7 +63,7 @@ struct VideoElementTests {
         var d = Deck(language: language, slides: [Slide(id: "a", html: "<h2>A</h2>")])
         d.addMediumAdd(fileName: "demo.mp4", data: Data([1]))
         d.addMediumAdd(fileName: "demo.vtt", data: Data("WEBVTT".utf8))
-        d.addMediumAdd(fileName: "demo-standbild.jpg", data: Data([2]))
+        d.addMediumAdd(fileName: "demo-still.jpg", data: Data([2]))
         return d
     }
 
@@ -80,10 +80,10 @@ struct VideoElementTests {
     @Test func withToneAndSubtitles() {
         let d = deck()
         let html = d.videoHTML(.init(medium: "demo.mp4", withTone: true, subtitle: "demo.vtt", audioDescription: .notNecessary,
-                                     description: "", stillImage: "demo-standbild.jpg"))
+                                     description: "", stillImage: "demo-still.jpg"))
         #expect(html == """
         <figure>
-          <video src="media/demo.mp4" controls poster="media/demo-standbild.jpg" data-audio-description="not-needed">
+          <video src="media/demo.mp4" controls poster="media/demo-still.jpg" data-audio-description="not-needed">
             <track kind="captions" src="media/demo.vtt" srclang="de" label="Deutsch">
           </video>
         </figure>
@@ -117,9 +117,9 @@ struct VideoElementTests {
         #expect(Set(error.map(\.reference)) == ["media/fehlt.mp4", "media/fehlt.jpg", "media/fehlt.vtt"])
         var d = deck()
         d.slides[0].html = "<h2>A</h2>" + d.videoHTML(.init(medium: "demo.mp4", withTone: true, subtitle: "demo.vtt",
-                                                          audioDescription: .notNecessary, description: "", stillImage: "demo-standbild.jpg"))
+                                                          audioDescription: .notNecessary, description: "", stillImage: "demo-still.jpg"))
         #expect(d.usages(ofMedium: "demo.vtt") == ["a"])
-        #expect(d.usages(ofMedium: "demo-standbild.jpg") == ["a"])
+        #expect(d.usages(ofMedium: "demo-still.jpg") == ["a"])
     }
 
     @Test func textVersionTakesTheImageCaption() {
@@ -152,11 +152,11 @@ struct VideoExportTests {
     }
 
     @Test func spaceBarInTheVideoControlsPagesNot() {
-        #expect(script.contains(#"if (ereignis.target.closest?.("video")) return;"#))
+        #expect(script.contains(#"if (event.target.closest?.("video")) return;"#))
     }
 
     @Test func keyVStartsAndStopsTheVideo() {
-        #expect(script.contains(#"else if (taste === "v" || taste === "V") video();"#))
+        #expect(script.contains(#"else if (key === "v" || key === "V") video();"#))
     }
 
     @Test func slideChangeHoldsVideosAn() {

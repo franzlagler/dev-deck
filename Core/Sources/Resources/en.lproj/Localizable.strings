@@ -38,11 +38,11 @@
 "Der Untertitel in Akzentfarbe hat auf dem Hintergrund zu wenig Kontrast (nötig 4,5 : 1)." = "The subtitle in accent color has too little contrast on the background (4.5 : 1 required).";
 "Diagonal" = "Diagonal";
 "Die Dachzeile in Akzentfarbe hat auf dem Hintergrund zu wenig Kontrast (nötig 4,5 : 1)." = "The kicker in accent color has too little contrast on the background (4.5 : 1 required).";
-"Die Folienart „%@“ steht als Klasse im HTML. Wähle sie als Folienart der Folie und entferne die Hülle (Agent: Werkzeug folienart_setzen)." = "The slide type “%@” is set as a class in the HTML. Choose it as the slide type of the slide and remove the wrapper (agent: tool folienart_setzen).";
+"Die Folienart „%@“ steht als Klasse im HTML. Wähle sie als Folienart der Folie und entferne die Hülle (Agent: Werkzeug slide_type_set)." = "The slide type “%@” is set as a class in the HTML. Choose it as the slide type of the slide and remove the wrapper (agent: tool slide_type_set).";
 "Die Schriftangabe darf nicht leer sein." = "The font value must not be empty.";
 "Die Schriftangabe enthält unzulässige Zeichen." = "The font value contains invalid characters.";
 "Eigenes Zeichen" = "Custom character";
-"Ein Hintergrundbild gehört nicht ins HTML der Folie: Setze es im Reiter „Hintergrund“ (Agent: Werkzeug hintergrund_setzen) und entferne das <img class=\"background\">." = "A background image does not belong in the slide’s HTML: set it in the “Background” tab (agent: tool hintergrund_setzen) and remove the <img class=\"background\">.";
+"Ein Hintergrundbild gehört nicht ins HTML der Folie: Setze es im Reiter „Hintergrund“ (Agent: Werkzeug background_set) und entferne das <img class=\"background\">." = "A background image does not belong in the slide’s HTML: set it in the “Background” tab (agent: tool background_set) and remove the <img class=\"background\">.";
 "Ein Medium „%@“ gibt es im Deck schon." = "A media item “%@” already exists in the deck.";
 "Ein Medium „%@“ gibt es im Deck nicht." = "There is no media item “%@” in the deck.";
 "Die neue Datei hat ein anderes Format als das Medium. Wähle eine Datei mit derselben Endung." = "The new file has a different format than the media item. Choose a file with the same extension.";

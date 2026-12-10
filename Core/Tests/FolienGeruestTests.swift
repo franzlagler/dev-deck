@@ -71,7 +71,7 @@ struct SlidesScaffoldThemeTests {
     }
 }
 
-@Suite("Agent tool theme_lesen")
+@Suite("Agent tool theme_read")
 struct ThemeReadTests {
     @Test func returnsTokensAndContrasts() {
         var deck = Deck(language: "de", slides: [], theme: Theme(name: "Firma", values: ["color-text": "#999999"]))
@@ -83,7 +83,7 @@ struct ThemeReadTests {
         #expect(text?["value"]?.text == "#999999")
         // Tokens are internal (ADR 0019): no longer used as var(--…).
         #expect(text?["usage"] == nil)
-        let pair = e.content["contrastPairs"]?.list?.first { $0["foreground"]?.text == "--color-text" }
+        let pair = e.content["contrast_pairs"]?.list?.first { $0["foreground"]?.text == "--color-text" }
         #expect(pair?["satisfies"]?.bool == false)
     }
 

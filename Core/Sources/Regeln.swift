@@ -93,7 +93,7 @@ struct LanguageRule: Rule {
 
     func check(_ slide: Slide) -> [Finding] {
         HTMLFragment(slide.html).allElements
-            .compactMap { $0.attribute("long") }
+            .compactMap { $0.attribute("lang") }
             .filter { !Self.isValid($0) }
             .map { finding(slide, L("„\($0)“ ist keine gültige Sprachangabe im lang-Attribut. Verwende z. B. „en“.")) }
     }
@@ -110,8 +110,8 @@ struct LinkRule: Rule {
     var standardStep: Finding.Step { .toCheck }
 
     private static let generic: Set<String> = [
-        "here", "klick hier", "hier klicken", "more", "mehr erfahren", "next", "weiterlesen", "link",
-        "here", "click here", "more", "read more", "learn more", "this",
+        "hier", "klick hier", "hier klicken", "mehr", "mehr erfahren", "weiter", "weiterlesen", "link",
+        "here", "click here", "more", "read more", "learn more", "next", "this",
     ]
 
     func check(_ slide: Slide) -> [Finding] {
@@ -223,7 +223,7 @@ struct BackgroundRule: Rule {
         let inHTML = HTMLFragment(slide.html).elements("img")
             .contains { ($0.attribute("class") ?? "").split(separator: " ").contains("background") }
         if inHTML {
-            findings.append(finding(slide, L("Ein Hintergrundbild gehört nicht ins HTML der Folie: Setze es im Reiter „Hintergrund“ (Agent: Werkzeug hintergrund_setzen) und entferne das <img class=\"background\">."), step: .toCheck))
+            findings.append(finding(slide, L("Ein Hintergrundbild gehört nicht ins HTML der Folie: Setze es im Reiter „Hintergrund“ (Agent: Werkzeug background_set) und entferne das <img class=\"background\">."), step: .toCheck))
         }
         guard let background = slide.background else { return findings }
         if !background.hasValidColors {
@@ -297,7 +297,7 @@ struct SlideTypeRule: Rule {
         let classes = Set(HTMLFragment(slide.html).allElements.flatMap { ($0.attribute("class") ?? "").split(separator: " ").map(String.init) })
         let found = SlideType.allCases.filter { $0.className.map(classes.contains) ?? false }
         return found.map { kind in
-            finding(slide, L("Die Folienart „\(kind.name)“ steht als Klasse im HTML. Wähle sie als Folienart der Folie und entferne die Hülle (Agent: Werkzeug folienart_setzen)."))
+            finding(slide, L("Die Folienart „\(kind.name)“ steht als Klasse im HTML. Wähle sie als Folienart der Folie und entferne die Hülle (Agent: Werkzeug slide_type_set)."))
         }
     }
 }

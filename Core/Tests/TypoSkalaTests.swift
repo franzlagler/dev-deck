@@ -58,7 +58,7 @@ struct TypoScaleTests {
 
     @Test func oldIndividualSizesAreConverted() throws {
         // Former default: text 40, Folientitel 88 → (88/40)^(1/3) ≈ 1.30 → nearest ratio 1.333.
-        let json = #"{"name":"Alt","kennung":"k","werte":{"size-text":"36px","size-h1":"80px","size-h2":"56px","size-h3":"44px"}}"#
+        let json = #"{"name":"Alt","identifier":"k","values":{"size-text":"36px","size-h1":"80px","size-h2":"56px","size-h3":"44px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.values["size-base"] == "36px")
         #expect(theme.values["size-scale"] == "1.333")
@@ -72,7 +72,7 @@ struct TypoScaleTests {
     }
 
     @Test func onlyTextSizeWithoutTitleKeepsTheStandard() throws {
-        let json = #"{"name":"Alt","kennung":"k","werte":{"size-text":"44px"}}"#
+        let json = #"{"name":"Alt","identifier":"k","values":{"size-text":"44px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.values["size-base"] == "44px")
         // Former default title 88px to 44px → 2^(1/3) ≈ 1.26 → 1.25.
@@ -84,10 +84,10 @@ struct TypoScaleTests {
         var w = AgentTools()
         let result = w.runFrom(name: "theme_read", input: [:], deck: &deck)
         // Slides are styled via classes (ADR 0019): the agent sees the size classes with their pixel values.
-        let sizes = result.content["sizeClasses"]
+        let sizes = result.content["size_classes"]
         #expect(sizes?["size-2xl"]?.text == "94.8px")
         #expect(sizes?["size-md"]?.text == "40px")
-        #expect(result.content["schriftgroessen"] == nil)
+        #expect(result.content["font_sizes"] == nil)
         #expect(result.content["tokens"]?.list?.first?["usage"] == nil)
     }
 }
@@ -149,7 +149,7 @@ struct TitleSizesTests {
     }
 
     @Test func earlierTitleSizesAreAdopted() throws {
-        let json = #"{"name":"Alt","kennung":"k","gestaltung":{"title-size":"m","statement-size":"l","section-size":"xl","content-title-size":"l","title-align":"start"}}"#
+        let json = #"{"name":"Alt","identifier":"k","design":{"title-size":"m","statement-size":"l","section-size":"xl","content-title-size":"l","title-align":"start"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.designValues["title-size"] == "2xl")
         #expect(theme.designValues["statement-size"] == "3xl")

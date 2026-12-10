@@ -34,7 +34,7 @@ struct ThemeImagesTests {
 
     @Test func slideWithoutOwnBackgroundShowsTheThemeImage() {
         let deck = Deck(language: "de", slides: [titleSlide()], theme: themeWithImage())
-        let image = #"<img class="background" src="theme-bilder/title-background.jpg" alt="">"#
+        let image = #"<img class="background" src="theme-images/title-background.jpg" alt="">"#
         // In editing, presentation and export – not only with a placeholder.
         #expect(SlidesScaffold.document(for: deck.slides[0], in: deck).contains(image))
         #expect(SlidesScaffold.document(for: deck.slides[0], in: deck, placeholder: true).contains(image))
@@ -47,9 +47,9 @@ struct ThemeImagesTests {
         deck.media["eigenes.jpg"] = jpeg
         let html = SlidesScaffold.document(for: deck.slides[0], in: deck)
         #expect(html.contains(#"src="media/eigenes.jpg""#))
-        #expect(!html.contains("theme-bilder/"))
+        #expect(!html.contains("theme-images/"))
         let withColor = Slide(id: "f", html: "<h2>T</h2>", background: .color("#123456"), slideType: .titleSlide)
-        #expect(!SlidesScaffold.document(for: withColor, in: Deck(language: "de", slides: [withColor], theme: themeWithImage())).contains("theme-bilder/"))
+        #expect(!SlidesScaffold.document(for: withColor, in: Deck(language: "de", slides: [withColor], theme: themeWithImage())).contains("theme-images/"))
     }
 
     @Test func withoutImageLikeBefore() {
@@ -79,10 +79,10 @@ struct ThemeImagesTests {
 
     @Test func displayAndExportKnowTheImages() {
         let deck = Deck(language: "de", slides: [titleSlide()], theme: themeWithImage())
-        #expect(deck.mediaForDisplay["theme-bilder/title-background.jpg"] == jpeg)
+        #expect(deck.mediaForDisplay["theme-images/title-background.jpg"] == jpeg)
         let files = HTMLExport.files(for: deck)
-        #expect(files["theme-bilder/title-background.jpg"] == jpeg)
-        #expect(String(decoding: files["index.html"]!, as: UTF8.self).contains(#"src="theme-bilder/title-background.jpg""#))
+        #expect(files["theme-images/title-background.jpg"] == jpeg)
+        #expect(String(decoding: files["index.html"]!, as: UTF8.self).contains(#"src="theme-images/title-background.jpg""#))
     }
 
     @Test func duplicateTakesOverTheImages() throws {

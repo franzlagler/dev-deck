@@ -42,6 +42,6 @@ struct ByteRangeTests {
     }
 
     @Test func stillImageName() {
-        #expect(Deck.stillImageName(forVideo: "demo.mp4") == "demo-standbild.jpg")
+        #expect(Deck.stillImageName(forVideo: "demo.mp4") == "demo-still.jpg")
     }
 }

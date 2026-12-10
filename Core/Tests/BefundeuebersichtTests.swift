@@ -5,9 +5,9 @@ import Testing
 @Suite("Befunde overview")
 struct FindingsOverviewTests {
     private let deck = Deck(language: "de", slides: [
-        Slide(id: "a", html: "<h2>Eins</h2>"),
-        Slide(id: "b", html: "<h2>Zwei</h2>"),
-        Slide(id: "c", html: "<p>Ohne Titel</p>"),
+        Slide(id: "a", html: "<h2>One</h2>"),
+        Slide(id: "b", html: "<h2>Two</h2>"),
+        Slide(id: "c", html: "<p>Without title</p>"),
     ])
 
     private func finding(_ id: Slide.ID?, _ step: Finding.Step = .violation) -> Finding {

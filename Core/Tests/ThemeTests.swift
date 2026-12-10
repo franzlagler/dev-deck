@@ -103,14 +103,14 @@ struct ThemeTests {
     }
 
     @Test func oldSpaceValueIsAdopted() throws {
-        let json = #"{"name":"Alt","schemaVersion":1,"werte":{"space":"64px"}}"#
+        let json = #"{"name":"Alt","schemaVersion":1,"values":{"space":"64px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.value("space-slide") == "64px")
         #expect(theme.values["space"] == nil)
     }
 
     @Test func ownNewValueHasPrecedence() throws {
-        let json = #"{"name":"Alt","schemaVersion":1,"werte":{"space":"64px","space-slide":"80px"}}"#
+        let json = #"{"name":"Alt","schemaVersion":1,"values":{"space":"64px","space-slide":"80px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.value("space-slide") == "80px")
     }
@@ -132,7 +132,7 @@ struct ThemePackageTests {
     }
 
     @Test func deckWithoutThemeGetsStandard() throws {
-        let manifest = #"{"sprache":"de","slides":["a"]}"#
+        let manifest = #"{"language":"de","slides":["a"]}"#
         let package = FileWrapper(directoryWithFileWrappers: [
             "manifest.json": FileWrapper(regularFileWithContents: Data(manifest.utf8)),
             "slides": FileWrapper(directoryWithFileWrappers: ["a.html": FileWrapper(regularFileWithContents: Data("<h2>A</h2>".utf8))]),
