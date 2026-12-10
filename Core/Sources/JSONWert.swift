@@ -2,22 +2,22 @@ import Foundation
 
 /// An arbitrary JSON value. Used for API messages that must be sent back
 /// unchanged (e.g. thinking blocks with signature).
-public enum JSONWert: Equatable, Sendable, Codable {
+public enum JSONValue: Equatable, Sendable, Codable {
     case null
     case bool(Bool)
-    case zahl(Double)
+    case number(Double)
     case text(String)
-    case liste([JSONWert])
-    case objekt([String: JSONWert])
+    case list([JSONValue])
+    case object([String: JSONValue])
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.singleValueContainer()
         if c.decodeNil() { self = .null }
         else if let b = try? c.decode(Bool.self) { self = .bool(b) }
-        else if let z = try? c.decode(Double.self) { self = .zahl(z) }
+        else if let z = try? c.decode(Double.self) { self = .number(z) }
         else if let t = try? c.decode(String.self) { self = .text(t) }
-        else if let l = try? c.decode([JSONWert].self) { self = .liste(l) }
-        else { self = .objekt(try c.decode([String: JSONWert].self)) }
+        else if let l = try? c.decode([JSONValue].self) { self = .list(l) }
+        else { self = .object(try c.decode([String: JSONValue].self)) }
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -25,55 +25,55 @@ public enum JSONWert: Equatable, Sendable, Codable {
         switch self {
         case .null: try c.encodeNil()
         case .bool(let b): try c.encode(b)
-        case .zahl(let z):
+        case .number(let z):
             if z.rounded() == z, abs(z) < 1e15 { try c.encode(Int64(z)) } else { try c.encode(z) }
         case .text(let t): try c.encode(t)
-        case .liste(let l): try c.encode(l)
-        case .objekt(let o): try c.encode(o)
+        case .list(let l): try c.encode(l)
+        case .object(let o): try c.encode(o)
         }
     }
 
     // MARK: Access
 
-    public subscript(_ schluessel: String) -> JSONWert? {
-        if case .objekt(let o) = self { o[schluessel] } else { nil }
+    public subscript(_ key: String) -> JSONValue? {
+        if case .object(let o) = self { o[key] } else { nil }
     }
 
     public var text: String? { if case .text(let t) = self { t } else { nil } }
-    public var liste: [JSONWert]? { if case .liste(let l) = self { l } else { nil } }
-    public var objekt: [String: JSONWert]? { if case .objekt(let o) = self { o } else { nil } }
-    public var zahl: Double? { if case .zahl(let z) = self { z } else { nil } }
+    public var list: [JSONValue]? { if case .list(let l) = self { l } else { nil } }
+    public var object: [String: JSONValue]? { if case .object(let o) = self { o } else { nil } }
+    public var number: Double? { if case .number(let z) = self { z } else { nil } }
     public var bool: Bool? { if case .bool(let b) = self { b } else { nil } }
 
     // MARK: Conversion
 
-    public static func lies(_ daten: Data) throws -> JSONWert {
-        try JSONDecoder().decode(JSONWert.self, from: daten)
+    public static func read(_ data: Data) throws -> JSONValue {
+        try JSONDecoder().decode(JSONValue.self, from: data)
     }
 
-    public static func lies(_ text: String) throws -> JSONWert {
-        try lies(Data(text.utf8))
+    public static func read(_ text: String) throws -> JSONValue {
+        try read(Data(text.utf8))
     }
 
-    public func daten(sortiert: Bool = false) throws -> Data {
+    public func data(sorted: Bool = false) throws -> Data {
         let encoder = JSONEncoder()
-        encoder.outputFormatting = sortiert ? [.sortedKeys, .withoutEscapingSlashes] : [.withoutEscapingSlashes]
+        encoder.outputFormatting = sorted ? [.sortedKeys, .withoutEscapingSlashes] : [.withoutEscapingSlashes]
         return try encoder.encode(self)
     }
 
-    public func zeichenkette(sortiert: Bool = true) -> String {
-        (try? daten(sortiert: sortiert)).map { String(decoding: $0, as: UTF8.self) } ?? "null"
+    public func string(sorted: Bool = true) -> String {
+        (try? data(sorted: sorted)).map { String(decoding: $0, as: UTF8.self) } ?? "null"
     }
 }
 
-extension JSONWert: ExpressibleByStringLiteral, ExpressibleByBooleanLiteral, ExpressibleByIntegerLiteral,
+extension JSONValue: ExpressibleByStringLiteral, ExpressibleByBooleanLiteral, ExpressibleByIntegerLiteral,
     ExpressibleByArrayLiteral, ExpressibleByDictionaryLiteral, ExpressibleByNilLiteral {
     public init(stringLiteral value: String) { self = .text(value) }
     public init(booleanLiteral value: Bool) { self = .bool(value) }
-    public init(integerLiteral value: Int) { self = .zahl(Double(value)) }
-    public init(arrayLiteral elements: JSONWert...) { self = .liste(elements) }
-    public init(dictionaryLiteral elements: (String, JSONWert)...) {
-        self = .objekt(Dictionary(elements, uniquingKeysWith: { $1 }))
+    public init(integerLiteral value: Int) { self = .number(Double(value)) }
+    public init(arrayLiteral elements: JSONValue...) { self = .list(elements) }
+    public init(dictionaryLiteral elements: (String, JSONValue)...) {
+        self = .object(Dictionary(elements, uniquingKeysWith: { $1 }))
     }
     public init(nilLiteral: ()) { self = .null }
 }

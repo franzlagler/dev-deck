@@ -3,137 +3,137 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Textalternative eines Mediums")
-struct MediumTextalternativeTests {
+struct MediumTextAlternativeTests {
     private func deck() -> Deck {
-        var d = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
-        d.fuegeMediumHinzu(dateiname: "logo.png", daten: Data([1]))
+        var d = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
+        d.addMediumAdd(fileName: "logo.png", data: Data([1]))
         return d
     }
 
-    @Test func neuesMediumHatKeineTextalternative() {
-        #expect(deck().textalternative(vonMedium: "logo.png") == Textalternative())
+    @Test func newMediumHasNoTextAlternative() {
+        #expect(deck().textAlternative(ofMedium: "logo.png") == TextAlternative())
     }
 
-    @Test func bildHTMLEnthaeltDieTextalternative() {
+    @Test func imageHTMLContainsTheTextAlternative() {
         var d = deck()
-        d.setzeTextalternative(Textalternative(text: "Logo der Firma \"Beispiel\" & Co"), fuerMedium: "logo.png")
-        let html = d.bildHTML(fuerMedium: "logo.png")
+        d.setTextAlternative(TextAlternative(text: "Logo der Firma \"Beispiel\" & Co"), forMedium: "logo.png")
+        let html = d.imageHTML(forMedium: "logo.png")
         #expect(html == #"<img src="medien/logo.png" alt="Logo der Firma &quot;Beispiel&quot; &amp; Co">"#)
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>S</h2>" + html)).isEmpty)
+        #expect(Rules.standard.check(Slide(id: "s", html: "<h2>S</h2>" + html)).isEmpty)
     }
 
-    @Test func dekorativesMedium() {
+    @Test func decorativeMedium() {
         var d = deck()
-        d.setzeTextalternative(Textalternative(text: "egal", dekorativ: true), fuerMedium: "logo.png")
-        let html = d.bildHTML(fuerMedium: "logo.png")
+        d.setTextAlternative(TextAlternative(text: "irrelevant", decorative: true), forMedium: "logo.png")
+        let html = d.imageHTML(forMedium: "logo.png")
         #expect(html == #"<img src="medien/logo.png" alt="">"#)
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>S</h2>" + html)).isEmpty)
+        #expect(Rules.standard.check(Slide(id: "s", html: "<h2>S</h2>" + html)).isEmpty)
     }
 
-    @Test func ohneTextalternativeMeldetRegel3() {
-        let html = deck().bildHTML(fuerMedium: "logo.png")
+    @Test func withoutTextAlternativeReportsRule3() {
+        let html = deck().imageHTML(forMedium: "logo.png")
         // Without a text alternative alt is omitted – the rule „Textalternativen“ requires it (alt="" would mean „dekorativ“).
         #expect(html == #"<img src="medien/logo.png">"#)
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>S</h2>" + html)).map(\.regel) == [.textalternative])
+        #expect(Rules.standard.check(Slide(id: "s", html: "<h2>S</h2>" + html)).map(\.rule) == [.textAlternative])
     }
 
-    @Test func verweisMitSonderzeichenImNamen() {
-        #expect(Deck(sprache: "de", slides: []).bildHTML(fuerMedium: "a&b.png").hasPrefix(#"<img src="medien/a&amp;b.png""#))
+    @Test func referenceWithSpecialCharactersInNames() {
+        #expect(Deck(language: "de", slides: []).imageHTML(forMedium: "a&b.png").hasPrefix(#"<img src="medien/a&amp;b.png""#))
     }
 
-    @Test func wirdImPackageGespeichert() throws {
+    @Test func isInPackageStored() throws {
         var d = deck()
-        d.setzeTextalternative(Textalternative(text: "Logo"), fuerMedium: "logo.png")
-        let geladen = try Deck(package: d.package())
-        #expect(geladen.textalternative(vonMedium: "logo.png") == Textalternative(text: "Logo"))
-        #expect(geladen == d)
+        d.setTextAlternative(TextAlternative(text: "Logo"), forMedium: "logo.png")
+        let loaded = try Deck(package: d.package())
+        #expect(loaded.textAlternative(ofMedium: "logo.png") == TextAlternative(text: "Logo"))
+        #expect(loaded == d)
     }
 
-    @Test func leereTextalternativeWirdNichtGespeichert() {
+    @Test func emptyTextAlternativeIsNotStored() {
         var d = deck()
-        d.setzeTextalternative(Textalternative(text: "Logo"), fuerMedium: "logo.png")
-        d.setzeTextalternative(Textalternative(), fuerMedium: "logo.png")
-        #expect(d.textalternativen.isEmpty)
+        d.setTextAlternative(TextAlternative(text: "Logo"), forMedium: "logo.png")
+        d.setTextAlternative(TextAlternative(), forMedium: "logo.png")
+        #expect(d.textAlternatives.isEmpty)
     }
 
-    @Test func altesPackageOhneTextalternativen() throws {
+    @Test func oldPackageWithoutTextAlternatives() throws {
         let manifest = #"{"sprache":"de","slides":["a"]}"#
         let package = FileWrapper(directoryWithFileWrappers: [
             "manifest.json": FileWrapper(regularFileWithContents: Data(manifest.utf8)),
             "slides": FileWrapper(directoryWithFileWrappers: ["a.html": FileWrapper(regularFileWithContents: Data("<h2>A</h2>".utf8))]),
         ])
-        #expect(try Deck(package: package).textalternativen.isEmpty)
+        #expect(try Deck(package: package).textAlternatives.isEmpty)
     }
 
-    @Test func loeschenEntferntAuchDieTextalternative() {
+    @Test func deleteRemovedAlsoTheTextAlternative() {
         var d = deck()
-        d.setzeTextalternative(Textalternative(text: "Logo"), fuerMedium: "logo.png")
-        d.loescheMedium("logo.png")
-        #expect(d.textalternativen.isEmpty)
+        d.setTextAlternative(TextAlternative(text: "Logo"), forMedium: "logo.png")
+        d.deleteMedium("logo.png")
+        #expect(d.textAlternatives.isEmpty)
     }
 }
 
 @Suite("Medium umbenennen")
-struct MediumUmbenennenTests {
+struct MediumRenameTests {
     private func deck() -> Deck {
-        var d = Deck(sprache: "de", slides: [Slide(id: "a", html: #"<h2>A</h2><img src="medien/logo.png" alt="Logo">"#)])
-        d.fuegeMediumHinzu(dateiname: "logo.png", daten: Data([1]))
-        d.fuegeMediumHinzu(dateiname: "foto.jpg", daten: Data([2]))
-        d.setzeTextalternative(Textalternative(text: "Logo"), fuerMedium: "logo.png")
+        var d = Deck(language: "de", slides: [Slide(id: "a", html: #"<h2>A</h2><img src="medien/logo.png" alt="Logo">"#)])
+        d.addMediumAdd(fileName: "logo.png", data: Data([1]))
+        d.addMediumAdd(fileName: "foto.jpg", data: Data([2]))
+        d.setTextAlternative(TextAlternative(text: "Logo"), forMedium: "logo.png")
         return d
     }
 
-    @Test func nameWirdVereinheitlichtUndEndungBleibt() throws {
+    @Test func nameIsUnifiedAndEndingStays() throws {
         var d = deck()
-        let neu = try d.benenneMediumUm("logo.png", in: "Firmen Logo")
-        #expect(neu == "firmen-logo.png")
-        #expect(d.medien["firmen-logo.png"] == Data([1]))
-        #expect(d.medien["logo.png"] == nil)
-        #expect(d.textalternative(vonMedium: "firmen-logo.png") == Textalternative(text: "Logo"))
+        let new = try d.renameMediumFor("logo.png", in: "Firmen Logo")
+        #expect(new == "firmen-logo.png")
+        #expect(d.media["firmen-logo.png"] == Data([1]))
+        #expect(d.media["logo.png"] == nil)
+        #expect(d.textAlternative(ofMedium: "firmen-logo.png") == TextAlternative(text: "Logo"))
     }
 
-    @Test func angegebeneEndungWirdIgnoriert() throws {
+    @Test func givenEndingIsIgnored() throws {
         var d = deck()
-        #expect(try d.benenneMediumUm("logo.png", in: "marke.svg") == "marke.png")
+        #expect(try d.renameMediumFor("logo.png", in: "marke.svg") == "marke.png")
     }
 
-    @Test func verweiseInFolienBleibenUnveraendert() throws {
+    @Test func referencesInSlidesRemainUnchanged() throws {
         var d = deck()
-        try d.benenneMediumUm("logo.png", in: "marke")
+        try d.renameMediumFor("logo.png", in: "mark")
         #expect(d.slides[0].html.contains("medien/logo.png"))
-        #expect(Verweispruefung.pruefe(d).map(\.verweis) == ["medien/logo.png"])
+        #expect(ReferenceCheck.check(d).map(\.reference) == ["medien/logo.png"])
     }
 
-    @Test func vergebenerNameIstFehler() {
+    @Test func assignedNameIsError() {
         var d = deck()
-        d.fuegeMediumHinzu(dateiname: "marke.jpg", daten: Data([3]))
-        #expect(throws: MedienFehler.nameVergeben("marke.jpg")) { try d.benenneMediumUm("foto.jpg", in: "Marke") }
+        d.addMediumAdd(fileName: "marke.jpg", data: Data([3]))
+        #expect(throws: MediaError.nameAssigned("marke.jpg")) { try d.renameMediumFor("foto.jpg", in: "Mark") }
     }
 
-    @Test func gleicherNameAendertNichts() throws {
+    @Test func sameNameChangesNothing() throws {
         var d = deck()
-        let vorher = d
-        #expect(try d.benenneMediumUm("foto.jpg", in: "foto") == "foto.jpg")
-        #expect(d == vorher)
+        let before = d
+        #expect(try d.renameMediumFor("foto.jpg", in: "foto") == "foto.jpg")
+        #expect(d == before)
     }
 
-    @Test func leererNameIstFehler() {
+    @Test func emptyNameIsError() {
         var d = deck()
-        #expect(throws: MedienFehler.nameLeer) { try d.benenneMediumUm("logo.png", in: " ?! ") }
+        #expect(throws: MediaError.nameEmpty) { try d.renameMediumFor("logo.png", in: " ?! ") }
     }
 }
 
 @Suite("Agent sieht Textalternativen")
-struct AgentMedienTests {
-    @Test func medienAuflistenNenntTextalternative() {
-        var d = Deck(sprache: "de", slides: [])
-        d.fuegeMediumHinzu(dateiname: "logo.png", daten: Data([1]))
-        d.setzeTextalternative(Textalternative(text: "Logo der Firma"), fuerMedium: "logo.png")
-        var w = AgentWerkzeuge()
-        let ergebnis = w.fuehreAus(name: "medien_auflisten", eingabe: [:], deck: &d)
-        let medium = ergebnis.inhalt["medien"]?.liste?.first
-        #expect(medium?["textalternative"]?.text == "Logo der Firma")
-        #expect(medium?["dekorativ"]?.bool == false)
+struct AgentMediaTests {
+    @Test func mediaListNamesTextAlternative() {
+        var d = Deck(language: "de", slides: [])
+        d.addMediumAdd(fileName: "logo.png", data: Data([1]))
+        d.setTextAlternative(TextAlternative(text: "Logo der Firma"), forMedium: "logo.png")
+        var w = AgentTools()
+        let result = w.runFrom(name: "media_list", input: [:], deck: &d)
+        let medium = result.content["media"]?.list?.first
+        #expect(medium?["textAlternative"]?.text == "Logo der Firma")
+        #expect(medium?["decorative"]?.bool == false)
         #expect(medium?["img"]?.text == #"<img src="medien/logo.png" alt="Logo der Firma">"#)
     }
 }

@@ -2,31 +2,31 @@ import CoreGraphics
 
 /// Generates the document scaffold around a slide fragment.
 /// Only the app generates this scaffold (see ADR 0001), so that language and slide semantics are always correct.
-public enum FolienGeruest {
+public enum SlidesScaffold {
     /// Logical slide size in CSS pixels.
-    public static let breite = 1920
-    public static let hoehe = 1080
+    public static let width = 1920
+    public static let height = 1080
 
     /// Zoom factor with which the rendering fits the slide completely into `flaeche`.
     /// The scaffold does not scale itself; the rendering (e.g. WKWebView `pageZoom`) does.
-    public static func zoom(fuer flaeche: CGSize) -> CGFloat {
-        let faktor = min(flaeche.width / CGFloat(breite), flaeche.height / CGFloat(hoehe))
-        return max(faktor, 0.01)
+    public static func zoom(`for` area: CGSize) -> CGFloat {
+        let factor = min(area.width / CGFloat(width), area.height / CGFloat(height))
+        return max(factor, 0.01)
     }
 
     /// - Parameter schritt: Step of the code highlighting (starting at 1); `nil` shows no highlighting.
     /// - Parameter platzhalter: when editing, show a placeholder image where the Theme provides an image,
     ///   but the slide has none yet; never in presentation or export.
-    public static func dokument(fuer slide: Slide, in deck: Deck, schritt: Int? = nil, platzhalter: Bool = false) -> String {
-        let nummer = (deck.slides.firstIndex(of: slide) ?? 0) + 1
-        let texte = Decktexte(sprache: deck.sprache)
-        var label = texte.folieVon(nummer, deck.slides.count)
-        if let titel = slide.folientitel {
-            label += ": \(titel)"
+    public static func document(`for` slide: Slide, in deck: Deck, step: Int? = nil, placeholder: Bool = false) -> String {
+        let number = (deck.slides.firstIndex(of: slide) ?? 0) + 1
+        let texts = DeckTexts(language: deck.language)
+        var label = texts.slideOf(number, deck.slides.count)
+        if let title = slide.slideTitle {
+            label += ": \(title)"
         }
         return """
         <!doctype html>
-        <html lang="\(maskiert(deck.sprache))">
+        <html lang="\(masked(deck.language))">
         <head>
         <meta charset="utf-8">
         <style>
@@ -34,15 +34,15 @@ public enum FolienGeruest {
           html, body { margin: 0; overflow: hidden; background: var(--color-background); }
           /* The preview is re-zoomed at every step while the window size is dragged: without pixel alignment of the text the letters would jump. */
           html { text-rendering: geometricPrecision; }
-        \(folienStil)
-        \(Gestaltung.css(fuer: deck.theme.fuer(slide)))
-        \(Hintergrund.css(fuer: slide, nummer: nummer, in: deck))
+        \(slidesStyle)
+        \(Design.css(for: deck.theme.`for`(slide)))
+        \(Background.css(for: slide, number: number, in: deck))
         </style>
         </head>
         <body>
         <main>
-        <section aria-roledescription="\(texte.folie)" aria-label="\(maskiert(label))"\(Hintergrund.attribut(fuer: slide, nummer: nummer, in: deck))>
-        \(inhalt(fuer: slide, schritt: schritt, sprache: deck.sprache, theme: deck.theme, platzhalter: platzhalter))
+        <section aria-roledescription="\(texts.slide)" aria-label="\(masked(label))"\(Background.attribute(for: slide, number: number, in: deck))>
+        \(content(for: slide, step: step, language: deck.language, theme: deck.theme, placeholder: placeholder))
         </section>
         </main>
         </body>
@@ -54,45 +54,45 @@ public enum FolienGeruest {
     /// - Parameter sprache: Language of the deck, e.g. for the label on the callout symbol.
     /// - Parameter theme: Theme of the deck; without its own background, the slide shows its image (ADR 0028).
     /// - Parameter platzhalter: When editing, a placeholder where the Theme provides an image but has none.
-    public static func inhalt(fuer slide: Slide, schritt: Int?, sprache: String, theme: Theme? = nil, platzhalter: Bool = false) -> String {
+    public static func content(`for` slide: Slide, step: Int?, language: String, theme: Theme? = nil, placeholder: Bool = false) -> String {
         // Agenda and Vollbild are Folienarten: the scaffold marks the list or the figure; the HTML has no class for this.
-        func markiert(_ tag: String, _ klasse: String) -> String {
-            slide.html.replacingOccurrences(of: "<\(tag)>", with: "<\(tag) class=\"\(klasse)\">", options: [], range: slide.html.range(of: "<\(tag)>"))
+        func marks(_ tag: String, _ className: String) -> String {
+            slide.html.replacingOccurrences(of: "<\(tag)>", with: "<\(tag) class=\"\(className)\">", options: [], range: slide.html.range(of: "<\(tag)>"))
         }
-        let quelle = switch slide.wirksameFolienart {
-        case .agenda: markiert("ol", "agenda")
-        case .vollbild: markiert("figure", "fullscreen")
+        let source = switch slide.effectiveSlideType {
+        case .agenda: marks("ol", "agenda")
+        case .fullscreen: marks("figure", "fullscreen")
         default: slide.html
         }
-        var html = CodeBlock.hebeHervor(in: Bausteine.bereite(quelle, sprache: sprache, radius: theme.map(Self.radius(in:)) ?? 12, donutLuecke: theme.map(Self.donutLuecke(in:)) ?? 8), schritt: schritt)
+        var html = CodeBlock.highlightHighlight(in: BuildingBlocks.prepare(source, language: language, radius: theme.map(Self.radius(in:)) ?? 12, donutGap: theme.map(Self.donutGap(in:)) ?? 8), step: step)
         // The Folienart wraps the content; it does not appear in the slide's HTML (ADR 0016).
-        if let klasse = slide.folienart.klasse { html = "<div class=\"\(klasse)\">\n\(html)\n</div>" }
-        if let bild = slide.hintergrund?.bildHTML { return bild + "\n" + html }
-        if slide.hintergrund == nil, let theme, let option = theme.themeBild(fuer: slide) {
-            return #"<img class="background" src="\#(Deck.verweis(aufThemeBild: option))" alt="">"# + "\n" + html
+        if let className = slide.slideType.className { html = "<div class=\"\(className)\">\n\(html)\n</div>" }
+        if let image = slide.background?.imageHTML { return image + "\n" + html }
+        if slide.background == nil, let theme, let option = theme.themeImage(for: slide) {
+            return #"<img class="background" src="\#(Deck.reference(onThemeImage: option))" alt="">"# + "\n" + html
         }
-        if slide.hintergrund == nil, platzhalter, let theme, theme.siehtBildVor(fuer: slide) { return Hintergrund.platzhalterHTML + "\n" + html }
+        if slide.background == nil, placeholder, let theme, theme.providesImageBefore(for: slide) { return Background.placeholderHTML + "\n" + html }
         return html
     }
 
     /// Radius of the boxes in the Theme in pixels; charts round their bars with it.
     static func radius(in theme: Theme) -> Double {
-        Double(theme.wert("radius").filter { $0.isNumber || $0 == "." }) ?? 12
+        Double(theme.value("radius").filter { $0.isNumber || $0 == "." }) ?? 12
     }
 
     /// Gap between donut segments: the border (lies half on each side) needs room,
     /// plus some remaining air.
-    static func donutLuecke(in theme: Theme) -> Double {
-        func px(_ name: String) -> Double { Double(theme.wert(name).filter { $0.isNumber || $0 == "." }) ?? 0 }
+    static func donutGap(in theme: Theme) -> Double {
+        func px(_ name: String) -> Double { Double(theme.value(name).filter { $0.isNumber || $0 == "." }) ?? 0 }
         return px("border-width") + 8
     }
 
     /// Styling of a slide from Theme tokens – shared by preview, presentation and HTML export.
-    public static var folienStil: String {
+    public static var slidesStyle: String {
         """
-          \(Schriften.fontFace)
+          \(Fonts.fontFace)
           section[aria-roledescription] {
-            width: \(breite)px; height: \(hoehe)px; box-sizing: border-box; padding: var(--space-slide);
+            width: \(width)px; height: \(height)px; box-sizing: border-box; padding: var(--space-slide);
             background: var(--color-background); color: var(--color-text);
             font-family: var(--font-body); font-size: var(--size-md); line-height: var(--line-height-text);
             overflow: hidden;
@@ -384,14 +384,14 @@ public enum FolienGeruest {
           .agenda > li > p { font-size: var(--size-md); }
           /* Size classes (ADR 0018): explicit choice in the slide, therefore before scaffold and Gestaltung.
              Visual only – a <p class="size-2xl"> remains a paragraph for screen readers. */
-        \(Groessenstufe.allCases.map { stufe in
-            let zeilenhoehe = [.sm, .md].contains(stufe) ? "text" : "heading"
-            return "  .\(stufe.klasse) { font-size: var(\(stufe.token)) !important; line-height: var(--line-height-\(zeilenhoehe)) !important; }"
+        \(SizeStep.allCases.map { step in
+            let lineHeight = [.sm, .md].contains(step) ? "text" : "heading"
+            return "  .\(step.className) { font-size: var(\(step.token)) !important; line-height: var(--line-height-\(lineHeight)) !important; }"
         }.joined(separator: "\n"))
         """
     }
 
-    static func maskiert(_ text: String) -> String {
+    static func masked(_ text: String) -> String {
         text.replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "\"", with: "&quot;")
             .replacingOccurrences(of: "<", with: "&lt;")

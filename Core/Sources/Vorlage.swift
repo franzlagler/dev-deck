@@ -2,175 +2,175 @@ import Foundation
 
 /// Vorlage: the scaffold of an entire new slide – Folienart and content. After insertion the content is ordinary HTML.
 /// Every Vorlage produces a slide without Befunde; placeholders follow the deck's language.
-public enum Vorlage: String, CaseIterable, Sendable {
+public enum Layout: String, CaseIterable, Sendable {
     /// Gallery order: first the framed slides, then the free ones; Leer as a fallback last (ADR 0047).
-    case titelfolie, agenda, section, statement, vollbild, leer
+    case titleSlide, agenda, section, statement, fullscreen, empty
 
-    public var name: String { Lokalisierung.anzeige(quellName) }
+    public var name: String { Localization.display(sourceName) }
 
-    private var quellName: String {
+    private var sourceName: String {
         switch self {
-        case .leer: "Leer"
-        case .titelfolie: "Titelfolie"
+        case .empty: "Leer"
+        case .titleSlide: "Titelfolie"
         case .statement: "Statement"
         case .section: "Section"
         case .agenda: "Agenda"
-        case .vollbild: "Vollbild"
+        case .fullscreen: "Vollbild"
         }
     }
 
     /// Needs an image from the media on creation (ADR 0027): the app asks for it instead of inserting a placeholder.
-    public var brauchtBild: Bool { self == .vollbild }
+    public var needsImage: Bool { self == .fullscreen }
 
     /// Folienart of the new slide (ADR 0016).
-    public var folienart: Folienart {
+    public var slideType: SlideType {
         switch self {
-        case .titelfolie: .titelfolie
+        case .titleSlide: .titleSlide
         case .statement: .statement
         case .section: .section
         case .agenda: .agenda
-        case .vollbild: .vollbild
+        case .fullscreen: .fullscreen
         default: .standard
         }
     }
 
     /// Framed: the Theme determines the layout (Titelfolie, Agenda, Section, Statement); otherwise free (ADR 0047).
-    public var gerahmt: Bool { folienart != .standard }
+    public var framed: Bool { slideType != .standard }
 
     /// Title and subtitle as a group: always included in Leer, Zwei Spalten and Agenda. The Titelfolie has its subtitle
     /// in its own group, Statement and Section have none.
-    private var hatUntertitel: Bool {
+    private var hasSubtitle: Bool {
         switch self {
-        case .leer, .agenda: true
-        case .titelfolie, .statement, .section, .vollbild: false
+        case .empty, .agenda: true
+        case .titleSlide, .statement, .section, .fullscreen: false
         }
     }
 
     /// - Parameter mitUntertitel: title and subtitle as `<hgroup>` with a `<p>` after the title – no `<h2>`,
     ///   so that the subtitle does not become a heading of its own.
     public func html(in deck: Deck) -> String {
-        let t = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
-        func kopf(_ h1: String) -> String {
-            guard hatUntertitel else { return h1 }
-            return "<hgroup>\n  \(h1)\n  <p>\(t.untertitel)</p>\n</hgroup>"
+        let t = Placeholder(german: deck.language.lowercased().hasPrefix("de"))
+        func header(_ h1: String) -> String {
+            guard hasSubtitle else { return h1 }
+            return "<hgroup>\n  \(h1)\n  <p>\(t.subtitle)</p>\n</hgroup>"
         }
-        let titel = kopf("<h2>\(t.titel)</h2>")
+        let title = header("<h2>\(t.title)</h2>")
         switch self {
-        case .leer:
-            return titel
-        case .titelfolie:
+        case .empty:
+            return title
+        case .titleSlide:
             return """
             <hgroup>
-              <h2>\(t.praesentation)</h2>
-              <p>\(t.untertitel)</p>
+              <h2>\(t.presentation)</h2>
+              <p>\(t.subtitle)</p>
             </hgroup>
             """
         case .statement:
             return """
-            <h2>\(t.aussage)</h2>
-            <p>\(t.nachsatz)</p>
+            <h2>\(t.statement)</h2>
+            <p>\(t.postscript)</p>
             """
         case .section:
             return """
-            <p>\(t.teil) \(Self.sections(in: deck).count + 1)</p>
-            <h2>\(t.abschnitt)</h2>
+            <p>\(t.part) \(Self.sections(in: deck).count + 1)</p>
+            <h2>\(t.section)</h2>
             """
         case .agenda:
-            let titel = Self.sections(in: deck).compactMap(\.folientitel)
-            let punkte = (titel.isEmpty ? t.abschnitte : titel.map(CodeBlock.maskiert))
-                .map { "  <li>\($0)<p>\(t.unterzeile)</p></li>" }.joined(separator: "\n")
+            let title = Self.sections(in: deck).compactMap(\.slideTitle)
+            let points = (title.isEmpty ? t.sections : title.map(CodeBlock.masked))
+                .map { "  <li>\($0)<p>\(t.subline)</p></li>" }.joined(separator: "\n")
             return """
-            \(kopf("<h2>Agenda</h2>"))
+            \(header("<h2>Agenda</h2>"))
             <ol>
-            \(punkte)
+            \(points)
             </ol>
             """
-        case .vollbild:
+        case .fullscreen:
             // For the gallery with the sample image; the slide is created as a full-screen slide with `Vorlage.vollbild(…)`.
-            let bild = #"<img src="\#(Self.platzhalterbild(in: deck.theme))" alt="\#(t.beispielbild)">"#
-            return Self.vollbildHTML(titel: t.unsichtbarerTitel, bild: bild, unterschrift: t.unterschrift)
+            let image = #"<img src="\#(Self.placeholderImage(in: deck.theme))" alt="\#(t.sampleImage)">"#
+            return Self.fullscreenHTML(title: t.invisibleTitle, image: image, caption: t.caption)
         }
     }
 
     /// Full-screen slide (ADR 0027): title for screen readers only, the image with its text alternative from the medium,
     /// a caption (if present) in the box. Without its own title a placeholder in the deck's language.
-    public static func vollbild(titel: String, medium: String, unterschrift: String, in deck: Deck) -> String {
-        let t = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
-        let eigenerTitel = titel.trimmingCharacters(in: .whitespacesAndNewlines)
-        return vollbildHTML(titel: eigenerTitel.isEmpty ? t.unsichtbarerTitel : CodeBlock.maskiert(eigenerTitel),
-                            bild: deck.bildHTML(fuerMedium: medium),
-                            unterschrift: CodeBlock.maskiert(unterschrift.trimmingCharacters(in: .whitespacesAndNewlines)))
+    public static func fullscreen(title: String, medium: String, caption: String, in deck: Deck) -> String {
+        let t = Placeholder(german: deck.language.lowercased().hasPrefix("de"))
+        let ownTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return fullscreenHTML(title: ownTitle.isEmpty ? t.invisibleTitle : CodeBlock.masked(ownTitle),
+                            image: deck.imageHTML(forMedium: medium),
+                            caption: CodeBlock.masked(caption.trimmingCharacters(in: .whitespacesAndNewlines)))
     }
 
-    private static func vollbildHTML(titel: String, bild: String, unterschrift: String) -> String {
-        var html = "<h2 class=\"visually-hidden\">\(titel)</h2>\n<figure>\n  \(bild)"
-        if !unterschrift.isEmpty { html += "\n  <figcaption>\(unterschrift)</figcaption>" }
+    private static func fullscreenHTML(title: String, image: String, caption: String) -> String {
+        var html = "<h2 class=\"visually-hidden\">\(title)</h2>\n<figure>\n  \(image)"
+        if !caption.isEmpty { html += "\n  <figcaption>\(caption)</figcaption>" }
         return html + "\n</figure>"
     }
 
     /// Placeholder image of the full-screen preview: a mountain landscape in tones of secondary text and background of the Theme – not a
     /// colorful sample image that fits no Theme. Only for the gallery; the slide is created with a medium (ADR 0027).
-    static func platzhalterbild(in theme: Theme) -> String {
-        let vorn = Farbe(css: theme.wert("color-text-muted")) ?? Farbe(rot: 110, gruen: 110, blau: 115)
-        let hinten = Farbe(css: theme.wert("color-background")) ?? Farbe(rot: 255, gruen: 255, blau: 255)
-        func ton(_ anteil: Double) -> String {
-            func mix(_ a: Int, _ b: Int) -> Int { Int((Double(a) * anteil + Double(b) * (1 - anteil)).rounded()) }
-            return Farbe(rot: mix(vorn.rot, hinten.rot), gruen: mix(vorn.gruen, hinten.gruen), blau: mix(vorn.blau, hinten.blau)).hex
+    static func placeholderImage(in theme: Theme) -> String {
+        let front = Color(css: theme.value("color-text-muted")) ?? Color(red: 110, green: 110, blue: 115)
+        let back = Color(css: theme.value("color-background")) ?? Color(red: 255, green: 255, blue: 255)
+        func tone(_ share: Double) -> String {
+            func mix(_ a: Int, _ b: Int) -> Int { Int((Double(a) * share + Double(b) * (1 - share)).rounded()) }
+            return Color(red: mix(front.red, back.red), green: mix(front.green, back.green), blue: mix(front.blue, back.blue)).hex
         }
-        let leicht = ton(0.25), kraeftig = ton(0.5)
+        let light = tone(0.25), strong = tone(0.5)
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'>"
-            + "<rect width='160' height='90' fill='\(hinten.hex)'/>"
-            + "<circle cx='118' cy='26' r='9' fill='\(leicht)'/>"
-            + "<path d='M0 90V62l30-26 24 20 30-34 34 36 42-16v48z' fill='\(leicht)'/>"
-            + "<path d='M0 90V74l34-18 30 18 36-24 60 26v14z' fill='\(kraeftig)'/></svg>"
-        let kodiert = svg.replacingOccurrences(of: "<", with: "%3C").replacingOccurrences(of: ">", with: "%3E")
+            + "<rect width='160' height='90' fill='\(back.hex)'/>"
+            + "<circle cx='118' cy='26' r='9' fill='\(light)'/>"
+            + "<path d='M0 90V62l30-26 24 20 30-34 34 36 42-16v48z' fill='\(light)'/>"
+            + "<path d='M0 90V74l34-18 30 18 36-24 60 26v14z' fill='\(strong)'/></svg>"
+        let encoded = svg.replacingOccurrences(of: "<", with: "%3C").replacingOccurrences(of: ">", with: "%3E")
             .replacingOccurrences(of: "#", with: "%23")
-        return "data:image/svg+xml;charset=utf-8," + kodiert
+        return "data:image/svg+xml;charset=utf-8," + encoded
     }
 
     /// Slides of the Folienart Section, in deck order.
     static func sections(in deck: Deck) -> [Slide] {
-        deck.slides.filter { $0.wirksameFolienart == .section }
+        deck.slides.filter { $0.effectiveSlideType == .section }
     }
 }
 
-private struct Platzhalter {
-    let deutsch: Bool
+private struct Placeholder {
+    let german: Bool
 
-    var titel: String { deutsch ? "Titel" : "Title" }
-    var unsichtbarerTitel: String { deutsch ? "Unsichtbarer Titel" : "Hidden title" }
-    var beispielbild: String { deutsch ? "Beispielbild: Berglandschaft" : "Sample image: mountain landscape" }
-    var unterschrift: String { deutsch ? "Bildunterschrift" : "Caption" }
-    var praesentation: String { deutsch ? "Titel der Präsentation" : "Presentation title" }
-    var untertitel: String { deutsch ? "Untertitel" : "Subtitle" }
+    var title: String { german ? "Titel" : "Title" }
+    var invisibleTitle: String { german ? "Unsichtbarer Titel" : "Hidden title" }
+    var sampleImage: String { german ? "Beispielbild: Berglandschaft" : "Sample image: mountain landscape" }
+    var caption: String { german ? "Bildunterschrift" : "Caption" }
+    var presentation: String { german ? "Titel der Präsentation" : "Presentation title" }
+    var subtitle: String { german ? "Untertitel" : "Subtitle" }
     /// Subline of an agenda item: every item has one from the start so that you can find and delete it.
-    var unterzeile: String { deutsch ? "Unterzeile" : "Subline" }
-    var aussage: String { deutsch ? "Eine Aussage oder Frage" : "A statement or question" }
-    var nachsatz: String { deutsch ? "Optionaler Nachsatz" : "Optional follow-up" }
-    var teil: String { deutsch ? "Teil" : "Part" }
-    var abschnitt: String { deutsch ? "Titel des Abschnitts" : "Section title" }
-    var abschnitte: [String] { deutsch ? ["Erster Abschnitt", "Zweiter Abschnitt", "Dritter Abschnitt"] : ["First section", "Second section", "Third section"] }
+    var subline: String { german ? "Unterzeile" : "Subline" }
+    var statement: String { german ? "Eine Aussage oder Frage" : "A statement or question" }
+    var postscript: String { german ? "Optionaler Nachsatz" : "Optional follow-up" }
+    var part: String { german ? "Part" : "Part" }
+    var section: String { german ? "Titel des Abschnitts" : "Section title" }
+    var sections: [String] { german ? ["Erster Abschnitt", "Zweiter Abschnitt", "Dritter Abschnitt"] : ["First section", "Second section", "Third section"] }
 }
 
 extension Deck {
     /// Creates a slide from a Vorlage after `bezug` (at the end without a reference) and returns its ID.
     /// New full-screen slide with an image from the media (ADR 0027).
-    public mutating func neueVollbildSlide(nach bezug: Slide.ID?, titel: String, medium: String, unterschrift: String) -> Slide.ID {
-        let html = Vorlage.vollbild(titel: titel, medium: medium, unterschrift: unterschrift, in: self)
-        let id = neueSlide(nach: bezug)
+    public mutating func newFullscreenSlide(by reference: Slide.ID?, title: String, medium: String, caption: String) -> Slide.ID {
+        let html = Layout.fullscreen(title: title, medium: medium, caption: caption, in: self)
+        let id = newSlide(by: reference)
         if let index = slides.firstIndex(where: { $0.id == id }) {
             slides[index].html = html
-            slides[index].folienart = .vollbild
+            slides[index].slideType = .fullscreen
         }
         return id
     }
 
-    public mutating func neueSlide(nach bezug: Slide.ID?, vorlage: Vorlage) -> Slide.ID {
-        let html = vorlage.html(in: self)
-        let id = neueSlide(nach: bezug)
+    public mutating func newSlide(by reference: Slide.ID?, layout: Layout) -> Slide.ID {
+        let html = layout.html(in: self)
+        let id = newSlide(by: reference)
         if let index = slides.firstIndex(where: { $0.id == id }) {
             slides[index].html = html
-            slides[index].folienart = vorlage.folienart
+            slides[index].slideType = layout.slideType
         }
         return id
     }

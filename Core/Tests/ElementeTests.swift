@@ -3,146 +3,146 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Elements")
-struct ElementeTests {
-    private let deck = Deck(sprache: "de", slides: [])
+struct ElementsTests {
+    private let deck = Deck(language: "de", slides: [])
 
-    @Test func katalogInGruppen() {
-        #expect(FolienElement.gruppen == ["Text", "Medien", "Daten", "Bausteine", "Anordnung"])
-        #expect(FolienElement.allCases.map(\.name) == [
+    @Test func catalogInGroups() {
+        #expect(SlidesElement.groups == ["Text", "Medien", "Daten", "Bausteine", "Anordnung"])
+        #expect(SlidesElement.allCases.map(\.name) == [
             "Liste", "Nummerierte Liste", "Beschreibungsliste", "Zitat", "Bild", "Bild mit Bildunterschrift", "Video", "Tabelle", "Code-Block",
             "Balkendiagramm", "Donutdiagramm", "Kasten", "Callout", "Ablauf", "Gruppe", "Hierarchie", "Zyklus", "Matrix", "Pyramide", "Vergleich", "Spalten",
         ])
-        #expect(FolienElement.allCases.filter(\.brauchtDialog) == [.bild, .bildMitUnterschrift, .video, .tabelle, .codeBlock, .callout])
+        #expect(SlidesElement.allCases.filter(\.needsDialog) == [.image, .imageWithCaption, .video, .table, .codeBlock, .callout])
     }
 
-    @Test(arguments: FolienElement.allCases.filter { !$0.brauchtDialog })
-    func direkteElementeOhneBefunde(_ element: FolienElement) {
+    @Test(arguments: SlidesElement.allCases.filter { !$0.needsDialog })
+    func directElementsWithoutFindings(_ element: SlidesElement) {
         let html = element.html(in: deck)!
         let slide = Slide(id: "s", html: "<h2>T</h2>\n" + html)
-        #expect(Regelwerk.standard.pruefe(slide).isEmpty, "\(element.name): \(Regelwerk.standard.pruefe(slide).map(\.meldung))")
+        #expect(Rules.standard.check(slide).isEmpty, "\(element.name): \(Rules.standard.check(slide).map(\.message))")
         #expect(!html.isEmpty)
     }
 
-    @Test func dialogElementeHabenKeinDirektesHTML() {
-        for element in FolienElement.allCases where element.brauchtDialog {
+    @Test func dialogElementsHaveNoDirectHTML() {
+        for element in SlidesElement.allCases where element.needsDialog {
             #expect(element.html(in: deck) == nil, "\(element.name)")
         }
     }
 
-    @Test func markupDerElemente() {
-        #expect(FolienElement.liste.html(in: deck)!.hasPrefix("<ul>"))
-        #expect(FolienElement.nummerierteListe.html(in: deck)!.hasPrefix("<ol>"))
-        #expect(FolienElement.zitat.html(in: deck)!.contains("<figure>\n  <blockquote>"))
-        #expect(FolienElement.zitat.html(in: deck)!.contains("<figcaption>"))
-        #expect(FolienElement.kasten.html(in: deck)!.hasPrefix(#"<div class="box">"#))
-        #expect(FolienElement.ablauf.html(in: deck)!.hasPrefix(#"<ol class="flow-horizontal">"#))
-        #expect(FolienElement.gruppe.html(in: deck)!.hasPrefix(#"<ul class="group-horizontal">"#))
-        #expect(FolienElement.hierarchie.html(in: deck)!.hasPrefix(#"<ul class="hierarchy">"#))
-        #expect(FolienElement.spalten.html(in: deck)!.hasPrefix(#"<div class="columns">"#))
+    @Test func markupTheElements() {
+        #expect(SlidesElement.list.html(in: deck)!.hasPrefix("<ul>"))
+        #expect(SlidesElement.numberedList.html(in: deck)!.hasPrefix("<ol>"))
+        #expect(SlidesElement.quote.html(in: deck)!.contains("<figure>\n  <blockquote>"))
+        #expect(SlidesElement.quote.html(in: deck)!.contains("<figcaption>"))
+        #expect(SlidesElement.box.html(in: deck)!.hasPrefix(#"<div class="box">"#))
+        #expect(SlidesElement.flow.html(in: deck)!.hasPrefix(#"<ol class="flow-horizontal">"#))
+        #expect(SlidesElement.group.html(in: deck)!.hasPrefix(#"<ul class="group-horizontal">"#))
+        #expect(SlidesElement.hierarchy.html(in: deck)!.hasPrefix(#"<ul class="hierarchy">"#))
+        #expect(SlidesElement.columns.html(in: deck)!.hasPrefix(#"<div class="columns">"#))
     }
 
-    @Test func jedesElementHatEineBeschreibung() {
-        for element in FolienElement.allCases { #expect(!element.beschreibung.isEmpty, "\(element.name)") }
+    @Test func eachElementHasADescription() {
+        for element in SlidesElement.allCases { #expect(!element.description.isEmpty, "\(element.name)") }
     }
 
-    @Test func englischePlatzhalter() {
-        #expect(FolienElement.liste.html(in: Deck(sprache: "en", slides: []))!.contains("First point"))
+    @Test func englishPlaceholder() {
+        #expect(SlidesElement.list.html(in: Deck(language: "en", slides: []))!.contains("First point"))
     }
 
-    @Test func suche() {
-        #expect(FolienElement.suche("tab") == [.tabelle])
-        #expect(FolienElement.suche("table") == [.tabelle])
-        #expect(FolienElement.suche("BILD") == [.bild, .bildMitUnterschrift])
-        #expect(FolienElement.suche("code") == [.codeBlock])
-        #expect(FolienElement.suche("") == FolienElement.allCases)
-        #expect(FolienElement.suche("  ") == FolienElement.allCases)
-        #expect(FolienElement.suche("xyz").isEmpty)
+    @Test func search() {
+        #expect(SlidesElement.search("tab") == [.table])
+        #expect(SlidesElement.search("table") == [.table])
+        #expect(SlidesElement.search("Image") == [.image, .imageWithCaption])
+        #expect(SlidesElement.search("code") == [.codeBlock])
+        #expect(SlidesElement.search("") == SlidesElement.allCases)
+        #expect(SlidesElement.search("  ") == SlidesElement.allCases)
+        #expect(SlidesElement.search("xyz").isEmpty)
     }
 
     // MARK: Table
 
-    @Test func tabelleMitKopfzeileUndBeschriftung() {
-        let html = FolienElement.tabelle(zeilen: 2, spalten: 3, beschriftung: "Ergebnisse & Ziele", kopfzeile: true, kopfspalte: false, in: deck)
+    @Test func tableWithHeaderRowAndLabel() {
+        let html = SlidesElement.table(lines: 2, columns: 3, label: "Ergebnisse & Ziele", headerRow: true, headerColumn: false, in: deck)
         #expect(html.hasPrefix("<table>\n  <caption>Ergebnisse &amp; Ziele</caption>"))
         #expect(html.components(separatedBy: #"<th scope="col">"#).count == 4)
         #expect(html.components(separatedBy: "<tr>").count == 4)  // header row + 2 rows
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2>" + html)).isEmpty)
+        #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + html)).isEmpty)
     }
 
-    @Test func tabelleMitKopfspalte() {
-        let html = FolienElement.tabelle(zeilen: 2, spalten: 2, beschriftung: "", kopfzeile: false, kopfspalte: true, in: deck)
+    @Test func tableWithHeaderColumn() {
+        let html = SlidesElement.table(lines: 2, columns: 2, label: "", headerRow: false, headerColumn: true, in: deck)
         #expect(!html.contains("<caption>"))
         #expect(html.components(separatedBy: #"<th scope="row">"#).count == 3)
         // Without a label only the notice „Tabellen mit Namen“ remains.
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2>" + html)).map(\.regel) == [.tabellenNamen])
+        #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + html)).map(\.rule) == [.tablesNames])
     }
 
-    @Test func tabelleGrenzen() {
-        let html = FolienElement.tabelle(zeilen: 0, spalten: 50, beschriftung: "", kopfzeile: true, kopfspalte: false, in: deck)
+    @Test func tableBounds() {
+        let html = SlidesElement.table(lines: 0, columns: 50, label: "", headerRow: true, headerColumn: false, in: deck)
         #expect(html.components(separatedBy: "<tr>").count == 3)  // at least 1 row
         #expect(html.components(separatedBy: #"<th scope="col">"#).count == 11)  // at most 10 columns
     }
 
     // MARK: Image
 
-    @Test func bildMitUnterschrift() {
+    @Test func imageWithCaption() {
         var d = deck
-        d.fuegeMediumHinzu(dateiname: "logo.png", daten: Data([1]))
-        d.setzeTextalternative(Textalternative(text: "Logo"), fuerMedium: "logo.png")
-        let html = FolienElement.bildMitUnterschrift(medium: "logo.png", unterschrift: "Unser <Logo>", in: d)
+        d.addMediumAdd(fileName: "logo.png", data: Data([1]))
+        d.setTextAlternative(TextAlternative(text: "Logo"), forMedium: "logo.png")
+        let html = SlidesElement.imageWithCaption(medium: "logo.png", caption: "Unser <Logo>", in: d)
         #expect(html == "<figure>\n  <img src=\"medien/logo.png\" alt=\"Logo\">\n  <figcaption>Unser &lt;Logo&gt;</figcaption>\n</figure>")
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2>" + html)).isEmpty)
+        #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + html)).isEmpty)
     }
 }
 
 @Suite("Insertion point")
-struct EinfuegestelleTests {
+struct InsertionPointTests {
     private let html = "<h2>Titel</h2>\n<div class=\"split-50-50\">\n  <div>\n    <p>Links</p>\n  </div>\n</div>"
 
-    private func offset(von text: String, in quelle: String) -> Int {
-        quelle.utf16.distance(from: quelle.startIndex, to: quelle.range(of: text)!.lowerBound)
+    private func offset(of text: String, in source: String) -> Int {
+        source.utf16.distance(from: source.startIndex, to: source.range(of: text)!.lowerBound)
     }
 
-    @Test func ohneCursorAmEnde() {
-        let e = Einfuegen.fuegeEin("<p>Neu</p>", in: html, cursor: nil)
+    @Test func withoutCursorAtEnd() {
+        let e = Insert.addA("<p>Neu</p>", in: html, cursor: nil)
         #expect(e.html == html + "\n<p>Neu</p>")
         #expect(e.cursor == (e.html as NSString).length)
     }
 
-    @Test func anDerCursorstelleInEigenerZeileEingerueckt() {
+    @Test func anTheCursorPositionInOwnLineIndented() {
         // Cursor at the end of the line „    <p>Links</p>“
-        let cursor = offset(von: "</p>", in: html) + 4
-        let e = Einfuegen.fuegeEin("<ul>\n  <li>A</li>\n</ul>", in: html, cursor: cursor)
+        let cursor = offset(of: "</p>", in: html) + 4
+        let e = Insert.addA("<ul>\n  <li>A</li>\n</ul>", in: html, cursor: cursor)
         #expect(e.html.contains("    <p>Links</p>\n    <ul>\n      <li>A</li>\n    </ul>\n  </div>"))
-        #expect(e.cursor == offset(von: "\n  </div>", in: e.html))
+        #expect(e.cursor == offset(of: "\n  </div>", in: e.html))
     }
 
-    @Test func cursorAmZeilenanfang() {
-        let cursor = offset(von: "<div class=", in: html)
-        let e = Einfuegen.fuegeEin("<p>Neu</p>", in: html, cursor: cursor)
+    @Test func cursorAtLineStart() {
+        let cursor = offset(of: "<div class=", in: html)
+        let e = Insert.addA("<p>Neu</p>", in: html, cursor: cursor)
         #expect(e.html.hasPrefix("<h2>Titel</h2>\n<p>Neu</p>\n<div class="))
     }
 
-    @Test func cursorImTagKommtHinterDasTag() {
-        let cursor = offset(von: "split-50-50", in: html) + 3
-        let e = Einfuegen.fuegeEin("<p>Neu</p>", in: html, cursor: cursor)
+    @Test func cursorInTagGoesBehindTheTag() {
+        let cursor = offset(of: "split-50-50", in: html) + 3
+        let e = Insert.addA("<p>Neu</p>", in: html, cursor: cursor)
         #expect(e.html.contains("<div class=\"split-50-50\">\n  <p>Neu</p>\n  <div>"))
     }
 
-    @Test func cursorImCodeBlockKommtHinterDenBlock() {
+    @Test func cursorInCodeBlockGoesBehindTheBlock() {
         let code = "<h2>T</h2>\n<pre><code>let x = 1\nlet y = 2</code></pre>\n<p>Danach</p>"
-        let cursor = offset(von: "let y", in: code)
-        let e = Einfuegen.fuegeEin("<p>Neu</p>", in: code, cursor: cursor)
+        let cursor = offset(of: "let y", in: code)
+        let e = Insert.addA("<p>Neu</p>", in: code, cursor: cursor)
         #expect(e.html == "<h2>T</h2>\n<pre><code>let x = 1\nlet y = 2</code></pre>\n<p>Neu</p>\n<p>Danach</p>")
     }
 
-    @Test func cursorAusserhalbWirdBegrenzt() {
-        let e = Einfuegen.fuegeEin("<p>Neu</p>", in: "<h2>T</h2>", cursor: 999)
+    @Test func cursorOutsideIsClamped() {
+        let e = Insert.addA("<p>Neu</p>", in: "<h2>T</h2>", cursor: 999)
         #expect(e.html == "<h2>T</h2>\n<p>Neu</p>")
     }
 
-    @Test func leereSlide() {
-        let e = Einfuegen.fuegeEin("<p>Neu</p>", in: "", cursor: nil)
+    @Test func emptySlide() {
+        let e = Insert.addA("<p>Neu</p>", in: "", cursor: nil)
         #expect(e.html == "<p>Neu</p>")
         #expect(e.cursor == 10)
     }

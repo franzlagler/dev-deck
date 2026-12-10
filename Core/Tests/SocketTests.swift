@@ -4,69 +4,69 @@ import Testing
 
 @Suite("Lokale Verbindung", .serialized)
 struct SocketTests {
-    private func server(_ bearbeite: @escaping SocketServer.Bearbeiter) throws -> (SocketServer, Verbindungsdaten) {
-        let geheimnis = Verbindungsdaten.neuesGeheimnis()
-        let server = try SocketServer(geheimnis: geheimnis, bearbeite: bearbeite)
-        return (server, Verbindungsdaten(port: server.port, geheimnis: geheimnis))
+    private func server(_ edit: @escaping SocketServer.Editor) throws -> (SocketServer, ConnectionData) {
+        let secret = ConnectionData.newSecret()
+        let server = try SocketServer(secret: secret, edit: edit)
+        return (server, ConnectionData(port: server.port, secret: secret))
     }
 
-    @Test func anfrageUndAntwort() throws {
-        let (server, daten) = try server { "echo:" + $0 }
-        defer { server.beende() }
-        let client = SocketClient { daten }
-        #expect(try client.sende("hallo") == "echo:hallo")
-        #expect(try client.sende("zwei") == "echo:zwei")
+    @Test func requestAndResponse() throws {
+        let (server, data) = try server { "echo:" + $0 }
+        defer { server.end() }
+        let client = SocketClient { data }
+        #expect(try client.send("hallo") == "echo:hallo")
+        #expect(try client.send("two") == "echo:zwei")
     }
 
-    @Test func falschesGeheimnisWirdAbgewiesen() throws {
-        let (server, daten) = try server { $0 }
-        defer { server.beende() }
-        let client = SocketClient { Verbindungsdaten(port: daten.port, geheimnis: "falsch") }
-        #expect(throws: SocketFehler.abgewiesen) { try client.sende("x") }
+    @Test func wrongSecretIsRejected() throws {
+        let (server, data) = try server { $0 }
+        defer { server.end() }
+        let client = SocketClient { ConnectionData(port: data.port, secret: "falsch") }
+        #expect(throws: SocketError.rejected) { try client.send("x") }
     }
 
-    @Test func langeZeilenMitUmlauten() throws {
-        let (server, daten) = try server { $0 }
-        defer { server.beende() }
-        let lang = String(repeating: "Größe ", count: 50_000)
-        #expect(try SocketClient { daten }.sende(lang) == lang)
+    @Test func longLinesWithUmlauts() throws {
+        let (server, data) = try server { $0 }
+        defer { server.end() }
+        let long = String(repeating: "Größe ", count: 50_000)
+        #expect(try SocketClient { data }.send(long) == long)
     }
 
-    @Test func ohneVerbindungsdatenKommtVerstaendlicherFehler() {
-        #expect(throws: SocketFehler.keineVerbindung) { try SocketClient { nil }.sende("x") }
+    @Test func withoutConnectionDataGoesUnderstandableError() {
+        #expect(throws: SocketError.noConnection) { try SocketClient { nil }.send("x") }
     }
 
-    @Test func ohneServerKommtVerstaendlicherFehler() throws {
-        let (server, daten) = try server { $0 }
-        server.beende()
-        #expect(throws: SocketFehler.keineVerbindung) { try SocketClient { daten }.sende("x") }
+    @Test func withoutServerGoesUnderstandableError() throws {
+        let (server, data) = try server { $0 }
+        server.end()
+        #expect(throws: SocketError.noConnection) { try SocketClient { data }.send("x") }
     }
 
-    @Test func mehrereClientsGleichzeitig() async throws {
-        let (server, daten) = try server { "ok:" + $0 }
-        defer { server.beende() }
-        try await withThrowingTaskGroup(of: String.self) { gruppe in
+    @Test func multipleClientsSimultaneously() async throws {
+        let (server, data) = try server { "ok:" + $0 }
+        defer { server.end() }
+        try await withThrowingTaskGroup(of: String.self) { group in
             for i in 0..<5 {
-                gruppe.addTask { try SocketClient { daten }.sende("\(i)") }
+                group.addTask { try SocketClient { data }.send("\(i)") }
             }
-            var antworten: Set<String> = []
-            for try await a in gruppe { antworten.insert(a) }
-            #expect(antworten == Set((0..<5).map { "ok:\($0)" }))
+            var responses: Set<String> = []
+            for try await a in group { responses.insert(a) }
+            #expect(responses == Set((0..<5).map { "ok:\($0)" }))
         }
     }
 
-    @Test func verbindungsdateiIstNurFuerDenBenutzer() throws {
-        let pfad = NSTemporaryDirectory() + "verbindung-\(UUID().uuidString).json"
-        defer { try? FileManager.default.removeItem(atPath: pfad) }
-        let daten = Verbindungsdaten(port: 4711, geheimnis: "abc")
-        try daten.schreibe(nach: pfad)
-        #expect(Verbindungsdaten.lies(aus: pfad) == daten)
-        let rechte = try FileManager.default.attributesOfItem(atPath: pfad)[.posixPermissions] as? Int
-        #expect(rechte == 0o600)
+    @Test func connectionFileIsOnlyForTheUser() throws {
+        let path = NSTemporaryDirectory() + "verbindung-\(UUID().uuidString).json"
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let data = ConnectionData(port: 4711, secret: "abc")
+        try data.write(by: path)
+        #expect(ConnectionData.read(from: path) == data)
+        let permissions = try FileManager.default.attributesOfItem(atPath: path)[.posixPermissions] as? Int
+        #expect(permissions == 0o600)
     }
 
-    @Test func geheimnisseSindZufaellig() {
-        let a = Verbindungsdaten.neuesGeheimnis(), b = Verbindungsdaten.neuesGeheimnis()
+    @Test func secretsAreRandom() {
+        let a = ConnectionData.newSecret(), b = ConnectionData.newSecret()
         #expect(a != b)
         #expect(a.count == 64)
     }

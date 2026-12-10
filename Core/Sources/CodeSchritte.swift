@@ -2,145 +2,145 @@ import Foundation
 
 /// Steps of code highlighting: `data-steps="2 | 3-5 | 7, 9"` on a `<code>`.
 /// `|` separates steps, `-` denotes ranges, `,` several lines in one step. Lines count from 1.
-public enum CodeSchritte {
-    public struct Fehler: Error, Equatable {
-        public let meldung: String
+public enum CodeSteps {
+    public struct Failure: Error, Equatable {
+        public let message: String
     }
 
     /// One step of a slide: which code block (index among all `<code>` of the slide) and which lines.
-    public struct Schritt: Equatable, Sendable {
+    public struct Step: Equatable, Sendable {
         public let block: Int
-        public let zeilen: [Int]
+        public let lines: [Int]
     }
 
     // MARK: Reading and writing the specification
 
-    public static func lies(_ angabe: String) throws -> [[Int]] {
-        let bereinigt = angabe.trimmingCharacters(in: .whitespaces)
-        guard !bereinigt.isEmpty else { return [] }
-        return try bereinigt.split(separator: "|", omittingEmptySubsequences: false).map { teil in
-            let teil = teil.trimmingCharacters(in: .whitespaces)
-            guard !teil.isEmpty else { throw Fehler(meldung: L("Leerer Schritt in „\(angabe)“.")) }
-            var zeilen = Set<Int>()
-            for stueck in teil.split(separator: ",") {
-                let stueck = stueck.trimmingCharacters(in: .whitespaces)
-                let grenzen = stueck.split(separator: "-").map { Int($0.trimmingCharacters(in: .whitespaces)) }
-                switch grenzen.count {
+    public static func read(_ specification: String) throws -> [[Int]] {
+        let cleaned = specification.trimmingCharacters(in: .whitespaces)
+        guard !cleaned.isEmpty else { return [] }
+        return try cleaned.split(separator: "|", omittingEmptySubsequences: false).map { part in
+            let part = part.trimmingCharacters(in: .whitespaces)
+            guard !part.isEmpty else { throw Failure(message: L("Leerer Schritt in „\(specification)“.")) }
+            var lines = Set<Int>()
+            for piece in part.split(separator: ",") {
+                let piece = piece.trimmingCharacters(in: .whitespaces)
+                let bounds = piece.split(separator: "-").map { Int($0.trimmingCharacters(in: .whitespaces)) }
+                switch bounds.count {
                 case 1:
-                    guard let z = grenzen[0], z >= 1 else { throw Fehler(meldung: L("„\(stueck)“ ist keine Zeilennummer.")) }
-                    zeilen.insert(z)
+                    guard let z = bounds[0], z >= 1 else { throw Failure(message: L("„\(piece)“ ist keine Zeilennummer.")) }
+                    lines.insert(z)
                 case 2:
-                    guard let von = grenzen[0], let bis = grenzen[1], von >= 1, von <= bis else {
-                        throw Fehler(meldung: L("„\(stueck)“ ist kein gültiger Zeilenbereich."))
+                    guard let of = bounds[0], let to = bounds[1], of >= 1, of <= to else {
+                        throw Failure(message: L("„\(piece)“ ist kein gültiger Zeilenbereich."))
                     }
-                    zeilen.formUnion(von...bis)
+                    lines.formUnion(of...to)
                 default:
-                    throw Fehler(meldung: L("„\(stueck)“ ist keine gültige Angabe."))
+                    throw Failure(message: L("„\(piece)“ ist keine gültige Angabe."))
                 }
             }
-            return zeilen.sorted()
+            return lines.sorted()
         }
     }
 
-    public static func angabe(_ schritte: [[Int]]) -> String {
-        schritte.map { gruppen($0).map { $0.count == 1 ? "\($0[0])" : "\($0.first!)-\($0.last!)" }.joined(separator: ", ") }
+    public static func specification(_ steps: [[Int]]) -> String {
+        steps.map { groups($0).map { $0.count == 1 ? "\($0[0])" : "\($0.first!)-\($0.last!)" }.joined(separator: ", ") }
             .joined(separator: " | ")
     }
 
     /// Text for screen readers, e.g. „Zeilen 3 bis 5“.
-    public static func beschreibung(_ zeilen: [Int], sprache: String = "de") -> String {
-        Decktexte(sprache: sprache).zeilen(gruppen(zeilen), anzahl: zeilen.count)
+    public static func description(_ lines: [Int], language: String = "de") -> String {
+        DeckTexts(language: language).lines(groups(lines), count: lines.count)
     }
 
     /// Merges consecutive lines: [1,2,3,5] → [[1,2,3],[5]].
-    static func gruppen(_ zeilen: [Int]) -> [[Int]] {
-        var ergebnis: [[Int]] = []
-        for z in zeilen.sorted() {
-            if let letzte = ergebnis.last?.last, z == letzte + 1 { ergebnis[ergebnis.count - 1].append(z) }
-            else { ergebnis.append([z]) }
+    static func groups(_ lines: [Int]) -> [[Int]] {
+        var result: [[Int]] = []
+        for z in lines.sorted() {
+            if let last = result.last?.last, z == last + 1 { result[result.count - 1].append(z) }
+            else { result.append([z]) }
         }
-        return ergebnis
+        return result
     }
 
     // MARK: Steps of a slide
 
     /// All steps of a slide in order, across all code blocks.
-    public static func schritte(in slide: Slide) -> [Schritt] {
-        HTMLFragment(slide.html).elemente("code").enumerated().flatMap { index, code -> [Schritt] in
-            guard let angabe = code.attribut("data-steps"), let liste = try? lies(angabe) else { return [] }
-            return liste.map { Schritt(block: index, zeilen: $0) }
+    public static func steps(in slide: Slide) -> [Step] {
+        HTMLFragment(slide.html).elements("code").enumerated().flatMap { index, code -> [Step] in
+            guard let specification = code.attribute("data-steps"), let list = try? read(specification) else { return [] }
+            return list.map { Step(block: index, lines: $0) }
         }
     }
 
     /// Errors in step specifications of a slide. Not a Befund: they do not violate any rule of the Regelwerk.
-    public static func fehler(in slide: Slide) -> [Schrittfehler] {
-        var nummer = 0
-        return HTMLFragment(slide.html).elemente("code").compactMap { code -> Schrittfehler? in
-            guard let angabe = code.attribut("data-steps") else { return nil }
-            nummer += 1
-            let zeilenAnzahl = code.text.components(separatedBy: "\n").count
+    public static func error(in slide: Slide) -> [StepError] {
+        var number = 0
+        return HTMLFragment(slide.html).elements("code").compactMap { code -> StepError? in
+            guard let specification = code.attribute("data-steps") else { return nil }
+            number += 1
+            let linesCount = code.text.components(separatedBy: "\n").count
             do {
-                let zuViel = try lies(angabe).flatMap { $0 }.filter { $0 > zeilenAnzahl }
-                guard let erste = zuViel.min() else { return nil }
-                return Schrittfehler(slideID: slide.id,
-                    meldung: "Code-Block \(nummer): Zeile \(erste) gibt es nicht, der Code hat \(zeilenAnzahl) Zeile\(zeilenAnzahl == 1 ? "" : "n").")
+                let toHigh = try read(specification).flatMap { $0 }.filter { $0 > linesCount }
+                guard let first = toHigh.min() else { return nil }
+                return StepError(slideID: slide.id,
+                    message: "Code-Block \(number): Zeile \(first) gibt es nicht, der Code hat \(linesCount) Zeile\(linesCount == 1 ? "" : "n").")
             } catch {
-                return Schrittfehler(slideID: slide.id,
-                    meldung: L("Code-Block \(String(nummer)): „\(angabe)“ ist keine gültige Schrittangabe. Beispiel: 2 | 3-5 | 7, 9"))
+                return StepError(slideID: slide.id,
+                    message: L("Code-Block \(String(number)): „\(specification)“ ist keine gültige Schrittangabe. Beispiel: 2 | 3-5 | 7, 9"))
             }
         }
     }
 }
 
 /// An error in the step specification of a code block. Not a Befund because it violates no rule.
-public struct Schrittfehler: Equatable, Sendable {
+public struct StepError: Equatable, Sendable {
     public let slideID: Slide.ID
-    public let meldung: String
+    public let message: String
 }
 
 // MARK: - Line-by-line rendering
 
 extension CodeBlock {
     /// Splits colored HTML into lines; open spans are closed at the end of the line and reopened.
-    static func zeilen(ausHTML html: String) -> [String] {
-        var zeilen: [String] = []
-        var aktuell = ""
-        var offen: [String] = []
+    static func lines(fromHTML html: String) -> [String] {
+        var lines: [String] = []
+        var current = ""
+        var open: [String] = []
         var rest = Substring(html)
         while !rest.isEmpty {
             if rest.hasPrefix("<") {
-                let ende = rest.firstIndex(of: ">").map { rest.index(after: $0) } ?? rest.endIndex
-                let tag = String(rest[..<ende])
-                if tag.hasPrefix("</") { if !offen.isEmpty { offen.removeLast() } }
-                else if !tag.hasSuffix("/>") { offen.append(tag) }
-                aktuell += tag
-                rest = rest[ende...]
+                let end = rest.firstIndex(of: ">").map { rest.index(after: $0) } ?? rest.endIndex
+                let tag = String(rest[..<end])
+                if tag.hasPrefix("</") { if !open.isEmpty { open.removeLast() } }
+                else if !tag.hasSuffix("/>") { open.append(tag) }
+                current += tag
+                rest = rest[end...]
             } else if rest.first == "\n" {
-                aktuell += String(repeating: "</span>", count: offen.count)
-                zeilen.append(aktuell)
-                aktuell = offen.joined()
+                current += String(repeating: "</span>", count: open.count)
+                lines.append(current)
+                current = open.joined()
                 rest = rest.dropFirst()
             } else {
-                let ende = rest.firstIndex { $0 == "<" || $0 == "\n" } ?? rest.endIndex
-                aktuell += rest[..<ende]
-                rest = rest[ende...]
+                let end = rest.firstIndex { $0 == "<" || $0 == "\n" } ?? rest.endIndex
+                current += rest[..<end]
+                rest = rest[end...]
             }
         }
-        zeilen.append(aktuell)
-        return zeilen
+        lines.append(current)
+        return lines
     }
 
     /// Wraps each line in `<span class="line">`, highlighted ones with an additional class.
-    static func mitZeilen(_ html: String, hervorgehoben: Set<Int>, diff: Bool = false) -> String {
-        zeilen(ausHTML: html).enumerated().map { index, zeile in
-            var klasse = hervorgehoben.contains(index + 1) ? "line highlighted" : "line"
+    static func withLines(_ html: String, highlighted: Set<Int>, diff: Bool = false) -> String {
+        lines(fromHTML: html).enumerated().map { index, line in
+            var className = highlighted.contains(index + 1) ? "line highlighted" : "line"
             if diff {
                 // First character of the text (without tags): „+“ added, „-“ removed. The characters stay in the text.
-                let text = zeile.replacing(/<[^>]*>/, with: "")
-                if text.hasPrefix("+") && !text.hasPrefix("+++") { klasse += " diff-added" }
-                else if text.hasPrefix("-") && !text.hasPrefix("---") { klasse += " diff-removed" }
+                let text = line.replacing(/<[^>]*>/, with: "")
+                if text.hasPrefix("+") && !text.hasPrefix("+++") { className += " diff-added" }
+                else if text.hasPrefix("-") && !text.hasPrefix("---") { className += " diff-removed" }
             }
-            return #"<span class="\#(klasse)">\#(zeile)</span>"#
+            return #"<span class="\#(className)">\#(line)</span>"#
         }.joined()
     }
 }

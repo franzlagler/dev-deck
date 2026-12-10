@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The HTML export as a folder for the save dialog.
-struct HTMLExportDokument: FileDocument {
+struct HTMLExportDocument: FileDocument {
     static let readableContentTypes: [UTType] = [.folder]
     static let writableContentTypes: [UTType] = [.folder]
 
@@ -16,31 +16,31 @@ struct HTMLExportDokument: FileDocument {
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        Self.ordner(fuer: deck)
+        Self.folder(for: deck)
     }
 
     /// The export as a folder – also for "Kopie senden".
-    static func ordner(fuer deck: Deck) -> FileWrapper {
+    static func folder(`for` deck: Deck) -> FileWrapper {
         // Translate paths like "medien/logo.png" into nested folders.
-        var wurzel: [String: Any] = [:]
-        for (pfad, daten) in HTMLExport.dateien(fuer: deck, autor: Einstellung.autorName) {
-            let teile = pfad.split(separator: "/").map(String.init)
-            if teile.count == 1 {
-                wurzel[teile[0]] = daten
+        var root: [String: Any] = [:]
+        for (path, data) in HTMLExport.files(for: deck, author: Setting.authorName) {
+            let parts = path.split(separator: "/").map(String.init)
+            if parts.count == 1 {
+                root[parts[0]] = data
             } else {
-                var ordner = wurzel[teile[0]] as? [String: Data] ?? [:]
-                ordner[teile.dropFirst().joined(separator: "/")] = daten
-                wurzel[teile[0]] = ordner
+                var folder = root[parts[0]] as? [String: Data] ?? [:]
+                folder[parts.dropFirst().joined(separator: "/")] = data
+                root[parts[0]] = folder
             }
         }
-        var kinder: [String: FileWrapper] = [:]
-        for (name, inhalt) in wurzel {
-            if let daten = inhalt as? Data {
-                kinder[name] = FileWrapper(regularFileWithContents: daten)
-            } else if let ordner = inhalt as? [String: Data] {
-                kinder[name] = FileWrapper(directoryWithFileWrappers: ordner.mapValues { FileWrapper(regularFileWithContents: $0) })
+        var children: [String: FileWrapper] = [:]
+        for (name, content) in root {
+            if let data = content as? Data {
+                children[name] = FileWrapper(regularFileWithContents: data)
+            } else if let folder = content as? [String: Data] {
+                children[name] = FileWrapper(directoryWithFileWrappers: folder.mapValues { FileWrapper(regularFileWithContents: $0) })
             }
         }
-        return FileWrapper(directoryWithFileWrappers: kinder)
+        return FileWrapper(directoryWithFileWrappers: children)
     }
 }

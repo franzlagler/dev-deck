@@ -3,176 +3,176 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Background image")
-struct HintergrundbildTests {
-    private let bild = #"<img class="background" src="medien/welle.png" alt="">"#
+struct BackgroundImageTests {
+    private let image = #"<img class="background" src="medien/welle.png" alt="">"#
 
-    private func befunde(_ slide: Slide) -> [Befund] {
-        Regelwerk.standard.pruefe(slide).filter { $0.regel == .hintergrund }
+    private func findings(_ slide: Slide) -> [Finding] {
+        Rules.standard.check(slide).filter { $0.rule == .background }
     }
 
-    @Test func hintergrundHTMLAusDemMedium() {
-        var deck = Deck(sprache: "de", slides: [])
-        deck.fuegeMediumHinzu(dateiname: "welle.png", daten: Data([1]))
-        deck.setzeTextalternative(Textalternative(text: "Wellen"), fuerMedium: "welle.png")
+    @Test func backgroundHTMLFromTheMedium() {
+        var deck = Deck(language: "de", slides: [])
+        deck.addMediumAdd(fileName: "welle.png", data: Data([1]))
+        deck.setTextAlternative(TextAlternative(text: "Wellen"), forMedium: "welle.png")
         // Always decorative, even if the medium has a text alternative.
-        #expect(deck.hintergrundHTML(fuerMedium: "welle.png") == bild)
+        #expect(deck.backgroundHTML(forMedium: "welle.png") == image)
     }
 
-    private func slide(_ html: String, _ hintergrund: Hintergrund?) -> Slide {
-        Slide(id: "s", html: html, hintergrund: hintergrund)
+    private func slide(_ html: String, _ background: Background?) -> Slide {
+        Slide(id: "s", html: html, background: background)
     }
 
-    @Test func aufTitelfolieUndSectionErlaubt() {
-        #expect(befunde(slide(#"<div class="title-slide"><h2>T</h2></div>"#, .bild("welle.png"))).isEmpty)
-        #expect(befunde(slide(#"<div class="section"><p>Teil 1</p><h2>S</h2></div>"#, .bild("welle.png"))).isEmpty)
+    @Test func onTitleSlideAndSectionAllowed() {
+        #expect(findings(slide(#"<div class="title-slide"><h2>T</h2></div>"#, .image("welle.png"))).isEmpty)
+        #expect(findings(slide(#"<div class="section"><p>Teil 1</p><h2>S</h2></div>"#, .image("welle.png"))).isEmpty)
     }
 
-    @Test func auchAufGewoehnlichenFolien() {
+    @Test func alsoOnOrdinarySlides() {
         // Since ADR 0015: image on every Folienart, contrast via the veil.
-        #expect(befunde(slide("<h2>Normale Folie</h2><p>Text</p>", .bild("welle.png"))).isEmpty)
+        #expect(findings(slide("<h2>Normale Folie</h2><p>Text</p>", .image("welle.png"))).isEmpty)
     }
 
-    @Test func imHTMLIstEsEinBefund() {
-        let gefunden = befunde(slide(bild + #"<div class="section"><h2>S</h2></div>"#, nil))
-        #expect(gefunden.count == 1)
-        #expect(gefunden.first?.meldung.contains("Reiter „Hintergrund“") == true)
-        #expect(gefunden.first?.meldung.contains("hintergrund_setzen") == true)
+    @Test func inHTMLIsEsAFinding() {
+        let found = findings(slide(image + #"<div class="section"><h2>S</h2></div>"#, nil))
+        #expect(found.count == 1)
+        #expect(found.first?.message.contains("Reiter „Hintergrund“") == true)
+        #expect(found.first?.message.contains("background_set") == true)
     }
 
-    @Test func textfassungLaesstEsWeg() {
-        let slide = Slide(id: "a", html: #"<div class="title-slide"><h2>Start</h2></div>"#, hintergrund: .bild("welle.png"))
-        #expect(!Textfassung.html(fuer: Deck(sprache: "de", slides: [slide]), mitNotizen: false).contains("welle"))
+    @Test func textVersionAllowsEsOut() {
+        let slide = Slide(id: "a", html: #"<div class="title-slide"><h2>Start</h2></div>"#, background: .image("welle.png"))
+        #expect(!TextVersion.html(for: Deck(language: "de", slides: [slide]), withNotes: false).contains("welle"))
     }
 
-    @Test func grundstilLegtDasBildRandlosHinterDenInhalt() {
-        let stil = FolienGeruest.folienStil
-        #expect(stil.contains("section[aria-roledescription] > img.background {"))
-        #expect(stil.contains("object-fit: cover"))
-        #expect(stil.contains("section[aria-roledescription]:has(> img.background) { position: relative; }"))
-        #expect(stil.contains("section[aria-roledescription] > img.background.contain { object-fit: contain; }"))
+    @Test func baseStylePutsTheImageBorderlessBehindTheContent() {
+        let style = SlidesScaffold.slidesStyle
+        #expect(style.contains("section[aria-roledescription] > img.background {"))
+        #expect(style.contains("object-fit: cover"))
+        #expect(style.contains("section[aria-roledescription]:has(> img.background) { position: relative; }"))
+        #expect(style.contains("section[aria-roledescription] > img.background.contain { object-fit: contain; }"))
     }
 }
 
 @Suite("Text on background image")
-struct TextAufHintergrundbildTests {
-    private func css(_ werte: [String: String] = [:], farben: [String: String] = [:]) -> String {
-        Gestaltung.css(fuer: Theme(name: "T", werte: farben, gestaltung: werte))
+struct TextOnBackgroundImageTests {
+    private func css(_ values: [String: String] = [:], colors: [String: String] = [:]) -> String {
+        Design.css(for: Theme(name: "T", values: colors, design: values))
     }
 
-    @Test func schleierMitBerechneterDeckkraft() {
+    @Test func veilWithComputedOpacity() {
         // Dimmed is the default (ADR 0029): veil in the area of the Vorlage, only without data-image-plain.
         let theme = Theme(name: "T")
-        let deckkraft = Gestaltung.schleierDeckkraft(fuer: theme, flaeche: "accent")
-        let stil = Gestaltung.css(fuer: theme)
-        #expect(stil.contains("section[aria-roledescription]:has(> img.background) > .section { background: transparent; }"))
-        #expect(stil.contains("section[aria-roledescription]:has(> img.background):not([data-image-plain]) > .section::before { content: \"\"; position: absolute; inset: 0; background: var(--color-accent); opacity: \(deckkraft);"))
-        #expect(stil.contains("section[aria-roledescription]:has(> img.background) > .section > * { position: relative; }"))
+        let opacity = Design.veilOpacity(for: theme, area: "accent")
+        let style = Design.css(for: theme)
+        #expect(style.contains("section[aria-roledescription]:has(> img.background) > .section { background: transparent; }"))
+        #expect(style.contains("section[aria-roledescription]:has(> img.background):not([data-image-plain]) > .section::before { content: \"\"; position: absolute; inset: 0; background: var(--color-accent); opacity: \(opacity);"))
+        #expect(style.contains("section[aria-roledescription]:has(> img.background) > .section > * { position: relative; }"))
     }
 
     /// Blends the area color with opacity over white or black – like the browser in sRGB.
-    private func mischung(_ flaeche: Farbe, _ deckkraft: Double, ueber bild: Int) -> Farbe {
-        func k(_ f: Int) -> Int { Int((deckkraft * Double(f) + (1 - deckkraft) * Double(bild)).rounded()) }
-        return Farbe(rot: k(flaeche.rot), gruen: k(flaeche.gruen), blau: k(flaeche.blau))
+    private func mix(_ area: Color, _ opacity: Double, over image: Int) -> Color {
+        func k(_ f: Int) -> Int { Int((opacity * Double(f) + (1 - opacity) * Double(image)).rounded()) }
+        return Color(red: k(area.red), green: k(area.green), blue: k(area.blue))
     }
 
     @Test(arguments: ["accent", "background", "surface"])
-    func schleierHaeltDenKontrastImSchlimmstenFall(_ flaeche: String) {
+    func veilHoldsTheContrastInWorstCase(_ area: String) {
         let theme = Theme.standard
-        let deckkraft = Gestaltung.schleierDeckkraft(fuer: theme, flaeche: flaeche)
-        #expect(Double(deckkraft)! > 0 && Double(deckkraft)! <= 1)
-        let f = Gestaltung.Flaeche(flaeche)
-        let grund = Farbe(css: theme.wert(f.hintergrund))!
-        for bild in [0, 255] {
-            let unten = mischung(grund, Double(deckkraft)!, ueber: bild)
-            #expect(Farbe(css: theme.wert(f.text))!.kontrast(zu: unten) >= 4.5, "\(flaeche) Text über \(bild)")
-            #expect(Farbe(css: theme.wert(f.nebentext))!.kontrast(zu: unten) >= 4.5, "\(flaeche) Nebentext über \(bild)")
-            #expect(Farbe(css: theme.wert(f.ueberschrift))!.kontrast(zu: unten) >= 3, "\(flaeche) Überschrift über \(bild)")
+        let opacity = Design.veilOpacity(for: theme, area: area)
+        #expect(Double(opacity)! > 0 && Double(opacity)! <= 1)
+        let f = Design.Area(area)
+        let reason = Color(css: theme.value(f.background))!
+        for image in [0, 255] {
+            let bottom = mix(reason, Double(opacity)!, over: image)
+            #expect(Color(css: theme.value(f.text))!.contrast(to: bottom) >= 4.5, "\(area) Text über \(image)")
+            #expect(Color(css: theme.value(f.secondaryText))!.contrast(to: bottom) >= 4.5, "\(area) Nebentext über \(image)")
+            #expect(Color(css: theme.value(f.heading))!.contrast(to: bottom) >= 3, "\(area) Überschrift über \(image)")
         }
     }
 
-    @Test func schleierNichtStaerkerAlsNoetig() {
+    @Test func veilNotStrongerAsNecessary() {
         // White on the default accent reaches 4.5 : 1 well before full opacity.
-        #expect(Double(Gestaltung.schleierDeckkraft(fuer: .standard, flaeche: "accent"))! < 0.9)
+        #expect(Double(Design.veilOpacity(for: .standard, area: "accent"))! < 0.9)
     }
 
-    @Test func dachzeileInAkzentAufSchleierWirdGeprueft() {
-        let theme = Theme(name: "T", gestaltung: ["section-background": "background", "section-kicker-color": "accent"])
-        let deckkraft = Double(Gestaltung.schleierDeckkraft(fuer: theme, flaeche: "background"))!
-        let grund = Farbe(css: theme.wert("color-background"))!
-        for bild in [0, 255] {
-            #expect(Farbe(css: theme.wert("color-accent"))!.kontrast(zu: mischung(grund, deckkraft, ueber: bild)) >= 4.5)
+    @Test func eyebrowInAccentOnVeilIsChecked() {
+        let theme = Theme(name: "T", design: ["section-background": "background", "section-kicker-color": "accent"])
+        let opacity = Double(Design.veilOpacity(for: theme, area: "background"))!
+        let reason = Color(css: theme.value("color-background"))!
+        for image in [0, 255] {
+            #expect(Color(css: theme.value("color-accent"))!.contrast(to: mix(reason, opacity, over: image)) >= 4.5)
         }
     }
 
-    @Test func weiterhinNurTokens() {
-        for werte in [["title-image-soften": "off"], ["section-image-soften": "on"], [:]] {
-            let stil = css(werte)
-            #expect(TokenFarbenRegel.farbliterale(inCSS: stil).isEmpty)
-            #expect(!stil.contains("transform"))
+    @Test func stillOnlyTokens() {
+        for values in [["title-image-soften": "off"], ["section-image-soften": "on"], [:]] {
+            let style = css(values)
+            #expect(TokenColorsRule.colorLiterals(inCSS: style).isEmpty)
+            #expect(!style.contains("transform"))
         }
     }
 
-    @Test func musterfolieMitBeispielbild() {
-        for bereich in ["Titelfolie", "Section"] {
-            let slide = GestaltungsSchema.musterfolie(fuer: bereich, mitHintergrundbild: true)
-            #expect(slide.hintergrund?.art == .bild, "\(bereich)")
-            #expect(!slide.html.contains("background"), "\(bereich)")
-            let deck = Deck(sprache: "de", slides: [slide])
-            #expect(FolienGeruest.dokument(fuer: slide, in: deck).contains(#"<img class="background" src="data:image/svg+xml"#), "\(bereich)")
-            #expect(Regelwerk.standard.pruefe(slide).isEmpty, "\(bereich)")
-            #expect(Regelwerk.standard.pruefe(deck).isEmpty, "\(bereich)")
-            #expect(Verweispruefung.pruefe(deck).isEmpty, "\(bereich)")
+    @Test func sampleSlideWithSampleImage() {
+        for range in ["Titelfolie", "Section"] {
+            let slide = DesignSchema.sampleSlide(for: range, withBackgroundImage: true)
+            #expect(slide.background?.kind == .image, "\(range)")
+            #expect(!slide.html.contains("background"), "\(range)")
+            let deck = Deck(language: "de", slides: [slide])
+            #expect(SlidesScaffold.document(for: slide, in: deck).contains(#"<img class="background" src="data:image/svg+xml"#), "\(range)")
+            #expect(Rules.standard.check(slide).isEmpty, "\(range)")
+            #expect(Rules.standard.check(deck).isEmpty, "\(range)")
+            #expect(ReferenceCheck.check(deck).isEmpty, "\(range)")
         }
     }
 
-    @Test func agentKenntDenHintergrund() {
-        #expect(AgentKontext.systemPrompt.contains("hintergrund_setzen"))
-        #expect(!AgentKontext.systemPrompt.contains(#"class="background""#))
+    @Test func agentKnowsTheBackground() {
+        #expect(AgentContext.systemPrompt.contains("background_set"))
+        #expect(!AgentContext.systemPrompt.contains(#"class="background""#))
     }
 }
 
 @Suite("Set background image")
-struct HintergrundSetzenTests {
+struct BackgroundSetTests {
     private func deck(_ html: String) -> Deck {
-        var d = Deck(sprache: "de", slides: [Slide(id: "s", html: html)])
-        d.fuegeMediumHinzu(dateiname: "welle.png", daten: Data([1]))
-        d.fuegeMediumHinzu(dateiname: "berg.jpg", daten: Data([2]))
+        var d = Deck(language: "de", slides: [Slide(id: "s", html: html)])
+        d.addMediumAdd(fileName: "welle.png", data: Data([1]))
+        d.addMediumAdd(fileName: "berg.jpg", data: Data([2]))
         return d
     }
 
-    @Test func setzenLaesstDasHTMLUnberuehrt() {
+    @Test func setAllowsTheHTMLUntouched() {
         var d = deck("<h2>S</h2>")
-        d.setzeFolienart(.section, fuer: "s")
-        d.setzeHintergrund(.bild("welle.png"), fuer: "s")
+        d.setSlideType(.section, for: "s")
+        d.setBackground(.image("welle.png"), for: "s")
         #expect(d.slides[0].html == "<h2>S</h2>")
-        #expect(d.slides[0].hintergrundMedium == "welle.png")
-        #expect(Regelwerk.standard.pruefe(d).isEmpty)
+        #expect(d.slides[0].backgroundMedium == "welle.png")
+        #expect(Rules.standard.check(d).isEmpty)
     }
 
-    @Test func ersetzenUndEntfernen() {
+    @Test func replaceAndRemove() {
         var d = deck(#"<div class="section"><h2>S</h2></div>"#)
-        d.setzeHintergrund(.bild("welle.png"), fuer: "s")
-        d.setzeHintergrund(.bild("berg.jpg", darstellung: .einpassen), fuer: "s")
-        #expect(d.slides[0].hintergrund == .bild("berg.jpg", darstellung: .einpassen))
-        d.setzeHintergrund(nil, fuer: "s")
-        #expect(d.slides[0].hintergrund == nil)
-        #expect(d.slides[0].hintergrundMedium == nil)
+        d.setBackground(.image("welle.png"), for: "s")
+        d.setBackground(.image("berg.jpg", display: .fit), for: "s")
+        #expect(d.slides[0].background == .image("berg.jpg", display: .fit))
+        d.setBackground(nil, for: "s")
+        #expect(d.slides[0].background == nil)
+        #expect(d.slides[0].backgroundMedium == nil)
     }
 
-    @Test func geruestSetztDasBildGanzNachVorne() {
+    @Test func scaffoldSetsTheImageFullyByFront() {
         var d = deck(#"<div class="title-slide"><h2>T</h2></div>"#)
-        d.setzeHintergrund(.bild("welle.png"), fuer: "s")
-        let html = FolienGeruest.dokument(fuer: d.slides[0], in: d)
+        d.setBackground(.image("welle.png"), for: "s")
+        let html = SlidesScaffold.document(for: d.slides[0], in: d)
         #expect(html.contains("<img class=\"background\" src=\"medien/welle.png\" alt=\"\">\n<div class=\"title-slide\">"))
-        d.setzeHintergrund(.bild("welle.png", darstellung: .einpassen), fuer: "s")
-        #expect(FolienGeruest.dokument(fuer: d.slides[0], in: d).contains(#"<img class="background contain" src="medien/welle.png" alt="">"#))
+        d.setBackground(.image("welle.png", display: .fit), for: "s")
+        #expect(SlidesScaffold.document(for: d.slides[0], in: d).contains(#"<img class="background contain" src="medien/welle.png" alt="">"#))
     }
 
-    @Test func zaehltAlsVerwendungUndVerweis() {
+    @Test func countsAsUsageAndReference() {
         var d = deck(#"<div class="title-slide"><h2>T</h2></div>"#)
-        d.setzeHintergrund(.bild("welle.png"), fuer: "s")
-        #expect(d.verwendungen(vonMedium: "welle.png") == ["s"])
-        d.loescheMedium("welle.png")
-        #expect(Verweispruefung.pruefe(d).map(\.verweis) == ["medien/welle.png"])
+        d.setBackground(.image("welle.png"), for: "s")
+        #expect(d.usages(ofMedium: "welle.png") == ["s"])
+        d.deleteMedium("welle.png")
+        #expect(ReferenceCheck.check(d).map(\.reference) == ["medien/welle.png"])
     }
 }

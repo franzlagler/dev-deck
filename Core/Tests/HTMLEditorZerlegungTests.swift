@@ -3,96 +3,96 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("HTML splitting for the editor")
-struct HTMLEditorZerlegungTests {
+struct HTMLEditorDecompositionTests {
     /// Returns (class, text range) in order.
-    private func stellen(_ text: String) -> [(String, String)] {
+    private func places(_ text: String) -> [(String, String)] {
         let ns = text as NSString
-        return HTMLEditorZerlegung.bereiche(fuer: text).map { ($0.klasse, ns.substring(with: $0.bereich)) }
+        return HTMLEditorDecomposition.ranges(for: text).map { ($0.className, ns.substring(with: $0.range)) }
     }
 
-    private func enthaelt(_ text: String, _ klasse: String, _ stelle: String) -> Bool {
-        stellen(text).contains { $0.0 == klasse && $0.1 == stelle }
+    private func contains(_ text: String, _ className: String, _ place: String) -> Bool {
+        places(text).contains { $0.0 == className && $0.1 == place }
     }
 
-    @Test func halbfertigesTagWirdSofortErkannt() {
-        #expect(enthaelt("<h2", "hljs-tag", "<"))
-        #expect(enthaelt("<h2", "hljs-name", "h2"))
-        #expect(enthaelt("<", "hljs-tag", "<"))
+    @Test func halfFinishedTagIsImmediatelyDetected() {
+        #expect(contains("<h2", "hljs-tag", "<"))
+        #expect(contains("<h2", "hljs-name", "h2"))
+        #expect(contains("<", "hljs-tag", "<"))
     }
 
-    @Test func einzelnesKleinerzeichenWirdSofortGefaerbt() {
-        #expect(enthaelt("<p>x</p>\n<\n<p>y</p>", "hljs-tag", "<"))
-        #expect(stellen("<\n").first.map { $0 == ("hljs-tag", "<") } == true)
-        #expect(stellen("<<p>").first.map { $0 == ("hljs-tag", "<") } == true)
-        #expect(enthaelt("<<p>", "hljs-name", "p"))
-        #expect(stellen("x<").contains { $0 == ("hljs-tag", "<") })
+    @Test func singleLessThanSignIsImmediatelyColored() {
+        #expect(contains("<p>x</p>\n<\n<p>y</p>", "hljs-tag", "<"))
+        #expect(places("<\n").first.map { $0 == ("hljs-tag", "<") } == true)
+        #expect(places("<<p>").first.map { $0 == ("hljs-tag", "<") } == true)
+        #expect(contains("<<p>", "hljs-name", "p"))
+        #expect(places("x<").contains { $0 == ("hljs-tag", "<") })
     }
 
-    @Test func attributeOhneSchliessendeKlammer() {
+    @Test func attributeWithoutClosingBracket() {
         let text = #"<p class="gross" id"#
-        #expect(enthaelt(text, "hljs-attr", "class"))
-        #expect(enthaelt(text, "hljs-string", #""gross""#))
-        #expect(enthaelt(text, "hljs-attr", "id"))
+        #expect(contains(text, "hljs-attr", "class"))
+        #expect(contains(text, "hljs-string", #""gross""#))
+        #expect(contains(text, "hljs-attr", "id"))
     }
 
-    @Test func offenerWertReichtBisZeilenende() {
+    @Test func openValueSufficesToLineEnd() {
         let text = "<a href=\"https://exa\nweiter"
-        #expect(enthaelt(text, "hljs-string", "\"https://exa"))
-        #expect(!stellen(text).contains { $0.1.contains("weiter") })
+        #expect(contains(text, "hljs-string", "\"https://exa"))
+        #expect(!places(text).contains { $0.1.contains("next") })
     }
 
-    @Test func vollstaendigesTag() {
+    @Test func completeTag() {
         let text = #"<img src="medien/a.png" alt="A"/>"#
-        #expect(enthaelt(text, "hljs-name", "img"))
-        #expect(enthaelt(text, "hljs-attr", "alt"))
-        #expect(enthaelt(text, "hljs-tag", "/>"))
+        #expect(contains(text, "hljs-name", "img"))
+        #expect(contains(text, "hljs-attr", "alt"))
+        #expect(contains(text, "hljs-tag", "/>"))
     }
 
-    @Test func schliessendesTag() {
-        #expect(enthaelt("</p>", "hljs-tag", "</"))
-        #expect(enthaelt("</p>", "hljs-name", "p"))
-        #expect(enthaelt("</p>", "hljs-tag", ">"))
+    @Test func closingTag() {
+        #expect(contains("</p>", "hljs-tag", "</"))
+        #expect(contains("</p>", "hljs-name", "p"))
+        #expect(contains("</p>", "hljs-tag", ">"))
     }
 
-    @Test func textZwischenTagsBleibtUngefaerbt() {
-        #expect(!stellen("<p>Hallo Welt</p>").contains { $0.1.contains("Hallo") })
+    @Test func textBetweenTagsStaysUncolored() {
+        #expect(!places("<p>Hallo Welt</p>").contains { $0.1.contains("Hallo") })
     }
 
-    @Test func offenerKommentarReichtBisZumEnde() {
-        #expect(enthaelt("<p>x</p><!-- noch offen\n<b>", "hljs-comment", "<!-- noch offen\n<b>"))
-        #expect(enthaelt("<!-- zu --><p>", "hljs-comment", "<!-- zu -->"))
-        #expect(enthaelt("<!-- zu --><p>", "hljs-name", "p"))
+    @Test func openCommentSufficesToToTheEnd() {
+        #expect(contains("<p>x</p><!-- noch offen\n<b>", "hljs-comment", "<!-- noch offen\n<b>"))
+        #expect(contains("<!-- zu --><p>", "hljs-comment", "<!-- zu -->"))
+        #expect(contains("<!-- zu --><p>", "hljs-name", "p"))
     }
 
     @Test func entities() {
-        #expect(enthaelt("a &lt; b &amp;&#8212;", "hljs-number", "&lt;"))
-        #expect(enthaelt("a &lt; b &amp;&#8212;", "hljs-number", "&#8212;"))
+        #expect(contains("a &lt; b &amp;&#8212;", "hljs-number", "&lt;"))
+        #expect(contains("a &lt; b &amp;&#8212;", "hljs-number", "&#8212;"))
     }
 
     @Test func doctype() {
-        #expect(enthaelt("<!doctype html>", "hljs-meta", "<!doctype html>"))
+        #expect(contains("<!doctype html>", "hljs-meta", "<!doctype html>"))
     }
 
-    @Test func kleinerzeichenImTextIstKeinTag() {
-        #expect(!stellen("a < b").contains { $0.0 == "hljs-name" })
+    @Test func lessThanSignInTextIsNoTag() {
+        #expect(!places("a < b").contains { $0.0 == "hljs-name" })
     }
 
-    @Test func styleInhaltWirdAlsCSSGefaerbt() {
+    @Test func styleContentIsAsCSSColored() {
         let text = "<style>p { color: var(--color-text); }</style>"
-        #expect(enthaelt(text, "hljs-name", "style"))
-        #expect(stellen(text).contains { $0.0 == "hljs-attribute" && $0.1 == "color" })
-        #expect(enthaelt(text, "hljs-name", "style") && stellen(text).filter { $0.0 == "hljs-name" }.count == 2)
+        #expect(contains(text, "hljs-name", "style"))
+        #expect(places(text).contains { $0.0 == "hljs-attribute" && $0.1 == "color" })
+        #expect(contains(text, "hljs-name", "style") && places(text).filter { $0.0 == "hljs-name" }.count == 2)
     }
 
-    @Test func offenerStyleBlockWirdBisZumEndeAlsCSSGefaerbt() {
+    @Test func openStyleBlockIsToToTheEndAsCSSColored() {
         let text = "<style>p { color: red"
-        #expect(stellen(text).contains { $0.0 == "hljs-attribute" && $0.1 == "color" })
+        #expect(places(text).contains { $0.0 == "hljs-attribute" && $0.1 == "color" })
     }
 
-    @Test func bereicheSindGueltigBeiUmlautenUndEmoji() {
+    @Test func rangesAreValidAtUmlautsAndEmoji() {
         let text = "<p title=\"Größe 🎉\">Ä</p><"
         let ns = text as NSString
-        #expect(HTMLEditorZerlegung.bereiche(fuer: text).allSatisfy { NSMaxRange($0.bereich) <= ns.length && $0.bereich.length > 0 })
-        #expect(enthaelt(text, "hljs-string", "\"Größe 🎉\""))
+        #expect(HTMLEditorDecomposition.ranges(for: text).allSatisfy { NSMaxRange($0.range) <= ns.length && $0.range.length > 0 })
+        #expect(contains(text, "hljs-string", "\"Größe 🎉\""))
     }
 }

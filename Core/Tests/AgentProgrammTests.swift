@@ -4,61 +4,61 @@ import Testing
 
 /// Which program talks to the app? The helper program passes on the name that Claude sends at startup (ADR 0059).
 @Suite("Agent programs")
-struct AgentProgrammTests {
-    @Test func erkenntClaudeCodeUndDesktop() {
-        #expect(AgentProgramm(clientName: "claude-code") == .claudeCode)
-        #expect(AgentProgramm(clientName: "Claude Code") == .claudeCode)
-        #expect(AgentProgramm(clientName: "claude-ai") == .claudeDesktop)
-        #expect(AgentProgramm(clientName: "Claude Desktop") == .claudeDesktop)
-        #expect(AgentProgramm(clientName: "irgendwas") == nil)
-        #expect(AgentProgramm(clientName: nil) == nil)
+struct AgentProgramTests {
+    @Test func detectsClaudeCodeAndDesktop() {
+        #expect(AgentProgram(clientName: "claude-code") == .claudeCode)
+        #expect(AgentProgram(clientName: "Claude Code") == .claudeCode)
+        #expect(AgentProgram(clientName: "claude-ai") == .claudeDesktop)
+        #expect(AgentProgram(clientName: "Claude Desktop") == .claudeDesktop)
+        #expect(AgentProgram(clientName: "irgendwas") == nil)
+        #expect(AgentProgram(clientName: nil) == nil)
     }
 
-    @Test func anfrageTraegtDenProgrammnamen() throws {
-        let zeile = Verbindungsprotokoll.anfrage(werkzeug: "slide_lesen", eingabe: [:], client: "claude-code")
-        #expect(try Verbindungsprotokoll.leseAnfrage(zeile).client == "claude-code")
-        let ohne = Verbindungsprotokoll.anfrage(werkzeug: "slide_lesen", eingabe: [:])
-        #expect(try Verbindungsprotokoll.leseAnfrage(ohne).client == nil)
+    @Test func requestCarriesTheProgramName() throws {
+        let line = ConnectionLog.request(tool: "slide_read", input: [:], client: "claude-code")
+        #expect(try ConnectionLog.readRequest(line).client == "claude-code")
+        let without = ConnectionLog.request(tool: "slide_read", input: [:])
+        #expect(try ConnectionLog.readRequest(without).client == nil)
     }
 
-    @Test func serverMeldetDenClientBeimStart() async {
-        let ausfuehrer = ClientMerker()
-        let server = MCPServer(ausfuehrer: ausfuehrer)
-        _ = await server.verarbeite(zeile: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"claude-code","version":"1"}}}"#)
-        #expect(ausfuehrer.name == "claude-code")
+    @Test func serverReportsTheClientOnStart() async {
+        let runner = ClientMarker()
+        let server = MCPServer(runner: runner)
+        _ = await server.process(line: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"claude-code","version":"1"}}}"#)
+        #expect(runner.name == "claude-code")
     }
 
-    @Test func statusJeProgramm() {
-        let jetzt = Date(timeIntervalSince1970: 1_000)
-        var s = AgentProgrammStand()
-        #expect(s.gesehen(.claudeCode) == nil)
-        s.sah(.claudeCode, am: jetzt)
-        #expect(s.gesehen(.claudeCode) == jetzt)
-        #expect(s.gesehen(.claudeDesktop) == nil)
-        #expect(s.verbundeneProgramme == [.claudeCode])
-        s.sah(.claudeDesktop, am: jetzt)
-        #expect(s.verbundeneProgramme == [.claudeCode, .claudeDesktop])
+    @Test func statusJeProgram() {
+        let now = Date(timeIntervalSince1970: 1_000)
+        var s = AgentProgramState()
+        #expect(s.seen(.claudeCode) == nil)
+        s.saw(.claudeCode, at: now)
+        #expect(s.seen(.claudeCode) == now)
+        #expect(s.seen(.claudeDesktop) == nil)
+        #expect(s.connectedPrograms == [.claudeCode])
+        s.saw(.claudeDesktop, at: now)
+        #expect(s.connectedPrograms == [.claudeCode, .claudeDesktop])
     }
 
     /// The setup detects the app itself: Claude Code and Claude Desktop register Dev Deck under „mcpServers“.
-    @Test func eintragInDerKonfigurationWirdErkannt() {
-        let mit = Data(#"{"numStartups":3,"mcpServers":{"dev-deck":{"type":"stdio","command":"/x/devdeck-mcp"}}}"#.utf8)
-        let ohne = Data(#"{"mcpServers":{"anderer":{"command":"y"}}}"#.utf8)
-        #expect(ClaudeDesktopKonfiguration.hatEintrag(in: mit))
-        #expect(!ClaudeDesktopKonfiguration.hatEintrag(in: ohne))
-        #expect(!ClaudeDesktopKonfiguration.hatEintrag(in: Data("kein json".utf8)))
+    @Test func entryInTheConfigurationIsDetected() {
+        let with = Data(#"{"numStartups":3,"mcpServers":{"dev-deck":{"type":"stdio","command":"/x/devdeck-mcp"}}}"#.utf8)
+        let without = Data(#"{"mcpServers":{"anderer":{"command":"y"}}}"#.utf8)
+        #expect(ClaudeDesktopConfiguration.hasEntry(in: with))
+        #expect(!ClaudeDesktopConfiguration.hasEntry(in: without))
+        #expect(!ClaudeDesktopConfiguration.hasEntry(in: Data("kein json".utf8)))
     }
 
-    @Test func standUeberlebtSpeichern() throws {
-        var s = AgentProgrammStand()
-        s.sah(.claudeCode, am: Date(timeIntervalSince1970: 5))
-        let neu = try AgentProgrammStand(daten: s.daten)
-        #expect(neu == s)
+    @Test func stateSurvivesSave() throws {
+        var s = AgentProgramState()
+        s.saw(.claudeCode, at: Date(timeIntervalSince1970: 5))
+        let new = try AgentProgramState(data: s.data)
+        #expect(new == s)
     }
 }
 
-final class ClientMerker: MCPWerkzeugAusfuehrer, @unchecked Sendable {
+final class ClientMarker: MCPToolRunner, @unchecked Sendable {
     nonisolated(unsafe) var name: String?
-    func rufe(_ name: String, _ eingabe: JSONWert) async -> WerkzeugErgebnis { .fehler("x", "x") }
-    func meldeClient(_ name: String) { self.name = name }
+    func call(_ name: String, _ input: JSONValue) async -> ToolResult { .error("x", "x") }
+    func reportClient(_ name: String) { self.name = name }
 }

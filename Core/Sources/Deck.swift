@@ -2,175 +2,175 @@ import Foundation
 
 /// A presentation: ordered slides with a language and their media.
 public struct Deck: Equatable, Sendable {
-    public var sprache: String
+    public var language: String
     public var slides: [Slide]
     /// Media of the deck, by file name.
-    public var medien: [String: Data]
+    public var media: [String: Data]
     /// Copy of the Theme with which the deck is displayed.
     public var theme: Theme
     /// Text alternatives of the media by file name: default for the `alt` when inserting an image.
-    public var textalternativen: [String: Textalternative]
+    public var textAlternatives: [String: TextAlternative]
     /// Still image and subtitles per video, by name of the video (ADR 0014).
-    public var zubehoer: [String: VideoZubehoer]
+    public var accessories: [String: VideoAccessories]
     /// Title of the page in the HTML export: it becomes the `<h1>` above the slides (ADR 0035). Empty: title of the first slide.
-    public var seitentitel: String
+    public var pageTitle: String
 
-    public init(sprache: String, slides: [Slide], medien: [String: Data] = [:], theme: Theme = .standard,
-                textalternativen: [String: Textalternative] = [:], zubehoer: [String: VideoZubehoer] = [:],
-                seitentitel: String = "") {
-        self.sprache = sprache
+    public init(language: String, slides: [Slide], media: [String: Data] = [:], theme: Theme = .standard,
+                textAlternatives: [String: TextAlternative] = [:], accessories: [String: VideoAccessories] = [:],
+                pageTitle: String = "") {
+        self.language = language
         self.slides = slides
-        self.medien = medien
+        self.media = media
         self.theme = theme
-        self.textalternativen = textalternativen
-        self.zubehoer = zubehoer
-        self.seitentitel = seitentitel
+        self.textAlternatives = textAlternatives
+        self.accessories = accessories
+        self.pageTitle = pageTitle
     }
 
     /// New deck: starts with a title slide from the Vorlage.
-    public static func neu(sprache: String, theme: Theme = .standard) -> Deck {
-        var deck = Deck(sprache: sprache, slides: [], theme: theme)
-        let vorlage = Vorlage.titelfolie
-        deck.slides = [Slide(id: "titel", html: vorlage.html(in: deck), folienart: vorlage.folienart)]
+    public static func new(language: String, theme: Theme = .standard) -> Deck {
+        var deck = Deck(language: language, slides: [], theme: theme)
+        let layout = Layout.titleSlide
+        deck.slides = [Slide(id: "title", html: layout.html(in: deck), slideType: layout.slideType)]
         return deck
     }
 }
 
 // MARK: - Package format
 
-public enum DeckPackageFehler: Error, Equatable {
-    case keinOrdner
-    case manifestFehlt
-    case manifestUngueltig
-    case slideFehlt(String)
-    case themeUngueltig
+public enum DeckPackageError: Error, Equatable {
+    case noFolder
+    case manifestMissing
+    case manifestInvalid
+    case slideMissing(String)
+    case themeInvalid
 }
 
 private struct Manifest: Codable {
-    var sprache: String
+    var language: String
     var slides: [String]
-    var textalternativen: [String: Textalternative]?
-    var zubehoer: [String: VideoZubehoer]?
-    var seitentitel: String?
+    var textAlternatives: [String: TextAlternative]?
+    var accessories: [String: VideoAccessories]?
+    var pageTitle: String?
     /// Folienart per slide, only if it is not the default.
-    var folienarten: [String: Folienart]?
+    var slideTypes: [String: SlideType]?
     /// Fade image and text color on image per slide, only where the slide deviates from the Theme (ADR 0029).
-    var bildAbschwaechen: [String: Bool]?
-    var bildTextfarben: [String: BildTextfarbe]?
+    var imageFade: [String: Bool]?
+    var imageTextColors: [String: ImageTextColor]?
     /// Overrides of the styling per slide, only where the slide deviates from the Theme (ADR 0054).
-    var gestaltung: [String: [String: String]]?
+    var design: [String: [String: String]]?
 }
 
-enum PackageNamen {
+enum PackageNames {
     static let manifest = "manifest.json"
     static let slides = "slides"
-    static let medien = "medien"
+    static let media = "media"
     static let theme = "theme.json"
     /// Images of the Theme (ADR 0028), per area `<option>.jpg`.
-    static let themeBilder = "theme-bilder"
-    static func slideDatei(_ id: String) -> String { "\(id).html" }
-    static func notizenDatei(_ id: String) -> String { "\(id).notizen.md" }
-    static func hintergrundDatei(_ id: String) -> String { "\(id).hintergrund.json" }
+    static let themeImages = "theme-images"
+    static func slideFile(_ id: String) -> String { "\(id).html" }
+    static func notesFile(_ id: String) -> String { "\(id).notizen.md" }
+    static func backgroundFile(_ id: String) -> String { "\(id).hintergrund.json" }
 }
 
 extension Deck {
     /// Reads a deck from a `.devdeck` package.
     public init(package: FileWrapper) throws {
         guard package.isDirectory, let children = package.fileWrappers else {
-            throw DeckPackageFehler.keinOrdner
+            throw DeckPackageError.noFolder
         }
-        guard let manifestDaten = children[PackageNamen.manifest]?.regularFileContents else {
-            throw DeckPackageFehler.manifestFehlt
+        guard let manifestData = children[PackageNames.manifest]?.regularFileContents else {
+            throw DeckPackageError.manifestMissing
         }
-        guard let manifest = try? JSONDecoder().decode(Manifest.self, from: manifestDaten) else {
-            throw DeckPackageFehler.manifestUngueltig
+        guard let manifest = try? JSONDecoder().decode(Manifest.self, from: manifestData) else {
+            throw DeckPackageError.manifestInvalid
         }
-        let slideDateien = children[PackageNamen.slides]?.fileWrappers ?? [:]
+        let slideFiles = children[PackageNames.slides]?.fileWrappers ?? [:]
         let slides = try manifest.slides.map { id in
-            guard let daten = slideDateien[PackageNamen.slideDatei(id)]?.regularFileContents else {
-                throw DeckPackageFehler.slideFehlt(id)
+            guard let data = slideFiles[PackageNames.slideFile(id)]?.regularFileContents else {
+                throw DeckPackageError.slideMissing(id)
             }
-            let notizen = slideDateien[PackageNamen.notizenDatei(id)]?.regularFileContents
+            let notes = slideFiles[PackageNames.notesFile(id)]?.regularFileContents
                 .map { String(decoding: $0, as: UTF8.self) } ?? ""
             // Older decks had the background image in the HTML; it becomes a property of the slide (ADR 0012).
-            let (ohneBild, altesBild) = Hintergrund.uebernimm(aus: Ueberschriften.uebernimm(Klassen.migriert(String(decoding: daten, as: UTF8.self))))
+            let (withoutImage, oldImage) = Background.adopt(from: Headings.adopt(Classes.migrated(String(decoding: data, as: UTF8.self))))
             // Older decks had the Vorlage as an outer wrapper in the HTML; it becomes the Folienart (ADR 0016).
-            let (html, alteArt) = Folienart.uebernimm(aus: ohneBild)
-            let hintergrund = slideDateien[PackageNamen.hintergrundDatei(id)]?.regularFileContents
-                .flatMap { try? JSONDecoder().decode(Hintergrund.self, from: $0) } ?? altesBild
-            return Slide(id: id, html: html, notizen: notizen, hintergrund: hintergrund,
-                         folienart: manifest.folienarten?[id] ?? alteArt ?? .standard,
-                         bildAbschwaechen: manifest.bildAbschwaechen?[id], bildTextfarbe: manifest.bildTextfarben?[id],
-                         gestaltung: manifest.gestaltung?[id] ?? [:])
+            let (html, oldKind) = SlideType.adopt(from: withoutImage)
+            let background = slideFiles[PackageNames.backgroundFile(id)]?.regularFileContents
+                .flatMap { try? JSONDecoder().decode(Background.self, from: $0) } ?? oldImage
+            return Slide(id: id, html: html, notes: notes, background: background,
+                         slideType: manifest.slideTypes?[id] ?? oldKind ?? .standard,
+                         imageFade: manifest.imageFade?[id], imageTextColor: manifest.imageTextColors?[id],
+                         design: manifest.design?[id] ?? [:])
         }
-        var medien: [String: Data] = [:]
-        for (name, datei) in children[PackageNamen.medien]?.fileWrappers ?? [:] {
-            if let daten = datei.regularFileContents { medien[name] = daten }
+        var media: [String: Data] = [:]
+        for (name, file) in children[PackageNames.media]?.fileWrappers ?? [:] {
+            if let data = file.regularFileContents { media[name] = data }
         }
         var theme = Theme.standard
-        if let daten = children[PackageNamen.theme]?.regularFileContents {
-            guard let gelesen = try? JSONDecoder().decode(Theme.self, from: daten) else {
-                throw DeckPackageFehler.themeUngueltig
+        if let data = children[PackageNames.theme]?.regularFileContents {
+            guard let read = try? JSONDecoder().decode(Theme.self, from: data) else {
+                throw DeckPackageError.themeInvalid
             }
-            theme = gelesen
+            theme = read
         }
-        for (datei, wrapper) in children[PackageNamen.themeBilder]?.fileWrappers ?? [:] where datei.hasSuffix(".jpg") {
-            if let daten = wrapper.regularFileContents { theme.bilder[String(datei.dropLast(4))] = daten }
+        for (file, wrapper) in children[PackageNames.themeImages]?.fileWrappers ?? [:] where file.hasSuffix(".jpg") {
+            if let data = wrapper.regularFileContents { theme.images[String(file.dropLast(4))] = data }
         }
-        self.init(sprache: manifest.sprache, slides: slides, medien: medien, theme: theme,
-                  textalternativen: manifest.textalternativen ?? [:], zubehoer: manifest.zubehoer ?? [:],
-                  seitentitel: manifest.seitentitel ?? "")
+        self.init(language: manifest.language, slides: slides, media: media, theme: theme,
+                  textAlternatives: manifest.textAlternatives ?? [:], accessories: manifest.accessories ?? [:],
+                  pageTitle: manifest.pageTitle ?? "")
     }
 
-    private static func nurGesetzte<T>(_ paare: [(String, T?)]) -> [String: T]? {
-        let gesetzt = Dictionary(uniqueKeysWithValues: paare.compactMap { id, wert in wert.map { (id, $0) } })
-        return gesetzt.isEmpty ? nil : gesetzt
+    private static func onlySet<T>(_ pairs: [(String, T?)]) -> [String: T]? {
+        let set = Dictionary(uniqueKeysWithValues: pairs.compactMap { id, value in value.map { (id, $0) } })
+        return set.isEmpty ? nil : set
     }
 
-    private static func folienarten(_ slides: [Slide]) -> [String: Folienart]? {
-        let arten = Dictionary(uniqueKeysWithValues: slides.filter { $0.folienart != .standard }.map { ($0.id, $0.folienart) })
-        return arten.isEmpty ? nil : arten
+    private static func slideTypes(_ slides: [Slide]) -> [String: SlideType]? {
+        let kinds = Dictionary(uniqueKeysWithValues: slides.filter { $0.slideType != .standard }.map { ($0.id, $0.slideType) })
+        return kinds.isEmpty ? nil : kinds
     }
 
     /// Writes the deck as a `.devdeck` package.
     public func package() throws -> FileWrapper {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let manifest = try encoder.encode(Manifest(sprache: sprache, slides: slides.map(\.id),
-                                                   textalternativen: textalternativen.isEmpty ? nil : textalternativen,
-                                                   zubehoer: zubehoer.isEmpty ? nil : zubehoer,
-                                                   seitentitel: seitentitel.isEmpty ? nil : seitentitel,
-                                                   folienarten: Self.folienarten(slides),
-                                                   bildAbschwaechen: Self.nurGesetzte(slides.map { ($0.id, $0.bildAbschwaechen) }),
-                                                   bildTextfarben: Self.nurGesetzte(slides.map { ($0.id, $0.bildTextfarbe) }),
-                                                   gestaltung: Self.nurGesetzte(slides.map { ($0.id, $0.gestaltung.isEmpty ? nil : $0.gestaltung) })))
+        let manifest = try encoder.encode(Manifest(language: language, slides: slides.map(\.id),
+                                                   textAlternatives: textAlternatives.isEmpty ? nil : textAlternatives,
+                                                   accessories: accessories.isEmpty ? nil : accessories,
+                                                   pageTitle: pageTitle.isEmpty ? nil : pageTitle,
+                                                   slideTypes: Self.slideTypes(slides),
+                                                   imageFade: Self.onlySet(slides.map { ($0.id, $0.imageFade) }),
+                                                   imageTextColors: Self.onlySet(slides.map { ($0.id, $0.imageTextColor) }),
+                                                   design: Self.onlySet(slides.map { ($0.id, $0.design.isEmpty ? nil : $0.design) })))
 
-        var slideDateien: [String: FileWrapper] = [:]
+        var slideFiles: [String: FileWrapper] = [:]
         for slide in slides {
-            slideDateien[PackageNamen.slideDatei(slide.id)] =
+            slideFiles[PackageNames.slideFile(slide.id)] =
                 FileWrapper(regularFileWithContents: Data(slide.html.utf8))
-            if !slide.notizen.isEmpty {
-                slideDateien[PackageNamen.notizenDatei(slide.id)] =
-                    FileWrapper(regularFileWithContents: Data(slide.notizen.utf8))
+            if !slide.notes.isEmpty {
+                slideFiles[PackageNames.notesFile(slide.id)] =
+                    FileWrapper(regularFileWithContents: Data(slide.notes.utf8))
             }
-            if let hintergrund = slide.hintergrund {
-                slideDateien[PackageNamen.hintergrundDatei(slide.id)] =
-                    FileWrapper(regularFileWithContents: try encoder.encode(hintergrund))
+            if let background = slide.background {
+                slideFiles[PackageNames.backgroundFile(slide.id)] =
+                    FileWrapper(regularFileWithContents: try encoder.encode(background))
             }
         }
-        var inhalt: [String: FileWrapper] = [
-            PackageNamen.manifest: FileWrapper(regularFileWithContents: manifest),
-            PackageNamen.slides: FileWrapper(directoryWithFileWrappers: slideDateien),
+        var content: [String: FileWrapper] = [
+            PackageNames.manifest: FileWrapper(regularFileWithContents: manifest),
+            PackageNames.slides: FileWrapper(directoryWithFileWrappers: slideFiles),
         ]
-        inhalt[PackageNamen.theme] = FileWrapper(regularFileWithContents: try encoder.encode(theme))
-        if !theme.bilder.isEmpty {
-            inhalt[PackageNamen.themeBilder] = FileWrapper(directoryWithFileWrappers: Dictionary(uniqueKeysWithValues:
-                theme.bilder.map { ("\($0.key).jpg", FileWrapper(regularFileWithContents: $0.value)) }))
+        content[PackageNames.theme] = FileWrapper(regularFileWithContents: try encoder.encode(theme))
+        if !theme.images.isEmpty {
+            content[PackageNames.themeImages] = FileWrapper(directoryWithFileWrappers: Dictionary(uniqueKeysWithValues:
+                theme.images.map { ("\($0.key).jpg", FileWrapper(regularFileWithContents: $0.value)) }))
         }
-        if !medien.isEmpty {
-            inhalt[PackageNamen.medien] = FileWrapper(
-                directoryWithFileWrappers: medien.mapValues { FileWrapper(regularFileWithContents: $0) })
+        if !media.isEmpty {
+            content[PackageNames.media] = FileWrapper(
+                directoryWithFileWrappers: media.mapValues { FileWrapper(regularFileWithContents: $0) })
         }
-        return FileWrapper(directoryWithFileWrappers: inhalt)
+        return FileWrapper(directoryWithFileWrappers: content)
     }
 }

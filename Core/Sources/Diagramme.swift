@@ -4,56 +4,56 @@ import Foundation
 /// header cells; on display and in the export the scaffold draws an SVG from it in the colors of the Theme and hides the
 /// table only visually – for screen readers it remains the text alternative, the SVG is hidden from them.
 /// The slide itself contains neither SVG nor colors.
-public enum Diagramme {
+public enum Charts {
     /// Estimated width of a text in drawing units (font 32 px).
-    static func textBreite(_ text: String, fett: Bool) -> Double { Zeichner.textBreite(text, fett: fett) }
+    static func textWidth(_ text: String, bold: Bool) -> Double { Drawer.textWidth(text, bold: bold) }
 
     /// Class of the table = kind of chart (one class per variant, ADR 0024).
-    enum Art: String, CaseIterable {
-        case balken = "chart-bar", balkenWaagerecht = "chart-bar-horizontal", balkenGestapelt = "chart-bar-stacked"
+    enum Kind: String, CaseIterable {
+        case bar = "chart-bar", barHorizontal = "chart-bar-horizontal", barStacked = "chart-bar-stacked"
         case donut = "chart-donut"
     }
 
-    struct Reihe: Equatable {
+    struct Row: Equatable {
         let name: String
-        let werte: [Double]
+        let values: [Double]
     }
 
     /// Where the label sits: left (default), centered or right (class push-center or push-right on the `<caption>`).
-    enum TitelLage: Equatable { case links, mitte, rechts }
+    enum TitlePosition: Equatable { case links, center, right }
 
-    struct Gesamt: Equatable {
-        let beschriftung: String
-        let wert: String
+    struct Total: Equatable {
+        let label: String
+        let value: String
     }
 
-    struct Daten: Equatable {
-        let titel: String
+    struct Data: Equatable {
+        let title: String
         /// If the `<caption>` comes after the rows or has `push-bottom`, the label appears below the chart.
-        var titelUnten = false
-        var titelLage = TitelLage.links
-        let kategorien: [String]
-        let reihen: [Reihe]
+        var titleBottom = false
+        var titlePosition = TitlePosition.links
+        let categories: [String]
+        let rows: [Row]
         /// Total value of the donut from the `<tfoot>` row: label (row header) and value as text, freely chosen. `nil` without a footer row.
-        var gesamt: Gesamt? = nil
-        var alleWerte: [Double] { reihen.flatMap(\.werte) }
+        var total: Total? = nil
+        var allValues: [Double] { rows.flatMap(\.values) }
     }
 
-    struct Skala: Equatable {
-        let marken: [Double]
-        var minimum: Double { marken.first ?? 0 }
-        var maximum: Double { marken.last ?? 1 }
+    struct Scale: Equatable {
+        let marks: [Double]
+        var minimum: Double { marks.first ?? 0 }
+        var maximum: Double { marks.last ?? 1 }
     }
 
     // MARK: Numbers and scale
 
     /// Reads a number in the notation of the deck language („1.234,5“ or „1,234.5“); `%` and currencies are dropped.
-    static func zahl(_ text: String, sprache: String) -> Double? {
+    static func number(_ text: String, language: String) -> Double? {
         var t = text.filter { !$0.isWhitespace && $0 != "\u{00A0}" }
-        for zeichen in ["%", "€", "$", "£"] { t = t.replacingOccurrences(of: zeichen, with: "") }
+        for character in ["%", "€", "$", "£"] { t = t.replacingOccurrences(of: character, with: "") }
         t = t.replacingOccurrences(of: "−", with: "-")
         guard !t.isEmpty else { return nil }
-        if sprache.lowercased().hasPrefix("de") {
+        if language.lowercased().hasPrefix("de") {
             if t.firstMatch(of: /^-?\d{1,3}(\.\d{3})+(,\d+)?$/) != nil {
                 t = t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
             } else {
@@ -69,118 +69,118 @@ public enum Diagramme {
     }
 
     /// Round axis ticks with about five steps; includes zero.
-    static func skala(minimum: Double, maximum: Double) -> Skala {
-        let unten = min(minimum, 0), oben = max(maximum, 0)
-        let spanne = oben - unten
-        guard spanne > 0 else { return Skala(marken: [0, 1]) }
-        let roh = spanne / 5
-        let potenz = pow(10, floor(log10(roh)))
-        let schritt = ([1, 2, 2.5, 5, 10].map { $0 * potenz }.first { $0 >= roh * 0.999_999 }) ?? 10 * potenz
-        let start = floor(unten / schritt) * schritt
-        let ende = ceil(oben / schritt) * schritt
-        let anzahl = Int((((ende - start) / schritt)).rounded())
-        return Skala(marken: (0...anzahl).map { ((start + Double($0) * schritt) * 1_000_000).rounded() / 1_000_000 })
+    static func scale(minimum: Double, maximum: Double) -> Scale {
+        let bottom = min(minimum, 0), up = max(maximum, 0)
+        let span = up - bottom
+        guard span > 0 else { return Scale(marks: [0, 1]) }
+        let raw = span / 5
+        let power = pow(10, floor(log10(raw)))
+        let step = ([1, 2, 2.5, 5, 10].map { $0 * power }.first { $0 >= raw * 0.999_999 }) ?? 10 * power
+        let start = floor(bottom / step) * step
+        let end = ceil(up / step) * step
+        let count = Int((((end - start) / step)).rounded())
+        return Scale(marks: (0...count).map { ((start + Double($0) * step) * 1_000_000).rounded() / 1_000_000 })
     }
 
     // MARK: Data
 
-    static func art(von tabelle: HTMLElement) -> Art? {
-        let klassen = (tabelle.attribut("class") ?? "").split(separator: " ").map(String.init)
-        return Art.allCases.first { klassen.contains($0.rawValue) }
+    static func kind(of table: HTMLElement) -> Kind? {
+        let classes = (table.attribute("class") ?? "").split(separator: " ").map(String.init)
+        return Kind.allCases.first { classes.contains($0.rawValue) }
     }
 
     /// First row: corner cell and names of the series; each further row: name of the category and one number per series.
     /// `nil` if the table cannot be read as a chart.
-    static func daten(aus tabelle: HTMLElement, sprache: String) -> Daten? {
-        func zellen(_ zeile: HTMLElement) -> [HTMLElement] {
-            zeile.kinderKnoten.compactMap { knoten in
-                if case .element(let e) = knoten, e.name == "th" || e.name == "td" { return e }
+    static func data(from table: HTMLElement, language: String) -> Data? {
+        func cells(_ line: HTMLElement) -> [HTMLElement] {
+            line.childrenNode.compactMap { node in
+                if case .element(let e) = node, e.name == "th" || e.name == "td" { return e }
                 return nil
             }
         }
         // The footer row (`<tfoot>`) is not a category: it carries the total value of the donut.
-        let fusszeilen = tabelle.nachfahren("tfoot").flatMap { $0.nachfahren("tr") }
-        let zeilen = tabelle.nachfahren("tr").filter { zeile in !fusszeilen.contains { $0 === zeile } }
-        guard zeilen.count >= 2 else { return nil }
-        let kopf = zellen(zeilen[0])
-        guard kopf.count >= 2 else { return nil }
-        let namen = kopf.dropFirst().map(\.normalisierterText)
-        var kategorien: [String] = []
-        var spalten = Array(repeating: [Double](), count: namen.count)
-        for zeile in zeilen.dropFirst() {
-            let z = zellen(zeile)
-            guard z.count == kopf.count else { return nil }
-            kategorien.append(z[0].normalisierterText)
-            for (i, zelle) in z.dropFirst().enumerated() {
-                guard let wert = zahl(zelle.normalisierterText, sprache: sprache) else { return nil }
-                spalten[i].append(wert)
+        let footers = table.descendants("tfoot").flatMap { $0.descendants("tr") }
+        let lines = table.descendants("tr").filter { line in !footers.contains { $0 === line } }
+        guard lines.count >= 2 else { return nil }
+        let header = cells(lines[0])
+        guard header.count >= 2 else { return nil }
+        let names = header.dropFirst().map(\.normalizedText)
+        var categories: [String] = []
+        var columns = Array(repeating: [Double](), count: names.count)
+        for line in lines.dropFirst() {
+            let z = cells(line)
+            guard z.count == header.count else { return nil }
+            categories.append(z[0].normalizedText)
+            for (i, cell) in z.dropFirst().enumerated() {
+                guard let value = number(cell.normalizedText, language: language) else { return nil }
+                columns[i].append(value)
             }
         }
-        let beschriftung = tabelle.kinder("caption").first
-        let klassen = (beschriftung?.attribut("class") ?? "").split(separator: " ").map(String.init)
-        let lage: TitelLage = klassen.contains("push-center") ? .mitte : klassen.contains("push-right") ? .rechts : .links
-        let elemente = tabelle.kinderKnoten.compactMap { knoten -> HTMLElement? in
-            if case .element(let e) = knoten { e } else { nil }
+        let label = table.children("caption").first
+        let classes = (label?.attribute("class") ?? "").split(separator: " ").map(String.init)
+        let position: TitlePosition = classes.contains("push-center") ? .center : classes.contains("push-right") ? .right : .links
+        let elements = table.childrenNode.compactMap { node -> HTMLElement? in
+            if case .element(let e) = node { e } else { nil }
         }
-        let ersteZeile = elemente.firstIndex { ["tr", "thead", "tbody", "tfoot"].contains($0.name) }
-        let ort = beschriftung.flatMap { b in elemente.firstIndex { $0 === b } }
-        let unten = klassen.contains("push-bottom") || (ort != nil && ersteZeile != nil && ort! > ersteZeile!)
-        let summe = fusszeilen.first.map(zellen).flatMap { z in
-            z.count >= 2 ? Gesamt(beschriftung: z[0].normalisierterText, wert: z[1].normalisierterText) : nil
+        let firstLine = elements.firstIndex { ["tr", "thead", "tbody", "tfoot"].contains($0.name) }
+        let place = label.flatMap { b in elements.firstIndex { $0 === b } }
+        let bottom = classes.contains("push-bottom") || (place != nil && firstLine != nil && place! > firstLine!)
+        let sum = footers.first.map(cells).flatMap { z in
+            z.count >= 2 ? Total(label: z[0].normalizedText, value: z[1].normalizedText) : nil
         }
-        return Daten(titel: beschriftung?.normalisierterText ?? "", titelUnten: unten, titelLage: lage, kategorien: kategorien,
-                     reihen: zip(namen, spalten).map { Reihe(name: $0, werte: $1) }, gesamt: summe)
+        return Data(title: label?.normalizedText ?? "", titleBottom: bottom, titlePosition: position, categories: categories,
+                     rows: zip(names, columns).map { Row(name: $0, values: $1) }, total: sum)
     }
 
     // MARK: Processing
 
     /// Replaces each chart table with `<div class="chart">` containing the SVG and the visually hidden table.
     /// Tables that cannot be drawn stay visible unchanged.
-    static func bereite(_ html: String, sprache: String = "de", radius: Double = 12, luecke: Double = 8) -> String {
+    static func prepare(_ html: String, language: String = "de", radius: Double = 12, gap: Double = 8) -> String {
         guard html.contains("chart-") else { return html }
-        return html.replacing(/<table\b([^>]*)>.*?<\/table>/.dotMatchesNewlines()) { treffer in
-            let gesamt = String(treffer.0)
-            guard let tabelle = HTMLFragment(gesamt).wurzel.kinder("table").first, let art = art(von: tabelle),
-                  let daten = daten(aus: tabelle, sprache: sprache),
-                  let svg = Zeichner(daten: daten, art: art, sprache: sprache, radius: radius, luecke: luecke).svg() else { return gesamt }
+        return html.replacing(/<table\b([^>]*)>.*?<\/table>/.dotMatchesNewlines()) { hits in
+            let total = String(hits.0)
+            guard let table = HTMLFragment(total).root.children("table").first, let kind = kind(of: table),
+                  let data = data(from: table, language: language),
+                  let svg = Drawer(data: data, kind: kind, language: language, radius: radius, gap: gap).svg() else { return total }
             // Other classes of the table (push-bottom, push-right …) belong to the visible chart, not to the hidden table.
-            let artKlassen = Set(Art.allCases.map(\.rawValue))
-            var weitere: [String] = []
-            let versteckt = gesamt.replacing(/<table\b([^>]*?)class=(["'])([^"']*)\2/) { t in
-                let klassen = t.3.split(whereSeparator: \.isWhitespace).map(String.init)
-                weitere = klassen.filter { !artKlassen.contains($0) && $0 != "visually-hidden" }
-                let eigene = klassen.filter { artKlassen.contains($0) }
-                return "<table\(t.1)class=\"\(eigene.joined(separator: " ")) visually-hidden\""
+            let kindClasses = Set(Kind.allCases.map(\.rawValue))
+            var further: [String] = []
+            let hidden = total.replacing(/<table\b([^>]*?)class=(["'])([^"']*)\2/) { t in
+                let classes = t.3.split(whereSeparator: \.isWhitespace).map(String.init)
+                further = classes.filter { !kindClasses.contains($0) && $0 != "visually-hidden" }
+                let own = classes.filter { kindClasses.contains($0) }
+                return "<table\(t.1)class=\"\(own.joined(separator: " ")) visually-hidden\""
             }
-            return "<div class=\"\((["chart"] + weitere).joined(separator: " "))\">\n\(svg)\n\(versteckt)\n</div>"
+            return "<div class=\"\((["chart"] + further).joined(separator: " "))\">\n\(svg)\n\(hidden)\n</div>"
         }
     }
 
     // MARK: Problems for the rule
 
     /// Reasons why a chart table cannot be drawn, or only poorly.
-    static func probleme(in tabelle: HTMLElement, sprache: String) -> [String] {
-        guard let art = art(von: tabelle) else { return [] }
-        let anders = sprache.lowercased().hasPrefix("de") ? "en" : "de"
-        guard let daten = daten(aus: tabelle, sprache: sprache) ?? daten(aus: tabelle, sprache: anders) else {
+    static func problems(in table: HTMLElement, language: String) -> [String] {
+        guard let kind = kind(of: table) else { return [] }
+        let different = language.lowercased().hasPrefix("de") ? "en" : "de"
+        guard let data = data(from: table, language: language) ?? data(from: table, language: different) else {
             return [L("Die Tabelle lässt sich nicht als Diagramm zeichnen: Jede Zelle außer den Köpfen braucht eine Zahl, und jede Zeile gleich viele Zellen.")]
         }
-        let werte = daten.alleWerte
-        switch art {
+        let values = data.allValues
+        switch kind {
         case .donut:
-            let erste = daten.reihen[0].werte
-            if erste.contains(where: { $0 < 0 }) || erste.reduce(0, +) <= 0 {
+            let first = data.rows[0].values
+            if first.contains(where: { $0 < 0 }) || first.reduce(0, +) <= 0 {
                 return [L("Ein Donutdiagramm braucht Werte über null; negative Werte lassen sich nicht als Anteile zeigen.")]
             }
-            if erste.count > 6 {
+            if first.count > 6 {
                 return [L("Ein Donutdiagramm mit mehr als sechs Teilen ist schwer zu lesen. Fasse kleine Teile zu „Sonstige“ zusammen.")]
             }
-        case .balkenGestapelt:
-            if werte.contains(where: { $0 < 0 }) {
+        case .barStacked:
+            if values.contains(where: { $0 < 0 }) {
                 return [L("Gestapelte Balken lassen sich mit negativen Werten nicht zeichnen.")]
             }
-        case .balken, .balkenWaagerecht:
-            if werte.count > 24 {
+        case .bar, .barHorizontal:
+            if values.count > 24 {
                 return [L("Das Diagramm hat sehr viele Werte; die Beschriftungen können sich überdecken. Zeige weniger Werte oder teile es auf.")]
             }
         }
@@ -192,354 +192,354 @@ public enum Diagramme {
 
 /// Produces the SVG in the pixels of the slide (slide width minus margin) so that font, lines and corners fit the
 /// Tokens of the Theme directly. Colors exclusively as Theme tokens, every value labeled directly, never color alone.
-private struct Zeichner {
-    let daten: Diagramme.Daten
-    let art: Diagramme.Art
-    let sprache: String
+private struct Drawer {
+    let data: Charts.Data
+    let kind: Charts.Kind
+    let language: String
     /// Radius of the boxes from the Theme (px); bars round their ends with it.
     let radius: Double
     /// Gap between two donut segments (px, sum of both sides): the frame of the Theme needs room.
-    var luecke: Double = 8
+    var gap: Double = 8
 
-    private let breite = 1728.0, hoehe = 620.0
-    private let donutAussen = 210.0
+    private let width = 1728.0, height = 620.0
+    private let donutOuter = 210.0
 
     /// How far the donut labels extend left and right of the center of the ring (position by angle, width estimated from the
     /// text length). This way the drawing starts on the left exactly with what is visible, and the donut sits flush left.
-    private var donutReichweite: (links: Double, rechts: Double) {
-        let werte = daten.reihen.first?.werte ?? []
-        let summe = werte.reduce(0, +)
-        var links = donutAussen, rechts = donutAussen, winkel = -Double.pi / 2
-        guard summe > 0 else { return (links, rechts) }
-        for (i, wert) in werte.enumerated() where wert > 0 {
-            let ende = winkel + wert / summe * 2 * .pi
-            let mitte = (winkel + ende) / 2
-            let text = Self.textBreite("\(daten.kategorien[i]) \(Int((wert / summe * 100).rounded())) %", fett: false)
-            let x = (donutAussen + 30) * cos(mitte)
-            if x >= 0 { rechts = max(rechts, x + text) } else { links = max(links, -x + text) }
-            winkel = ende
+    private var donutRange: (links: Double, right: Double) {
+        let values = data.rows.first?.values ?? []
+        let sum = values.reduce(0, +)
+        var links = donutOuter, right = donutOuter, angle = -Double.pi / 2
+        guard sum > 0 else { return (links, right) }
+        for (i, value) in values.enumerated() where value > 0 {
+            let end = angle + value / sum * 2 * .pi
+            let center = (angle + end) / 2
+            let text = Self.textWidth("\(data.categories[i]) \(Int((value / sum * 100).rounded())) %", bold: false)
+            let x = (donutOuter + 30) * cos(center)
+            if x >= 0 { right = max(right, x + text) } else { links = max(links, -x + text) }
+            angle = end
         }
-        return (links, rechts)
+        return (links, right)
     }
 
     /// Width of the drawing: bars fill the slide, the donut is as wide as ring and labels (at least as wide as the
     /// chart label) so that it sits on the left and can be shifted with push-center or push-right.
-    private var svgBreite: Double {
-        guard art == .donut else { return breite }
-        let reichweite = donutReichweite
-        return min(breite, max(reichweite.links + reichweite.rechts + 4, Self.textBreite(daten.titel, fett: true)).rounded())
+    private var svgWidth: Double {
+        guard kind == .donut else { return width }
+        let range = donutRange
+        return min(width, max(range.links + range.right + 4, Self.textWidth(data.title, bold: true)).rounded())
     }
 
     /// Width of a text in drawing units (font 32 px, SF Pro Text), estimated per character. The donut sets its labels with
     /// `textLength` exactly to this width: the left edge of the drawing then matches title and text, even if the font
     /// of the Theme runs slightly wider or narrower.
-    static func textBreite(_ text: String, fett: Bool) -> Double {
-        let schmal = Set("iljtfrI.,;:'!|"), breit = Set("mwMW@%"), grossBuchstaben = CharacterSet.uppercaseLetters
+    static func textWidth(_ text: String, bold: Bool) -> Double {
+        let narrow = Set("iljtfrI.,;:'!|"), wide = Set("mwMW@%"), upperLetters = CharacterSet.uppercaseLetters
         var em = 0.0
-        for zeichen in text {
-            if zeichen == " " { em += 0.26 }
-            else if zeichen.isNumber { em += 0.6 }
-            else if zeichen == "%" { em += 0.88 }
-            else if schmal.contains(zeichen) { em += 0.3 }
-            else if breit.contains(zeichen) { em += 0.86 }
-            else if zeichen.unicodeScalars.allSatisfy({ grossBuchstaben.contains($0) }) { em += 0.66 }
+        for character in text {
+            if character == " " { em += 0.26 }
+            else if character.isNumber { em += 0.6 }
+            else if character == "%" { em += 0.88 }
+            else if narrow.contains(character) { em += 0.3 }
+            else if wide.contains(character) { em += 0.86 }
+            else if character.unicodeScalars.allSatisfy({ upperLetters.contains($0) }) { em += 0.66 }
             else { em += 0.55 }
         }
-        return (em * 32 * (fett ? 1.04 : 1.02)).rounded(.up)
+        return (em * 32 * (bold ? 1.04 : 1.02)).rounded(.up)
     }
 
     /// Center of the ring: on the left there is only as much room as the labels on the left need.
-    private var donutMitteX: Double { donutReichweite.links + 2 }
+    private var donutCenterX: Double { donutRange.links + 2 }
 
     /// Where a centered label sits: for bars in the middle of the drawing, for the donut above the center of the ring
     /// (the segments left and right are labeled with different widths, the middle of the drawing would be off). A label
     /// wider than the space left of the ring moves to the right instead of being cut off.
-    private var titelMitteX: Double {
-        guard art == .donut else { return svgBreite / 2 }
-        let halb = Self.textBreite(daten.titel, fett: true) / 2
-        return min(max(donutMitteX, halb), svgBreite - halb)
+    private var titleCenterX: Double {
+        guard kind == .donut else { return svgWidth / 2 }
+        let half = Self.textWidth(data.title, bold: true) / 2
+        return min(max(donutCenterX, half), svgWidth - half)
     }
 
     /// Fill color per series and the color for text on it.
-    private static let palette: [(fuellung: String, darauf: String)] = [
+    private static let palette: [(fill: String, onIt: String)] = [
         ("var(--color-chart-1)", "var(--color-on-accent)"), ("var(--color-chart-2)", "var(--color-background)"),
         ("var(--color-chart-3)", "var(--color-background)"), ("var(--color-chart-4)", "var(--color-background)"),
         ("var(--color-chart-5)", "var(--color-background)"), ("var(--color-chart-6)", "var(--color-background)"),
     ]
-    private func farbe(_ i: Int) -> (fuellung: String, darauf: String) { Self.palette[i % Self.palette.count] }
+    private func color(_ i: Int) -> (fill: String, onIt: String) { Self.palette[i % Self.palette.count] }
 
-    private var deutsch: Bool { sprache.lowercased().hasPrefix("de") }
-    private var formatierer: NumberFormatter {
+    private var german: Bool { language.lowercased().hasPrefix("de") }
+    private var formatter: NumberFormatter {
         let f = NumberFormatter()
-        f.locale = Locale(identifier: deutsch ? "de_DE" : "en_US")
+        f.locale = Locale(identifier: german ? "de_de" : "en_us")
         f.maximumFractionDigits = 2
         f.minimumFractionDigits = 0
         f.usesGroupingSeparator = true
         return f
     }
-    private func text(_ wert: Double) -> String { formatierer.string(from: NSNumber(value: wert)) ?? "\(wert)" }
-    private func zahl(_ wert: Double) -> String { String(format: "%.1f", wert) }
-    private func maskiert(_ t: String) -> String { CodeBlock.maskiert(t) }
+    private func text(_ value: Double) -> String { formatter.string(from: NSNumber(value: value)) ?? "\(value)" }
+    private func number(_ value: Double) -> String { String(format: "%.1f", value) }
+    private func masked(_ t: String) -> String { CodeBlock.masked(t) }
 
     func svg() -> String? {
-        let inhalt: String
-        switch art {
-        case .balken, .balkenGestapelt:
-            guard let teil = senkrecht() else { return nil }
-            inhalt = teil
-        case .balkenWaagerecht:
-            guard let teil = waagerecht() else { return nil }
-            inhalt = teil
+        let content: String
+        switch kind {
+        case .bar, .barStacked:
+            guard let part = vertical() else { return nil }
+            content = part
+        case .barHorizontal:
+            guard let part = horizontal() else { return nil }
+            content = part
         case .donut:
-            guard let teil = donut() else { return nil }
-            inhalt = teil
+            guard let part = donut() else { return nil }
+            content = part
         }
         // The label sits left, centered or right (push-… class on the <caption>); if the <caption> is at the end of the
         // table, it appears below the chart in a separate strip below the drawing area.
-        let zusatz = daten.titelUnten && !daten.titel.isEmpty ? 60.0 : 0
-        let titelY = daten.titelUnten ? hoehe + 40 : 40.0
-        func y(_ wert: Double) -> String { wert == 40 ? "40" : zahl(wert) }
-        let lage: String = switch daten.titelLage {
-        case .links: "x=\"0\" y=\"\(y(titelY))\""
-        case .mitte: "x=\"\(zahl(titelMitteX))\" y=\"\(y(titelY))\" text-anchor=\"middle\""
-        case .rechts: "x=\"\(zahl(svgBreite))\" y=\"\(y(titelY))\" text-anchor=\"end\""
+        let addition = data.titleBottom && !data.title.isEmpty ? 60.0 : 0
+        let titleY = data.titleBottom ? height + 40 : 40.0
+        func y(_ value: Double) -> String { value == 40 ? "40" : number(value) }
+        let position: String = switch data.titlePosition {
+        case .links: "x=\"0\" y=\"\(y(titleY))\""
+        case .center: "x=\"\(number(titleCenterX))\" y=\"\(y(titleY))\" text-anchor=\"middle\""
+        case .right: "x=\"\(number(svgWidth))\" y=\"\(y(titleY))\" text-anchor=\"end\""
         }
-        let titel = daten.titel.isEmpty ? "" : "<text class=\"titel\" \(lage)>\(maskiert(daten.titel))</text>\n"
+        let title = data.title.isEmpty ? "" : "<text class=\"titel\" \(position)>\(masked(data.title))</text>\n"
         // The donut gets its width as a style: the CSS stretches SVGs to the full width, and only with its own width can push-center
         // shift it.
-        let stil = art == .donut ? " style=\"width: \(Int(svgBreite))px; max-width: 100%\"" : ""
-        return "<svg viewBox=\"0 0 \(Int(svgBreite)) \(Int(hoehe + zusatz))\"\(stil) aria-hidden=\"true\" focusable=\"false\">\n\(titel)\(inhalt)</svg>"
+        let style = kind == .donut ? " style=\"width: \(Int(svgWidth))px; max-width: 100%\"" : ""
+        return "<svg viewBox=\"0 0 \(Int(svgWidth)) \(Int(height + addition))\"\(style) aria-hidden=\"true\" focusable=\"false\">\n\(title)\(content)</svg>"
     }
 
-    private var oben: Double { daten.titel.isEmpty || daten.titelUnten ? 50 : 120 }
-    private var mehrereReihen: Bool { daten.reihen.count > 1 }
+    private var up: Double { data.title.isEmpty || data.titleBottom ? 50 : 120 }
+    private var multipleRows: Bool { data.rows.count > 1 }
     /// Bars with several series need a legend.
-    private var legendeNoetig: Bool { mehrereReihen }
+    private var legendNecessary: Bool { multipleRows }
 
     // MARK: Helpers
 
-    private enum Seite { case oben, unten, rechts, links }
+    private enum Page { case up, bottom, right, links }
 
     /// Bar with rounded ends on one side; the radius never exceeds half the width or the length.
-    private func balken(x: Double, y: Double, b: Double, h: Double, seite: Seite?, farbe i: Int, klasse: String = "bar") -> String {
-        let stil = "style=\"fill: \(farbe(i).fuellung)\""
-        guard let seite, radius > 0 else {
-            return "<rect class=\"\(klasse)\" x=\"\(zahl(x))\" y=\"\(zahl(y))\" width=\"\(zahl(b))\" height=\"\(zahl(h))\" \(stil)/>\n"
+    private func bar(x: Double, y: Double, b: Double, h: Double, page: Page?, color i: Int, className: String = "bar") -> String {
+        let style = "style=\"fill: \(color(i).fill)\""
+        guard let page, radius > 0 else {
+            return "<rect class=\"\(className)\" x=\"\(number(x))\" y=\"\(number(y))\" width=\"\(number(b))\" height=\"\(number(h))\" \(style)/>\n"
         }
-        let quer = (seite == .oben || seite == .unten) ? b : h
-        let laenge = (seite == .oben || seite == .unten) ? h : b
-        let r = min(radius, quer / 2, laenge)
-        let rr = zahl(r)
+        let landscape = (page == .up || page == .bottom) ? b : h
+        let length = (page == .up || page == .bottom) ? h : b
+        let r = min(radius, landscape / 2, length)
+        let rr = number(r)
         let d: String
-        switch seite {
-        case .oben:
-            d = "M \(zahl(x)) \(zahl(y + h)) V \(zahl(y + r)) A \(rr) \(rr) 0 0 1 \(zahl(x + r)) \(zahl(y)) H \(zahl(x + b - r)) A \(rr) \(rr) 0 0 1 \(zahl(x + b)) \(zahl(y + r)) V \(zahl(y + h)) Z"
-        case .unten:
-            d = "M \(zahl(x)) \(zahl(y)) V \(zahl(y + h - r)) A \(rr) \(rr) 0 0 0 \(zahl(x + r)) \(zahl(y + h)) H \(zahl(x + b - r)) A \(rr) \(rr) 0 0 0 \(zahl(x + b)) \(zahl(y + h - r)) V \(zahl(y)) Z"
-        case .rechts:
-            d = "M \(zahl(x)) \(zahl(y)) H \(zahl(x + b - r)) A \(rr) \(rr) 0 0 1 \(zahl(x + b)) \(zahl(y + r)) V \(zahl(y + h - r)) A \(rr) \(rr) 0 0 1 \(zahl(x + b - r)) \(zahl(y + h)) H \(zahl(x)) Z"
+        switch page {
+        case .up:
+            d = "M \(number(x)) \(number(y + h)) V \(number(y + r)) A \(rr) \(rr) 0 0 1 \(number(x + r)) \(number(y)) H \(number(x + b - r)) A \(rr) \(rr) 0 0 1 \(number(x + b)) \(number(y + r)) V \(number(y + h)) Z"
+        case .bottom:
+            d = "M \(number(x)) \(number(y)) V \(number(y + h - r)) A \(rr) \(rr) 0 0 0 \(number(x + r)) \(number(y + h)) H \(number(x + b - r)) A \(rr) \(rr) 0 0 0 \(number(x + b)) \(number(y + h - r)) V \(number(y)) Z"
+        case .right:
+            d = "M \(number(x)) \(number(y)) H \(number(x + b - r)) A \(rr) \(rr) 0 0 1 \(number(x + b)) \(number(y + r)) V \(number(y + h - r)) A \(rr) \(rr) 0 0 1 \(number(x + b - r)) \(number(y + h)) H \(number(x)) Z"
         case .links:
-            d = "M \(zahl(x + b)) \(zahl(y)) H \(zahl(x + r)) A \(rr) \(rr) 0 0 0 \(zahl(x)) \(zahl(y + r)) V \(zahl(y + h - r)) A \(rr) \(rr) 0 0 0 \(zahl(x + r)) \(zahl(y + h)) H \(zahl(x + b)) Z"
+            d = "M \(number(x + b)) \(number(y)) H \(number(x + r)) A \(rr) \(rr) 0 0 0 \(number(x)) \(number(y + r)) V \(number(y + h - r)) A \(rr) \(rr) 0 0 0 \(number(x + r)) \(number(y + h)) H \(number(x + b)) Z"
         }
-        return "<path class=\"\(klasse)\" d=\"\(d)\" \(stil)/>\n"
+        return "<path class=\"\(className)\" d=\"\(d)\" \(style)/>\n"
     }
 
-    private func legende() -> String {
-        guard legendeNoetig else { return "" }
+    private func legend() -> String {
+        guard legendNecessary else { return "" }
         var x = 0.0
         var s = ""
-        for (i, reihe) in daten.reihen.enumerated() {
-            s += "<rect class=\"legende\" x=\"\(zahl(x))\" y=\"\(zahl(hoehe - 40))\" width=\"28\" height=\"28\" rx=\"\(zahl(min(radius, 14)))\" style=\"fill: \(farbe(i).fuellung)\"/>\n"
-            s += "<text x=\"\(zahl(x + 42))\" y=\"\(zahl(hoehe - 16))\">\(maskiert(reihe.name))</text>\n"
-            x += 90 + Double(reihe.name.count) * 18
+        for (i, row) in data.rows.enumerated() {
+            s += "<rect class=\"legende\" x=\"\(number(x))\" y=\"\(number(height - 40))\" width=\"28\" height=\"28\" rx=\"\(number(min(radius, 14)))\" style=\"fill: \(color(i).fill)\"/>\n"
+            s += "<text x=\"\(number(x + 42))\" y=\"\(number(height - 16))\">\(masked(row.name))</text>\n"
+            x += 90 + Double(row.name.count) * 18
         }
         return s
     }
 
     // MARK: Vertical: bars, stacked
 
-    private func senkrecht() -> String? {
-        let n = daten.kategorien.count
+    private func vertical() -> String? {
+        let n = data.categories.count
         guard n > 0 else { return nil }
-        let stapel = art == .balkenGestapelt
-        if stapel && daten.alleWerte.contains(where: { $0 < 0 }) { return nil }
-        let summen = (0..<n).map { i in daten.reihen.reduce(0) { $0 + $1.werte[i] } }
-        let hoechster = stapel ? (summen.max() ?? 0) : (daten.alleWerte.max() ?? 0)
-        let skala = Diagramme.skala(minimum: stapel ? 0 : (daten.alleWerte.min() ?? 0), maximum: hoechster)
+        let stack = kind == .barStacked
+        if stack && data.allValues.contains(where: { $0 < 0 }) { return nil }
+        let sums = (0..<n).map { i in data.rows.reduce(0) { $0 + $1.values[i] } }
+        let highest = stack ? (sums.max() ?? 0) : (data.allValues.max() ?? 0)
+        let scale = Charts.scale(minimum: stack ? 0 : (data.allValues.min() ?? 0), maximum: highest)
         // Room on the left for the axis numbers: they start flush with the title, not with a fixed offset.
-        let zeichen = Double(skala.marken.map { text($0).count }.max() ?? 2)
-        let links = max(70.0, zeichen * 16 + 24), rechts = 30.0
-        let unten = legendeNoetig ? 130.0 : 76.0
-        let plotBreite = breite - links - rechts, plotHoehe = hoehe - oben - unten
-        func y(_ w: Double) -> Double { oben + plotHoehe - (w - skala.minimum) / (skala.maximum - skala.minimum) * plotHoehe }
-        let band = plotBreite / Double(n)
+        let character = Double(scale.marks.map { text($0).count }.max() ?? 2)
+        let links = max(70.0, character * 16 + 24), right = 30.0
+        let bottom = legendNecessary ? 130.0 : 76.0
+        let plotWidth = width - links - right, plotHeight = height - up - bottom
+        func y(_ w: Double) -> Double { up + plotHeight - (w - scale.minimum) / (scale.maximum - scale.minimum) * plotHeight }
+        let band = plotWidth / Double(n)
         var s = ""
-        for marke in skala.marken {
-            if marke != 0 { s += "<line class=\"gitter\" x1=\"\(zahl(links))\" x2=\"\(zahl(links + plotBreite))\" y1=\"\(zahl(y(marke)))\" y2=\"\(zahl(y(marke)))\"/>\n" }
-            s += "<text class=\"achse\" x=\"\(zahl(links - 20))\" y=\"\(zahl(y(marke) + 9))\" text-anchor=\"end\">\(text(marke))</text>\n"
+        for mark in scale.marks {
+            if mark != 0 { s += "<line class=\"gitter\" x1=\"\(number(links))\" x2=\"\(number(links + plotWidth))\" y1=\"\(number(y(mark)))\" y2=\"\(number(y(mark)))\"/>\n" }
+            s += "<text class=\"achse\" x=\"\(number(links - 20))\" y=\"\(number(y(mark) + 9))\" text-anchor=\"end\">\(text(mark))</text>\n"
         }
-        let nulllinie = "<line class=\"nulllinie\" x1=\"\(zahl(links))\" x2=\"\(zahl(links + plotBreite))\" y1=\"\(zahl(y(0)))\" y2=\"\(zahl(y(0)))\"/>\n"
-        for (i, name) in daten.kategorien.enumerated() {
-            let mitte = links + band * (Double(i) + 0.5)
-            s += "<text class=\"achse\" x=\"\(zahl(mitte))\" y=\"\(zahl(oben + plotHoehe + 46))\" text-anchor=\"middle\">\(maskiert(name))</text>\n"
+        let zeroLine = "<line class=\"nulllinie\" x1=\"\(number(links))\" x2=\"\(number(links + plotWidth))\" y1=\"\(number(y(0)))\" y2=\"\(number(y(0)))\"/>\n"
+        for (i, name) in data.categories.enumerated() {
+            let center = links + band * (Double(i) + 0.5)
+            s += "<text class=\"achse\" x=\"\(number(center))\" y=\"\(number(up + plotHeight + 46))\" text-anchor=\"middle\">\(masked(name))</text>\n"
         }
-        switch art {
-        case .balkenGestapelt:
-            let breiteBalken = min(band * 0.5, 150)
+        switch kind {
+        case .barStacked:
+            let widthBar = min(band * 0.5, 150)
             for i in 0..<n {
-                var unterkante = 0.0
-                let mitte = links + band * (Double(i) + 0.5)
-                let sichtbar = daten.reihen.indices.filter { daten.reihen[$0].werte[i] > 0 }
-                for (j, reihe) in daten.reihen.enumerated() where reihe.werte[i] > 0 {
-                    let wert = reihe.werte[i]
-                    let kopf = y(unterkante + wert), fuss = y(unterkante)
-                    let zuoberst = j == sichtbar.last
-                    s += balken(x: mitte - breiteBalken / 2, y: kopf, b: breiteBalken, h: fuss - kopf, seite: zuoberst ? .oben : nil, farbe: j)
-                    if fuss - kopf >= 44 {
-                        s += "<text class=\"wert\" x=\"\(zahl(mitte))\" y=\"\(zahl((kopf + fuss) / 2 + 9))\" text-anchor=\"middle\" style=\"fill: \(farbe(j).darauf)\">\(text(wert))</text>\n"
+                var bottomEdge = 0.0
+                let center = links + band * (Double(i) + 0.5)
+                let visible = data.rows.indices.filter { data.rows[$0].values[i] > 0 }
+                for (j, row) in data.rows.enumerated() where row.values[i] > 0 {
+                    let value = row.values[i]
+                    let header = y(bottomEdge + value), footer = y(bottomEdge)
+                    let topmost = j == visible.last
+                    s += bar(x: center - widthBar / 2, y: header, b: widthBar, h: footer - header, page: topmost ? .up : nil, color: j)
+                    if footer - header >= 44 {
+                        s += "<text class=\"wert\" x=\"\(number(center))\" y=\"\(number((header + footer) / 2 + 9))\" text-anchor=\"middle\" style=\"fill: \(color(j).onIt)\">\(text(value))</text>\n"
                     }
-                    unterkante += wert
+                    bottomEdge += value
                 }
-                s += "<text class=\"wert\" x=\"\(zahl(mitte))\" y=\"\(zahl(y(summen[i]) - 16))\" text-anchor=\"middle\">\(text(summen[i]))</text>\n"
+                s += "<text class=\"wert\" x=\"\(number(center))\" y=\"\(number(y(sums[i]) - 16))\" text-anchor=\"middle\">\(text(sums[i]))</text>\n"
             }
         default:
-            let gruppe = min(band * 0.62, 180.0 * Double(daten.reihen.count))
-            let einzeln = gruppe / Double(daten.reihen.count)
+            let group = min(band * 0.62, 180.0 * Double(data.rows.count))
+            let single = group / Double(data.rows.count)
             for i in 0..<n {
-                let start = links + band * (Double(i) + 0.5) - gruppe / 2
-                for (j, reihe) in daten.reihen.enumerated() {
-                    let wert = reihe.werte[i]
-                    let x = start + Double(j) * einzeln
-                    let kopf = min(y(wert), y(0)), hoeheBalken = abs(y(wert) - y(0))
-                    s += balken(x: x + 4, y: kopf, b: max(einzeln - 8, 2), h: hoeheBalken, seite: wert >= 0 ? .oben : .unten, farbe: j)
-                    let klein = einzeln < 70 ? " klein" : ""
-                    let labelY = wert >= 0 ? kopf - 16 : kopf + hoeheBalken + 38
-                    s += "<text class=\"wert\(klein)\" x=\"\(zahl(x + einzeln / 2))\" y=\"\(zahl(labelY))\" text-anchor=\"middle\">\(text(wert))</text>\n"
+                let start = links + band * (Double(i) + 0.5) - group / 2
+                for (j, row) in data.rows.enumerated() {
+                    let value = row.values[i]
+                    let x = start + Double(j) * single
+                    let header = min(y(value), y(0)), heightBar = abs(y(value) - y(0))
+                    s += bar(x: x + 4, y: header, b: max(single - 8, 2), h: heightBar, page: value >= 0 ? .up : .bottom, color: j)
+                    let lowercase = single < 70 ? " klein" : ""
+                    let labelY = value >= 0 ? header - 16 : header + heightBar + 38
+                    s += "<text class=\"wert\(lowercase)\" x=\"\(number(x + single / 2))\" y=\"\(number(labelY))\" text-anchor=\"middle\">\(text(value))</text>\n"
                 }
             }
         }
         // The zero line lies above the bars, not below them.
-        s += nulllinie
-        return s + legende()
+        s += zeroLine
+        return s + legend()
     }
 
     // MARK: Horizontal bars
 
-    private func waagerecht() -> String? {
-        let n = daten.kategorien.count
+    private func horizontal() -> String? {
+        let n = data.categories.count
         guard n > 0 else { return nil }
-        let skala = Diagramme.skala(minimum: daten.alleWerte.min() ?? 0, maximum: daten.alleWerte.max() ?? 0)
+        let scale = Charts.scale(minimum: data.allValues.min() ?? 0, maximum: data.allValues.max() ?? 0)
         // Room on the left for the names: they start flush with the title; long names may grow up to 420 wide.
-        let namenBreite = Double(daten.kategorien.map(\.count).max() ?? 4) * 15 + 24
-        let links = min(max(namenBreite, 90.0), 420.0), rechts = 130.0, unten = legendeNoetig ? 140.0 : 80.0
-        let plotBreite = breite - links - rechts, plotHoehe = hoehe - oben - unten
-        func x(_ w: Double) -> Double { links + (w - skala.minimum) / (skala.maximum - skala.minimum) * plotBreite }
-        let band = plotHoehe / Double(n)
+        let namesWidth = Double(data.categories.map(\.count).max() ?? 4) * 15 + 24
+        let links = min(max(namesWidth, 90.0), 420.0), right = 130.0, bottom = legendNecessary ? 140.0 : 80.0
+        let plotWidth = width - links - right, plotHeight = height - up - bottom
+        func x(_ w: Double) -> Double { links + (w - scale.minimum) / (scale.maximum - scale.minimum) * plotWidth }
+        let band = plotHeight / Double(n)
         var s = ""
-        for marke in skala.marken {
-            if marke != 0 { s += "<line class=\"gitter\" x1=\"\(zahl(x(marke)))\" x2=\"\(zahl(x(marke)))\" y1=\"\(zahl(oben))\" y2=\"\(zahl(oben + plotHoehe))\"/>\n" }
-            s += "<text class=\"achse\" x=\"\(zahl(x(marke)))\" y=\"\(zahl(oben + plotHoehe + 44))\" text-anchor=\"middle\">\(text(marke))</text>\n"
+        for mark in scale.marks {
+            if mark != 0 { s += "<line class=\"gitter\" x1=\"\(number(x(mark)))\" x2=\"\(number(x(mark)))\" y1=\"\(number(up))\" y2=\"\(number(up + plotHeight))\"/>\n" }
+            s += "<text class=\"achse\" x=\"\(number(x(mark)))\" y=\"\(number(up + plotHeight + 44))\" text-anchor=\"middle\">\(text(mark))</text>\n"
         }
-        let gruppe = min(band * 0.64, 70.0 * Double(daten.reihen.count)), einzeln = gruppe / Double(daten.reihen.count)
-        for (i, name) in daten.kategorien.enumerated() {
-            let start = oben + band * (Double(i) + 0.5) - gruppe / 2
-            s += "<text class=\"achse\" x=\"\(zahl(links - 20))\" y=\"\(zahl(oben + band * (Double(i) + 0.5) + 9))\" text-anchor=\"end\">\(maskiert(name))</text>\n"
-            for (j, reihe) in daten.reihen.enumerated() {
-                let wert = reihe.werte[i]
-                let y = start + Double(j) * einzeln
-                let links0 = min(x(wert), x(0)), laenge = abs(x(wert) - x(0))
-                s += balken(x: links0, y: y + 3, b: laenge, h: max(einzeln - 6, 2), seite: wert >= 0 ? .rechts : .links, farbe: j)
-                let positiv = wert >= 0
-                s += "<text class=\"wert\" x=\"\(zahl(positiv ? links0 + laenge + 16 : links0 - 16))\" y=\"\(zahl(y + einzeln / 2 + 9))\" text-anchor=\"\(positiv ? "start" : "end")\">\(text(wert))</text>\n"
+        let group = min(band * 0.64, 70.0 * Double(data.rows.count)), single = group / Double(data.rows.count)
+        for (i, name) in data.categories.enumerated() {
+            let start = up + band * (Double(i) + 0.5) - group / 2
+            s += "<text class=\"achse\" x=\"\(number(links - 20))\" y=\"\(number(up + band * (Double(i) + 0.5) + 9))\" text-anchor=\"end\">\(masked(name))</text>\n"
+            for (j, row) in data.rows.enumerated() {
+                let value = row.values[i]
+                let y = start + Double(j) * single
+                let links0 = min(x(value), x(0)), length = abs(x(value) - x(0))
+                s += bar(x: links0, y: y + 3, b: length, h: max(single - 6, 2), page: value >= 0 ? .right : .links, color: j)
+                let positive = value >= 0
+                s += "<text class=\"wert\" x=\"\(number(positive ? links0 + length + 16 : links0 - 16))\" y=\"\(number(y + single / 2 + 9))\" text-anchor=\"\(positive ? "start" : "end")\">\(text(value))</text>\n"
             }
         }
-        s += "<line class=\"nulllinie\" x1=\"\(zahl(x(0)))\" x2=\"\(zahl(x(0)))\" y1=\"\(zahl(oben))\" y2=\"\(zahl(oben + plotHoehe))\"/>\n"
-        return s + legende()
+        s += "<line class=\"nulllinie\" x1=\"\(number(x(0)))\" x2=\"\(number(x(0)))\" y1=\"\(number(up))\" y2=\"\(number(up + plotHeight))\"/>\n"
+        return s + legend()
     }
 
     // MARK: Donut
 
     /// Ring segment with a gap to its neighbor and rounded corners (radius of the Theme, at most a third of the ring width).
     /// The frame comes from the stylesheet. `nil` if the segment is too narrow.
-    private func segment(von start: Double, bis ende: Double, aussen: Double, innen: Double, mx: Double, my: Double) -> String? {
-        let r = min(radius, (aussen - innen) / 3)
-        let luecke = self.luecke / 2
-        func p(_ rad: Double, _ w: Double) -> String { "\(zahl(mx + rad * cos(w))) \(zahl(my + rad * sin(w)))" }
-        let d0 = luecke / innen, d1 = luecke / aussen
-        guard ende - start - 2 * d0 > 0.02 else { return nil }
-        let gross0 = (ende - start - 2 * d0) > .pi ? 1 : 0
+    private func segment(of start: Double, to end: Double, outer: Double, inside: Double, mx: Double, my: Double) -> String? {
+        let r = min(radius, (outer - inside) / 3)
+        let gap = self.gap / 2
+        func p(_ rad: Double, _ w: Double) -> String { "\(number(mx + rad * cos(w))) \(number(my + rad * sin(w)))" }
+        let d0 = gap / inside, d1 = gap / outer
+        guard end - start - 2 * d0 > 0.02 else { return nil }
+        let large0 = (end - start - 2 * d0) > .pi ? 1 : 0
         if r <= 0 {
-            let a0i = start + d0, a1i = ende - d0, a0a = start + d1, a1a = ende - d1
-            return "M \(p(aussen, a0a)) A \(zahl(aussen)) \(zahl(aussen)) 0 \(gross0) 1 \(p(aussen, a1a)) L \(p(innen, a1i)) A \(zahl(innen)) \(zahl(innen)) 0 \(gross0) 0 \(p(innen, a0i)) Z"
+            let a0i = start + d0, a1i = end - d0, a0a = start + d1, a1a = end - d1
+            return "M \(p(outer, a0a)) A \(number(outer)) \(number(outer)) 0 \(large0) 1 \(p(outer, a1a)) L \(p(inside, a1i)) A \(number(inside)) \(number(inside)) 0 \(large0) 0 \(p(inside, a0i)) Z"
         }
         // Centers of the corner arcs: outside at radius aussen − r, inside at innen + r, each r away from the edge.
-        let ca = aussen - r, ci = innen + r
+        let ca = outer - r, ci = inside + r
         let ta = asin(r / ca), ti = asin(r / ci)
-        let a0 = start + d0, a1 = ende - d0
+        let a0 = start + d0, a1 = end - d0
         let w0a = a0 + ta, w1a = a1 - ta, w0i = a0 + ti, w1i = a1 - ti
         guard w1a > w0a, w1i > w0i else { return nil }
-        let rr = zahl(r)
-        let grossA = (w1a - w0a) > .pi ? 1 : 0, grossI = (w1i - w0i) > .pi ? 1 : 0
-        return "M \(p(aussen, w0a)) A \(zahl(aussen)) \(zahl(aussen)) 0 \(grossA) 1 \(p(aussen, w1a))"
+        let rr = number(r)
+        let upperA = (w1a - w0a) > .pi ? 1 : 0, upperI = (w1i - w0i) > .pi ? 1 : 0
+        return "M \(p(outer, w0a)) A \(number(outer)) \(number(outer)) 0 \(upperA) 1 \(p(outer, w1a))"
             + " A \(rr) \(rr) 0 0 1 \(p(ca * cos(ta), a1))"
             + " L \(p(ci * cos(ti), a1))"
-            + " A \(rr) \(rr) 0 0 1 \(p(innen, w1i))"
-            + " A \(zahl(innen)) \(zahl(innen)) 0 \(grossI) 0 \(p(innen, w0i))"
+            + " A \(rr) \(rr) 0 0 1 \(p(inside, w1i))"
+            + " A \(number(inside)) \(number(inside)) 0 \(upperI) 0 \(p(inside, w0i))"
             + " A \(rr) \(rr) 0 0 1 \(p(ci * cos(ti), a0))"
             + " L \(p(ca * cos(ta), a0))"
-            + " A \(rr) \(rr) 0 0 1 \(p(aussen, w0a)) Z"
+            + " A \(rr) \(rr) 0 0 1 \(p(outer, w0a)) Z"
     }
 
     private func donut() -> String? {
-        guard let reihe = daten.reihen.first else { return nil }
-        let werte = reihe.werte
-        let summe = werte.reduce(0, +)
-        guard summe > 0, !werte.contains(where: { $0 < 0 }) else { return nil }
-        let mx = donutMitteX, my = (hoehe + oben) / 2
-        let aussen = min(donutAussen, (hoehe - oben - 40) / 2), innen = aussen * 0.72
-        let groesster = werte.firstIndex(of: werte.max() ?? 0)
+        guard let row = data.rows.first else { return nil }
+        let values = row.values
+        let sum = values.reduce(0, +)
+        guard sum > 0, !values.contains(where: { $0 < 0 }) else { return nil }
+        let mx = donutCenterX, my = (height + up) / 2
+        let outer = min(donutOuter, (height - up - 40) / 2), inside = outer * 0.72
+        let largest = values.firstIndex(of: values.max() ?? 0)
         var s = ""
-        var winkel = -Double.pi / 2
-        for (i, wert) in werte.enumerated() where wert > 0 {
-            let anteil = wert / summe
-            let ende = winkel + anteil * 2 * .pi
-            let mitte = (winkel + ende) / 2
-            func punkt(_ r: Double, _ a: Double) -> String { "\(zahl(mx + r * cos(a))) \(zahl(my + r * sin(a)))" }
-            let pfad: String
-            if anteil > 0.9999 {
-                pfad = "M \(zahl(mx + aussen)) \(zahl(my)) A \(zahl(aussen)) \(zahl(aussen)) 0 1 1 \(zahl(mx - aussen)) \(zahl(my)) A \(zahl(aussen)) \(zahl(aussen)) 0 1 1 \(zahl(mx + aussen)) \(zahl(my)) Z M \(zahl(mx + innen)) \(zahl(my)) A \(zahl(innen)) \(zahl(innen)) 0 1 0 \(zahl(mx - innen)) \(zahl(my)) A \(zahl(innen)) \(zahl(innen)) 0 1 0 \(zahl(mx + innen)) \(zahl(my)) Z"
-            } else if let teil = segment(von: winkel, bis: ende, aussen: aussen, innen: innen, mx: mx, my: my) {
-                pfad = teil
+        var angle = -Double.pi / 2
+        for (i, value) in values.enumerated() where value > 0 {
+            let share = value / sum
+            let end = angle + share * 2 * .pi
+            let center = (angle + end) / 2
+            func point(_ r: Double, _ a: Double) -> String { "\(number(mx + r * cos(a))) \(number(my + r * sin(a)))" }
+            let path: String
+            if share > 0.9999 {
+                path = "M \(number(mx + outer)) \(number(my)) A \(number(outer)) \(number(outer)) 0 1 1 \(number(mx - outer)) \(number(my)) A \(number(outer)) \(number(outer)) 0 1 1 \(number(mx + outer)) \(number(my)) Z M \(number(mx + inside)) \(number(my)) A \(number(inside)) \(number(inside)) 0 1 0 \(number(mx - inside)) \(number(my)) A \(number(inside)) \(number(inside)) 0 1 0 \(number(mx + inside)) \(number(my)) Z"
+            } else if let part = segment(of: angle, to: end, outer: outer, inside: inside, mx: mx, my: my) {
+                path = part
             } else {
-                let gross = anteil > 0.5 ? 1 : 0
-                pfad = "M \(punkt(aussen, winkel)) A \(zahl(aussen)) \(zahl(aussen)) 0 \(gross) 1 \(punkt(aussen, ende)) L \(punkt(innen, ende)) A \(zahl(innen)) \(zahl(innen)) 0 \(gross) 0 \(punkt(innen, winkel)) Z"
+                let upper = share > 0.5 ? 1 : 0
+                path = "M \(point(outer, angle)) A \(number(outer)) \(number(outer)) 0 \(upper) 1 \(point(outer, end)) L \(point(inside, end)) A \(number(inside)) \(number(inside)) 0 \(upper) 0 \(point(inside, angle)) Z"
             }
-            s += "<path class=\"segment\" d=\"\(pfad)\" fill-rule=\"evenodd\" style=\"fill: \(farbe(i).fuellung)\"/>\n"
-            let prozent = Int((anteil * 100).rounded())
-            let rechts = cos(mitte) >= 0
-            let beschriftung = maskiert("\(daten.kategorien[i]) \(prozent) %")
-            let stark = i == groesster ? " stark" : ""
-            let breiteText = Self.textBreite("\(daten.kategorien[i]) \(prozent) %", fett: false)
-            s += "<text class=\"wert\(stark)\" x=\"\(zahl(mx + (aussen + 30) * cos(mitte)))\" y=\"\(zahl(my + (aussen + 30) * sin(mitte) + 9))\" text-anchor=\"\(rechts ? "start" : "end")\" textLength=\"\(zahl(breiteText))\" lengthAdjust=\"spacing\">\(beschriftung)</text>\n"
-            winkel = ende
+            s += "<path class=\"segment\" d=\"\(path)\" fill-rule=\"evenodd\" style=\"fill: \(color(i).fill)\"/>\n"
+            let percent = Int((share * 100).rounded())
+            let right = cos(center) >= 0
+            let label = masked("\(data.categories[i]) \(percent) %")
+            let strong = i == largest ? " stark" : ""
+            let widthText = Self.textWidth("\(data.categories[i]) \(percent) %", bold: false)
+            s += "<text class=\"wert\(strong)\" x=\"\(number(mx + (outer + 30) * cos(center)))\" y=\"\(number(my + (outer + 30) * sin(center) + 9))\" text-anchor=\"\(right ? "start" : "end")\" textLength=\"\(number(widthText))\" lengthAdjust=\"spacing\">\(label)</text>\n"
+            angle = end
         }
         // The total value only appears if the table names it in a <tfoot> row: value large, label small below it.
-        if let gesamt = daten.gesamt {
-            s += "<text class=\"summe\" x=\"\(zahl(mx))\" y=\"\(zahl(my + 8))\" text-anchor=\"middle\">\(maskiert(gesamt.wert))</text>\n"
-            s += "<text class=\"achse\" x=\"\(zahl(mx))\" y=\"\(zahl(my + 52))\" text-anchor=\"middle\">\(maskiert(gesamt.beschriftung))</text>\n"
+        if let total = data.total {
+            s += "<text class=\"summe\" x=\"\(number(mx))\" y=\"\(number(my + 8))\" text-anchor=\"middle\">\(masked(total.value))</text>\n"
+            s += "<text class=\"achse\" x=\"\(number(mx))\" y=\"\(number(my + 52))\" text-anchor=\"middle\">\(masked(total.label))</text>\n"
         }
         return s
     }
 }
 
 /// Rule „Diagramme“: a chart table must be drawable and stay readable. Only a hint (ADR 0042).
-struct DiagrammeRegel: Regel {
-    let id = RegelID.diagramme
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct ChartsRule: Rule {
+    let id = RuleID.charts
+    var standardStep: Finding.Step { .toCheck }
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        HTMLFragment(slide.html).elemente("table")
-            .flatMap { Diagramme.probleme(in: $0, sprache: "de") }
-            .map { befund(slide, $0) }
+    func check(_ slide: Slide) -> [Finding] {
+        HTMLFragment(slide.html).elements("table")
+            .flatMap { Charts.problems(in: $0, language: "de") }
+            .map { finding(slide, $0) }
     }
 }

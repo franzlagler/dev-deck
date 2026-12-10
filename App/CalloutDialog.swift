@@ -6,33 +6,33 @@ import SwiftUI
 /// Keyboard: ⌘1 to ⌘4 choose the variant, ⌘↩ inserts; ↩ starts a new line in the text or continues a list.
 struct CalloutDialog: View {
     let deck: Deck
-    let einfuegen: (String) -> Void
-    @Environment(\.dismiss) private var schliessen
-    @AppStorage("letzteCalloutVariante") private var gewaehlt = CalloutVariante.info.rawValue
+    let insert: (String) -> Void
+    @Environment(\.dismiss) private var close
+    @AppStorage("lastCalloutVariant") private var selected = CalloutVariant.info.rawValue
     @State private var text = ""
 
-    private var variante: CalloutVariante { CalloutVariante(rawValue: gewaehlt) ?? .info }
+    private var variant: CalloutVariant { CalloutVariant(rawValue: selected) ?? .info }
 
     /// The same shapes as on the slide: circle with i, circle with checkmark, triangle, octagon.
-    static func symbol(_ variante: CalloutVariante) -> String {
-        switch variante {
+    static func symbol(_ variant: CalloutVariant) -> String {
+        switch variant {
         case .info: "info.circle"
-        case .erfolg: "checkmark.circle"
-        case .warnung: "exclamationmark.triangle"
-        case .fehler: "exclamationmark.octagon"
+        case .success: "checkmark.circle"
+        case .warning: "exclamationmark.triangle"
+        case .error: "exclamationmark.octagon"
         }
     }
 
-    static func farbe(_ variante: CalloutVariante) -> Color {
-        switch variante {
+    static func color(_ variant: CalloutVariant) -> Color {
+        switch variant {
         case .info: .blue
-        case .erfolg: .green
-        case .warnung: .orange
-        case .fehler: .red
+        case .success: .green
+        case .warning: .orange
+        case .error: .red
         }
     }
 
-    private var html: String { FolienElement.callout(variante, text: text, in: deck) }
+    private var html: String { SlidesElement.callout(variant, text: text, in: deck) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -41,8 +41,8 @@ struct CalloutDialog: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Variante").font(.subheadline).foregroundStyle(.secondary)
                 HStack(spacing: 10) {
-                    ForEach(Array(CalloutVariante.allCases.enumerated()), id: \.element) { index, v in
-                        kachel(v, taste: Character(String(index + 1)))
+                    ForEach(Array(CalloutVariant.allCases.enumerated()), id: \.element) { index, v in
+                        tile(v, key: Character(String(index + 1)))
                     }
                 }
             }
@@ -50,22 +50,22 @@ struct CalloutDialog: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Text").font(.subheadline).foregroundStyle(.secondary)
                 // The same editor as for the notes: bold, italic, lists; about three lines tall, then it scrolls.
-                NotizenEditor(notizen: $text, kennung: "callout", platzhalter: "Text des Hinweises",
-                              beschriftung: String(localized: "Text des Callouts"), mitRegie: false, rand: 0, fokussiert: true)
+                NotesEditor(notes: $text, identifier: "callout", placeholder: "Text des Hinweises",
+                              label: String(localized: "Text des Callouts"), withDirection: false, margin: 0, focused: true)
                     .frame(height: 112)
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Vorschau").font(.subheadline).foregroundStyle(.secondary)
-                vorschau
+                preview
             }
 
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { schliessen() }
+                Button("Abbrechen", role: .cancel) { close() }
                     .keyboardShortcut(.cancelAction)
                 // ↩ belongs to the editor (new line, continue list); insertion is done with ⌘↩.
-                Button("Einfügen", action: einfuegenUndSchliessen)
+                Button("Einfügen", action: insertAndClose)
                     .keyboardShortcut(.return, modifiers: .command)
                     .buttonStyle(.borderedProminent)
             }
@@ -74,51 +74,51 @@ struct CalloutDialog: View {
         .frame(width: 540)
     }
 
-    private func einfuegenUndSchliessen() {
-        einfuegen(html)
-        schliessen()
+    private func insertAndClose() {
+        insert(html)
+        close()
     }
 
     /// A variant as a tile: colored symbol and name; the chosen one is outlined and lightly tinted.
-    private func kachel(_ v: CalloutVariante, taste: Character) -> some View {
-        let aktiv = v == variante
+    private func tile(_ v: CalloutVariant, key: Character) -> some View {
+        let active = v == variant
         return Button {
-            gewaehlt = v.rawValue
+            selected = v.rawValue
             AccessibilityNotification.Announcement(String(localized: "\(v.name) ausgewählt")).post()
         } label: {
             VStack(spacing: 8) {
                 Image(systemName: Self.symbol(v))
                     .font(.system(size: 24))
-                    .foregroundStyle(Self.farbe(v))
+                    .foregroundStyle(Self.color(v))
                     .accessibilityHidden(true)
                 Text(v.name)
                     .font(.callout)
-                    .foregroundStyle(aktiv ? .primary : .secondary)
+                    .foregroundStyle(active ? .primary : .secondary)
             }
             .frame(maxWidth: .infinity, minHeight: 78)
-            .background(aktiv ? Color.accentColor.opacity(0.12) : Color.clear, in: .rect(cornerRadius: 10))
+            .background(active ? Color.accentColor.opacity(0.12) : Color.clear, in: .rect(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(aktiv ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: aktiv ? 2 : 1))
+                .strokeBorder(active ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: active ? 2 : 1))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .keyboardShortcut(KeyEquivalent(taste), modifiers: .command)
-        .help("\(v.name) (⌘\(String(taste)))")
+        .keyboardShortcut(KeyEquivalent(key), modifiers: .command)
+        .help("\(v.name) (⌘\(String(key)))")
         .accessibilityLabel(v.name)
-        .accessibilityAddTraits(aktiv ? .isSelected : [])
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     /// The top strip of a slide with only this callout – in the deck's Theme, with the real stylesheet:
     /// strip or frame, shadow and symbol as on the slide.
-    private var vorschau: some View {
-        let folie = Slide(id: "callout-vorschau", html: #"<h2 class="visually-hidden">Callout</h2>"# + html)
-        return ThemeVorschau(theme: deck.theme, slide: folie, medien: [:], rand: 0)
+    private var preview: some View {
+        let slide = Slide(id: "callout-preview", html: #"<h2 class="visually-hidden">Callout</h2>"# + html)
+        return ThemePreview(theme: deck.theme, slide: slide, media: [:], margin: 0)
             .frame(height: 300, alignment: .top)
             .frame(height: 104, alignment: .top)
             .clipped()
             .clipShape(.rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Vorschau: \(variante.name), \(text.isEmpty ? String(localized: "Text des Hinweises") : NotizenRichText.text(aus: text).string)"))
+            .accessibilityLabel(Text("Vorschau: \(variant.name), \(text.isEmpty ? String(localized: "Text ofThe Hint") : NotesRichText.text(from: text).string)"))
     }
 }

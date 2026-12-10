@@ -1,22 +1,22 @@
 import Foundation
 
-public enum ThemeBibliothekFehler: Error, Equatable {
-    case standardUnveraenderlich
-    case unbekannt(String)
+public enum ThemeLibraryError: Error, Equatable {
+    case standardImmutable
+    case unknown(String)
 }
 
 /// How a deck's Theme copy relates to the library.
 public enum ThemeStatus: Equatable, Sendable {
-    case aktuell
+    case current
     /// The library has a newer version of this Theme.
-    case updateVerfuegbar(Theme)
+    case updateAvailable(Theme)
     /// The Theme does not exist in the library (another deck's or deleted).
-    case nichtInBibliothek
+    case notInLibrary
 }
 
 /// The app-wide collection of Themes. „Standard“ is a fixed part of it and is not stored.
-public struct ThemeBibliothek: Equatable, Sendable, Codable {
-    public static let standardKennung = "standard"
+public struct ThemeLibrary: Equatable, Sendable, Codable {
+    public static let standardIdentifier = "standard"
 
     /// Own Themes, without „Standard“.
     public private(set) var themes: [Theme] = []
@@ -24,67 +24,67 @@ public struct ThemeBibliothek: Equatable, Sendable, Codable {
     public init() {}
 
     /// All Themes: the fixed ones (Hell, Dunkel), then the own ones.
-    public var alle: [Theme] { Self.fest + themes }
+    public var all: [Theme] { Self.fixed + themes }
 
-    public func theme(_ kennung: String) -> Theme? {
-        alle.first { $0.kennung == kennung }
+    public func theme(_ identifier: String) -> Theme? {
+        all.first { $0.identifier == identifier }
     }
 
     @discardableResult
-    public mutating func neu(name: String) -> Theme {
+    public mutating func new(name: String) -> Theme {
         let theme = Theme(name: name)
         themes.append(theme)
         return theme
     }
 
     @discardableResult
-    public mutating func dupliziere(_ kennung: String, name: String) throws -> Theme {
-        guard let quelle = theme(kennung) else { throw ThemeBibliothekFehler.unbekannt(kennung) }
-        var kopie = Theme(name: name, werte: quelle.werte, gestaltung: quelle.gestaltungswerte)
-        kopie.hintergruende = quelle.hintergruende
-        kopie.bilder = quelle.bilder
-        themes.append(kopie)
-        return kopie
+    public mutating func duplicate(_ identifier: String, name: String) throws -> Theme {
+        guard let source = theme(identifier) else { throw ThemeLibraryError.unknown(identifier) }
+        var copy = Theme(name: name, values: source.values, design: source.designValues)
+        copy.backgrounds = source.backgrounds
+        copy.images = source.images
+        themes.append(copy)
+        return copy
     }
 
     /// Saves an edited version; the version rises.
-    public mutating func speichere(_ theme: Theme) throws {
-        guard !Self.istFest(theme.kennung) else { throw ThemeBibliothekFehler.standardUnveraenderlich }
-        guard let index = themes.firstIndex(where: { $0.kennung == theme.kennung }) else {
-            throw ThemeBibliothekFehler.unbekannt(theme.kennung)
+    public mutating func save(_ theme: Theme) throws {
+        guard !Self.isFixed(theme.identifier) else { throw ThemeLibraryError.standardImmutable }
+        guard let index = themes.firstIndex(where: { $0.identifier == theme.identifier }) else {
+            throw ThemeLibraryError.unknown(theme.identifier)
         }
-        var neu = theme
-        neu.version = themes[index].version + 1
-        neu.schemaVersion = TokenSchema.version
-        themes[index] = neu
+        var new = theme
+        new.version = themes[index].version + 1
+        new.schemaVersion = TokenSchema.version
+        themes[index] = new
     }
 
-    public mutating func benenne(_ kennung: String, in name: String) throws {
-        guard var theme = theme(kennung) else { throw ThemeBibliothekFehler.unbekannt(kennung) }
+    public mutating func rename(_ identifier: String, in name: String) throws {
+        guard var theme = theme(identifier) else { throw ThemeLibraryError.unknown(identifier) }
         theme.name = name
-        try speichere(theme)
+        try save(theme)
     }
 
-    public mutating func loesche(_ kennung: String) throws {
-        guard !Self.istFest(kennung) else { throw ThemeBibliothekFehler.standardUnveraenderlich }
-        themes.removeAll { $0.kennung == kennung }
+    public mutating func delete(_ identifier: String) throws {
+        guard !Self.isFixed(identifier) else { throw ThemeLibraryError.standardImmutable }
+        themes.removeAll { $0.identifier == identifier }
     }
 
     /// Adopts a Theme from a deck unchanged (e.g. from a colleague), provided it is still missing.
-    public mutating func uebernimm(_ theme: Theme) {
-        guard self.theme(theme.kennung) == nil else { return }
+    public mutating func adopt(_ theme: Theme) {
+        guard self.theme(theme.identifier) == nil else { return }
         themes.append(theme)
     }
 
     /// Set a Theme's images from storage on load – without a new version, since they are not new (ADR 0028).
-    public mutating func setzeGeladeneBilder(_ bilder: [String: Data], fuer kennung: String) {
-        guard let index = themes.firstIndex(where: { $0.kennung == kennung }) else { return }
-        themes[index].bilder = bilder
+    public mutating func setLoadedImages(_ images: [String: Data], `for` identifier: String) {
+        guard let index = themes.firstIndex(where: { $0.identifier == identifier }) else { return }
+        themes[index].images = images
     }
 
-    public func status(von kopie: Theme) -> ThemeStatus {
-        guard let original = theme(kopie.kennung) else { return .nichtInBibliothek }
-        return original.version > kopie.version ? .updateVerfuegbar(original) : .aktuell
+    public func status(of copy: Theme) -> ThemeStatus {
+        guard let original = theme(copy.identifier) else { return .notInLibrary }
+        return original.version > copy.version ? .updateAvailable(original) : .current
     }
 }
 
@@ -93,9 +93,9 @@ extension Theme {
     /// accent, text, surface and two syntax colors as overlapping circles. Rendered with the real stylesheet;
     /// background and image are those of an ordinary slide, a placeholder image does not show them.
     /// The name sits below the card.
-    public static var galeriefolie: Slide {
-        let kreise = Self.galeriefarben.map { #"<span style="background: var(--\#($0))"></span>"# }.joined()
-        return Slide(id: "galerie", html: """
+    public static var gallerySlide: Slide {
+        let circles = Self.galleryColors.map { #"<span style="background: var(--\#($0))"></span>"# }.joined()
+        return Slide(id: "gallery", html: """
         <style>
           section[aria-roledescription]:has(> .theme-card) { display: flex; flex-direction: column; justify-content: flex-end; padding: 120px 128px; }
           section[aria-roledescription]:has(> .theme-card) > img.placeholder { display: none; }
@@ -110,11 +110,11 @@ extension Theme {
         <div class="theme-card">
         <h2>Aa Bb Cc</h2>
         <p><span>Aa Bb Cc</span> · <code>{ } =&gt; 0x1F</code></p>
-        <div class="theme-card-colors" aria-hidden="true">\(kreise)</div>
+        <div class="theme-card-colors" aria-hidden="true">\(circles)</div>
         </div>
         """)
     }
 
     /// Colors of the gallery card, in this order.
-    static let galeriefarben = ["color-accent", "color-text", "color-surface", "syntax-keyword", "syntax-string"]
+    static let galleryColors = ["color-accent", "color-text", "color-surface", "syntax-keyword", "syntax-string"]
 }

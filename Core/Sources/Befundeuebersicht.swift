@@ -1,38 +1,38 @@
 import Foundation
 
 /// Overview of the „Befunde“ tab: Befunde per slide and those that concern the whole deck.
-public struct Befundeuebersicht: Equatable, Sendable {
-    public struct Folie: Equatable, Sendable {
+public struct FindingsOverview: Equatable, Sendable {
+    public struct SlideInfo: Equatable, Sendable {
         public let slideID: Slide.ID
         /// Position in the deck, starting at 1.
-        public let nummer: Int
-        public let titel: String?
-        public let verstoesse: Int
-        public let zuPruefen: Int
+        public let number: Int
+        public let title: String?
+        public let violations: Int
+        public let toCheck: Int
     }
 
     /// Only slides with Befunde, in deck order.
-    public let folien: [Folie]
+    public let slides: [SlideInfo]
     /// Befunde that concern the deck as a whole.
-    public let deck: [Befund]
-    public let verstoesse: Int
-    public let zuPruefen: Int
-    public let folienGesamt: Int
+    public let deck: [Finding]
+    public let violations: Int
+    public let toCheck: Int
+    public let slidesTotal: Int
 
-    public var folienMitBefunden: Int { folien.count }
-    public var istLeer: Bool { verstoesse == 0 && zuPruefen == 0 }
+    public var slidesWithFindings: Int { slides.count }
+    public var isEmpty: Bool { violations == 0 && toCheck == 0 }
 
-    public init(deck: Deck, befunde: [Befund]) {
-        folienGesamt = deck.slides.count
-        self.deck = befunde.filter { $0.slideID == nil }
-        verstoesse = befunde.filter { $0.stufe == .verstoss }.count
-        zuPruefen = befunde.filter { $0.stufe == .zuPruefen }.count
-        folien = deck.slides.enumerated().compactMap { index, slide in
-            let eigene = befunde.filter { $0.slideID == slide.id }
-            guard !eigene.isEmpty else { return nil }
-            return Folie(slideID: slide.id, nummer: index + 1, titel: slide.folientitel,
-                         verstoesse: eigene.filter { $0.stufe == .verstoss }.count,
-                         zuPruefen: eigene.filter { $0.stufe == .zuPruefen }.count)
+    public init(deck: Deck, findings: [Finding]) {
+        slidesTotal = deck.slides.count
+        self.deck = findings.filter { $0.slideID == nil }
+        violations = findings.filter { $0.step == .violation }.count
+        toCheck = findings.filter { $0.step == .toCheck }.count
+        slides = deck.slides.enumerated().compactMap { index, slide in
+            let own = findings.filter { $0.slideID == slide.id }
+            guard !own.isEmpty else { return nil }
+            return SlideInfo(slideID: slide.id, number: index + 1, title: slide.slideTitle,
+                         violations: own.filter { $0.step == .violation }.count,
+                         toCheck: own.filter { $0.step == .toCheck }.count)
         }
     }
 }

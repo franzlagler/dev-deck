@@ -3,44 +3,44 @@ import Testing
 
 /// Where does the agent setup stand? The status header in the settings says so in one sentence (ADR 0059).
 @Suite("Status of the agent setup")
-struct AgentEinrichtungTests {
-    private func status(_ helfer: AgentEinrichtung.Helfer = .bereit, laeuft: Bool = true, verbunden: Bool = false) -> AgentEinrichtung.Status {
-        AgentEinrichtung.status(helfer: helfer, anbindungLaeuft: laeuft, verbunden: verbunden)
+struct AgentSetupTests {
+    private func status(_ helper: AgentSetup.Helper = .ready, runs: Bool = true, connected: Bool = false) -> AgentSetup.Status {
+        AgentSetup.status(helper: helper, integrationRuns: runs, connected: connected)
     }
 
-    @Test func ohneHilfsprogrammIstSchrittEinsOffen() {
-        #expect(status(.fehlt) == .hilfsprogrammFehlt)
-        #expect(status(.veraltet) == .hilfsprogrammFehlt)
+    @Test func withoutHelperToolIsStepOneOpen() {
+        #expect(status(.missing) == .helperToolMissing)
+        #expect(status(.outdated) == .helperToolMissing)
     }
 
-    @Test func gesperrtVorAllemAnderen() {
-        #expect(status(.gesperrt, verbunden: true) == .gesperrt)
+    @Test func lockedBeforeEverythingOthers() {
+        #expect(status(.locked, connected: true) == .locked)
     }
 
-    @Test func anbindungDieNichtLaeuftZaehlt() {
-        #expect(status(.bereit, laeuft: false) == .anbindungLaeuftNicht)
+    @Test func integrationTheNotRunsCounts() {
+        #expect(status(.ready, runs: false) == .integrationRunsNot)
     }
 
-    @Test func bereitAberNochNichtMitClaudeVerbunden() {
-        #expect(status() == .bereitZumVerbinden)
+    @Test func readyButYetNotWithClaudeConnected() {
+        #expect(status() == .readyToTheConnect)
     }
 
-    @Test func verbunden() {
-        #expect(status(verbunden: true) == .verbunden)
+    @Test func connected() {
+        #expect(status(connected: true) == .connected)
     }
 
-    @Test func schrittNummernBeiGesperrtenUndFreienZustand() {
-        #expect(AgentEinrichtung.Status.gesperrt.schritte == 3)
-        #expect(AgentEinrichtung.Status.bereitZumVerbinden.schritte == 2)
+    @Test func stepNumbersAtLockedAndFreeState() {
+        #expect(AgentSetup.Status.locked.steps == 3)
+        #expect(AgentSetup.Status.readyToTheConnect.steps == 2)
     }
 
-    @Test func jedeStufeHatEineKurzeAussage() {
-        for s in [AgentEinrichtung.Status.hilfsprogrammFehlt, .gesperrt, .anbindungLaeuftNicht, .bereitZumVerbinden, .verbunden] {
-            #expect(!s.titel.isEmpty && !s.erklaerung.isEmpty)
+    @Test func eachStepHasAShortStatement() {
+        for s in [AgentSetup.Status.helperToolMissing, .locked, .integrationRunsNot, .readyToTheConnect, .connected] {
+            #expect(!s.title.isEmpty && !s.explanation.isEmpty)
         }
     }
 
-    @Test func rechteHabenEineErklaerung() {
-        for r in AgentRechte.allCases { #expect(!r.erklaerung.isEmpty) }
+    @Test func permissionsHaveAExplanation() {
+        for r in AgentPermissions.allCases { #expect(!r.explanation.isEmpty) }
     }
 }

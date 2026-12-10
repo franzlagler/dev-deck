@@ -3,27 +3,27 @@ import Testing
 
 /// Fine-tuning of the built-in Themes from developer mode (ADR 0060), permanently in the source code.
 @Suite("Übernommene Feinabstimmung")
-struct ThemeUebernahmeTests {
-    @Test func hellUndDunkelAgendaZahlenMd() {
-        #expect(ThemeBibliothek.hell.wert("shadow-offset") == "0px")
-        #expect(ThemeBibliothek.hell.gestaltung("agenda-number-size") == "md")
-        #expect(ThemeBibliothek.dunkel.gestaltung("agenda-number-size") == "md")
-        #expect(ThemeBibliothek.dunkel.gestaltung("chart-grid") == "dots")
+struct ThemeAdoptionTests {
+    @Test func lightAndDarkAgendaNumbersMd() {
+        #expect(ThemeLibrary.light.value("shadow-offset") == "0px")
+        #expect(ThemeLibrary.light.design("agenda-number-size") == "md")
+        #expect(ThemeLibrary.dark.design("agenda-number-size") == "md")
+        #expect(ThemeLibrary.dark.design("chart-grid") == "dots")
     }
 
-    @Test func useCaseNachgeschaerft() {
-        let u = ThemeBibliothek.usecase
-        #expect(u.wert("color-chart-border") == "#4a4a55")
-        #expect(u.wert("letter-spacing-heading") == "-0.04em")
-        #expect(u.wert("table-lines-weight") == TabellenLinienstaerke.alle.wert)
-        #expect(u.gestaltung("agenda-number-size") == "lg")
+    @Test func useCaseRefined() {
+        let u = ThemeLibrary.usecase
+        #expect(u.value("color-chart-border") == "#4a4a55")
+        #expect(u.value("letter-spacing-heading") == "-0.04em")
+        #expect(u.value("table-lines-weight") == TablesLineWidth.all.value)
+        #expect(u.design("agenda-number-size") == "lg")
     }
 
-    @Test func studioMitEigenemAgendaFormat() {
-        #expect(ThemeBibliothek.studio.gestaltung("agenda-numbers") == "custom")
+    @Test func studioWithOwnAgendaFormat() {
+        #expect(ThemeLibrary.studio.design("agenda-numbers") == "custom")
     }
 
-    @Test func weichOhneCodeRahmen() {
-        #expect(ThemeBibliothek.weich.wert("code-border-width") == "0px")
+    @Test func softWithoutCodeFrame() {
+        #expect(ThemeLibrary.soft.value("code-border-width") == "0px")
     }
 }

@@ -4,65 +4,65 @@ import Testing
 
 /// Markdown of the speaker notes while typing: the same rules as `NotizenHTML` (bold, italic, code, lists).
 @Suite("Markdown der Notizen")
-struct NotizenMarkdownTests {
-    private func arten(_ text: String) -> [String] {
+struct NotesMarkdownTests {
+    private func kinds(_ text: String) -> [String] {
         let s = text as NSString
-        return NotizenMarkdown.hervorhebungen(in: text).map { "\($0.art):\(s.substring(with: $0.bereich))" }
+        return NotesMarkdown.highlights(in: text).map { "\($0.kind):\(s.substring(with: $0.range))" }
     }
 
-    @Test func fettUndKursiv() {
-        #expect(arten("Ein **wichtiger** Punkt") == ["zeichen:**", "fett:wichtiger", "zeichen:**"])
-        #expect(arten("ganz *leise*") == ["zeichen:*", "kursiv:leise", "zeichen:*"])
+    @Test func boldAndItalic() {
+        #expect(kinds("Ein **wichtiger** Punkt") == ["zeichen:**", "fett:wichtiger", "zeichen:**"])
+        #expect(kinds("ganz *leise*") == ["zeichen:*", "kursiv:leise", "zeichen:*"])
     }
 
-    @Test func keinCodeInNotizen() {
+    @Test func noCodeInNotes() {
         // There is no code in notes: backticks remain ordinary characters.
-        #expect(arten("mit `let a`") == [])
-        #expect(NotizenHTML.html("mit `let a`") == "<p>mit `let a`</p>")
+        #expect(kinds("mit `let a`") == [])
+        #expect(NotesHTML.html("mit `let a`") == "<p>mit `let a`</p>")
     }
 
-    @Test func listenzeichenAmZeilenanfang() {
-        #expect(arten("- Erster\n- Zweiter") == ["zeichen:- ", "zeichen:- "])
-        #expect(arten("1. Eins\n12. Zwölf") == ["zeichen:1. ", "zeichen:12. "])
-        #expect(arten("kein - Strich") == [])
+    @Test func listMarkerAtLineStart() {
+        #expect(kinds("- Erster\n- Zweiter") == ["zeichen:- ", "zeichen:- "])
+        #expect(kinds("1. Eins\n12. Zwölf") == ["zeichen:1. ", "zeichen:12. "])
+        #expect(kinds("kein - Strich") == [])
     }
 
-    @Test func einzelneSterneOhneGegenstueck() {
-        #expect(arten("3 * 4 = 12") == [])
+    @Test func singleStarsWithoutCounterpart() {
+        #expect(kinds("3 * 4 = 12") == [])
     }
 
-    @Test func gleicheRegelnWieDieDarstellung() {
+    @Test func sameRulesLikeTheDisplay() {
         // What appears bold here becomes <strong> in presenter view and export.
-        #expect(NotizenHTML.html("Ein **wichtiger** Punkt").contains("<strong>wichtiger</strong>"))
-        #expect(NotizenHTML.html("ganz *leise*").contains("<em>leise</em>"))
+        #expect(NotesHTML.html("Ein **wichtiger** Punkt").contains("<strong>wichtiger</strong>"))
+        #expect(NotesHTML.html("ganz *leise*").contains("<em>leise</em>"))
     }
 
     // MARK: Regieanweisungen
 
-    @Test func regieanweisungenInKlammern() {
-        #expect(arten("Dann [Pause] und weiter") == ["regie:[Pause]"])
-        #expect(arten("[Demo] zeigen, [Klick]") == ["regie:[Demo]", "regie:[Klick]"])
+    @Test func stageDirectionsInParentheses() {
+        #expect(kinds("Dann [Pause] und weiter") == ["regie:[Pause]"])
+        #expect(kinds("[Demo] zeigen, [Klick]") == ["regie:[Demo]", "regie:[Klick]"])
         // A Markdown link is not a stage direction, and neither is an open bracket.
-        #expect(arten("[Doku](https://example.com)") == [])
-        #expect(arten("nur [ offen") == [])
-        #expect(NotizenMarkdown.regieanweisungen(in: "a [Pause] b").map(\.text) == ["[Pause]"])
+        #expect(kinds("[Doku](https://example.com)") == [])
+        #expect(kinds("nur [ offen") == [])
+        #expect(NotesMarkdown.stageDirections(in: "a [Pause] b").map(\.text) == ["[Pause]"])
     }
 }
 
 /// Notes as formatted lines: basis of the Keynote-like notes field. Markdown is still what gets saved.
 @Suite("Notizen als Zeilen")
-struct NotizenZeilenTests {
-    private typealias Z = NotizenMarkdown.Zeile
-    private typealias L = NotizenMarkdown.Lauf
+struct NotesLinesTests {
+    private typealias Z = NotesMarkdown.Line
+    private typealias L = NotesMarkdown.Run
 
-    @Test func liestLaeufeUndListen() {
-        let zeilen = NotizenMarkdown.zeilen(aus: "Ein **wichtiger** *leiser* `Code` [Pause]\n- Punkt\n  - Unterpunkt\n1. Erster")
-        #expect(zeilen[0].liste == nil)
-        #expect(zeilen[0].laeufe == [L(text: "Ein "), L(text: "wichtiger", fett: true), L(text: " "), L(text: "leiser", kursiv: true),
+    @Test func readsRunsAndListen() {
+        let lines = NotesMarkdown.lines(from: "Ein **wichtiger** *leiser* `Code` [Pause]\n- Punkt\n  - Unterpunkt\n1. Erster")
+        #expect(lines[0].list == nil)
+        #expect(lines[0].runs == [L(text: "Ein "), L(text: "wichtiger", bold: true), L(text: " "), L(text: "leiser", italic: true),
                                      L(text: " `Code` [Pause]")])
-        #expect(zeilen[1] == Z(liste: .init(ebene: 0, nummeriert: false), laeufe: [L(text: "Punkt")]))
-        #expect(zeilen[2].liste == .init(ebene: 1, nummeriert: false))
-        #expect(zeilen[3].liste == .init(ebene: 0, nummeriert: true))
+        #expect(lines[1] == Z(list: .init(layer: 0, numbered: false), runs: [L(text: "Point")]))
+        #expect(lines[2].list == .init(layer: 1, numbered: false))
+        #expect(lines[3].list == .init(layer: 0, numbered: true))
     }
 
     @Test(arguments: [
@@ -74,22 +74,22 @@ struct NotizenZeilenTests {
         "Dann [Pause] und **[Demo]**",
         "",
     ])
-    func hinUndZurueckUnveraendert(_ markdown: String) {
-        #expect(NotizenMarkdown.markdown(aus: NotizenMarkdown.zeilen(aus: markdown)) == markdown)
+    func forthAndBackUnchanged(_ markdown: String) {
+        #expect(NotesMarkdown.markdown(from: NotesMarkdown.lines(from: markdown)) == markdown)
     }
 
-    @Test func nummernWerdenNeuGezaehlt() {
+    @Test func numbersAreNewCounted() {
         // Whoever moves items in the field gets consecutive numbers.
-        #expect(NotizenMarkdown.markdown(aus: NotizenMarkdown.zeilen(aus: "1. A\n1. B\n7. C")) == "1. A\n2. B\n3. C")
+        #expect(NotesMarkdown.markdown(from: NotesMarkdown.lines(from: "1. A\n1. B\n7. C")) == "1. A\n2. B\n3. C")
     }
 
-    @Test func benachbarteGleicheLaeufeVerschmelzen() {
-        let zeile = Z(liste: nil, laeufe: [L(text: "a", fett: true), L(text: "b", fett: true), L(text: "c")])
-        #expect(NotizenMarkdown.markdown(aus: [zeile]) == "**ab**c")
+    @Test func adjacentSameRunsMerge() {
+        let line = Z(list: nil, runs: [L(text: "a", bold: true), L(text: "b", bold: true), L(text: "c")])
+        #expect(NotesMarkdown.markdown(from: [line]) == "**ab**c")
     }
 
-    @Test func fettUndKursivZugleich() {
-        let zeile = Z(liste: nil, laeufe: [L(text: "beides", fett: true, kursiv: true)])
-        #expect(NotizenMarkdown.markdown(aus: [zeile]) == "***beides***")
+    @Test func boldAndItalicSimultaneously() {
+        let line = Z(list: nil, runs: [L(text: "both", bold: true, italic: true)])
+        #expect(NotesMarkdown.markdown(from: [line]) == "***beides***")
     }
 }

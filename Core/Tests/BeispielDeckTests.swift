@@ -4,7 +4,7 @@ import Testing
 
 /// Ensures that the bundled example deck is readable and shows the expected Befunde.
 @Suite("Example deck")
-struct BeispielDeckTests {
+struct ExampleDeckTests {
     private var demoURL: URL {
         URL(filePath: #filePath)
             .deletingLastPathComponent() // Tests
@@ -13,23 +13,23 @@ struct BeispielDeckTests {
             .appending(path: "Beispiele/Demo.devdeck")
     }
 
-    @Test func demoDeckZeigtBefundeNurAufFehlerhaftenSlides() throws {
+    @Test func demoDeckShowsFindingsOnlyOnFaultySlides() throws {
         let deck = try Deck(package: FileWrapper(url: demoURL))
-        let befunde = Regelwerk.standard.pruefe(deck)
-        #expect(deck.slides.map(\.id) == ["titel", "code", "bausteine", "zitat", "ohne-titel", "doppelter-titel", "barrieren"])
-        #expect(Set(befunde.compactMap(\.slideID)) == ["ohne-titel", "doppelter-titel", "barrieren"])
-        #expect(befunde.allSatisfy { !$0.betrifftDeck })
+        let findings = Rules.standard.check(deck)
+        #expect(deck.slides.map(\.id) == ["title", "code", "buildingBlocks", "quote", "without-title", "doppelter-title", "barriers"])
+        #expect(Set(findings.compactMap(\.slideID)) == ["without-title", "doppelter-title", "barriers"])
+        #expect(findings.allSatisfy { !$0.concernsDeck })
     }
 
-    @Test func demoDeckHatSeinBildUndKeineVerweisfehler() throws {
+    @Test func demoDeckHasBeImageAndNoReferenceErrors() throws {
         let deck = try Deck(package: FileWrapper(url: demoURL))
-        #expect(deck.medien.keys.sorted() == ["architektur.svg"])
-        #expect(Verweispruefung.pruefe(deck).isEmpty)
+        #expect(deck.media.keys.sorted() == ["architektur.svg"])
+        #expect(ReferenceCheck.check(deck).isEmpty)
     }
 
-    @Test func barrierenSlideZeigtJedeRegelEinmal() throws {
+    @Test func barriersSlideShowsEachRuleOnce() throws {
         let deck = try Deck(package: FileWrapper(url: demoURL))
-        let regeln = Regelwerk.standard.pruefe(deck).filter { $0.slideID == "barrieren" }.map(\.regel)
-        #expect(regeln == [.ueberschriften, .textalternative, .links, .tabellen, .tabellenNamen])
+        let rules = Rules.standard.check(deck).filter { $0.slideID == "barriers" }.map(\.rule)
+        #expect(rules == [.headings, .textAlternative, .links, .tables, .tablesNames])
     }
 }

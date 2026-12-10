@@ -1,7 +1,7 @@
 import Foundation
 
 /// A program through which Claude accesses Dev Deck (ADR 0059).
-public enum AgentProgramm: String, CaseIterable, Codable, Sendable {
+public enum AgentProgram: String, CaseIterable, Codable, Sendable {
     case claudeCode, claudeDesktop
 
     /// Recognizes the program by the name it sends when the connection starts (`clientInfo.name`).
@@ -21,22 +21,22 @@ public enum AgentProgramm: String, CaseIterable, Codable, Sendable {
 }
 
 /// When which program last called tools.
-public struct AgentProgrammStand: Equatable, Codable, Sendable {
-    private var zuletzt: [String: Date] = [:]
+public struct AgentProgramState: Equatable, Codable, Sendable {
+    private var last: [String: Date] = [:]
 
     public init() {}
 
-    public init(daten: Data) throws {
-        self = try JSONDecoder().decode(Self.self, from: daten)
+    public init(data: Data) throws {
+        self = try JSONDecoder().decode(Self.self, from: data)
     }
 
-    public var daten: Data { (try? JSONEncoder().encode(self)) ?? Data() }
+    public var data: Data { (try? JSONEncoder().encode(self)) ?? Data() }
 
-    public func gesehen(_ programm: AgentProgramm) -> Date? { zuletzt[programm.rawValue] }
+    public func seen(_ program: AgentProgram) -> Date? { last[program.rawValue] }
 
-    public mutating func sah(_ programm: AgentProgramm, am datum: Date = Date()) {
-        zuletzt[programm.rawValue] = datum
+    public mutating func saw(_ program: AgentProgram, at date: Date = Date()) {
+        last[program.rawValue] = date
     }
 
-    public var verbundeneProgramme: [AgentProgramm] { AgentProgramm.allCases.filter { gesehen($0) != nil } }
+    public var connectedPrograms: [AgentProgram] { AgentProgram.allCases.filter { seen($0) != nil } }
 }

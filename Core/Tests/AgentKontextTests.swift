@@ -3,38 +3,38 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Agent context")
-struct AgentKontextTests {
+struct AgentContextTests {
     private var deck: Deck {
-        var d = Deck(sprache: "de", slides: [
-            Slide(id: "titel", html: "<h2>Dev Deck</h2>"),
-            Slide(id: "ohne", html: "<p>kein Titel</p>"),
+        var d = Deck(language: "de", slides: [
+            Slide(id: "title", html: "<h2>Dev Deck</h2>"),
+            Slide(id: "without", html: "<p>kein Titel</p>"),
         ])
-        d.fuegeMediumHinzu(dateiname: "logo.png", daten: Data([1]))
+        d.addMediumAdd(fileName: "logo.png", data: Data([1]))
         return d
     }
 
-    @Test func kontextEnthaeltAuswahlFolienSpracheMedienUndBefunde() throws {
-        let k = AgentKontext.nachricht(fuer: deck, ausgewaehlteSlide: "ohne")
-        let json = try JSONWert.lies(k)
-        #expect(json["ausgewaehlte_slide"]?["slide_id"]?.text == "ohne")
-        #expect(json["ausgewaehlte_slide"]?["html"]?.text == "<p>kein Titel</p>")
-        #expect(json["sprache"]?.text == "de")
-        #expect(json["slides"]?.liste?.map { $0["slide_id"]?.text } == ["titel", "ohne"])
-        #expect(json["medien"]?.liste?.first?["verweis"]?.text == "medien/logo.png")
-        #expect(json["befunde"]?.liste?.first?["regel"]?.text == "folientitel")
+    @Test func contextContainsSelectionSlidesLanguageMediaAndFindings() throws {
+        let k = AgentContext.message(for: deck, selectedSlide: "without")
+        let json = try JSONValue.read(k)
+        #expect(json["selected_slide"]?["slide_id"]?.text == "without")
+        #expect(json["selected_slide"]?["html"]?.text == "<p>kein Titel</p>")
+        #expect(json["language"]?.text == "de")
+        #expect(json["slides"]?.list?.map { $0["slide_id"]?.text } == ["title", "without"])
+        #expect(json["media"]?.list?.first?["reference"]?.text == "medien/logo.png")
+        #expect(json["findings"]?.list?.first?["rule"]?.text == "slideTitle")
     }
 
-    @Test func kontextOhneAuswahl() throws {
-        let json = try JSONWert.lies(AgentKontext.nachricht(fuer: deck, ausgewaehlteSlide: nil))
-        #expect(json["ausgewaehlte_slide"] == .null)
+    @Test func contextWithoutSelection() throws {
+        let json = try JSONValue.read(AgentContext.message(for: deck, selectedSlide: nil))
+        #expect(json["selected_slide"] == .null)
     }
 
-    @Test func systemPromptEnthaeltKernvorgaben() {
-        let s = AgentKontext.systemPrompt
+    @Test func systemPromptContainsCoreRules() {
+        let s = AgentContext.systemPrompt
         #expect(s.contains("WCAG 2.1 AA"))
         #expect(s.contains("Code-Block"))          // code always appears as text
-        #expect(s.contains("slide_ersetzen"))
-        #expect(s.contains("Schreibkonflikt"))
+        #expect(s.contains("slide_replace"))
+        #expect(s.contains("WriteConflict"))
         #expect(!s.contains("Template"))           // glossary: never „Template“
     }
 }

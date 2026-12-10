@@ -4,47 +4,47 @@ import Testing
 
 /// The entry for Dev Deck in `claude_desktop_config.json`: other entries and settings remain untouched.
 @Suite("Claude Desktop configuration")
-struct ClaudeDesktopKonfigurationTests {
-    private func json(_ daten: Data) throws -> [String: Any] { try #require(JSONSerialization.jsonObject(with: daten) as? [String: Any]) }
-    private let befehl = "/Users/jemand/.devdeck/devdeck-mcp"
+struct ClaudeDesktopConfigurationTests {
+    private func json(_ data: Data) throws -> [String: Any] { try #require(JSONSerialization.jsonObject(with: data) as? [String: Any]) }
+    private let command = "/Users/jemand/.devdeck/devdeck-mcp"
 
-    @Test func neueDateiBekommtDenEintrag() throws {
-        let ergebnis = try json(ClaudeDesktopKonfiguration.mitEintrag(in: nil, befehl: befehl))
-        let server = try #require((ergebnis["mcpServers"] as? [String: Any])?["dev-deck"] as? [String: Any])
-        #expect(server["command"] as? String == befehl)
+    @Test func newFileGetsTheEntry() throws {
+        let result = try json(ClaudeDesktopConfiguration.withEntry(in: nil, command: command))
+        let server = try #require((result["mcpServers"] as? [String: Any])?["dev-deck"] as? [String: Any])
+        #expect(server["command"] as? String == command)
     }
 
-    @Test func leereDateiGiltAlsNeu() throws {
-        let ergebnis = try json(ClaudeDesktopKonfiguration.mitEintrag(in: Data(), befehl: befehl))
-        #expect((ergebnis["mcpServers"] as? [String: Any])?["dev-deck"] != nil)
+    @Test func emptyFileAppliesAsNew() throws {
+        let result = try json(ClaudeDesktopConfiguration.withEntry(in: Data(), command: command))
+        #expect((result["mcpServers"] as? [String: Any])?["dev-deck"] != nil)
     }
 
-    @Test func andereEintraegeBleiben() throws {
+    @Test func otherEntriesRemain() throws {
         let alt = Data(#"{"theme":"dark","mcpServers":{"andere":{"command":"/bin/x","args":["a"]}}}"#.utf8)
-        let ergebnis = try json(ClaudeDesktopKonfiguration.mitEintrag(in: alt, befehl: befehl))
-        #expect(ergebnis["theme"] as? String == "dark")
-        let server = try #require(ergebnis["mcpServers"] as? [String: Any])
-        #expect((server["andere"] as? [String: Any])?["command"] as? String == "/bin/x")
+        let result = try json(ClaudeDesktopConfiguration.withEntry(in: alt, command: command))
+        #expect(result["theme"] as? String == "dark")
+        let server = try #require(result["mcpServers"] as? [String: Any])
+        #expect((server["other"] as? [String: Any])?["command"] as? String == "/bin/x")
         #expect(server["dev-deck"] != nil)
     }
 
-    @Test func einVorhandenerEintragWirdErsetzt() throws {
+    @Test func aExistingEntryIsReplaces() throws {
         let alt = Data(#"{"mcpServers":{"dev-deck":{"command":"/alt"}}}"#.utf8)
-        let neu = try ClaudeDesktopKonfiguration.mitEintrag(in: alt, befehl: befehl)
-        let server = try #require((try json(neu)["mcpServers"] as? [String: Any])?["dev-deck"] as? [String: Any])
-        #expect(server["command"] as? String == befehl)
+        let new = try ClaudeDesktopConfiguration.withEntry(in: alt, command: command)
+        let server = try #require((try json(new)["mcpServers"] as? [String: Any])?["dev-deck"] as? [String: Any])
+        #expect(server["command"] as? String == command)
     }
 
-    @Test func ungueltigesJSONWirdNichtUeberschrieben() {
-        #expect(throws: (any Error).self) { try ClaudeDesktopKonfiguration.mitEintrag(in: Data("{ kaputt".utf8), befehl: befehl) }
-        #expect(throws: (any Error).self) { try ClaudeDesktopKonfiguration.mitEintrag(in: Data("[1,2]".utf8), befehl: befehl) }
+    @Test func invalidJSONIsNotOverwritten() {
+        #expect(throws: (any Error).self) { try ClaudeDesktopConfiguration.withEntry(in: Data("{ kaputt".utf8), command: command) }
+        #expect(throws: (any Error).self) { try ClaudeDesktopConfiguration.withEntry(in: Data("[1,2]".utf8), command: command) }
     }
 
-    @Test func eintragErkennenUndEntfernen() throws {
-        let mit = try ClaudeDesktopKonfiguration.mitEintrag(in: Data(#"{"mcpServers":{"andere":{"command":"/x"}}}"#.utf8), befehl: befehl)
-        #expect(ClaudeDesktopKonfiguration.hatEintrag(in: mit) && !ClaudeDesktopKonfiguration.hatEintrag(in: Data("{}".utf8)))
-        let ohne = try ClaudeDesktopKonfiguration.ohneEintrag(in: mit)
-        #expect(!ClaudeDesktopKonfiguration.hatEintrag(in: ohne))
-        #expect((try json(ohne)["mcpServers"] as? [String: Any])?["andere"] != nil)
+    @Test func entryDetectAndRemove() throws {
+        let with = try ClaudeDesktopConfiguration.withEntry(in: Data(#"{"mcpServers":{"andere":{"command":"/x"}}}"#.utf8), command: command)
+        #expect(ClaudeDesktopConfiguration.hasEntry(in: with) && !ClaudeDesktopConfiguration.hasEntry(in: Data("{}".utf8)))
+        let without = try ClaudeDesktopConfiguration.withoutEntry(in: with)
+        #expect(!ClaudeDesktopConfiguration.hasEntry(in: without))
+        #expect((try json(without)["mcpServers"] as? [String: Any])?["other"] != nil)
     }
 }

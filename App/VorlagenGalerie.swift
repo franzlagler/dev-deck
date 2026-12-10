@@ -6,73 +6,73 @@ import SwiftUI
 /// and subtitle where the Vorlage provides one (ADR 0049). The previews look like in the Theme editor: slide with
 /// hairline on a calm surface.
 /// Keyboard: arrow keys and space/Enter, digits 1–7 select directly, Esc closes.
-struct VorlagenGalerie: View {
+struct LayoutsGallery: View {
     let deck: Deck
-    let waehle: (Vorlage) -> Void
+    let select: (Layout) -> Void
 
-    @FocusState private var fokus: Vorlage?
+    @FocusState private var focus: Layout?
 
-    private let spalten = Array(repeating: GridItem(.fixed(152), spacing: 10), count: 3)
+    private let columns = Array(repeating: GridItem(.fixed(152), spacing: 10), count: 3)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Neue Slide").font(.headline)
-            LazyVGrid(columns: spalten, alignment: .leading, spacing: 12) {
-                ForEach(Array(Vorlage.allCases.enumerated()), id: \.element) { index, vorlage in
-                    VorlagenKarte(vorlage: vorlage, nummer: index + 1, deck: deck) { waehle(vorlage) }
-                        .focused($fokus, equals: vorlage)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+                ForEach(Array(Layout.allCases.enumerated()), id: \.element) { index, layout in
+                    LayoutsCard(layout: layout, number: index + 1, deck: deck) { select(layout) }
+                        .focused($focus, equals: layout)
                 }
             }
             .padding(10)
             .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: 10))
-            Text("Ziffer 1–\(Vorlage.allCases.count) wählt direkt · Pfeiltasten und Enter · Esc schließt")
+            Text("Ziffer 1–\(Layout.allCases.count) wählt direkt · Pfeiltasten und Enter · Esc schließt")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(16)
-        .onAppear { fokus = .leer }
-        .onKeyPress(characters: .decimalDigits) { taste in
-            guard let ziffer = Int(taste.characters), Vorlage.allCases.indices.contains(ziffer - 1) else { return .ignored }
-            waehle(Vorlage.allCases[ziffer - 1])
+        .onAppear { focus = .empty }
+        .onKeyPress(characters: .decimalDigits) { key in
+            guard let digit = Int(key.characters), Layout.allCases.indices.contains(digit - 1) else { return .ignored }
+            select(Layout.allCases[digit - 1])
             return .handled
         }
     }
 }
 
-private struct VorlagenKarte: View {
-    let vorlage: Vorlage
-    let nummer: Int
+private struct LayoutsCard: View {
+    let layout: Layout
+    let number: Int
     let deck: Deck
-    let waehle: () -> Void
+    let select: () -> Void
 
-    @Environment(\.isFocused) private var hatFokus
+    @Environment(\.isFocused) private var hasFocus
 
-    private var vorschau: Slide {
-        Slide(id: "vorlage", html: vorlage.html(in: deck), folienart: vorlage.folienart)
+    private var preview: Slide {
+        Slide(id: "layout", html: layout.html(in: deck), slideType: layout.slideType)
     }
 
     var body: some View {
-        Button(action: waehle) {
+        Button(action: select) {
             VStack(alignment: .leading, spacing: 5) {
                 // As in the Theme editor: slide with rounded corners and hairline; the focus sits around it as a ring.
-                ThemeVorschau(theme: deck.theme, slide: vorschau, medien: [:], rand: 0, klein: true)
+                ThemePreview(theme: deck.theme, slide: preview, media: [:], margin: 0, lowercase: true)
                     .allowsHitTesting(false)
-                    .folienRahmen()
+                    .slidesFrame()
                     .overlay {
-                        if hatFokus { RoundedRectangle(cornerRadius: 7).strokeBorder(Color.accentColor, lineWidth: 2).padding(-2) }
+                        if hasFocus { RoundedRectangle(cornerRadius: 7).strokeBorder(Color.accentColor, lineWidth: 2).padding(-2) }
                     }
                 HStack {
-                    Text(vorlage.name).font(.caption).lineLimit(1)
+                    Text(layout.name).font(.caption).lineLimit(1)
                     Spacer()
-                    Text("\(nummer)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    Text("\(number)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Vorlage \(vorlage.name)")
+        .accessibilityLabel("Vorlage \(layout.name)")
         .accessibilityHint("Legt eine neue Slide aus dieser Vorlage an")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { waehle() }
+        .accessibilityAction { select() }
     }
 }

@@ -8,40 +8,40 @@ import Foundation
 // connection must be the secret, otherwise it is disconnected. After that: one request per line,
 // each followed by exactly one response line.
 
-public enum SocketFehler: Error, Equatable {
-    case anlegen(Int32)
-    case binden(Int32)
-    case lauschen(Int32)
-    case keineVerbindung
-    case abgewiesen
-    case getrennt
+public enum SocketError: Error, Equatable {
+    case create(Int32)
+    case bind(Int32)
+    case listen(Int32)
+    case noConnection
+    case rejected
+    case separate
 }
 
 /// Where the client finds the running app.
-public struct Verbindungsdaten: Codable, Equatable, Sendable {
+public struct ConnectionData: Codable, Equatable, Sendable {
     public let port: UInt16
-    public let geheimnis: String
+    public let secret: String
 
-    public init(port: UInt16, geheimnis: String) {
+    public init(port: UInt16, secret: String) {
         self.port = port
-        self.geheimnis = geheimnis
+        self.secret = secret
     }
 
-    public static func lies(aus pfad: String) -> Verbindungsdaten? {
-        FileManager.default.contents(atPath: pfad).flatMap { try? JSONDecoder().decode(Self.self, from: $0) }
+    public static func read(from path: String) -> ConnectionData? {
+        FileManager.default.contents(atPath: path).flatMap { try? JSONDecoder().decode(Self.self, from: $0) }
     }
 
     /// Writes the file atomically and readable only by the user.
-    public func schreibe(nach pfad: String) throws {
-        let temp = pfad + ".tmp"
-        let daten = try JSONEncoder().encode(self)
-        guard FileManager.default.createFile(atPath: temp, contents: daten, attributes: [.posixPermissions: 0o600]) else {
-            throw SocketFehler.anlegen(errno)
+    public func write(by path: String) throws {
+        let temp = path + ".tmp"
+        let data = try JSONEncoder().encode(self)
+        guard FileManager.default.createFile(atPath: temp, contents: data, attributes: [.posixPermissions: 0o600]) else {
+            throw SocketError.create(errno)
         }
-        guard rename(temp, pfad) == 0 else { throw SocketFehler.anlegen(errno) }
+        guard rename(temp, path) == 0 else { throw SocketError.create(errno) }
     }
 
-    public static func neuesGeheimnis() -> String {
+    public static func newSecret() -> String {
         var bytes = [UInt8](repeating: 0, count: 32)
         _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         return bytes.map { String(format: "%02x", $0) }.joined()
@@ -50,220 +50,220 @@ public struct Verbindungsdaten: Codable, Equatable, Sendable {
 
 /// Listens on 127.0.0.1 and answers every line of authenticated connections via `bearbeite`.
 public final class SocketServer: @unchecked Sendable {
-    public typealias Bearbeiter = @Sendable (String) async -> String
+    public typealias Editor = @Sendable (String) async -> String
 
     public let port: UInt16
     private let fd: Int32
-    private let geheimnis: String
-    private let bearbeite: Bearbeiter
-    private let sperre = NSLock()
-    private var beendet = false
+    private let secret: String
+    private let edit: Editor
+    private let lock = NSLock()
+    private var finished = false
 
-    public init(geheimnis: String, bearbeite: @escaping Bearbeiter) throws {
-        self.geheimnis = geheimnis
-        self.bearbeite = bearbeite
+    public init(secret: String, edit: @escaping Editor) throws {
+        self.secret = secret
+        self.edit = edit
 
         let sock = socket(AF_INET, SOCK_STREAM, 0)
-        guard sock >= 0 else { throw SocketFehler.anlegen(errno) }
+        guard sock >= 0 else { throw SocketError.create(errno) }
         var an: Int32 = 1
         setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &an, socklen_t(MemoryLayout<Int32>.size))
 
-        var adresse = Self.loopback(port: 0)
-        let ergebnis = withUnsafePointer(to: &adresse) {
+        var address = Self.loopback(port: 0)
+        let result = withUnsafePointer(to: &address) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
                 bind(sock, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
-        guard ergebnis == 0 else {
-            let fehler = errno
+        guard result == 0 else {
+            let error = errno
             close(sock)
-            throw SocketFehler.binden(fehler)
+            throw SocketError.bind(error)
         }
         guard listen(sock, 8) == 0 else {
-            let fehler = errno
+            let error = errno
             close(sock)
-            throw SocketFehler.lauschen(fehler)
+            throw SocketError.listen(error)
         }
 
-        var gebunden = sockaddr_in()
-        var laenge = socklen_t(MemoryLayout<sockaddr_in>.size)
-        _ = withUnsafeMutablePointer(to: &gebunden) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(sock, $0, &laenge) }
+        var bound = sockaddr_in()
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        _ = withUnsafeMutablePointer(to: &bound) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(sock, $0, &length) }
         }
         fd = sock
-        port = UInt16(bigEndian: gebunden.sin_port)
+        port = UInt16(bigEndian: bound.sin_port)
 
-        let thread = Thread { [weak self] in self?.nimmAn() }
+        let thread = Thread { [weak self] in self?.takeAn() }
         thread.name = "devdeck.verbindung"
         thread.start()
     }
 
-    deinit { beende() }
+    deinit { end() }
 
-    public func beende() {
-        sperre.lock()
-        defer { sperre.unlock() }
-        guard !beendet else { return }
-        beendet = true
+    public func end() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !finished else { return }
+        finished = true
         shutdown(fd, SHUT_RDWR)
         close(fd)
     }
 
-    private var istBeendet: Bool {
-        sperre.lock()
-        defer { sperre.unlock() }
-        return beendet
+    private var isFinished: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return finished
     }
 
-    private func nimmAn() {
-        while !istBeendet {
-            let verbindung = accept(fd, nil, nil)
-            guard verbindung >= 0 else {
+    private func takeAn() {
+        while !isFinished {
+            let connection = accept(fd, nil, nil)
+            guard connection >= 0 else {
                 if errno == EINTR { continue }
                 return
             }
-            let thread = Thread { [bearbeite, geheimnis] in Self.bediene(verbindung, geheimnis, bearbeite) }
+            let thread = Thread { [edit, secret] in Self.operate(connection, secret, edit) }
             thread.start()
         }
     }
 
-    private static func bediene(_ verbindung: Int32, _ geheimnis: String, _ bearbeite: @escaping Bearbeiter) {
-        defer { close(verbindung) }
-        var leser = ZeilenLeser(fd: verbindung)
+    private static func operate(_ connection: Int32, _ secret: String, _ edit: @escaping Editor) {
+        defer { close(connection) }
+        var reader = LinesReader(fd: connection)
         // Login: the first line must be the secret.
-        guard let anmeldung = leser.naechsteZeile(), gleich(anmeldung, geheimnis),
-              schreibe("ok", an: verbindung) else { return }
+        guard let registration = reader.nextLine(), equal(registration, secret),
+              write("ok", an: connection) else { return }
 
-        while let zeile = leser.naechsteZeile() {
-            let semaphor = DispatchSemaphore(value: 0)
-            let antwort = Kasten<String>()
+        while let line = reader.nextLine() {
+            let semaphore = DispatchSemaphore(value: 0)
+            let response = Box<String>()
             Task {
-                antwort.wert = await bearbeite(zeile)
-                semaphor.signal()
+                response.value = await edit(line)
+                semaphore.signal()
             }
-            semaphor.wait()
-            guard schreibe(antwort.wert ?? "", an: verbindung) else { return }
+            semaphore.wait()
+            guard write(response.value ?? "", an: connection) else { return }
         }
     }
 
     /// Constant-time comparison.
-    private static func gleich(_ a: String, _ b: String) -> Bool {
+    private static func equal(_ a: String, _ b: String) -> Bool {
         let x = Array(a.utf8), y = Array(b.utf8)
         guard x.count == y.count else { return false }
         return zip(x, y).reduce(UInt8(0)) { $0 | ($1.0 ^ $1.1) } == 0
     }
 
     static func loopback(port: UInt16) -> sockaddr_in {
-        var adresse = sockaddr_in()
-        adresse.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-        adresse.sin_family = sa_family_t(AF_INET)
-        adresse.sin_port = port.bigEndian
-        adresse.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
-        return adresse
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = port.bigEndian
+        address.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
+        return address
     }
 }
 
 /// Connects to the app and sends requests one after another.
 public final class SocketClient: @unchecked Sendable {
-    private let verbindungsdaten: () -> Verbindungsdaten?
+    private let connectionData: () -> ConnectionData?
     private var fd: Int32 = -1
-    private var leser: ZeilenLeser?
+    private var reader: LinesReader?
 
     /// - Parameter verbindungsdaten: read on every (re)connect, e.g. from the connection file.
-    public init(verbindungsdaten: @escaping () -> Verbindungsdaten?) {
-        self.verbindungsdaten = verbindungsdaten
+    public init(connectionData: @escaping () -> ConnectionData?) {
+        self.connectionData = connectionData
     }
 
     deinit { if fd >= 0 { close(fd) } }
 
     /// Sends a line and waits for the response line. Connects (again) if needed.
-    public func sende(_ zeile: String) throws -> String {
-        if fd < 0 { try verbinde() }
-        if schreibe(zeile, an: fd), let antwort = leser?.naechsteZeile() {
-            return antwort
+    public func send(_ line: String) throws -> String {
+        if fd < 0 { try openConnection() }
+        if write(line, an: fd), let response = reader?.nextLine() {
+            return response
         }
         // Connection was stale (e.g. app restarted): reconnect once.
-        trenne()
-        try verbinde()
-        guard schreibe(zeile, an: fd), let antwort = leser?.naechsteZeile() else {
-            trenne()
-            throw SocketFehler.getrennt
+        separate()
+        try openConnection()
+        guard write(line, an: fd), let response = reader?.nextLine() else {
+            separate()
+            throw SocketError.separate
         }
-        return antwort
+        return response
     }
 
-    private func verbinde() throws {
-        guard let daten = verbindungsdaten() else { throw SocketFehler.keineVerbindung }
-        let neu = socket(AF_INET, SOCK_STREAM, 0)
-        guard neu >= 0 else { throw SocketFehler.anlegen(errno) }
+    private func openConnection() throws {
+        guard let data = connectionData() else { throw SocketError.noConnection }
+        let new = socket(AF_INET, SOCK_STREAM, 0)
+        guard new >= 0 else { throw SocketError.create(errno) }
         var an: Int32 = 1
-        setsockopt(neu, SOL_SOCKET, SO_NOSIGPIPE, &an, socklen_t(MemoryLayout<Int32>.size))
-        var adresse = SocketServer.loopback(port: daten.port)
-        let ergebnis = withUnsafePointer(to: &adresse) {
+        setsockopt(new, SOL_SOCKET, SO_NOSIGPIPE, &an, socklen_t(MemoryLayout<Int32>.size))
+        var address = SocketServer.loopback(port: data.port)
+        let result = withUnsafePointer(to: &address) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                connect(neu, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+                connect(new, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
-        guard ergebnis == 0 else {
-            close(neu)
-            throw SocketFehler.keineVerbindung
+        guard result == 0 else {
+            close(new)
+            throw SocketError.noConnection
         }
-        var neuerLeser = ZeilenLeser(fd: neu)
-        guard schreibe(daten.geheimnis, an: neu), neuerLeser.naechsteZeile() == "ok" else {
-            close(neu)
-            throw SocketFehler.abgewiesen
+        var newReader = LinesReader(fd: new)
+        guard write(data.secret, an: new), newReader.nextLine() == "ok" else {
+            close(new)
+            throw SocketError.rejected
         }
-        fd = neu
-        leser = neuerLeser
+        fd = new
+        reader = newReader
     }
 
-    private func trenne() {
+    private func separate() {
         if fd >= 0 { close(fd) }
         fd = -1
-        leser = nil
+        reader = nil
     }
 }
 
 // MARK: - Helpers
 
 /// Writes a line completely; `false` if the other side is gone.
-private func schreibe(_ zeile: String, an fd: Int32) -> Bool {
+private func write(_ line: String, an fd: Int32) -> Bool {
     var an: Int32 = 1
     setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &an, socklen_t(MemoryLayout<Int32>.size))
-    let daten = Array((zeile.replacingOccurrences(of: "\n", with: " ") + "\n").utf8)
-    var gesendet = 0
-    while gesendet < daten.count {
-        let n = daten[gesendet...].withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
+    let data = Array((line.replacingOccurrences(of: "\n", with: " ") + "\n").utf8)
+    var sent = 0
+    while sent < data.count {
+        let n = data[sent...].withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
         if n < 0 && errno == EINTR { continue }
         guard n > 0 else { return false }
-        gesendet += n
+        sent += n
     }
     return true
 }
 
 /// Reads line by line from a file descriptor.
-struct ZeilenLeser {
+struct LinesReader {
     let fd: Int32
-    private var puffer: [UInt8] = []
+    private var buffer: [UInt8] = []
 
     init(fd: Int32) { self.fd = fd }
 
-    mutating func naechsteZeile() -> String? {
+    mutating func nextLine() -> String? {
         var block = [UInt8](repeating: 0, count: 64 * 1024)
         while true {
-            if let ende = puffer.firstIndex(of: UInt8(ascii: "\n")) {
-                let zeile = String(decoding: puffer[..<ende], as: UTF8.self)
-                puffer.removeSubrange(...ende)
-                return zeile
+            if let end = buffer.firstIndex(of: UInt8(ascii: "\n")) {
+                let line = String(decoding: buffer[..<end], as: UTF8.self)
+                buffer.removeSubrange(...end)
+                return line
             }
             let n = block.withUnsafeMutableBytes { read(fd, $0.baseAddress, $0.count) }
             if n < 0 && errno == EINTR { continue }
             guard n > 0 else { return nil }
-            puffer.append(contentsOf: block[..<n])
+            buffer.append(contentsOf: block[..<n])
         }
     }
 }
 
-private final class Kasten<T>: @unchecked Sendable {
-    var wert: T?
+private final class Box<T>: @unchecked Sendable {
+    var value: T?
 }

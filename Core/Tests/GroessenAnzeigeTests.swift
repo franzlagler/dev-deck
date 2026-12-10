@@ -5,59 +5,59 @@ import Testing
 /// The sizes in the Theme editor show what they do: all steps at true size, from top to bottom, with their use –
 /// on one slide if it fits, otherwise on two. Plus the code size.
 @Suite("Display of sizes")
-struct GroessenAnzeigeTests {
-    private func theme(basis: String = "40px", verhaeltnis: String = "1.25", code: String = "0.8") -> Theme {
-        Theme(name: "T", werte: ["size-base": basis, "size-scale": verhaeltnis, "size-code": code])
+struct SizesDisplayTests {
+    private func theme(basis: String = "40px", ratio: String = "1.25", code: String = "0.8") -> Theme {
+        Theme(name: "T", values: ["size-base": basis, "size-scale": ratio, "size-code": code])
     }
-    private func folien(_ t: Theme) -> [Slide] { TokenGruppe.groessen.musterfolien(fuer: t) }
+    private func slides(_ t: Theme) -> [Slide] { TokenGroup.sizes.masterSlides(for: t) }
 
-    @Test func ausgewogenPasstAufEineFolie() throws {
-        let f = folien(theme())
-        #expect(f.count == 1 && f[0].id == "groessen")
-        for stufe in Groessenstufe.allCases { #expect(f[0].html.contains(stufe.klasse), "\(stufe)") }
-        #expect(Regelwerk.standard.pruefe(f[0]).isEmpty)
-    }
-
-    @Test func dezentUndDeutlichPassenAuchAufEineFolie() {
-        #expect(folien(theme(verhaeltnis: "1.2")).count == 1)
-        #expect(folien(theme(verhaeltnis: "1.333")).count == 1)
+    @Test func balancedFitsOnASlide() throws {
+        let f = slides(theme())
+        #expect(f.count == 1 && f[0].id == "sizes")
+        for step in SizeStep.allCases { #expect(f[0].html.contains(step.className), "\(step)") }
+        #expect(Rules.standard.check(f[0]).isEmpty)
     }
 
-    @Test func kraeftigPasstNichtUndTeiltSichAufZweiFolien() {
-        let f = folien(theme(verhaeltnis: "1.5"))
-        #expect(f.map(\.id) == ["groessen-gross", "groessen-klein"])
+    @Test func subtleAndClearlyFitAlsoOnASlide() {
+        #expect(slides(theme(ratio: "1.2")).count == 1)
+        #expect(slides(theme(ratio: "1.333")).count == 1)
+    }
+
+    @Test func strongFitsNotAndSplitsItselfOnTwoSlides() {
+        let f = slides(theme(ratio: "1.5"))
+        #expect(f.map(\.id) == ["sizes-upper", "sizes-lowercase"])
         #expect(f[0].html.contains("size-4xl") && f[0].html.contains("size-3xl") && !f[0].html.contains("size-md"))
-        for stufe in [Groessenstufe.xxl, .xl, .lg, .md, .sm] { #expect(f[1].html.contains(stufe.klasse), "\(stufe)") }
+        for step in [SizeStep.xxl, .xl, .lg, .md, .sm] { #expect(f[1].html.contains(step.className), "\(step)") }
         #expect(!f[1].html.contains("size-4xl"))
-        for folie in f { #expect(Regelwerk.standard.pruefe(folie).isEmpty, "\(folie.id)") }
+        for slide in f { #expect(Rules.standard.check(slide).isEmpty, "\(slide.id)") }
     }
 
-    @Test func derBedarfRichtetSichNachDemTheme() {
-        let klein = TokenGruppe.groessen.benoetigteHoehe(theme(verhaeltnis: "1.25"))
-        let gross = TokenGruppe.groessen.benoetigteHoehe(theme(verhaeltnis: "1.5"))
-        let frei = Double(FolienGeruest.hoehe - 2 * 96)
-        #expect(klein < frei && gross > frei)
+    @Test func theNeedAlignsItselfByTheTheme() {
+        let lowercase = TokenGroup.sizes.requiredHeight(theme(ratio: "1.25"))
+        let upper = TokenGroup.sizes.requiredHeight(theme(ratio: "1.5"))
+        let free = Double(SlidesScaffold.height - 2 * 96)
+        #expect(lowercase < free && upper > free)
     }
 
-    @Test func eineGroessereGrundgroesseTeiltAuch() {
-        #expect(folien(theme(basis: "56px")).count == 2)
+    @Test func aLargerBaseSizeSplitsAlso() {
+        #expect(slides(theme(basis: "56px")).count == 2)
     }
 
-    @Test func langeStufenBekommenKuerzereTexteWennDieBreiteNichtReicht() throws {
-        let ausgewogen = try #require(folien(theme()).first).html
-        let kraeftig = try #require(folien(theme(verhaeltnis: "1.5")).first).html
+    @Test func longStepsGetShorterTextsWhenTheWidthNotSuffices() throws {
+        let balanced = try #require(slides(theme()).first).html
+        let strong = try #require(slides(theme(ratio: "1.5")).first).html
         // At 1.25 it says „42 % weniger“, at 1.5 only the number alone fits.
-        #expect(ausgewogen.contains("42 % weniger"))
-        #expect(!kraeftig.contains("weniger") && kraeftig.contains("42 %"))
+        #expect(balanced.contains("42 % weniger"))
+        #expect(!strong.contains("fewer") && strong.contains("42 %"))
     }
 
-    @Test func jedeZeileHatDieVerwendungLinks() throws {
-        let html = try #require(folien(theme()).first).html
-        for rolle in ["Große Zahl", "Titelfolie", "Folientitel", "Überschrift", "Untertitel", "Text", "Quelle"] {
-            #expect(html.contains(rolle), "\(rolle)")
+    @Test func eachLineHasTheUsageLinks() throws {
+        let html = try #require(slides(theme()).first).html
+        for role in ["Große Zahl", "Titelfolie", "Folientitel", "Überschrift", "Untertitel", "Text", "Quelle"] {
+            #expect(html.contains(role), "\(role)")
         }
         // On the left the step sits above the use, right-aligned and centered on the row.
-        for stufe in Groessenstufe.allCases { #expect(html.contains(">\(stufe.rawValue)</strong><br>"), "\(stufe)") }
+        for step in SizeStep.allCases { #expect(html.contains(">\(step.rawValue)</strong><br>"), "\(step)") }
         #expect(html.contains("align-items: center") && html.contains("text-align: right"))
         // A single line separates the left column from the text, over the whole height – no border per row that would break off.
         #expect(html.components(separatedBy: "linear-gradient(var(--color-box-border)").count == 2)
@@ -65,10 +65,10 @@ struct GroessenAnzeigeTests {
         #expect(!html.contains("margin-bottom"))
     }
 
-    @Test func codegroesseMitUntergrenze() {
-        #expect(theme().codegroesse.px == 32 && !theme().codegroesse.amMinimum)
+    @Test func codeSizeWithLowerBound() {
+        #expect(theme().codeSize.px == 32 && !theme().codeSize.atMinimum)
         // With a small base size the lower limit of 24 px applies.
-        let klein = theme(basis: "30px", code: "0.6").codegroesse
-        #expect(klein.px == 24 && klein.amMinimum)
+        let lowercase = theme(basis: "30px", code: "0.6").codeSize
+        #expect(lowercase.px == 24 && lowercase.atMinimum)
     }
 }

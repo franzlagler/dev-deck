@@ -3,87 +3,87 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Kennwert eines Mediums")
-struct MedienKennwertTests {
-    @Test func gleicherInhaltGleicherKennwert() {
-        #expect(Data([1, 2, 3]).kennwert == Data([1, 2, 3]).kennwert)
+struct MediaMetricTests {
+    @Test func sameContentSameMetric() {
+        #expect(Data([1, 2, 3]).metric == Data([1, 2, 3]).metric)
     }
 
-    @Test func gleicheGroesseAndererInhaltAndererKennwert() {
-        #expect(Data([1, 2, 3]).kennwert != Data([1, 2, 4]).kennwert)
-        let gross = Data(repeating: 7, count: 100_000)
-        var geaendert = gross
-        geaendert[10] = 8
-        var amEnde = gross
-        amEnde[99_990] = 8
-        #expect(gross.kennwert != geaendert.kennwert)
-        #expect(gross.kennwert != amEnde.kennwert)
+    @Test func sameSizeOtherContentOtherMetric() {
+        #expect(Data([1, 2, 3]).metric != Data([1, 2, 4]).metric)
+        let upper = Data(repeating: 7, count: 100_000)
+        var changed = upper
+        changed[10] = 8
+        var atEnd = upper
+        atEnd[99_990] = 8
+        #expect(upper.metric != changed.metric)
+        #expect(upper.metric != atEnd.metric)
     }
 }
 
 @Suite("Medium ersetzen")
-struct MedienErsetzenTests {
+struct MediaReplaceTests {
     private func deck() -> Deck {
-        var deck = Deck(sprache: "de", slides: [Slide(id: "s", html: #"<h2>T</h2><img src="medien/logo.png" alt="Logo">"#)])
-        deck.fuegeMediumHinzu(dateiname: "logo.png", daten: Data([1, 2, 3]))
-        deck.setzeTextalternative(Textalternative(text: "Das Logo"), fuerMedium: "logo.png")
+        var deck = Deck(language: "de", slides: [Slide(id: "s", html: #"<h2>T</h2><img src="medien/logo.png" alt="Logo">"#)])
+        deck.addMediumAdd(fileName: "logo.png", data: Data([1, 2, 3]))
+        deck.setTextAlternative(TextAlternative(text: "Das Logo"), forMedium: "logo.png")
         return deck
     }
 
-    @Test func inhaltWirdAusgetauschtNameUndTextalternativeBleiben() throws {
+    @Test func contentIsReplacedNameAndTextAlternativeRemain() throws {
         var deck = deck()
-        try deck.ersetzeMedium("logo.png", durch: Data([9, 9]), dateiname: "neues-logo.png")
-        #expect(deck.medien["logo.png"] == Data([9, 9]))
-        #expect(deck.medien.count == 1)
-        #expect(deck.textalternative(vonMedium: "logo.png").text == "Das Logo")
-        #expect(Verweispruefung.pruefe(deck).isEmpty)
+        try deck.replaceMedium("logo.png", through: Data([9, 9]), fileName: "neues-logo.png")
+        #expect(deck.media["logo.png"] == Data([9, 9]))
+        #expect(deck.media.count == 1)
+        #expect(deck.textAlternative(ofMedium: "logo.png").text == "Das Logo")
+        #expect(ReferenceCheck.check(deck).isEmpty)
     }
 
-    @Test func gleicheGroesseWirdTrotzdemErsetzt() throws {
+    @Test func sameSizeIsAnywayReplaces() throws {
         var deck = deck()
-        try deck.ersetzeMedium("logo.png", durch: Data([7, 7, 7]), dateiname: "logo.png")
-        #expect(deck.medien["logo.png"] == Data([7, 7, 7]))
+        try deck.replaceMedium("logo.png", through: Data([7, 7, 7]), fileName: "logo.png")
+        #expect(deck.media["logo.png"] == Data([7, 7, 7]))
     }
 
-    @Test func unbekanntesMediumWirdAbgelehnt() {
+    @Test func unknownMediumIsRejected() {
         var deck = deck()
-        #expect(throws: MedienFehler.mediumFehlt("nope.png")) {
-            try deck.ersetzeMedium("nope.png", durch: Data([1]), dateiname: "nope.png")
+        #expect(throws: MediaError.mediumMissing("nope.png")) {
+            try deck.replaceMedium("nope.png", through: Data([1]), fileName: "nope.png")
         }
     }
 
-    @Test func andereMedienartWirdAbgelehnt() {
+    @Test func otherMediaTypeIsRejected() {
         var deck = deck()
-        #expect(throws: MedienFehler.andereArt) {
-            try deck.ersetzeMedium("logo.png", durch: Data([1]), dateiname: "film.mp4")
+        #expect(throws: MediaError.otherKind) {
+            try deck.replaceMedium("logo.png", through: Data([1]), fileName: "film.mp4")
         }
-        #expect(deck.medien["logo.png"] == Data([1, 2, 3]))
+        #expect(deck.media["logo.png"] == Data([1, 2, 3]))
     }
 
-    @Test func dateinameMitUnbekannterEndungWirdAbgelehnt() {
+    @Test func fileNameWithUnknownEndingIsRejected() {
         var deck = deck()
-        #expect(throws: MedienFehler.andereArt) {
-            try deck.ersetzeMedium("logo.png", durch: Data([1]), dateiname: "notiz.txt")
+        #expect(throws: MediaError.otherKind) {
+            try deck.replaceMedium("logo.png", through: Data([1]), fileName: "notiz.txt")
         }
     }
 
-    @Test func andereBildendungWirdAbgelehnt() {
+    @Test func otherImageExtensionIsRejected() {
         // The name stays, so the format must stay too: an SVG under „logo.png“ would no longer be displayed.
         var deck = deck()
-        #expect(throws: MedienFehler.andereArt) {
-            try deck.ersetzeMedium("logo.png", durch: Data([5]), dateiname: "foto.svg")
+        #expect(throws: MediaError.otherKind) {
+            try deck.replaceMedium("logo.png", through: Data([5]), fileName: "foto.svg")
         }
     }
 
-    @Test func jpgUndJpegGeltenAlsGleich() throws {
-        var deck = Deck(sprache: "de", slides: [])
-        deck.fuegeMediumHinzu(dateiname: "foto.jpg", daten: Data([1]))
-        try deck.ersetzeMedium("foto.jpg", durch: Data([2]), dateiname: "Anderes Foto.JPEG")
-        #expect(deck.medien["foto.jpg"] == Data([2]))
+    @Test func jpgAndJpegCountAsEqual() throws {
+        var deck = Deck(language: "de", slides: [])
+        deck.addMediumAdd(fileName: "foto.jpg", data: Data([1]))
+        try deck.replaceMedium("foto.jpg", through: Data([2]), fileName: "Anderes Foto.JPEG")
+        #expect(deck.media["foto.jpg"] == Data([2]))
     }
 
-    @Test func endungGrossUndKleinEgal() throws {
+    @Test func endingUpperAndLowercaseIrrelevant() throws {
         var deck = deck()
-        try deck.ersetzeMedium("logo.png", durch: Data([5]), dateiname: "NEU.PNG")
-        #expect(deck.medien["logo.png"] == Data([5]))
+        try deck.replaceMedium("logo.png", through: Data([5]), fileName: "NEU.PNG")
+        #expect(deck.media["logo.png"] == Data([5]))
     }
 }

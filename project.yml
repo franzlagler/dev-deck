@@ -81,7 +81,7 @@ targets:
     type: tool
     platform: macOS
     sources:
-      - path: Helfer
+      - path: Helper
     dependencies:
       - package: DevDeckCore
         product: DevDeckCore

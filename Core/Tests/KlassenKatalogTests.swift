@@ -4,101 +4,101 @@ import Testing
 
 /// Class suggestions in the HTML editor: catalog of all classes and what fits at the cursor position.
 @Suite("Class suggestions")
-struct KlassenKatalogTests {
-    @Test func katalogPasstZumStylesheet() {
+struct ClassesCatalogTests {
+    @Test func catalogFitsToTheStylesheet() {
         // Every class in the catalog exists in the scaffold or in the design – no vanished suggestions.
-        let stil = FolienGeruest.folienStil + Gestaltung.css(fuer: .standard)
-        for eintrag in Klassen.katalog {
-            #expect(stil.contains(".\(eintrag.name)"), "\(eintrag.name)")
-            #expect(!eintrag.beschreibung.isEmpty, "\(eintrag.name)")
+        let style = SlidesScaffold.slidesStyle + Design.css(for: .standard)
+        for entry in Classes.catalog {
+            #expect(style.contains(".\(entry.name)"), "\(entry.name)")
+            #expect(!entry.description.isEmpty, "\(entry.name)")
         }
-        let namen = Klassen.katalog.map(\.name)
-        #expect(Set(namen).count == namen.count)
+        let names = Classes.catalog.map(\.name)
+        #expect(Set(names).count == names.count)
         // Internal wrappers of the Folienart are not suggestions (ADR 0016).
-        for intern in ["title-slide", "section", "statement"] { #expect(!namen.contains(intern), "\(intern)") }
-        for stufe in Groessenstufe.allCases { #expect(namen.contains(stufe.klasse)) }
+        for `internal` in ["title-slide", "section", "statement"] { #expect(!names.contains(`internal`), "\(`internal`)") }
+        for step in SizeStep.allCases { #expect(names.contains(step.className)) }
     }
 
-    @Test func gruppeHatDieTokenGruppeDesThemes() {
+    @Test func groupHasTheTokenGroupOfTheThemes() {
         // The suggestion list shows the symbol of the Token group in the Theme editor.
-        func gruppe(_ name: String) -> TokenGruppe? { Klassen.katalog.first { $0.name == name }?.tokenGruppe }
-        #expect(gruppe("size-xl") == .groessen)
-        #expect(gruppe("muted") == .schrift)
-        #expect(gruppe("box") == .kaesten)
-        #expect(gruppe("flow-horizontal") == .kaesten)
-        #expect(gruppe("push-right") == .abstaende)
+        func group(_ name: String) -> TokenGroup? { Classes.catalog.first { $0.name == name }?.tokenGroup }
+        #expect(group("size-xl") == .sizes)
+        #expect(group("muted") == .font)
+        #expect(group("box") == .boxes)
+        #expect(group("flow-horizontal") == .boxes)
+        #expect(group("push-right") == .spacing)
     }
 
-    @Test func gruppenUndReihenfolge() {
-        #expect(Klassen.katalog.first?.name == "columns")
-        #expect(Klassen.katalog.first { $0.name == "push-right" }?.gruppe == "Anordnung")
-        #expect(Klassen.katalog.first { $0.name == "size-xl" }?.gruppe == "Größen")
+    @Test func groupsAndOrder() {
+        #expect(Classes.catalog.first?.name == "columns")
+        #expect(Classes.catalog.first { $0.name == "push-right" }?.group == "Anordnung")
+        #expect(Classes.catalog.first { $0.name == "size-xl" }?.group == "Größen")
     }
 
-    private func vorschlaege(_ s: String) -> (praefix: String, namen: [String])? {
+    private func suggestions(_ s: String) -> (prefix: String, names: [String])? {
         let cursor = (s as NSString).range(of: "|").location
         let text = (s as NSString).replacingCharacters(in: NSRange(location: cursor, length: 1), with: "")
-        guard let v = Klassen.vorschlaege(in: text, cursor: cursor) else { return nil }
-        return ((text as NSString).substring(with: v.bereich), v.eintraege.map(\.name))
+        guard let v = Classes.suggestions(in: text, cursor: cursor) else { return nil }
+        return ((text as NSString).substring(with: v.range), v.entries.map(\.name))
     }
 
-    @Test func nachDemGetipptenGefiltert() {
-        let v = vorschlaege(#"<p class="muted pu|">"#)
-        #expect(v?.praefix == "pu")
-        #expect(v?.namen == ["push-bottom", "push-right", "push-left", "push-center", "push-middle"])
+    @Test func byTheTypedFiltered() {
+        let v = suggestions(#"<p class="muted pu|">"#)
+        #expect(v?.prefix == "pu")
+        #expect(v?.names == ["push-bottom", "push-right", "push-left", "push-center", "push-middle"])
     }
 
-    @Test func leeresAttributZeigtAlles() {
-        let v = vorschlaege(#"<div class="|"></div>"#)
-        #expect(v?.praefix == "")
-        #expect(v?.namen.count == Klassen.katalog.count)
+    @Test func emptyAttributeShowsAll() {
+        let v = suggestions(#"<div class="|"></div>"#)
+        #expect(v?.prefix == "")
+        #expect(v?.names.count == Classes.catalog.count)
     }
 
-    @Test func vorhandeneKlassenFehlen() {
-        #expect(vorschlaege(#"<p class="muted |">"#)?.namen.contains("muted") == false)
-        #expect(vorschlaege(#"<p class='box mu|'>"#)?.namen == ["muted"])
+    @Test func existingClassesMissing() {
+        #expect(suggestions(#"<p class="muted |">"#)?.names.contains("muted") == false)
+        #expect(suggestions(#"<p class='box mu|'>"#)?.names == ["muted"])
     }
 
-    @Test func nurImClassAttribut() {
-        #expect(vorschlaege(#"<p>class="pu|</p>"#) == nil)
-        #expect(vorschlaege(#"<p id="pu|">"#) == nil)
-        #expect(vorschlaege(#"<p class="muted">pu|</p>"#) == nil)
-        #expect(vorschlaege(#"<img alt="class=pu|">"#) == nil)
+    @Test func onlyInClassAttribute() {
+        #expect(suggestions(#"<p>class="pu|</p>"#) == nil)
+        #expect(suggestions(#"<p id="pu|">"#) == nil)
+        #expect(suggestions(#"<p class="muted">pu|</p>"#) == nil)
+        #expect(suggestions(#"<img alt="class=pu|">"#) == nil)
     }
 
-    @Test func nichtsPasst() {
-        #expect(vorschlaege(#"<p class="xyz|">"#)?.namen == [])
+    @Test func nothingFits() {
+        #expect(suggestions(#"<p class="xyz|">"#)?.names == [])
     }
 
-    @Test func automatischErstAbEinemZeichen() {
-        func automatisch(_ s: String) -> [String]? {
+    @Test func automaticallyOnlyFromACharacter() {
+        func automatically(_ s: String) -> [String]? {
             let cursor = (s as NSString).range(of: "|").location
             let text = (s as NSString).replacingCharacters(in: NSRange(location: cursor, length: 1), with: "")
-            return Klassen.vorschlaege(in: text, cursor: cursor, automatisch: true)?.eintraege.map(\.name)
+            return Classes.suggestions(in: text, cursor: cursor, automatically: true)?.entries.map(\.name)
         }
-        #expect(automatisch(#"<p class="|">"#) == nil)
-        #expect(automatisch(#"<p class="muted |">"#) == nil)
-        #expect(automatisch(#"<p class="muted b|">"#) == ["box"])
+        #expect(automatically(#"<p class="|">"#) == nil)
+        #expect(automatically(#"<p class="muted |">"#) == nil)
+        #expect(automatically(#"<p class="muted b|">"#) == ["box"])
         // By hand (⌥Esc) even without characters.
-        #expect(vorschlaege(#"<p class="muted |">"#) != nil)
+        #expect(suggestions(#"<p class="muted |">"#) != nil)
     }
 }
 
 /// Class reference: every example is valid, accessible HTML.
 @Suite("Class reference")
-struct KlassenReferenzTests {
-    @Test(arguments: Klassen.katalog.map(\.name))
-    func beispielOhneBefunde(_ name: String) throws {
-        let eintrag = try #require(Klassen.katalog.first { $0.name == name })
-        #expect(eintrag.beispiel.contains(name), "Beispiel zeigt \(name)")
-        let folie = Klassen.beispielfolie(eintrag)
-        #expect(Regelwerk.standard.pruefe(folie).isEmpty, "\(name)")
-        #expect(folie.folientitel != nil)
+struct ClassesReferenceTests {
+    @Test(arguments: Classes.catalog.map(\.name))
+    func exampleWithoutFindings(_ name: String) throws {
+        let entry = try #require(Classes.catalog.first { $0.name == name })
+        #expect(entry.example.contains(name), "Beispiel zeigt \(name)")
+        let slide = Classes.exampleSlide(entry)
+        #expect(Rules.standard.check(slide).isEmpty, "\(name)")
+        #expect(slide.slideTitle != nil)
     }
 
-    @Test func beispieleFolgenDerAppSprache() {
-        let de = Lokalisierung.$ueberschrieben.withValue("de") { Klassen.katalog.first { $0.name == "box" }!.beispiel }
-        let en = Lokalisierung.$ueberschrieben.withValue("en") { Klassen.katalog.first { $0.name == "box" }!.beispiel }
+    @Test func examplesFollowTheAppLanguage() {
+        let de = Localization.$overwritten.withValue("de") { Classes.catalog.first { $0.name == "box" }!.example }
+        let en = Localization.$overwritten.withValue("en") { Classes.catalog.first { $0.name == "box" }!.example }
         #expect(de.contains("Inhalt des Kastens"))
         #expect(en.contains("Box content"))
     }

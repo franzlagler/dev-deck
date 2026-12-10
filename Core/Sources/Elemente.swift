@@ -2,137 +2,137 @@ import Foundation
 
 /// Element: a piece of HTML inserted via „Einfügen“ at the cursor position of a slide –
 /// with accessible markup and placeholders. After insertion it is ordinary HTML.
-public enum FolienElement: String, CaseIterable, Sendable {
-    case liste, nummerierteListe, beschreibungsliste, zitat, bild, bildMitUnterschrift, video, tabelle, codeBlock
-    case balkendiagramm, donutdiagramm
-    case kasten, callout, ablauf, gruppe, hierarchie, zyklus, matrix, pyramide, vergleich, spalten
+public enum SlidesElement: String, CaseIterable, Sendable {
+    case list, numberedList, descriptionList, quote, image, imageWithCaption, video, table, codeBlock
+    case barChart, donutChart
+    case box, callout, flow, group, hierarchy, cycle, matrix, pyramid, comparison, columns
 
-    public static let gruppen = ["Text", "Medien", "Daten", "Bausteine", "Anordnung"]
+    public static let groups = ["Text", "Medien", "Daten", "Bausteine", "Anordnung"]
 
     /// Name of a group in the app language; `gruppen` and `gruppe` remain German identifiers.
-    public static func gruppenName(_ gruppe: String) -> String { Lokalisierung.anzeige(gruppe) }
+    public static func groupsName(_ group: String) -> String { Localization.display(group) }
 
-    public var name: String { Lokalisierung.anzeige(quellName) }
+    public var name: String { Localization.display(sourceName) }
 
-    private var quellName: String {
+    private var sourceName: String {
         switch self {
-        case .liste: "Liste"
-        case .nummerierteListe: "Nummerierte Liste"
-        case .beschreibungsliste: "Beschreibungsliste"
-        case .zitat: "Zitat"
-        case .bild: "Bild"
-        case .bildMitUnterschrift: "Bild mit Bildunterschrift"
+        case .list: "Liste"
+        case .numberedList: "Nummerierte Liste"
+        case .descriptionList: "Beschreibungsliste"
+        case .quote: "Zitat"
+        case .image: "Bild"
+        case .imageWithCaption: "Bild mit Bildunterschrift"
         case .video: "Video"
-        case .tabelle: "Tabelle"
+        case .table: "Tabelle"
         case .codeBlock: "Code-Block"
-        case .balkendiagramm: "Balkendiagramm"
-        case .donutdiagramm: "Donutdiagramm"
-        case .kasten: "Kasten"
+        case .barChart: "Balkendiagramm"
+        case .donutChart: "Donutdiagramm"
+        case .box: "Kasten"
         case .callout: "Callout"
-        case .ablauf: "Ablauf"
-        case .gruppe: "Gruppe"
-        case .hierarchie: "Hierarchie"
-        case .zyklus: "Zyklus"
+        case .flow: "Ablauf"
+        case .group: "Gruppe"
+        case .hierarchy: "Hierarchie"
+        case .cycle: "Zyklus"
         case .matrix: "Matrix"
-        case .pyramide: "Pyramide"
-        case .vergleich: "Vergleich"
-        case .spalten: "Spalten"
+        case .pyramid: "Pyramide"
+        case .comparison: "Vergleich"
+        case .columns: "Spalten"
         }
     }
 
-    public var gruppe: String {
+    public var group: String {
         switch self {
-        case .liste, .nummerierteListe, .beschreibungsliste, .zitat: "Text"
-        case .bild, .bildMitUnterschrift, .video: "Medien"
-        case .tabelle, .codeBlock, .balkendiagramm, .donutdiagramm: "Daten"
-        case .kasten, .callout, .ablauf, .gruppe, .hierarchie, .zyklus, .matrix, .pyramide, .vergleich: "Bausteine"
-        case .spalten: "Anordnung"
+        case .list, .numberedList, .descriptionList, .quote: "Text"
+        case .image, .imageWithCaption, .video: "Medien"
+        case .table, .codeBlock, .barChart, .donutChart: "Daten"
+        case .box, .callout, .flow, .group, .hierarchy, .cycle, .matrix, .pyramid, .comparison: "Bausteine"
+        case .columns: "Anordnung"
         }
     }
 
     /// Short description in the list below the name.
-    public var beschreibung: String { Lokalisierung.anzeige(quellBeschreibung) }
+    public var description: String { Localization.display(sourceDescription) }
 
-    private var quellBeschreibung: String {
+    private var sourceDescription: String {
         switch self {
-        case .liste: "Aufzählung mit Punkten"
-        case .nummerierteListe: "Schritte in fester Reihenfolge"
-        case .beschreibungsliste: "Begriffe mit Erklärung"
-        case .zitat: "Zitat mit Quelle"
-        case .bild: "Bild aus den Medien des Decks"
-        case .bildMitUnterschrift: "Bild mit Beschriftung darunter"
+        case .list: "Aufzählung mit Punkten"
+        case .numberedList: "Schritte in fester Reihenfolge"
+        case .descriptionList: "Begriffe mit Erklärung"
+        case .quote: "Zitat mit Quelle"
+        case .image: "Bild aus den Medien des Decks"
+        case .imageWithCaption: "Bild mit Beschriftung darunter"
         case .video: "Mit Untertiteln oder Beschreibung"
-        case .tabelle: "Mit Kopfzellen und Beschriftung"
+        case .table: "Mit Kopfzellen und Beschriftung"
         case .codeBlock: "Code mit Hervorhebung und Schritten"
-        case .balkendiagramm: "Werte als Balken, aus einer Tabelle"
-        case .donutdiagramm: "Anteile am Ganzen, aus einer Tabelle"
-        case .kasten: "Umrandeter Inhalt"
+        case .barChart: "Werte als Balken, aus einer Tabelle"
+        case .donutChart: "Anteile am Ganzen, aus einer Tabelle"
+        case .box: "Umrandeter Inhalt"
         case .callout: "Getönter Hinweis: Info, Erfolg, Warnung oder Fehler"
-        case .ablauf: "Schritte mit Pfeilen"
-        case .gruppe: "Kästen nebeneinander"
-        case .hierarchie: "Baum aus verschachtelten Listen"
-        case .zyklus: "Schritte im Kreislauf"
+        case .flow: "Schritte mit Pfeilen"
+        case .group: "Kästen nebeneinander"
+        case .hierarchy: "Baum aus verschachtelten Listen"
+        case .cycle: "Schritte im Kreislauf"
         case .matrix: "Vier Felder aus zwei Achsen"
-        case .pyramide: "Ebenen, die aufeinander aufbauen"
-        case .vergleich: "Optionen mit gleichen Kriterien"
-        case .spalten: "Inhalt nebeneinander"
+        case .pyramid: "Ebenen, die aufeinander aufbauen"
+        case .comparison: "Optionen mit gleichen Kriterien"
+        case .columns: "Inhalt nebeneinander"
         }
     }
 
     /// Hint in the gallery, e.g. how to get a variant.
-    public var hinweis: String? { quellHinweis.map(Lokalisierung.anzeige) }
+    public var hint: String? { sourceHint.map(Localization.display) }
 
-    private var quellHinweis: String? {
+    private var sourceHint: String? {
         switch self {
-        case .ablauf: #"Untereinander: class="flow-vertical""#
-        case .balkendiagramm: #"Waagerecht: class="chart-bar-horizontal", gestapelt: class="chart-bar-stacked""#
+        case .flow: #"Untereinander: class="flow-vertical""#
+        case .barChart: #"Waagerecht: class="chart-bar-horizontal", gestapelt: class="chart-bar-stacked""#
         default: nil
         }
     }
 
     /// Image, table and code block need input, otherwise a Befund or nothing useful would result.
-    public var brauchtDialog: Bool {
+    public var needsDialog: Bool {
         switch self {
-        case .bild, .bildMitUnterschrift, .video, .tabelle, .codeBlock, .callout: true
+        case .image, .imageWithCaption, .video, .table, .codeBlock, .callout: true
         default: false
         }
     }
 
     /// Additional search words, also English, so that „table“ or „img“ lead to the target.
-    private var suchwoerter: String {
+    private var searchTerms: String {
         switch self {
-        case .liste: "aufzählung list ul bullet"
-        case .nummerierteListe: "ol numbered nummer"
-        case .beschreibungsliste: "dl dt dd description definition glossar begriff term"
-        case .zitat: "quote blockquote"
-        case .bild: "image img picture foto"
-        case .bildMitUnterschrift: "figure caption figcaption"
+        case .list: "aufzählung list ul bullet"
+        case .numberedList: "ol numbered nummer"
+        case .descriptionList: "dl dt dd description definition glossar begriff term"
+        case .quote: "quote blockquote"
+        case .image: "image img picture foto"
+        case .imageWithCaption: "figure caption figcaption"
         case .video: "video film movie mp4 captions untertitel"
-        case .tabelle: "table"
+        case .table: "table"
         case .codeBlock: "pre snippet"
-        case .balkendiagramm: "chart bar balken diagramm säulen"
-        case .donutdiagramm: "chart donut torte kreis pie diagramm anteile"
-        case .kasten: "box"
+        case .barChart: "chart bar balken diagramm säulen"
+        case .donutChart: "chart donut torte kreis pie diagramm anteile"
+        case .box: "box"
         case .callout: "hinweis note info success erfolg warning warnung achtung error fehler danger alert"
-        case .ablauf: "flow flow-horizontal flow-vertical schritte prozess"
-        case .gruppe: "group group-horizontal group-vertical"
-        case .hierarchie: "hierarchy baum tree"
-        case .zyklus: "cycle kreislauf kreis loop zirkel"
+        case .flow: "flow flow-horizontal flow-vertical schritte prozess"
+        case .group: "group group-horizontal group-vertical"
+        case .hierarchy: "hierarchy baum tree"
+        case .cycle: "cycle kreislauf kreis loop zirkel"
         case .matrix: "matrix 2x2 quadrant felder achsen"
-        case .pyramide: "pyramid ebenen stufen schichten"
-        case .vergleich: "comparison compare gegenüberstellung versus vs"
-        case .spalten: "columns"
+        case .pyramid: "pyramid ebenen stufen schichten"
+        case .comparison: "comparison compare gegenüberstellung versus vs"
+        case .columns: "columns"
         }
     }
 
     /// Elements whose name or search words begin with all entered words.
-    public static func suche(_ eingabe: String) -> [FolienElement] {
-        let anfragen = eingabe.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
-        guard !anfragen.isEmpty else { return allCases }
+    public static func search(_ input: String) -> [SlidesElement] {
+        let requests = input.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !requests.isEmpty else { return allCases }
         return allCases.filter { element in
-            let woerter = (element.name + " " + element.suchwoerter).lowercased()
+            let words = (element.name + " " + element.searchTerms).lowercased()
                 .split { $0.isWhitespace || $0 == "-" }.map(String.init)
-            return anfragen.allSatisfy { anfrage in woerter.contains { $0.hasPrefix(anfrage) } }
+            return requests.allSatisfy { request in words.contains { $0.hasPrefix(request) } }
         }
     }
 
@@ -140,113 +140,113 @@ public enum FolienElement: String, CaseIterable, Sendable {
 
     /// HTML of the elements without a dialog; `nil` for image, table and code block.
     public func html(in deck: Deck) -> String? {
-        let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
+        let p = Placeholder(german: deck.language.lowercased().hasPrefix("de"))
         switch self {
-        case .liste:
-            return "<ul>\n  <li>\(p.punkt1)</li>\n  <li>\(p.punkt2)</li>\n</ul>"
-        case .nummerierteListe:
-            return "<ol>\n  <li>\(p.schritt1)</li>\n  <li>\(p.schritt2)</li>\n</ol>"
-        case .beschreibungsliste:
-            return "<dl>\n  <dt>\(p.begriff1)</dt>\n  <dd>\(p.erklaerung1)</dd>\n  <dt>\(p.begriff2)</dt>\n  <dd>\(p.erklaerung2)</dd>\n</dl>"
-        case .zitat:
-            return "<figure>\n  <blockquote>\n    <p>\(p.zitat)</p>\n  </blockquote>\n  <figcaption>– \(p.quelle)</figcaption>\n</figure>"
-        case .kasten:
-            return "<div class=\"box\">\n  <p>\(p.kasten)</p>\n</div>"
-        case .ablauf:
-            return "<ol class=\"flow-horizontal\">\n  <li>\(p.schritt1)</li>\n  <li>\(p.schritt2)</li>\n  <li>\(p.schritt3)</li>\n</ol>"
-        case .gruppe:
-            return "<ul class=\"group-horizontal\">\n  <li>\(p.erstes)</li>\n  <li>\(p.zweites)</li>\n  <li>\(p.drittes)</li>\n</ul>"
-        case .hierarchie:
-            return "<ul class=\"hierarchy\">\n  <li>\(p.oben)\n    <ul>\n      <li>\(p.links)</li>\n      <li>\(p.rechts)</li>\n    </ul>\n  </li>\n</ul>"
-        case .balkendiagramm:
-            return diagrammTabelle("chart-bar", p.umsatzTitel, reihen: [p.jahr], zeilen: [("Q1", [30]), ("Q2", [50]), ("Q3", [38]), ("Q4", [62])])
-        case .donutdiagramm:
-            return diagrammTabelle("chart-donut", p.anteileTitel, reihen: [p.anteil],
-                                   zeilen: [(p.optionA, [50]), (p.optionB, [30]), (p.optionC, [20])])
-        case .zyklus:
-            return "<ol class=\"cycle\">\n  <li>\(p.schritt1)</li>\n  <li>\(p.schritt2)</li>\n  <li>\(p.schritt3)</li>\n</ol>"
-        case .pyramide:
-            return "<ol class=\"pyramid\">\n  <li>\(p.spitze)</li>\n  <li>\(p.mitte)</li>\n  <li>\(p.basis)</li>\n</ol>"
+        case .list:
+            return "<ul>\n  <li>\(p.point1)</li>\n  <li>\(p.point2)</li>\n</ul>"
+        case .numberedList:
+            return "<ol>\n  <li>\(p.step1)</li>\n  <li>\(p.step2)</li>\n</ol>"
+        case .descriptionList:
+            return "<dl>\n  <dt>\(p.term1)</dt>\n  <dd>\(p.explanation1)</dd>\n  <dt>\(p.term2)</dt>\n  <dd>\(p.explanation2)</dd>\n</dl>"
+        case .quote:
+            return "<figure>\n  <blockquote>\n    <p>\(p.quote)</p>\n  </blockquote>\n  <figcaption>– \(p.source)</figcaption>\n</figure>"
+        case .box:
+            return "<div class=\"box\">\n  <p>\(p.box)</p>\n</div>"
+        case .flow:
+            return "<ol class=\"flow-horizontal\">\n  <li>\(p.step1)</li>\n  <li>\(p.step2)</li>\n  <li>\(p.step3)</li>\n</ol>"
+        case .group:
+            return "<ul class=\"group-horizontal\">\n  <li>\(p.first)</li>\n  <li>\(p.second)</li>\n  <li>\(p.third)</li>\n</ul>"
+        case .hierarchy:
+            return "<ul class=\"hierarchy\">\n  <li>\(p.up)\n    <ul>\n      <li>\(p.links)</li>\n      <li>\(p.right)</li>\n    </ul>\n  </li>\n</ul>"
+        case .barChart:
+            return chartTable("chart-bar", p.revenueTitle, rows: [p.year], lines: [("Q1", [30]), ("Q2", [50]), ("Q3", [38]), ("Q4", [62])])
+        case .donutChart:
+            return chartTable("chart-donut", p.sharesTitle, rows: [p.share],
+                                   lines: [(p.optionA, [50]), (p.optionB, [30]), (p.optionC, [20])])
+        case .cycle:
+            return "<ol class=\"cycle\">\n  <li>\(p.step1)</li>\n  <li>\(p.step2)</li>\n  <li>\(p.step3)</li>\n</ol>"
+        case .pyramid:
+            return "<ol class=\"pyramid\">\n  <li>\(p.peak)</li>\n  <li>\(p.center)</li>\n  <li>\(p.basis)</li>\n</ol>"
         case .matrix:
             return """
             <table class="matrix">
-              <caption>\(p.matrixTitel)</caption>
+              <caption>\(p.matrixTitle)</caption>
               <tr>
                 <td></td>
-                <th scope="col">\(p.wenigAufwand)</th>
-                <th scope="col">\(p.vielAufwand)</th>
+                <th scope="col">\(p.littleEffort)</th>
+                <th scope="col">\(p.highEffort)</th>
               </tr>
               <tr>
-                <th scope="row">\(p.vielNutzen)</th>
-                <td>\(p.feldSofort)</td>
-                <td>\(p.feldPlanen)</td>
+                <th scope="row">\(p.highUse)</th>
+                <td>\(p.fieldImmediately)</td>
+                <td>\(p.fieldPlan)</td>
               </tr>
               <tr>
-                <th scope="row">\(p.wenigNutzen)</th>
-                <td>\(p.feldNebenbei)</td>
-                <td>\(p.feldVermeiden)</td>
+                <th scope="row">\(p.littleUse)</th>
+                <td>\(p.fieldAside)</td>
+                <td>\(p.fieldAvoid)</td>
               </tr>
             </table>
             """
-        case .vergleich:
+        case .comparison:
             return """
             <table class="comparison">
-              <caption>\(p.vergleichTitel)</caption>
+              <caption>\(p.comparisonTitle)</caption>
               <tr>
                 <td></td>
                 <th scope="col">\(p.optionA)</th>
                 <th scope="col">\(p.optionB)</th>
               </tr>
               <tr>
-                <th scope="row">\(p.kriterium1)</th>
-                <td>\(p.wert)</td>
-                <td>\(p.wert)</td>
+                <th scope="row">\(p.criterion1)</th>
+                <td>\(p.value)</td>
+                <td>\(p.value)</td>
               </tr>
               <tr>
-                <th scope="row">\(p.kriterium2)</th>
-                <td>\(p.wert)</td>
-                <td>\(p.wert)</td>
+                <th scope="row">\(p.criterion2)</th>
+                <td>\(p.value)</td>
+                <td>\(p.value)</td>
               </tr>
             </table>
             """
-        case .spalten:
-            return "<div class=\"columns\">\n  <div>\n    <p>\(p.spalte1)</p>\n  </div>\n  <div>\n    <p>\(p.spalte2)</p>\n  </div>\n</div>"
-        case .bild, .bildMitUnterschrift, .video, .tabelle, .codeBlock, .callout:
+        case .columns:
+            return "<div class=\"columns\">\n  <div>\n    <p>\(p.column1)</p>\n  </div>\n  <div>\n    <p>\(p.column2)</p>\n  </div>\n</div>"
+        case .image, .imageWithCaption, .video, .table, .codeBlock, .callout:
             return nil
         }
     }
 
     /// Source of a chart (ADR 0042): table with caption, header row and header column.
-    private func diagrammTabelle(_ klasse: String, _ titel: String, reihen: [String], zeilen: [(String, [Int])]) -> String {
-        var html = "<table class=\"\(klasse)\">\n  <caption>\(titel)</caption>\n  <tr>\n    <td></td>\n"
-        for reihe in reihen { html += "    <th scope=\"col\">\(reihe)</th>\n" }
+    private func chartTable(_ className: String, _ title: String, rows: [String], lines: [(String, [Int])]) -> String {
+        var html = "<table class=\"\(className)\">\n  <caption>\(title)</caption>\n  <tr>\n    <td></td>\n"
+        for row in rows { html += "    <th scope=\"col\">\(row)</th>\n" }
         html += "  </tr>\n"
-        for (name, werte) in zeilen {
+        for (name, values) in lines {
             html += "  <tr>\n    <th scope=\"row\">\(name)</th>\n"
-            for wert in werte { html += "    <td>\(wert)</td>\n" }
+            for value in values { html += "    <td>\(value)</td>\n" }
             html += "  </tr>\n"
         }
         return html + "</table>"
     }
 
     /// Table with header cells (`scope`) and optional caption; 1–20 rows, 1–10 columns.
-    public static func tabelle(zeilen: Int, spalten: Int, beschriftung: String, kopfzeile: Bool, kopfspalte: Bool,
+    public static func table(lines: Int, columns: Int, label: String, headerRow: Bool, headerColumn: Bool,
                                in deck: Deck) -> String {
-        let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
-        let zeilen = min(max(zeilen, 1), 20), spalten = min(max(spalten, 1), 10)
+        let p = Placeholder(german: deck.language.lowercased().hasPrefix("de"))
+        let lines = min(max(lines, 1), 20), columns = min(max(columns, 1), 10)
         var html = "<table>\n"
-        let titel = beschriftung.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !titel.isEmpty { html += "  <caption>\(CodeBlock.maskiert(titel))</caption>\n" }
-        if kopfzeile {
+        let title = label.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !title.isEmpty { html += "  <caption>\(CodeBlock.masked(title))</caption>\n" }
+        if headerRow {
             html += "  <tr>\n"
-            if kopfspalte { html += "    <td></td>\n" }
-            for s in 1...spalten { html += "    <th scope=\"col\">\(p.spalte) \(s)</th>\n" }
+            if headerColumn { html += "    <td></td>\n" }
+            for s in 1...columns { html += "    <th scope=\"col\">\(p.column) \(s)</th>\n" }
             html += "  </tr>\n"
         }
-        for z in 1...zeilen {
+        for z in 1...lines {
             html += "  <tr>\n"
-            if kopfspalte { html += "    <th scope=\"row\">\(p.zeile) \(z)</th>\n" }
-            for _ in 1...spalten { html += "    <td>–</td>\n" }
+            if headerColumn { html += "    <th scope=\"row\">\(p.line) \(z)</th>\n" }
+            for _ in 1...columns { html += "    <td>–</td>\n" }
             html += "  </tr>\n"
         }
         return html + "</table>"
@@ -255,170 +255,170 @@ public enum FolienElement: String, CaseIterable, Sendable {
     /// Callout of the chosen variant – without a label: the app sets it with the icon in front (ADR 0026).
     /// The text comes from the same editor as the notes (Markdown: paragraphs, lists, bold, italic; everything else
     /// escaped). A placeholder without its own text.
-    public static func callout(_ variante: CalloutVariante, text: String, in deck: Deck) -> String {
-        let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
-        let eigener = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let inhalt = eigener.isEmpty ? "<p>\(p.hinweistext)</p>" : NotizenHTML.html(eigener)
-        let eingerueckt = inhalt.split(separator: "\n").map { "  " + $0 }.joined(separator: "\n")
-        return "<div class=\"callout-\(variante.rawValue)\">\n\(eingerueckt)\n</div>"
+    public static func callout(_ variant: CalloutVariant, text: String, in deck: Deck) -> String {
+        let p = Placeholder(german: deck.language.lowercased().hasPrefix("de"))
+        let own = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let content = own.isEmpty ? "<p>\(p.hintText)</p>" : NotesHTML.html(own)
+        let indented = content.split(separator: "\n").map { "  " + $0 }.joined(separator: "\n")
+        return "<div class=\"callout-\(variant.rawValue)\">\n\(indented)\n</div>"
     }
 
     /// Image with caption; text alternative from the medium.
-    public static func bildMitUnterschrift(medium: String, unterschrift: String, in deck: Deck) -> String {
-        let p = Platzhalter(deutsch: deck.sprache.lowercased().hasPrefix("de"))
-        let text = unterschrift.trimmingCharacters(in: .whitespacesAndNewlines)
-        return "<figure>\n  \(deck.bildHTML(fuerMedium: medium))\n  <figcaption>\(text.isEmpty ? p.unterschrift : CodeBlock.maskiert(text))</figcaption>\n</figure>"
+    public static func imageWithCaption(medium: String, caption: String, in deck: Deck) -> String {
+        let p = Placeholder(german: deck.language.lowercased().hasPrefix("de"))
+        let text = caption.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "<figure>\n  \(deck.imageHTML(forMedium: medium))\n  <figcaption>\(text.isEmpty ? p.caption : CodeBlock.masked(text))</figcaption>\n</figure>"
     }
 }
 
 /// Variant of a callout; the raw value is the class in the HTML.
-public enum CalloutVariante: String, CaseIterable, Sendable {
-    case info, erfolg = "success", warnung = "warning", fehler = "error"
+public enum CalloutVariant: String, CaseIterable, Sendable {
+    case info, success = "success", warning = "warning", error = "error"
 
     public var name: String {
         let name = switch self {
         case .info: "Info"
-        case .erfolg: "Erfolg"
-        case .warnung: "Warnung"
-        case .fehler: "Fehler"
+        case .success: "Erfolg"
+        case .warning: "Warnung"
+        case .error: "Fehler"
         }
-        return Lokalisierung.anzeige(name)
+        return Localization.display(name)
     }
 
     /// Label in the language of a deck – for the icon the app puts in front of the callout (ADR 0026).
-    public func bezeichnung(sprache: String) -> String {
-        let p = Platzhalter(deutsch: sprache.lowercased().hasPrefix("de"))
+    public func label(language: String) -> String {
+        let p = Placeholder(german: language.lowercased().hasPrefix("de"))
         return switch self {
         case .info: p.info
-        case .erfolg: p.erfolg
-        case .warnung: p.warnung
-        case .fehler: p.fehler
+        case .success: p.success
+        case .warning: p.warning
+        case .error: p.error
         }
     }
 
     /// Labels in all app languages – to recognize an earlier visible label.
-    static var bekannteBezeichnungen: [CalloutVariante: [String]] {
-        Dictionary(uniqueKeysWithValues: allCases.map { ($0, [$0.bezeichnung(sprache: "de"), $0.bezeichnung(sprache: "en")]) })
+    static var knownLabels: [CalloutVariant: [String]] {
+        Dictionary(uniqueKeysWithValues: allCases.map { ($0, [$0.label(language: "de"), $0.label(language: "en")]) })
     }
 }
 
-private struct Platzhalter {
-    let deutsch: Bool
-    private func t(_ de: String, _ en: String) -> String { deutsch ? de : en }
+private struct Placeholder {
+    let german: Bool
+    private func t(_ de: String, _ en: String) -> String { german ? de : en }
 
-    var punkt1: String { t("Erster Punkt", "First point") }
-    var punkt2: String { t("Zweiter Punkt", "Second point") }
-    var schritt1: String { t("Erster Schritt", "First step") }
-    var schritt2: String { t("Zweiter Schritt", "Second step") }
-    var schritt3: String { t("Dritter Schritt", "Third step") }
-    var begriff1: String { t("Erster Begriff", "First term") }
-    var erklaerung1: String { t("Erklärung des ersten Begriffs", "Explanation of the first term") }
-    var begriff2: String { t("Zweiter Begriff", "Second term") }
-    var erklaerung2: String { t("Erklärung des zweiten Begriffs", "Explanation of the second term") }
-    var zitat: String { t("Zitat", "Quote") }
-    var quelle: String { t("Quelle", "Source") }
-    var kasten: String { t("Inhalt des Kastens", "Box content") }
+    var point1: String { t("Erster Punkt", "First point") }
+    var point2: String { t("Zweiter Punkt", "Second point") }
+    var step1: String { t("Erster Schritt", "First step") }
+    var step2: String { t("Zweiter Schritt", "Second step") }
+    var step3: String { t("Dritter Schritt", "Third step") }
+    var term1: String { t("Erster Begriff", "First term") }
+    var explanation1: String { t("Erklärung des ersten Begriffs", "Explanation of the first term") }
+    var term2: String { t("Zweiter Begriff", "Second term") }
+    var explanation2: String { t("Erklärung des zweiten Begriffs", "Explanation of the second term") }
+    var quote: String { t("Zitat", "Quote") }
+    var source: String { t("Quelle", "Source") }
+    var box: String { t("Inhalt des Kastens", "Box content") }
     var info: String { t("Info", "Info") }
-    var erfolg: String { t("Erfolg", "Success") }
-    var warnung: String { t("Warnung", "Warning") }
-    var fehler: String { t("Fehler", "Error") }
-    var hinweistext: String { t("Text des Hinweises", "Text of the callout") }
-    var erstes: String { t("Erstes", "First") }
-    var zweites: String { t("Zweites", "Second") }
-    var drittes: String { t("Drittes", "Third") }
-    var oben: String { t("Oben", "Top") }
-    var spitze: String { t("Spitze", "Top") }
-    var mitte: String { t("Mitte", "Middle") }
+    var success: String { t("Erfolg", "Success") }
+    var warning: String { t("Warnung", "Warning") }
+    var error: String { t("Fehler", "Error") }
+    var hintText: String { t("Text des Hinweises", "Text of the callout") }
+    var first: String { t("Erstes", "First") }
+    var second: String { t("Zweites", "Second") }
+    var third: String { t("Drittes", "Third") }
+    var up: String { t("Oben", "Top") }
+    var peak: String { t("Peak", "Top") }
+    var center: String { t("Mitte", "Middle") }
     var basis: String { t("Basis", "Base") }
-    var matrixTitel: String { t("Aufwand und Nutzen", "Effort and value") }
-    var wenigAufwand: String { t("Wenig Aufwand", "Low effort") }
-    var vielAufwand: String { t("Viel Aufwand", "High effort") }
-    var vielNutzen: String { t("Hoher Nutzen", "High value") }
-    var wenigNutzen: String { t("Geringer Nutzen", "Low value") }
-    var feldSofort: String { t("Sofort umsetzen", "Do now") }
-    var feldPlanen: String { t("Planen", "Plan") }
-    var feldNebenbei: String { t("Nebenbei", "Fill-in") }
-    var feldVermeiden: String { t("Vermeiden", "Avoid") }
-    var vergleichTitel: String { t("Vergleich", "Comparison") }
+    var matrixTitle: String { t("Aufwand und Nutzen", "Effort and value") }
+    var littleEffort: String { t("Wenig Aufwand", "Low effort") }
+    var highEffort: String { t("Viel Aufwand", "High effort") }
+    var highUse: String { t("Hoher Nutzen", "High value") }
+    var littleUse: String { t("Geringer Nutzen", "Low value") }
+    var fieldImmediately: String { t("Sofort umsetzen", "Do now") }
+    var fieldPlan: String { t("Planen", "Plan") }
+    var fieldAside: String { t("Nebenbei", "fill-in") }
+    var fieldAvoid: String { t("Vermeiden", "Avoid") }
+    var comparisonTitle: String { t("Vergleich", "Comparison") }
     var optionA: String { t("Option A", "Option A") }
     var optionB: String { t("Option B", "Option B") }
-    var kriterium1: String { t("Erstes Kriterium", "First criterion") }
-    var kriterium2: String { t("Zweites Kriterium", "Second criterion") }
-    var wert: String { t("Wert", "Value") }
-    var umsatzTitel: String { t("Umsatz je Quartal", "Revenue per quarter") }
-    var jahr: String { t("2025", "2025") }
-    var anteileTitel: String { t("Anteile", "Shares") }
-    var anteil: String { t("Anteil", "Share") }
+    var criterion1: String { t("Erstes Kriterium", "First criterion") }
+    var criterion2: String { t("Zweites Kriterium", "Second criterion") }
+    var value: String { t("Wert", "Value") }
+    var revenueTitle: String { t("Umsatz je Quartal", "Revenue per quarter") }
+    var year: String { t("2025", "2025") }
+    var sharesTitle: String { t("Anteile", "Shares") }
+    var share: String { t("Anteil", "Share") }
     var optionC: String { t("Option C", "Option C") }
     var links: String { t("Links", "Left") }
-    var rechts: String { t("Rechts", "Right") }
-    var spalte1: String { t("Erste Spalte", "First column") }
-    var spalte2: String { t("Zweite Spalte", "Second column") }
-    var spalte: String { t("Spalte", "Column") }
-    var zeile: String { t("Zeile", "Row") }
-    var unterschrift: String { t("Bildunterschrift", "Caption") }
+    var right: String { t("Rechts", "Right") }
+    var column1: String { t("Erste Spalte", "First column") }
+    var column2: String { t("Zweite Spalte", "Second column") }
+    var column: String { t("Spalte", "Column") }
+    var line: String { t("Line", "Row") }
+    var caption: String { t("Bildunterschrift", "Caption") }
 }
 
 /// Inserts HTML at a cursor position (UTF-16, like NSTextView) into the HTML of a slide:
 /// on its own line, indented like the surroundings, never in the middle of a tag or a code block.
-public enum Einfuegen {
-    public struct Ergebnis: Equatable, Sendable {
+public enum Insert {
+    public struct Result: Equatable, Sendable {
         public let html: String
         /// Position directly after the inserted element.
         public let cursor: Int
     }
 
     /// - Parameter cursor: last set cursor position; `nil` inserts at the end.
-    public static func fuegeEin(_ element: String, in html: String, cursor: Int?) -> Ergebnis {
+    public static func addA(_ element: String, in html: String, cursor: Int?) -> Result {
         let text = html as NSString
-        let laenge = text.length
-        guard laenge > 0 else { return Ergebnis(html: element, cursor: (element as NSString).length) }
-        var pos = min(max(cursor ?? laenge, 0), laenge)
+        let length = text.length
+        guard length > 0 else { return Result(html: element, cursor: (element as NSString).length) }
+        var pos = min(max(cursor ?? length, 0), length)
 
-        func letztes(_ muster: String, vor stelle: Int) -> Int? {
-            let r = text.range(of: muster, options: .backwards, range: NSRange(location: 0, length: stelle))
+        func last(_ pattern: String, before place: Int) -> Int? {
+            let r = text.range(of: pattern, options: .backwards, range: NSRange(location: 0, length: place))
             return r.location == NSNotFound ? nil : r.location
         }
-        func naechstes(_ muster: String, ab stelle: Int) -> Int? {
-            let r = text.range(of: muster, options: [], range: NSRange(location: stelle, length: laenge - stelle))
+        func next(_ pattern: String, from place: Int) -> Int? {
+            let r = text.range(of: pattern, options: [], range: NSRange(location: place, length: length - place))
             return r.location == NSNotFound ? nil : r.location
         }
 
         // In a code block: after </pre>.
-        if let pre = letztes("<pre", vor: pos), pre > (letztes("</pre>", vor: pos) ?? -1) {
-            pos = naechstes("</pre>", ab: pos).map { $0 + 6 } ?? laenge
+        if let pre = last("<pre", before: pos), pre > (last("</pre>", before: pos) ?? -1) {
+            pos = next("</pre>", from: pos).map { $0 + 6 } ?? length
         }
         // In a tag: after its >.
-        if let auf = letztes("<", vor: pos), auf > (letztes(">", vor: pos) ?? -1) {
-            pos = naechstes(">", ab: pos).map { $0 + 1 } ?? laenge
+        if let on = last("<", before: pos), on > (last(">", before: pos) ?? -1) {
+            pos = next(">", from: pos).map { $0 + 1 } ?? length
         }
 
-        let zeilenAnfang = (letztes("\n", vor: pos) ?? -1) + 1
-        let zeilenEnde = naechstes("\n", ab: pos) ?? laenge
-        func einzug(ab anfang: Int) -> String {
+        let linesStart = (last("\n", before: pos) ?? -1) + 1
+        let linesEnd = next("\n", from: pos) ?? length
+        func indent(from start: Int) -> String {
             var e = ""
-            var i = anfang
-            while i < laenge, let z = UnicodeScalar(text.character(at: i)), z == " " || z == "\t" {
+            var i = start
+            while i < length, let z = UnicodeScalar(text.character(at: i)), z == " " || z == "\t" {
                 e.append(Character(z)); i += 1
             }
             return e
         }
-        func eingerueckt(_ einzug: String) -> String {
-            element.split(separator: "\n", omittingEmptySubsequences: false).map { einzug + $0 }.joined(separator: "\n")
+        func indented(_ indent: String) -> String {
+            element.split(separator: "\n", omittingEmptySubsequences: false).map { indent + $0 }.joined(separator: "\n")
         }
-        let davor = text.substring(with: NSRange(location: zeilenAnfang, length: pos - zeilenAnfang))
+        let before = text.substring(with: NSRange(location: linesStart, length: pos - linesStart))
 
-        if davor.allSatisfy({ $0 == " " || $0 == "\t" }) && pos < zeilenEnde {
+        if before.allSatisfy({ $0 == " " || $0 == "\t" }) && pos < linesEnd {
             // At the line start: insert before the line, with its indentation.
-            let neu = eingerueckt(einzug(ab: zeilenAnfang))
-            let ergebnis = text.replacingCharacters(in: NSRange(location: zeilenAnfang, length: 0), with: neu + "\n")
-            return Ergebnis(html: ergebnis, cursor: zeilenAnfang + (neu as NSString).length)
+            let new = indented(indent(from: linesStart))
+            let result = text.replacingCharacters(in: NSRange(location: linesStart, length: 0), with: new + "\n")
+            return Result(html: result, cursor: linesStart + (new as NSString).length)
         }
         // Otherwise after the line, indented like it or like the following line if that one is deeper.
-        let hier = einzug(ab: zeilenAnfang)
-        let folgende = zeilenEnde < laenge ? einzug(ab: zeilenEnde + 1) : ""
-        let neu = "\n" + eingerueckt(folgende.count > hier.count ? folgende : hier)
-        let ergebnis = text.replacingCharacters(in: NSRange(location: zeilenEnde, length: 0), with: neu)
-        return Ergebnis(html: ergebnis, cursor: zeilenEnde + (neu as NSString).length)
+        let here = indent(from: linesStart)
+        let following = linesEnd < length ? indent(from: linesEnd + 1) : ""
+        let new = "\n" + indented(following.count > here.count ? following : here)
+        let result = text.replacingCharacters(in: NSRange(location: linesEnd, length: 0), with: new)
+        return Result(html: result, cursor: linesEnd + (new as NSString).length)
     }
 }

@@ -4,145 +4,145 @@ import Testing
 
 /// Tinted callouts: the label is part of the symbol that the app prepends (ADR 0026).
 @Suite("Callout variants")
-struct CalloutVariantenTests {
-    private func dokument(_ html: String, sprache: String = "de") -> String {
+struct CalloutVariantsTests {
+    private func document(_ html: String, language: String = "de") -> String {
         let slide = Slide(id: "s", html: "<h2>T</h2>" + html)
-        return FolienGeruest.dokument(fuer: slide, in: Deck(sprache: sprache, slides: [slide]))
+        return SlidesScaffold.document(for: slide, in: Deck(language: language, slides: [slide]))
     }
 
-    @Test func regel14GibtEsNichtMehr() {
-        #expect(!RegelID.allCases.map(\.rawValue).contains("14"))
+    @Test func rule14ExistsEsNotMore() {
+        #expect(!RuleID.allCases.map(\.rawValue).contains("14"))
         // A callout without a label is not a Befund – the app adds it itself.
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: #"<h2>T</h2><div class="callout-warning"><p>Vorsicht mit dem Cache.</p></div>"#)).isEmpty)
+        #expect(Rules.standard.check(Slide(id: "s", html: #"<h2>T</h2><div class="callout-warning"><p>Vorsicht mit dem Cache.</p></div>"#)).isEmpty)
     }
 
-    @Test func einElementMitDialog() {
+    @Test func aElementWithDialog() {
         // One entry „Callout“; the variant is chosen in the dialog (as with the code block).
-        #expect(FolienElement.callout.name == "Callout")
-        #expect(FolienElement.callout.gruppe == "Bausteine")
-        #expect(FolienElement.callout.brauchtDialog)
-        #expect(FolienElement.callout.html(in: Deck(sprache: "de", slides: [])) == nil)
-        for suche in ["callout", "warning", "warnung", "fehler", "info", "hinweis"] {
-            #expect(FolienElement.suche(suche) == [.callout], "\(suche)")
+        #expect(SlidesElement.callout.name == "Callout")
+        #expect(SlidesElement.callout.group == "Bausteine")
+        #expect(SlidesElement.callout.needsDialog)
+        #expect(SlidesElement.callout.html(in: Deck(language: "de", slides: [])) == nil)
+        for search in ["callout", "warning", "warning", "error", "info", "hint"] {
+            #expect(SlidesElement.search(search) == [.callout], "\(search)")
         }
-        #expect(CalloutVariante.allCases.map(\.name) == ["Info", "Erfolg", "Warnung", "Fehler"])
-        #expect(CalloutVariante.allCases.map(\.rawValue) == ["info", "success", "warning", "error"])
+        #expect(CalloutVariant.allCases.map(\.name) == ["Info", "Erfolg", "Warnung", "Fehler"])
+        #expect(CalloutVariant.allCases.map(\.rawValue) == ["info", "success", "warning", "error"])
     }
 
-    @Test func htmlOhneBezeichnung() {
-        let de = Deck(sprache: "de", slides: [])
-        #expect(FolienElement.callout(.warnung, text: "", in: de) == "<div class=\"callout-warning\">\n  <p>Text des Hinweises</p>\n</div>")
-        let en = Deck(sprache: "en", slides: [])
-        #expect(FolienElement.callout(.fehler, text: "", in: en) == "<div class=\"callout-error\">\n  <p>Text of the callout</p>\n</div>")
-        for variante in CalloutVariante.allCases {
-            #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2>" + FolienElement.callout(variante, text: "", in: de))).isEmpty, "\(variante)")
+    @Test func htmlWithoutLabel() {
+        let de = Deck(language: "de", slides: [])
+        #expect(SlidesElement.callout(.warning, text: "", in: de) == "<div class=\"callout-warning\">\n  <p>Text des Hinweises</p>\n</div>")
+        let en = Deck(language: "en", slides: [])
+        #expect(SlidesElement.callout(.error, text: "", in: en) == "<div class=\"callout-error\">\n  <p>Text of the callout</p>\n</div>")
+        for variant in CalloutVariant.allCases {
+            #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + SlidesElement.callout(variant, text: "", in: de))).isEmpty, "\(variant)")
         }
     }
 
-    @Test func eigenerTextWirdMaskiert() {
-        let de = Deck(sprache: "de", slides: [])
-        #expect(FolienElement.callout(.info, text: "  Nutze <pre> & <code>  ", in: de)
+    @Test func ownTextIsMasked() {
+        let de = Deck(language: "de", slides: [])
+        #expect(SlidesElement.callout(.info, text: "  Nutze <pre> & <code>  ", in: de)
                 == "<div class=\"callout-info\">\n  <p>Nutze &lt;pre&gt; &amp; &lt;code&gt;</p>\n</div>")
     }
 
-    @Test func textWieInDenNotizen() {
+    @Test func textLikeInTheNotes() {
         // The editor in the dialog writes Markdown like the notes: paragraphs, lists, bold, italic.
-        let de = Deck(sprache: "de", slides: [])
-        #expect(FolienElement.callout(.info, text: "**Neu** in *Swift 6*\n\n- Typed throws\n- Sendable-Prüfung", in: de)
+        let de = Deck(language: "de", slides: [])
+        #expect(SlidesElement.callout(.info, text: "**Neu** in *Swift 6*\n\n- Typed throws\n- Sendable-Prüfung", in: de)
                 == "<div class=\"callout-info\">\n  <p><strong>Neu</strong> in <em>Swift 6</em></p>\n  <ul><li>Typed throws</li><li>Sendable-Prüfung</li></ul>\n</div>")
-        #expect(Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>T</h2>" + FolienElement.callout(.info, text: "- a\n- b", in: de))).isEmpty)
+        #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + SlidesElement.callout(.info, text: "- a\n- b", in: de))).isEmpty)
     }
 
-    @Test func symbolMitBezeichnungInDerSpracheDesDecks() {
-        #expect(dokument(#"<div class="callout-error"><p>Typ ist nicht Sendable</p></div>"#)
+    @Test func symbolWithLabelInTheLanguageOfTheDecks() {
+        #expect(document(#"<div class="callout-error"><p>Typ ist nicht Sendable</p></div>"#)
             .contains(#"<div class="callout-error"><span class="callout-symbol" role="img" aria-label="Fehler"></span><p>Typ ist nicht Sendable</p></div>"#))
-        #expect(dokument(#"<div class="callout-warning box"><p>x</p></div>"#, sprache: "en")
+        #expect(document(#"<div class="callout-warning box"><p>x</p></div>"#, language: "en")
             .contains(#"<div class="callout-warning box"><span class="callout-symbol" role="img" aria-label="Warning"></span>"#))
-        for (klasse, name) in [("info", "Info"), ("success", "Erfolg")] {
-            #expect(dokument("<div class='callout-\(klasse)'><p>x</p></div>").contains(#"aria-label="\#(name)""#), "\(klasse)")
+        for (className, name) in [("info", "Info"), ("success", "Erfolg")] {
+            #expect(document("<div class='callout-\(className)'><p>x</p></div>").contains(#"aria-label="\#(name)""#), "\(className)")
         }
     }
 
-    @Test func nurEchteCalloutsBekommenEinSymbol() {
+    @Test func onlyRealCalloutsGetASymbol() {
         // Other classes, neutral callouts and code remain untouched.
         for html in [#"<div class="callout"><p>x</p></div>"#, #"<div class="my-callout-info"><p>x</p></div>"#,
                      #"<pre><code>&lt;div class="callout-info"&gt;</code></pre>"#] {
-            #expect(!dokument(html).contains("callout-symbol\""), "\(html)")
+            #expect(!document(html).contains("callout-symbol\""), "\(html)")
         }
     }
 
-    @Test func hinweiseUntereinanderHabenAbstand() {
-        #expect(FolienGeruest.folienStil.contains(".callout { margin: 0 0 var(--space-block); }"))
+    @Test func hintsStackedHaveGap() {
+        #expect(SlidesScaffold.slidesStyle.contains(".callout { margin: 0 0 var(--space-block); }"))
     }
 
-    @Test func gestaltungAusTokens() {
-        let stil = FolienGeruest.folienStil
+    @Test func designFromTokens() {
+        let style = SlidesScaffold.slidesStyle
         // The stripe is an inner shadow: it follows the Theme's corner radius on all four corners.
-        #expect(stil.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) { color: var(--color-text); border-radius: var(--radius);"))
-        #expect(!stil.contains("border-left: 8px solid;"))
-        #expect(stil.contains("@media (forced-colors: active) { :is(.callout-info, .callout-success, .callout-warning, .callout-error) { border: 1px solid CanvasText; border-left-width: 4px; } }"))
+        #expect(style.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) { color: var(--color-text); border-radius: var(--radius);"))
+        #expect(!style.contains("border-left: 8px solid;"))
+        #expect(style.contains("@media (forced-colors: active) { :is(.callout-info, .callout-success, .callout-warning, .callout-error) { border: 1px solid CanvasText; border-left-width: 4px; } }"))
         for v in ["info", "success", "warning", "error"] {
-            #expect(stil.contains(".callout-\(v) { background: var(--color-\(v)-surface); box-shadow: inset 4px 0 0 var(--color-\(v)); }"), "\(v)")
+            #expect(style.contains(".callout-\(v) { background: var(--color-\(v)-surface); box-shadow: inset 4px 0 0 var(--color-\(v)); }"), "\(v)")
         }
-        #expect(stil.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) a { color: var(--color-link); }"))
-        #expect(stil.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) :is(h3, h4, h5) { color: var(--color-heading); }"))
+        #expect(style.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) a { color: var(--color-link); }"))
+        #expect(style.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) :is(h3, h4, h5) { color: var(--color-heading); }"))
     }
 
-    @Test func symbolIstEinEigenesElement() {
-        let stil = FolienGeruest.folienStil
-        #expect(stil.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) { position: relative; padding-left: calc(var(--space-block) + 4px + 1.6em); }"))
-        #expect(stil.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) > .callout-symbol { position: absolute; left: calc(var(--space-block) + 4px);"))
+    @Test func symbolIsAOwnElement() {
+        let style = SlidesScaffold.slidesStyle
+        #expect(style.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) { position: relative; padding-left: calc(var(--space-block) + 4px + 1.6em); }"))
+        #expect(style.contains(":is(.callout-info, .callout-success, .callout-warning, .callout-error) > .callout-symbol { position: absolute; left: calc(var(--space-block) + 4px);"))
         for v in ["info", "success", "warning", "error"] {
-            #expect(stil.contains(".callout-\(v) > .callout-symbol { background: var(--color-\(v)); -webkit-mask: url(\"data:image/svg+xml,"), "\(v)")
+            #expect(style.contains(".callout-\(v) > .callout-symbol { background: var(--color-\(v)); -webkit-mask: url(\"data:image/svg+xml,"), "\(v)")
         }
-        #expect(!stil.contains(".callout-info::before"))
+        #expect(!style.contains(".callout-info::before"))
         // In contrast mode the area would otherwise stay empty: the symbol then shows the variant in the system's text color.
-        #expect(stil.contains("@media (forced-colors: active) { :is(.callout-info, .callout-success, .callout-warning, .callout-error) > .callout-symbol { forced-color-adjust: none; background: CanvasText; } }"))
+        #expect(style.contains("@media (forced-colors: active) { :is(.callout-info, .callout-success, .callout-warning, .callout-error) > .callout-symbol { forced-color-adjust: none; background: CanvasText; } }"))
     }
 
-    @Test func textfassungNenntDieBezeichnung() {
+    @Test func textVersionNamesTheLabel() {
         let slide = Slide(id: "a", html: #"<h2>A</h2><div class="callout-info"><p>x</p></div>"#)
-        let text = Textfassung.html(fuer: Deck(sprache: "de", slides: [slide]), mitNotizen: false)
+        let text = TextVersion.html(for: Deck(language: "de", slides: [slide]), withNotes: false)
         #expect(text.contains("<strong>Info:</strong>"))
         #expect(!text.contains("callout-symbol"))
     }
 
-    @Test func agentSchreibtKeineBezeichnung() {
-        #expect(AgentKontext.systemPrompt.contains(#"class="callout-warning""#))
-        #expect(!AgentKontext.systemPrompt.contains("<strong>Warnung:</strong>"))
+    @Test func agentWritesNoLabel() {
+        #expect(AgentContext.systemPrompt.contains(#"class="callout-warning""#))
+        #expect(!AgentContext.systemPrompt.contains("<strong>Warnung:</strong>"))
     }
 }
 
 /// One class per variant (ADR 0023).
 @Suite("Callout as one class")
-struct CalloutEineKlasseTests {
-    @Test func alteKombinationWirdBeimOeffnenUebernommen() {
-        #expect(Klassen.migriert(#"<div class="callout warning"><p>x</p></div>"#) == #"<div class="callout-warning"><p>x</p></div>"#)
-        #expect(Klassen.migriert(#"<div class="info callout"><p>x</p></div>"#) == #"<div class="callout-info"><p>x</p></div>"#)
-        #expect(Klassen.migriert(#"<div class="box callout success"><p>x</p></div>"#) == #"<div class="box callout-success"><p>x</p></div>"#)
+struct CalloutAClassNameTests {
+    @Test func oldCombinationIsOnOpenAdopted() {
+        #expect(Classes.migrated(#"<div class="callout warning"><p>x</p></div>"#) == #"<div class="callout-warning"><p>x</p></div>"#)
+        #expect(Classes.migrated(#"<div class="info callout"><p>x</p></div>"#) == #"<div class="callout-info"><p>x</p></div>"#)
+        #expect(Classes.migrated(#"<div class="box callout success"><p>x</p></div>"#) == #"<div class="box callout-success"><p>x</p></div>"#)
         // A neutral callout without a variant stays; variants alone (without callout) too.
-        #expect(Klassen.migriert(#"<div class="callout"><p>x</p></div>"#) == #"<div class="callout"><p>x</p></div>"#)
-        #expect(Klassen.migriert(#"<li class="info">x</li>"#) == #"<li class="info">x</li>"#)
+        #expect(Classes.migrated(#"<div class="callout"><p>x</p></div>"#) == #"<div class="callout"><p>x</p></div>"#)
+        #expect(Classes.migrated(#"<li class="info">x</li>"#) == #"<li class="info">x</li>"#)
     }
 
-    @Test func katalogKenntNurDieNeuenKlassen() {
-        let namen = Klassen.katalog.map(\.name)
-        #expect(Array(namen.filter { $0.hasPrefix("callout") }) == ["callout-info", "callout-success", "callout-warning", "callout-error"])
-        for alt in ["callout", "info", "success", "warning", "error"] { #expect(!namen.contains(alt), "\(alt)") }
+    @Test func catalogKnowsOnlyTheNewClasses() {
+        let names = Classes.catalog.map(\.name)
+        #expect(Array(names.filter { $0.hasPrefix("callout") }) == ["callout-info", "callout-success", "callout-warning", "callout-error"])
+        for alt in ["callout", "info", "success", "warning", "error"] { #expect(!names.contains(alt), "\(alt)") }
     }
 
-    @Test func bisherigeBezeichnungEntfaellt() {
+    @Test func previousLabelRemoved() {
         // Otherwise it would be heard twice: once from the symbol, once in the text (ADR 0026).
-        #expect(Klassen.migriert(#"<div class="callout-warning"><p><strong>Warnung:</strong> Cache leeren</p></div>"#)
+        #expect(Classes.migrated(#"<div class="callout-warning"><p><strong>Warnung:</strong> Cache leeren</p></div>"#)
                 == #"<div class="callout-warning"><p>Cache leeren</p></div>"#)
-        #expect(Klassen.migriert(#"<div class="callout-error">\#n  <p><b>Error</b> Build failed</p>\#n</div>"#)
+        #expect(Classes.migrated(#"<div class="callout-error">\#n  <p><b>Error</b> Build failed</p>\#n</div>"#)
                 == "<div class=\"callout-error\">\n  <p>Build failed</p>\n</div>")
-        #expect(Klassen.migriert(#"<div class="callout warning"><p><strong>Warning:</strong> x</p></div>"#)
+        #expect(Classes.migrated(#"<div class="callout warning"><p><strong>Warning:</strong> x</p></div>"#)
                 == #"<div class="callout-warning"><p>x</p></div>"#)
         // Another highlight at the start stays, as does a label of another variant.
-        #expect(Klassen.migriert(#"<div class="callout-info"><p><strong>Neu:</strong> x</p></div>"#)
+        #expect(Classes.migrated(#"<div class="callout-info"><p><strong>Neu:</strong> x</p></div>"#)
                 == #"<div class="callout-info"><p><strong>Neu:</strong> x</p></div>"#)
-        #expect(Klassen.migriert(#"<div class="callout-info"><p><strong>Fehler:</strong> x</p></div>"#)
+        #expect(Classes.migrated(#"<div class="callout-info"><p><strong>Fehler:</strong> x</p></div>"#)
                 == #"<div class="callout-info"><p><strong>Fehler:</strong> x</p></div>"#)
     }
 }

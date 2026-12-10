@@ -4,144 +4,144 @@ import Testing
 
 /// The Folienart is a property of the slide, not a class in the HTML (ADR 0016).
 @Suite("Folienart")
-struct FolienartTests {
-    @Test func artenUndKlassen() {
-        #expect(Folienart.allCases == [.standard, .titelfolie, .agenda, .section, .statement, .vollbild])
-        #expect(Folienart.titelfolie.klasse == "title-slide")
-        #expect(Folienart.section.klasse == "section")
-        #expect(Folienart.statement.klasse == "statement")
-        #expect(Folienart.standard.klasse == nil)
-        #expect(Folienart.titelfolie.name == "Titelfolie")
+struct SlideTypeTests {
+    @Test func kindsAndClasses() {
+        #expect(SlideType.allCases == [.standard, .titleSlide, .agenda, .section, .statement, .fullscreen])
+        #expect(SlideType.titleSlide.className == "title-slide")
+        #expect(SlideType.section.className == "section")
+        #expect(SlideType.statement.className == "statement")
+        #expect(SlideType.standard.className == nil)
+        #expect(SlideType.titleSlide.name == "Titelfolie")
     }
 
-    @Test func geruestHuelltDenInhaltEin() {
-        let slide = Slide(id: "s", html: "<p>Kapitel 2</p>\n<h2>Barrierefreiheit</h2>", folienart: .section)
-        let html = FolienGeruest.dokument(fuer: slide, in: Deck(sprache: "de", slides: [slide]))
+    @Test func scaffoldWrapsTheContentA() {
+        let slide = Slide(id: "s", html: "<p>Kapitel 2</p>\n<h2>Barrierefreiheit</h2>", slideType: .section)
+        let html = SlidesScaffold.document(for: slide, in: Deck(language: "de", slides: [slide]))
         #expect(html.contains("<div class=\"section\">\n<p>Kapitel 2</p>\n<h2>Barrierefreiheit</h2>\n</div>"))
         let standard = Slide(id: "t", html: "<h2>T</h2>")
-        #expect(!FolienGeruest.dokument(fuer: standard, in: Deck(sprache: "de", slides: [standard])).contains("class=\"section\""))
+        #expect(!SlidesScaffold.document(for: standard, in: Deck(language: "de", slides: [standard])).contains("class=\"section\""))
     }
 
-    @Test func hintergrundbildStehtVorDerHuelle() {
-        let slide = Slide(id: "s", html: "<h2>T</h2>", hintergrund: .bild("welle.png"), folienart: .titelfolie)
-        let html = FolienGeruest.dokument(fuer: slide, in: Deck(sprache: "de", slides: [slide]))
+    @Test func backgroundImageStandsBeforeTheShell() {
+        let slide = Slide(id: "s", html: "<h2>T</h2>", background: .image("welle.png"), slideType: .titleSlide)
+        let html = SlidesScaffold.document(for: slide, in: Deck(language: "de", slides: [slide]))
         #expect(html.contains("<img class=\"background\" src=\"medien/welle.png\" alt=\"\">\n<div class=\"title-slide\">\n<h2>T</h2>\n</div>"))
     }
 
-    @Test func wirdImPackageGespeichert() throws {
-        let d = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>", folienart: .statement), Slide(id: "b", html: "<h2>B</h2>")])
-        let geladen = try Deck(package: d.package())
-        #expect(geladen == d)
-        #expect(geladen.slides.map(\.folienart) == [.statement, .standard])
+    @Test func isInPackageStored() throws {
+        let d = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>", slideType: .statement), Slide(id: "b", html: "<h2>B</h2>")])
+        let loaded = try Deck(package: d.package())
+        #expect(loaded == d)
+        #expect(loaded.slides.map(\.slideType) == [.statement, .standard])
     }
 
-    @Test func alteHuelleWirdBeimOeffnenZurEigenschaft() throws {
+    @Test func oldShellIsOnOpenForProperty() throws {
         let alt = "<div class=\"section\">\n  <p>Teil 1</p>\n  <h2>Grundlagen</h2>\n</div>"
-        let geladen = try Deck(package: Deck(sprache: "de", slides: [Slide(id: "a", html: alt)]).package())
-        #expect(geladen.slides[0].folienart == .section)
-        #expect(geladen.slides[0].html == "<p>Teil 1</p>\n<h2>Grundlagen</h2>")
+        let loaded = try Deck(package: Deck(language: "de", slides: [Slide(id: "a", html: alt)]).package())
+        #expect(loaded.slides[0].slideType == .section)
+        #expect(loaded.slides[0].html == "<p>Teil 1</p>\n<h2>Grundlagen</h2>")
     }
 
-    @Test func huelleImHTMLIstEinBefund() {
-        let befunde = Regelwerk.standard.pruefe(Slide(id: "a", html: #"<div class="statement"><h2>Aussage</h2></div>"#))
-            .filter { $0.regel == .folienart }
-        #expect(befunde.count == 1)
-        #expect(befunde.first?.meldung.contains("folienart_setzen") == true)
-        #expect(Regelwerk.standard.pruefe(Slide(id: "a", html: "<h2>Aussage</h2>", folienart: .statement)).isEmpty)
+    @Test func shellInHTMLIsAFinding() {
+        let findings = Rules.standard.check(Slide(id: "a", html: #"<div class="statement"><h2>Aussage</h2></div>"#))
+            .filter { $0.rule == .slideType }
+        #expect(findings.count == 1)
+        #expect(findings.first?.message.contains("slide_type_set") == true)
+        #expect(Rules.standard.check(Slide(id: "a", html: "<h2>Aussage</h2>", slideType: .statement)).isEmpty)
     }
 
-    @Test func vorlagenSetzenDieFolienart() {
-        var d = Deck(sprache: "de", slides: [])
-        let id = d.neueSlide(nach: nil, vorlage: .section)
+    @Test func layoutsSetTheSlideType() {
+        var d = Deck(language: "de", slides: [])
+        let id = d.newSlide(by: nil, layout: .section)
         let slide = d.slides.first { $0.id == id }!
-        #expect(slide.folienart == .section)
+        #expect(slide.slideType == .section)
         #expect(!slide.html.contains("class=\"section\""))
         #expect(slide.html.contains("<h2>"))
-        #expect(Regelwerk.standard.pruefe(slide).isEmpty)
-        #expect(Vorlage.titelfolie.folienart == .titelfolie)
-        #expect(Vorlage.statement.folienart == .statement)
-        #expect(Vorlage.leer.folienart == .standard)
+        #expect(Rules.standard.check(slide).isEmpty)
+        #expect(Layout.titleSlide.slideType == .titleSlide)
+        #expect(Layout.statement.slideType == .statement)
+        #expect(Layout.empty.slideType == .standard)
     }
 
-    @Test func agendaZaehltSectionsNachFolienart() {
-        var d = Deck(sprache: "de", slides: [])
-        _ = d.neueSlide(nach: nil, vorlage: .section)
-        let id = d.neueSlide(nach: nil, vorlage: .section)
+    @Test func agendaCountsSectionsBySlideType() {
+        var d = Deck(language: "de", slides: [])
+        _ = d.newSlide(by: nil, layout: .section)
+        let id = d.newSlide(by: nil, layout: .section)
         #expect(d.slides.first { $0.id == id }!.html.contains("Teil 2"))
     }
 
-    @Test func themeErkenntDieVorlageAnDerFolienart() {
-        let t = Theme(name: "T", gestaltung: ["title-background": "image"])
-        #expect(t.siehtBildVor(fuer: Slide(id: "a", html: "<h2>T</h2>", folienart: .titelfolie)))
-        #expect(!t.siehtBildVor(fuer: Slide(id: "a", html: "<h2>T</h2>")))
+    @Test func themeDetectsTheLayoutAnTheSlideType() {
+        let t = Theme(name: "T", design: ["title-background": "image"])
+        #expect(t.providesImageBefore(for: Slide(id: "a", html: "<h2>T</h2>", slideType: .titleSlide)))
+        #expect(!t.providesImageBefore(for: Slide(id: "a", html: "<h2>T</h2>")))
     }
 
-    @Test func agentSetztDieFolienart() {
-        var d = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
-        var w = AgentWerkzeuge()
-        let e = w.fuehreAus(name: "folienart_setzen", eingabe: ["slide_id": "a", "folienart": "section"], deck: &d)
-        #expect(!e.istFehler)
-        #expect(d.slides[0].folienart == .section)
-        #expect(w.fuehreAus(name: "slide_lesen", eingabe: ["slide_id": "a"], deck: &d).inhalt["folienart"]?.text == "section")
-        #expect(w.fuehreAus(name: "folienart_setzen", eingabe: ["slide_id": "a", "folienart": "poster"], deck: &d).istFehler)
-        #expect(AgentWerkzeuge.definitionen.contains { $0["name"]?.text == "folienart_setzen" })
-        #expect(!AgentKontext.systemPrompt.contains(#"<div class="title-slide">"#))
+    @Test func agentSetsTheSlideType() {
+        var d = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
+        var w = AgentTools()
+        let e = w.runFrom(name: "slide_type_set", input: ["slide_id": "a", "slideType": "section"], deck: &d)
+        #expect(!e.isError)
+        #expect(d.slides[0].slideType == .section)
+        #expect(w.runFrom(name: "slide_read", input: ["slide_id": "a"], deck: &d).content["slideType"]?.text == "section")
+        #expect(w.runFrom(name: "slide_type_set", input: ["slide_id": "a", "slideType": "poster"], deck: &d).isError)
+        #expect(AgentTools.definitions.contains { $0["name"]?.text == "slide_type_set" })
+        #expect(!AgentContext.systemPrompt.contains(#"<div class="title-slide">"#))
     }
 }
 
 @Suite("Lean class system")
-struct SchlankeKlassenTests {
-    private let stil = FolienGeruest.folienStil
+struct SlimClassesTests {
+    private let style = SlidesScaffold.slidesStyle
 
-    @Test func spaltenErsetzenSplitUndTiles() {
-        #expect(stil.contains(":is(.columns, .columns-2-1, .columns-1-2) { display: grid; gap: var(--space-gap); }"))
-        #expect(stil.contains(".columns { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }"))
-        #expect(stil.contains(".columns-2-1 { grid-template-columns: 2fr 1fr; }"))
-        #expect(stil.contains(".columns-1-2 { grid-template-columns: 1fr 2fr; }"))
-        #expect(!stil.contains("wide-left") && !stil.contains("wide-right"))
-        #expect(stil.contains("section[aria-roledescription] > :is(.columns, .columns-2-1, .columns-1-2) { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); margin: 0; }"))
+    @Test func columnsReplaceSplitAndTiles() {
+        #expect(style.contains(":is(.columns, .columns-2-1, .columns-1-2) { display: grid; gap: var(--space-gap); }"))
+        #expect(style.contains(".columns { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }"))
+        #expect(style.contains(".columns-2-1 { grid-template-columns: 2fr 1fr; }"))
+        #expect(style.contains(".columns-1-2 { grid-template-columns: 1fr 2fr; }"))
+        #expect(!style.contains("wide-left") && !style.contains("wide-right"))
+        #expect(style.contains("section[aria-roledescription] > :is(.columns, .columns-2-1, .columns-1-2) { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); margin: 0; }"))
         for alt in [".split-50-50", ".split-33-66", ".tiles", ".surface"] {
-            #expect(!stil.contains(alt), "\(alt)")
+            #expect(!style.contains(alt), "\(alt)")
         }
     }
 
-    @Test func alteKlassenWerdenUmbenannt() {
-        #expect(Klassen.migriert(#"<div class="split-50-50"><div>a</div></div>"#) == #"<div class="columns"><div>a</div></div>"#)
-        #expect(Klassen.migriert(#"<div class="split-33-66">x</div>"#) == #"<div class="columns-1-2">x</div>"#)
-        #expect(Klassen.migriert(#"<div class="split-66-33">x</div>"#) == #"<div class="columns-2-1">x</div>"#)
-        #expect(Klassen.migriert(#"<div class="tiles">x</div>"#) == #"<div class="columns">x</div>"#)
-        #expect(Klassen.migriert(#"<div class="surface">x</div>"#) == #"<div class="box">x</div>"#)
-        #expect(Klassen.migriert(#"<div class="flaeche">x</div>"#) == #"<div class="box">x</div>"#)
+    @Test func oldClassesAreRenamed() {
+        #expect(Classes.migrated(#"<div class="split-50-50"><div>a</div></div>"#) == #"<div class="columns"><div>a</div></div>"#)
+        #expect(Classes.migrated(#"<div class="split-33-66">x</div>"#) == #"<div class="columns-1-2">x</div>"#)
+        #expect(Classes.migrated(#"<div class="split-66-33">x</div>"#) == #"<div class="columns-2-1">x</div>"#)
+        #expect(Classes.migrated(#"<div class="tiles">x</div>"#) == #"<div class="columns">x</div>"#)
+        #expect(Classes.migrated(#"<div class="surface">x</div>"#) == #"<div class="box">x</div>"#)
+        #expect(Classes.migrated(#"<div class="flaeche">x</div>"#) == #"<div class="box">x</div>"#)
     }
 
-    @Test func pushBottomSchiebtNachUnten() {
+    @Test func pushBottomPushesByBottom() {
         // Like mt-auto: only the visuals, the reading order stays.
-        #expect(stil.contains(":is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *):has(> .push-bottom) { display: flex; flex-direction: column; }"))
-        #expect(stil.contains(".push-bottom { margin-top: auto; }"))
-        #expect(AgentKontext.systemPrompt.contains(#"class="push-bottom""#))
+        #expect(style.contains(":is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *):has(> .push-bottom) { display: flex; flex-direction: column; }"))
+        #expect(style.contains(".push-bottom { margin-top: auto; }"))
+        #expect(AgentContext.systemPrompt.contains(#"class="push-bottom""#))
     }
 
-    @Test func pushMiddleZentriertSenkrecht() {
+    @Test func pushMiddleCenteredVertical() {
         // Like my-auto: the element sits in the middle of the space below the title – only the visuals, the reading order stays.
-        #expect(stil.contains(":is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *):has(> .push-middle) { display: flex; flex-direction: column; }"))
-        #expect(stil.contains(".push-middle { margin-block: auto; }"))
-        #expect(AgentKontext.systemPrompt.contains(#"class="push-middle""#))
+        #expect(style.contains(":is(section[aria-roledescription], :is(.columns, .columns-2-1, .columns-1-2) > *):has(> .push-middle) { display: flex; flex-direction: column; }"))
+        #expect(style.contains(".push-middle { margin-block: auto; }"))
+        #expect(AgentContext.systemPrompt.contains(#"class="push-middle""#))
     }
 
-    @Test func pushRightSchiebtNachRechts() {
+    @Test func pushRightPushesByRight() {
         // Like ml-auto: the element becomes as wide as its content and moves to the right edge – only the visuals.
-        #expect(stil.contains(".push-right { display: block; width: fit-content; max-width: 100%; margin-left: auto; }"))
-        #expect(AgentKontext.systemPrompt.contains(#"class="push-right""#))
+        #expect(style.contains(".push-right { display: block; width: fit-content; max-width: 100%; margin-left: auto; }"))
+        #expect(AgentContext.systemPrompt.contains(#"class="push-right""#))
     }
 
-    @Test func tabellenInVollerBreite() {
-        #expect(stil.contains("table { border-collapse: separate; border-spacing: 0; width: 100%; }"))
+    @Test func tablesInFullWidth() {
+        #expect(style.contains("table { border-collapse: separate; border-spacing: 0; width: 100%; }"))
     }
 
 
-    @Test func agentKenntNurDasNeueVokabular() {
-        let prompt = AgentKontext.systemPrompt
-        for neu in ["columns", "columns-2-1", "columns-1-2", "box", "push-bottom", "push-middle", "push-right", "folienart_setzen"] { #expect(prompt.contains(neu), "\(neu)") }
+    @Test func agentKnowsOnlyTheNewVocabulary() {
+        let prompt = AgentContext.systemPrompt
+        for new in ["columns", "columns-2-1", "columns-1-2", "box", "push-bottom", "push-middle", "push-right", "slide_type_set"] { #expect(prompt.contains(new), "\(new)") }
         for alt in ["split-50-50", "tiles", "surface\""] { #expect(!prompt.contains(alt), "\(alt)") }
     }
 }

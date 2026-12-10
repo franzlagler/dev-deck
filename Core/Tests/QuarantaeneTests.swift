@@ -4,34 +4,34 @@ import Testing
 
 /// A file copied out of the sandbox carries the quarantine flag; macOS then does not launch it (ADR 0058).
 @Suite("Quarantäne des Hilfsprogramms")
-struct QuarantaeneTests {
-    private func tempDatei() throws -> String {
-        let pfad = NSTemporaryDirectory() + "q-\(UUID().uuidString)"
-        try Data("x".utf8).write(to: URL(fileURLWithPath: pfad))
-        return pfad
+struct QuarantineTests {
+    private func tempFile() throws -> String {
+        let path = NSTemporaryDirectory() + "q-\(UUID().uuidString)"
+        try Data("x".utf8).write(to: URL(fileURLWithPath: path))
+        return path
     }
 
-    @Test func dateiOhneMarkierungIstFrei() throws {
-        let pfad = try tempDatei()
-        defer { try? FileManager.default.removeItem(atPath: pfad) }
-        #expect(!Quarantaene.traegtMarkierung(pfad))
+    @Test func fileWithoutMarkerIsFree() throws {
+        let path = try tempFile()
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        #expect(!Quarantine.carriesMarker(path))
     }
 
-    @Test func markierteDateiWirdErkannt() throws {
-        let pfad = try tempDatei()
-        defer { try? FileManager.default.removeItem(atPath: pfad) }
-        let wert = "0086;6b1125ec;DevDeck;"
-        #expect(setxattr(pfad, "com.apple.quarantine", wert, wert.utf8.count, 0, 0) == 0)
-        #expect(Quarantaene.traegtMarkierung(pfad))
-        #expect(Quarantaene.entferne(pfad))
-        #expect(!Quarantaene.traegtMarkierung(pfad))
+    @Test func markedFileIsDetected() throws {
+        let path = try tempFile()
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let value = "0086;6b1125ec;DevDeck;"
+        #expect(setxattr(path, "com.apple.quarantine", value, value.utf8.count, 0, 0) == 0)
+        #expect(Quarantine.carriesMarker(path))
+        #expect(Quarantine.remove(path))
+        #expect(!Quarantine.carriesMarker(path))
     }
 
-    @Test func fehlendeDateiTraegtKeineMarkierung() {
-        #expect(!Quarantaene.traegtMarkierung("/nicht/vorhanden"))
+    @Test func missingFileCarriesNoMarker() {
+        #expect(!Quarantine.carriesMarker("/nicht/vorhanden"))
     }
 
-    @Test func befehlMitPfadInAnfuehrungszeichen() {
-        #expect(Quarantaene.befehl(fuer: "/Users/test/.devdeck/devdeck-mcp") == #"xattr -d com.apple.quarantine "/Users/test/.devdeck/devdeck-mcp""#)
+    @Test func commandWithPathInQuotes() {
+        #expect(Quarantine.command(for: "/Users/test/.devdeck/devdeck-mcp") == #"xattr -d com.apple.quarantine "/Users/test/.devdeck/devdeck-mcp""#)
     }
 }

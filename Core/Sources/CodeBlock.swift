@@ -5,15 +5,15 @@ import Foundation
 public enum CodeBlock {
     /// HTML for a code block with the code taken over unchanged.
     /// `datei` appears as a header line (`data-file` on the `<pre>`), `zeilennummern` sets `data-line-numbers` on the `<code>`.
-    public static func html(code: String, sprache: String?, schritte: [[Int]] = [], datei: String? = nil, zeilennummern: Bool = false) -> String {
-        let dateiAttribut = datei.map { #" data-file="\#(maskiert($0).replacingOccurrences(of: "\"", with: "&quot;"))""# } ?? ""
-        let nummernAttribut = zeilennummern ? " data-line-numbers" : ""
-        let klasse = sprache.map { #" class="language-\#($0)""# } ?? ""
-        let schrittAttribut = schritte.isEmpty ? "" : #" data-steps="\#(CodeSchritte.angabe(schritte))""#
-        return "<pre\(dateiAttribut)><code\(klasse)\(nummernAttribut)\(schrittAttribut)>\(maskiert(code))</code></pre>"
+    public static func html(code: String, language: String?, steps: [[Int]] = [], file: String? = nil, lineNumbers: Bool = false) -> String {
+        let fileAttribute = file.map { #" data-file="\#(masked($0).replacingOccurrences(of: "\"", with: "&quot;"))""# } ?? ""
+        let numbersAttribute = lineNumbers ? " data-line-numbers" : ""
+        let className = language.map { #" class="language-\#($0)""# } ?? ""
+        let stepAttribute = steps.isEmpty ? "" : #" data-steps="\#(CodeSteps.specification(steps))""#
+        return "<pre\(fileAttribute)><code\(className)\(numbersAttribute)\(stepAttribute)>\(masked(code))</code></pre>"
     }
 
-    static func maskiert(_ text: String) -> String {
+    static func masked(_ text: String) -> String {
         text.replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;")
@@ -22,30 +22,30 @@ public enum CodeBlock {
     /// Colors all `<code class="language-…">` with plain text and splits code blocks with
     /// `data-steps` into lines; in the given step (starting at 1) its lines are highlighted.
     /// Code with its own markup stays unchanged, code without or with an unknown language stays uncolored.
-    static func hebeHervor(in html: String, schritt: Int? = nil, hervorhebung: SyntaxHervorhebung = .shared) -> String {
+    static func highlightHighlight(in html: String, step: Int? = nil, highlighting: SyntaxHighlighting = .shared) -> String {
         guard html.contains("<code") else { return html }
-        var ziel: CodeSchritte.Schritt?
-        if let schritt, schritt >= 1 {
-            let alle = CodeSchritte.schritte(in: Slide(id: "_", html: html))
-            if schritt <= alle.count { ziel = alle[schritt - 1] }
+        var target: CodeSteps.Step?
+        if let step, step >= 1 {
+            let all = CodeSteps.steps(in: Slide(id: "_", html: html))
+            if step <= all.count { target = all[step - 1] }
         }
         var index = -1
-        return html.replacing(/<code\b([^>]*)>([\s\S]*?)<\/code>/) { treffer in
+        return html.replacing(/<code\b([^>]*)>([\s\S]*?)<\/code>/) { hits in
             index += 1
-            let attribute = String(treffer.1)
-            let inhalt = String(treffer.2)
-            guard !inhalt.contains("<") else { return String(treffer.0) }
-            var koerper: String?
-            if let sprache = attribute.firstMatch(of: /(?:language|lang)-([\w+#.-]+)/)?.1 {
-                koerper = hervorhebung.html(fuer: htmlDekodiert(inhalt), sprache: String(sprache))
+            let attribute = String(hits.1)
+            let content = String(hits.2)
+            guard !content.contains("<") else { return String(hits.0) }
+            var body: String?
+            if let language = attribute.firstMatch(of: /(?:language|lang)-([\w+#.-]+)/)?.1 {
+                body = highlighting.html(for: htmlDecoded(content), language: String(language))
             }
-            let istDiff = attribute.firstMatch(of: /(?:language|lang)-diff\b/) != nil
-            if attribute.contains("data-steps") || attribute.contains("data-line-numbers") || istDiff {
-                let zeilen = ziel?.block == index ? Set(ziel!.zeilen) : []
-                return "<code\(attribute)>\(mitZeilen(koerper ?? inhalt, hervorgehoben: zeilen, diff: istDiff))</code>"
+            let isDiff = attribute.firstMatch(of: /(?:language|lang)-diff\b/) != nil
+            if attribute.contains("data-steps") || attribute.contains("data-line-numbers") || isDiff {
+                let lines = target?.block == index ? Set(target!.lines) : []
+                return "<code\(attribute)>\(withLines(body ?? content, highlighted: lines, diff: isDiff))</code>"
             }
-            guard let koerper else { return String(treffer.0) }
-            return "<code\(attribute)>\(koerper)</code>"
+            guard let body else { return String(hits.0) }
+            return "<code\(attribute)>\(body)</code>"
         }
     }
 }

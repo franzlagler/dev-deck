@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// "Teilen": one window for exporting and sending. At the top the format (HTML or PDF), below it its options,
 /// at the bottom "Sichern …" (to disk) and "Senden …" (Mail, Messages, AirDrop … from macOS).
-struct TeilenDialog: View {
+struct ShareDialog: View {
     @Binding var deck: Deck
 
     enum Format: String, CaseIterable, Identifiable {
@@ -17,7 +17,7 @@ struct TeilenDialog: View {
             case .pdf: "PDF"
             }
         }
-        var beschreibung: String {
+        var description: String {
             switch self {
             case .html: String(localized: "Die barrierefreie Fassung: läuft offline in jedem Browser, mit Lese- und Vortragsmodus.")
             case .pdf: String(localized: "Für Ausdruck und Weitergabe. Nicht barrierefrei – Screenreader finden darin keine Struktur. Gib die Textfassung mit.")
@@ -25,24 +25,24 @@ struct TeilenDialog: View {
         }
     }
 
-    @Environment(\.dismiss) private var schliessen
-    @AppStorage("teilenFormat") private var format = Format.html
-    @State private var optionen = VisuellerExport.Optionen()
-    @State private var arbeitet = false
-    @State private var fehler: String?
-    @State private var anker = AnkerSpeicher()
-    @State private var htmlSichern: HTMLExportDokument?
-    @State private var pdfSichern: PDFExportDokument?
+    @Environment(\.dismiss) private var close
+    @AppStorage("shareFormat") private var format = Format.html
+    @State private var options = VisualExport.Options()
+    @State private var works = false
+    @State private var error: String?
+    @State private var anchor = AnchorStorage()
+    @State private var htmlSave: HTMLExportDocument?
+    @State private var pdfSave: PDFExportDocument?
 
     /// Languages to choose from: German and English, plus the deck's current one if it is a different one.
-    private var sprachen: [(code: String, name: String)] {
-        Decktexte.sprachenZurWahl(aktuell: deck.sprache).map { ($0, Locale.current.localizedString(forLanguageCode: $0) ?? $0) }
+    private var languages: [(code: String, name: String)] {
+        DeckTexts.languagesForChoice(current: deck.language).map { ($0, Locale.current.localizedString(forLanguageCode: $0) ?? $0) }
     }
 
-    private var offeneProbleme: Int { Vortrag.offeneProbleme(in: deck) }
-    private var hatSchritte: Bool { deck.slides.contains { !CodeSchritte.schritte(in: $0).isEmpty } }
-    private var namen: VisuellerExport.Dateinamen { .init(titel: VisuellerExport.titel(von: deck), sprache: deck.sprache) }
-    private var titel: String { String(namen.pdf.dropLast(4)) }
+    private var openProblems: Int { Talk.openProblems(in: deck) }
+    private var hasSteps: Bool { deck.slides.contains { !CodeSteps.steps(in: $0).isEmpty } }
+    private var names: VisualExport.FileNames { .init(title: VisualExport.title(of: deck), language: deck.language) }
+    private var title: String { String(names.pdf.dropLast(4)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -56,7 +56,7 @@ struct TeilenDialog: View {
             .accessibilityLabel("Format")
 
             Label {
-                Text(format.beschreibung).fixedSize(horizontal: false, vertical: true)
+                Text(format.description).fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: format == .html ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                     .foregroundStyle(format == .html ? .green : .orange)
@@ -67,8 +67,8 @@ struct TeilenDialog: View {
             HStack {
                 Text("Sprache des Decks")
                 Spacer()
-                Picker("Sprache des Decks", selection: $deck.sprache) {
-                    ForEach(sprachen, id: \.code) { Text($0.name).tag($0.code) }
+                Picker("Sprache des Decks", selection: $deck.language) {
+                    ForEach(languages, id: \.code) { Text($0.name).tag($0.code) }
                 }
                 .labelsHidden()
                 .fixedSize()
@@ -78,7 +78,7 @@ struct TeilenDialog: View {
             // Fixed area for the options: The window keeps its height when switching.
             Group {
                 if format == .pdf {
-                    PDFOptionen(optionen: $optionen, hatSchritte: hatSchritte)
+                    PDFOptions(options: $options, hasSteps: hasSteps)
                         .padding(.top, 4)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
@@ -87,8 +87,8 @@ struct TeilenDialog: View {
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         // The <h1> of the page above the slides (ADR 0035); empty: title of the first slide.
-                        TextField("Titel der Seite", text: $deck.seitentitel,
-                                  prompt: Text(verbatim: deck.slides.first?.folientitel ?? Decktexte(sprache: deck.sprache).praesentation))
+                        TextField("Titel der Seite", text: $deck.pageTitle,
+                                  prompt: Text(verbatim: deck.slides.first?.slideTitle ?? DeckTexts(language: deck.language).presentation))
                         Text("Der Titel wird die Überschrift der Seite (<h1>) über den Folien und der Titel des Browser-Tabs. Leer nimmt der Export den Titel der ersten Folie.")
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -98,75 +98,75 @@ struct TeilenDialog: View {
             }
             .frame(height: 150, alignment: .top)
 
-            if offeneProbleme > 0 {
-                Label(offeneProbleme == 1 ? "Das Deck hat ein offenes Problem (Befunde, Verweisfehler oder Schrittfehler)." : "Das Deck hat \(offeneProbleme) offene Probleme (Befunde, Verweisfehler oder Schrittfehler).",
+            if openProblems > 0 {
+                Label(openProblems == 1 ? "Das Deck hat ein offenes Problem (Befunde, Verweisfehler oder Schrittfehler)." : "Das Deck hat \(openProblems) offene Probleme (Befunde, Verweisfehler oder Schrittfehler).",
                       systemImage: "exclamationmark.circle")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let fehler {
-                Text(fehler).foregroundStyle(.red)
+            if let error {
+                Text(error).foregroundStyle(.red)
             }
 
             HStack {
-                if arbeitet {
+                if works {
                     ProgressView().controlSize(.small)
                     Text("Wird vorbereitet …").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Abbrechen", role: .cancel) { schliessen() }
+                Button("Abbrechen", role: .cancel) { close() }
                     .keyboardShortcut(.cancelAction)
-                Button("Sichern …") { Task { await sichere() } }
-                    .disabled(arbeitet)
+                Button("Sichern …") { Task { await safe() } }
+                    .disabled(works)
                     .help("Auf der Festplatte speichern")
-                Button("Senden …") { Task { await sende() } }
+                Button("Senden …") { Task { await send() } }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(arbeitet)
-                    .background(AnkerLeser(speicher: anker))
+                    .disabled(works)
+                    .background(AnchorReader(storage: anchor))
                     .help("Mail, Nachrichten, AirDrop und weitere Dienste von macOS")
             }
         }
         .padding(24)
         .frame(width: 480)
-        .fileExporter(isPresented: Binding(get: { htmlSichern != nil }, set: { if !$0 { htmlSichern = nil } }),
-                      document: htmlSichern, contentType: .folder, defaultFilename: "\(titel) – HTML") { ergebnis in
-            abschluss(ergebnis)
+        .fileExporter(isPresented: Binding(get: { htmlSave != nil }, set: { if !$0 { htmlSave = nil } }),
+                      document: htmlSave, contentType: .folder, defaultFilename: "\(title) – HTML") { result in
+            closing(result)
         }
         .background {
             // Second save dialog on its own view – two fileExporters on the same view interfere with each other.
             Color.clear
-                .fileExporter(isPresented: Binding(get: { pdfSichern != nil }, set: { if !$0 { pdfSichern = nil } }),
-                              document: pdfSichern, contentTypes: [pdfSichern?.inhaltstyp ?? .pdf],
-                              defaultFilename: pdfSichern?.vorgeschlagenerName) { ergebnis in
-                    abschluss(ergebnis)
+                .fileExporter(isPresented: Binding(get: { pdfSave != nil }, set: { if !$0 { pdfSave = nil } }),
+                              document: pdfSave, contentTypes: [pdfSave?.contentType ?? .pdf],
+                              defaultFilename: pdfSave?.suggestedName) { result in
+                    closing(result)
                 }
         }
     }
 
-    private func abschluss(_ ergebnis: Result<URL, Error>) {
-        switch ergebnis {
-        case .success: schliessen()
-        case .failure(let fehler): self.fehler = String(localized: "Speichern fehlgeschlagen: \(fehler.localizedDescription)")
+    private func closing(_ result: Result<URL, Error>) {
+        switch result {
+        case .success: close()
+        case .failure(let error): self.error = String(localized: "Speichern fehlgeschlagen: \(error.localizedDescription)")
         }
     }
 
     // MARK: Save
 
-    private func sichere() async {
-        arbeitet = true
-        fehler = nil
-        defer { arbeitet = false }
+    private func safe() async {
+        works = true
+        error = nil
+        defer { works = false }
         switch format {
         case .html:
-            htmlSichern = HTMLExportDokument(deck: deck)
+            htmlSave = HTMLExportDocument(deck: deck)
         case .pdf:
             do {
-                let pdf = try await PDFErzeugung.pdf(fuer: deck, optionen: optionen)
-                let textfassung = optionen.mitTextfassung
-                    ? Textfassung.html(fuer: deck, mitNotizen: optionen.mitNotizen, autor: Einstellung.autorName) : nil
-                pdfSichern = PDFExportDokument(pdf: pdf, textfassung: textfassung, namen: namen)
+                let pdf = try await PDFGeneration.pdf(for: deck, options: options)
+                let textVersion = options.withTextVersion
+                    ? TextVersion.html(for: deck, withNotes: options.withNotes, author: Setting.authorName) : nil
+                pdfSave = PDFExportDocument(pdf: pdf, textVersion: textVersion, names: names)
             } catch {
-                fehler = error.localizedDescription
+                error = error.localizedDescription
             }
         }
     }
@@ -174,56 +174,56 @@ struct TeilenDialog: View {
     // MARK: Send
 
     /// Creates the files in the temporary folder and shows the macOS share picker at the Send button.
-    private func sende() async {
-        arbeitet = true
-        fehler = nil
-        defer { arbeitet = false }
+    private func send() async {
+        works = true
+        error = nil
+        defer { works = false }
         do {
-            let ordner = FileManager.default.temporaryDirectory
+            let folder = FileManager.default.temporaryDirectory
                 .appending(path: "DevDeck-Senden/\(UUID().uuidString)", directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
-            var dateien: [URL] = []
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            var files: [URL] = []
             switch format {
             case .html:
-                let ziel = ordner.appending(path: "\(titel) – HTML", directoryHint: .isDirectory)
-                try HTMLExportDokument.ordner(fuer: deck).write(to: ziel, options: .atomic, originalContentsURL: nil)
-                dateien = [ziel]
+                let target = folder.appending(path: "\(title) – HTML", directoryHint: .isDirectory)
+                try HTMLExportDocument.folder(for: deck).write(to: target, options: .atomic, originalContentsURL: nil)
+                files = [target]
             case .pdf:
-                let pdf = try await PDFErzeugung.pdf(fuer: deck, optionen: optionen)
-                let pdfZiel = ordner.appending(path: namen.pdf)
-                try pdf.write(to: pdfZiel)
-                dateien = [pdfZiel]
-                if optionen.mitTextfassung {
-                    let textZiel = ordner.appending(path: namen.textfassung)
-                    try Textfassung.html(fuer: deck, mitNotizen: optionen.mitNotizen, autor: Einstellung.autorName)
-                        .write(to: textZiel, atomically: true, encoding: .utf8)
-                    dateien.append(textZiel)
+                let pdf = try await PDFGeneration.pdf(for: deck, options: options)
+                let pdfTarget = folder.appending(path: names.pdf)
+                try pdf.write(to: pdfTarget)
+                files = [pdfTarget]
+                if options.withTextVersion {
+                    let textTarget = folder.appending(path: names.textVersion)
+                    try TextVersion.html(for: deck, withNotes: options.withNotes, author: Setting.authorName)
+                        .write(to: textTarget, atomically: true, encoding: .utf8)
+                    files.append(textTarget)
                 }
             }
-            guard let ansicht = anker.ansicht else { return }
-            NSSharingServicePicker(items: dateien).show(relativeTo: ansicht.bounds, of: ansicht, preferredEdge: .maxY)
+            guard let view = anchor.view else { return }
+            NSSharingServicePicker(items: files).show(relativeTo: view.bounds, of: view, preferredEdge: .maxY)
         } catch {
-            fehler = String(localized: "Die Kopie konnte nicht vorbereitet werden: \(error.localizedDescription)")
+            error = String(localized: "Die Kopie konnte nicht vorbereitet werden: \(error.localizedDescription)")
         }
     }
 }
 
 /// Holds the AppKit view at which the macOS share picker appears.
 @MainActor
-final class AnkerSpeicher {
-    weak var ansicht: NSView?
+final class AnchorStorage {
+    weak var view: NSView?
 }
 
-struct AnkerLeser: NSViewRepresentable {
-    let speicher: AnkerSpeicher
+struct AnchorReader: NSViewRepresentable {
+    let storage: AnchorStorage
 
     func makeNSView(context: Context) -> NSView {
-        let ansicht = NSView()
-        speicher.ansicht = ansicht
-        return ansicht
+        let view = NSView()
+        storage.view = view
+        return view
     }
 
-    func updateNSView(_ ansicht: NSView, context: Context) {
-        speicher.ansicht = ansicht
+    func updateNSView(_ view: NSView, context: Context) {
+        storage.view = view
     }
 }

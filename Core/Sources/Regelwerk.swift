@@ -1,111 +1,111 @@
 /// Identifier of a check rule of the Regelwerk. It stays stable; the number users see is in the rule catalog (ADR 0034).
-public enum RegelID: String, Sendable, CaseIterable {
-    case folientitel, ueberschriften, textalternative, kontrast, sprache, links, tabellen, bewegung
-    case tabellenNamen = "tabellen-namen"
-    case tokenFarben = "token-farben"
-    case hintergrund, video, folienart
-    case textAufBild = "text-auf-bild"
-    case absaetze, bausteine, leereElemente = "leere-elemente", lesereihenfolge
-    case leereUeberschriften = "leere-ueberschriften"
-    case diagramme
-    case alternativtextQualitaet = "alternativtext-qualitaet"
+public enum RuleID: String, Sendable, CaseIterable {
+    case slideTitle, headings, textAlternative, contrast, language, links, tables, motion
+    case tablesNames = "tables-names"
+    case tokenColors = "token-colors"
+    case background, video, slideType
+    case textOnImage = "text-on-image"
+    case paragraphs, buildingBlocks, emptyElements = "empty-elements", readingOrder
+    case emptyHeadings = "empty-headings"
+    case charts
+    case textAlternativeQuality = "text-alternative-quality"
 }
 
 /// A concrete violation of a rule by a slide or by the deck as a whole.
-public struct Befund: Equatable, Sendable {
+public struct Finding: Equatable, Sendable {
     /// How certain the Befund is (ADR 0031).
-    public enum Stufe: String, CaseIterable, Sendable {
+    public enum Step: String, CaseIterable, Sendable {
         /// The violation is proven. A hard block for the agent, a warning before presenting and export.
-        case verstoss
+        case violation
         /// The app cannot reliably judge compliance; the user checks it themselves. No block, no warning.
-        case zuPruefen = "zu_pruefen"
+        case toCheck = "to_check"
 
-        public var name: String { Lokalisierung.anzeige(self == .verstoss ? "Verstoß" : "Hinweis") }
+        public var name: String { Localization.display(self == .violation ? "Verstoß" : "Hinweis") }
 
         /// SF Symbol – besides color the second distinguishing feature.
-        public var symbol: String { self == .verstoss ? "xmark.octagon.fill" : "exclamationmark.triangle.fill" }
+        public var symbol: String { self == .violation ? "xmark.octagon.fill" : "exclamationmark.triangle.fill" }
     }
 
-    public let regel: RegelID
+    public let rule: RuleID
     /// The affected slide; `nil` if the Befund concerns the deck as a whole.
     public let slideID: Slide.ID?
-    public let meldung: String
-    public let stufe: Stufe
+    public let message: String
+    public let step: Step
 
-    public init(regel: RegelID, slideID: Slide.ID?, meldung: String, stufe: Stufe = .verstoss) {
-        self.regel = regel
+    public init(rule: RuleID, slideID: Slide.ID?, message: String, step: Step = .violation) {
+        self.rule = rule
         self.slideID = slideID
-        self.meldung = meldung
-        self.stufe = stufe
+        self.message = message
+        self.step = step
     }
 
-    public var betrifftDeck: Bool { slideID == nil }
+    public var concernsDeck: Bool { slideID == nil }
 }
 
 /// A single rule of the Regelwerk. It can check slides, the deck as a whole, or both.
-public protocol Regel: Sendable {
-    var id: RegelID { get }
-    func pruefe(_ slide: Slide) -> [Befund]
-    func pruefeDeck(_ deck: Deck) -> [Befund]
+public protocol Rule: Sendable {
+    var id: RuleID { get }
+    func check(_ slide: Slide) -> [Finding]
+    func checkDeck(_ deck: Deck) -> [Finding]
     /// Level of this rule's Befunde when a message names none of its own (ADR 0040): Verstoß only for clearly measurable things.
-    var standardStufe: Befund.Stufe { get }
+    var standardStep: Finding.Step { get }
 }
 
-extension Regel {
-    public func pruefe(_ slide: Slide) -> [Befund] { [] }
-    public func pruefeDeck(_ deck: Deck) -> [Befund] { [] }
-    public var standardStufe: Befund.Stufe { .verstoss }
+extension Rule {
+    public func check(_ slide: Slide) -> [Finding] { [] }
+    public func checkDeck(_ deck: Deck) -> [Finding] { [] }
+    public var standardStep: Finding.Step { .violation }
 
-    func befund(_ slide: Slide, _ meldung: String, stufe: Befund.Stufe? = nil) -> Befund {
-        Befund(regel: id, slideID: slide.id, meldung: meldung, stufe: stufe ?? standardStufe)
+    func finding(_ slide: Slide, _ message: String, step: Finding.Step? = nil) -> Finding {
+        Finding(rule: id, slideID: slide.id, message: message, step: step ?? standardStep)
     }
 }
 
 /// The rules every slide is checked against – the same for manual and agent changes.
-public struct Regelwerk: Sendable {
-    public let regeln: [any Regel]
+public struct Rules: Sendable {
+    public let rules: [any Rule]
 
-    public init(regeln: [any Regel]) {
-        self.regeln = regeln
+    public init(rules: [any Rule]) {
+        self.rules = rules
     }
 
-    public static let standard = Regelwerk(regeln: [
-        FolientitelRegel(),
-        UeberschriftenRegel(),
-        TextalternativeRegel(),
-        SpracheRegel(),
-        LinkRegel(),
-        TabellenRegel(),
-        TabellenNamenRegel(),
-        BewegungRegel(),
-        KontrastRegel(),
-        TokenFarbenRegel(),
-        HintergrundRegel(),
-        VideoRegel(),
-        FolienartRegel(),
-        TextAufBildRegel(),
-        AbsaetzeRegel(),
-        BausteineRegel(),
-        LeereElementeRegel(),
-        LeereUeberschriftenRegel(),
-        DiagrammeRegel(),
-        LesereihenfolgeRegel(),
-        AlternativtextQualitaetRegel(),
+    public static let standard = Rules(rules: [
+        SlideTitleRule(),
+        HeadingsRule(),
+        TextAlternativeRule(),
+        LanguageRule(),
+        LinkRule(),
+        TablesRule(),
+        TablesNamesRule(),
+        MotionRule(),
+        ContrastRule(),
+        TokenColorsRule(),
+        BackgroundRule(),
+        VideoRule(),
+        SlideTypeRule(),
+        TextOnImageRule(),
+        ParagraphsRule(),
+        BuildingBlocksRule(),
+        EmptyElementsRule(),
+        EmptyHeadingsRule(),
+        ChartsRule(),
+        ReadingOrderRule(),
+        TextAlternativeQualityRule(),
     ])
 
-    public func pruefe(_ slide: Slide) -> [Befund] {
-        regeln.flatMap { $0.pruefe(slide) }
+    public func check(_ slide: Slide) -> [Finding] {
+        rules.flatMap { $0.check(slide) }
     }
 
     /// All Befunde of a deck: first those of the deck as a whole, then those of the slides.
-    public func pruefe(_ deck: Deck) -> [Befund] {
-        regeln.flatMap { $0.pruefeDeck(deck) } + deck.slides.flatMap(pruefe)
+    public func check(_ deck: Deck) -> [Finding] {
+        rules.flatMap { $0.checkDeck(deck) } + deck.slides.flatMap(check)
     }
 }
 
-extension Sequence where Element == Befund {
+extension Sequence where Element == Finding {
     /// Proven violations.
-    public var verstoesse: [Befund] { filter { $0.stufe == .verstoss } }
+    public var violations: [Finding] { filter { $0.step == .violation } }
     /// Befunde the user has to check themselves.
-    public var zuPruefen: [Befund] { filter { $0.stufe == .zuPruefen } }
+    public var toCheck: [Finding] { filter { $0.step == .toCheck } }
 }

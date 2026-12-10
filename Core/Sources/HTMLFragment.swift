@@ -2,39 +2,39 @@
 final class HTMLElement {
     let name: String
     let attribute: [String: String]
-    var kinderKnoten: [HTMLKnoten] = []
+    var childrenNode: [HTMLNode] = []
 
     init(name: String, attribute: [String: String]) {
         self.name = name
         self.attribute = attribute
     }
 
-    func attribut(_ name: String) -> String? {
+    func attribute(_ name: String) -> String? {
         attribute[name.lowercased()]
     }
 
     /// Direct child elements with the given tag name.
-    func kinder(_ tag: String) -> [HTMLElement] {
-        kinderKnoten.compactMap {
+    func children(_ tag: String) -> [HTMLElement] {
+        childrenNode.compactMap {
             if case .element(let e) = $0, e.name == tag.lowercased() { e } else { nil }
         }
     }
 
     /// All descendants in document order.
-    var alleNachfahren: [HTMLElement] {
-        kinderKnoten.flatMap { knoten -> [HTMLElement] in
-            if case .element(let e) = knoten { [e] + e.alleNachfahren } else { [] }
+    var allDescendants: [HTMLElement] {
+        childrenNode.flatMap { node -> [HTMLElement] in
+            if case .element(let e) = node { [e] + e.allDescendants } else { [] }
         }
     }
 
     /// Descendants with the given tag name in document order.
-    func nachfahren(_ tag: String) -> [HTMLElement] {
-        alleNachfahren.filter { $0.name == tag.lowercased() }
+    func descendants(_ tag: String) -> [HTMLElement] {
+        allDescendants.filter { $0.name == tag.lowercased() }
     }
 
     /// All contained text.
     var text: String {
-        kinderKnoten.map {
+        childrenNode.map {
             switch $0 {
             case .text(let t): t
             case .element(let e): e.text
@@ -43,16 +43,16 @@ final class HTMLElement {
     }
 
     /// Contained text with collapsed whitespace.
-    var normalisierterText: String { text.normalisiert }
+    var normalizedText: String { text.normalized }
 
     /// Whether the element is explicitly marked as decorative or invisible to assistive technologies.
-    var istAusdruecklichDekorativ: Bool {
-        let rolle = attribut("role")?.lowercased()
-        return rolle == "presentation" || rolle == "none" || attribut("aria-hidden")?.lowercased() == "true"
+    var isExplicitlyDecorative: Bool {
+        let role = attribute("role")?.lowercased()
+        return role == "presentation" || role == "none" || attribute("aria-hidden")?.lowercased() == "true"
     }
 }
 
-enum HTMLKnoten {
+enum HTMLNode {
     case element(HTMLElement)
     case text(String)
 }
@@ -62,211 +62,211 @@ enum HTMLKnoten {
 /// Deliberately a tolerant parser of its own: the HTML mode of `XMLDocument` discards, among other things, `<svg>`
 /// entirely, which would make rules check nothing. WebKit is taboo in the Core (ADR 0004).
 struct HTMLFragment {
-    let wurzel: HTMLElement
+    let root: HTMLElement
 
     init(_ html: String) {
-        wurzel = HTMLParser(html).parse()
+        root = HTMLParser(html).parse()
     }
 
-    var alleElemente: [HTMLElement] { wurzel.alleNachfahren }
+    var allElements: [HTMLElement] { root.allDescendants }
 
-    func elemente(_ tag: String) -> [HTMLElement] {
-        wurzel.nachfahren(tag)
+    func elements(_ tag: String) -> [HTMLElement] {
+        root.descendants(tag)
     }
 }
 
 extension String {
     /// Collapsed whitespace, without edges.
-    var normalisiert: String {
+    var normalized: String {
         split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 }
 
 /// Decodes HTML entities (`&lt;`, `&amp;`, `&#65;` …) in a text.
-func htmlDekodiert(_ text: String) -> String {
-    HTMLParser.dekodiere(text)
+func htmlDecoded(_ text: String) -> String {
+    HTMLParser.decode(text)
 }
 
 // MARK: - Parser
 
 private final class HTMLParser {
-    private static let leereElemente: Set<String> = [
+    private static let emptyElements: Set<String> = [
         "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
     ]
-    private static let rohtextElemente: Set<String> = ["style", "script", "textarea"]
+    private static let rawTextElements: Set<String> = ["style", "script", "textarea"]
 
-    private let zeichen: [Character]
+    private let character: [Character]
     private var pos = 0
-    private var stapel: [HTMLElement]
+    private var stack: [HTMLElement]
 
     init(_ html: String) {
-        zeichen = Array(html)
-        stapel = [HTMLElement(name: "#fragment", attribute: [:])]
+        character = Array(html)
+        stack = [HTMLElement(name: "#fragment", attribute: [:])]
     }
 
     func parse() -> HTMLElement {
         var text = ""
-        while pos < zeichen.count {
-            if zeichen[pos] == "<", let ende = versucheTag() {
-                fuegeTextHinzu(&text)
-                ende()
+        while pos < character.count {
+            if character[pos] == "<", let end = attemptsTag() {
+                addTextAdd(&text)
+                end()
             } else {
-                text.append(zeichen[pos])
+                text.append(character[pos])
                 pos += 1
             }
         }
-        fuegeTextHinzu(&text)
-        return stapel[0]
+        addTextAdd(&text)
+        return stack[0]
     }
 
-    private func fuegeTextHinzu(_ text: inout String) {
+    private func addTextAdd(_ text: inout String) {
         guard !text.isEmpty else { return }
-        stapel.last!.kinderKnoten.append(.text(Self.dekodiere(text)))
+        stack.last!.childrenNode.append(.text(Self.decode(text)))
         text = ""
     }
 
     /// Reads a tag, comment or declaration at `pos`.
     /// Returns `nil` if no tag begins there (the `<` is then text).
-    private func versucheTag() -> (() -> Void)? {
+    private func attemptsTag() -> (() -> Void)? {
         let start = pos
-        if beginntMit("<!--") {
-            pos = finde("-->").map { $0 + 3 } ?? zeichen.count
+        if startsWith("<!--") {
+            pos = find("-->").map { $0 + 3 } ?? character.count
             return {}
         }
-        if beginntMit("<!") || beginntMit("<?") {
-            pos = finde(">").map { $0 + 1 } ?? zeichen.count
+        if startsWith("<!") || startsWith("<?") {
+            pos = find(">").map { $0 + 1 } ?? character.count
             return {}
         }
         pos += 1
-        let istEndTag = pos < zeichen.count && zeichen[pos] == "/"
-        if istEndTag { pos += 1 }
-        guard pos < zeichen.count, zeichen[pos].isLetter else {
+        let isEndTag = pos < character.count && character[pos] == "/"
+        if isEndTag { pos += 1 }
+        guard pos < character.count, character[pos].isLetter else {
             pos = start
             return nil
         }
-        let name = liesName().lowercased()
+        let name = readName().lowercased()
 
-        if istEndTag {
-            pos = finde(">").map { $0 + 1 } ?? zeichen.count
-            return { [self] in schliesse(name) }
+        if isEndTag {
+            pos = find(">").map { $0 + 1 } ?? character.count
+            return { [self] in close(name) }
         }
 
-        let (attribute, selbstschliessend) = liesAttribute()
+        let (attribute, selfClosing) = readAttribute()
         let element = HTMLElement(name: name, attribute: attribute)
 
-        if Self.rohtextElemente.contains(name) && !selbstschliessend {
-            let inhaltStart = pos
-            let inhaltEnde = findeOhneGrossKlein("</\(name)") ?? zeichen.count
-            let inhalt = String(zeichen[inhaltStart..<inhaltEnde])
-            element.kinderKnoten.append(.text(inhalt))
-            pos = inhaltEnde
-            if pos < zeichen.count { pos = finde(">").map { $0 + 1 } ?? zeichen.count }
-            return { [self] in stapel.last!.kinderKnoten.append(.element(element)) }
+        if Self.rawTextElements.contains(name) && !selfClosing {
+            let contentStart = pos
+            let contentEnd = findWithoutUpperLowercase("</\(name)") ?? character.count
+            let content = String(character[contentStart..<contentEnd])
+            element.childrenNode.append(.text(content))
+            pos = contentEnd
+            if pos < character.count { pos = find(">").map { $0 + 1 } ?? character.count }
+            return { [self] in stack.last!.childrenNode.append(.element(element)) }
         }
 
         return { [self] in
-            stapel.last!.kinderKnoten.append(.element(element))
-            if !selbstschliessend && !Self.leereElemente.contains(name) {
-                oeffne(element)
+            stack.last!.childrenNode.append(.element(element))
+            if !selfClosing && !Self.emptyElements.contains(name) {
+                open(element)
             }
         }
     }
 
-    private func oeffne(_ element: HTMLElement) {
-        stapel.append(element)
+    private func open(_ element: HTMLElement) {
+        stack.append(element)
     }
 
     /// Closes the most recently opened element with this name, along with everything still open inside it.
     /// Unmatched end tags are ignored.
-    private func schliesse(_ name: String) {
-        guard let index = stapel.lastIndex(where: { $0.name == name }), index > 0 else { return }
-        stapel.removeSubrange(index...)
+    private func close(_ name: String) {
+        guard let index = stack.lastIndex(where: { $0.name == name }), index > 0 else { return }
+        stack.removeSubrange(index...)
     }
 
-    private func liesName() -> String {
+    private func readName() -> String {
         var name = ""
-        while pos < zeichen.count, zeichen[pos].isLetter || zeichen[pos].isNumber || "-:_.".contains(zeichen[pos]) {
-            name.append(zeichen[pos])
+        while pos < character.count, character[pos].isLetter || character[pos].isNumber || "-:_.".contains(character[pos]) {
+            name.append(character[pos])
             pos += 1
         }
         return name
     }
 
-    private func liesAttribute() -> ([String: String], Bool) {
+    private func readAttribute() -> ([String: String], Bool) {
         var attribute: [String: String] = [:]
-        while pos < zeichen.count {
-            ueberspringeLeerraum()
-            guard pos < zeichen.count else { break }
-            if zeichen[pos] == ">" {
+        while pos < character.count {
+            skipWhitespace()
+            guard pos < character.count else { break }
+            if character[pos] == ">" {
                 pos += 1
                 return (attribute, false)
             }
-            if zeichen[pos] == "/" {
+            if character[pos] == "/" {
                 pos += 1
-                ueberspringeLeerraum()
-                if pos < zeichen.count, zeichen[pos] == ">" {
+                skipWhitespace()
+                if pos < character.count, character[pos] == ">" {
                     pos += 1
                     return (attribute, true)
                 }
                 continue
             }
             var name = ""
-            while pos < zeichen.count, !zeichen[pos].isWhitespace, !"=>/".contains(zeichen[pos]) {
-                name.append(zeichen[pos])
+            while pos < character.count, !character[pos].isWhitespace, !"=>/".contains(character[pos]) {
+                name.append(character[pos])
                 pos += 1
             }
-            ueberspringeLeerraum()
-            var wert = ""
-            if pos < zeichen.count, zeichen[pos] == "=" {
+            skipWhitespace()
+            var value = ""
+            if pos < character.count, character[pos] == "=" {
                 pos += 1
-                ueberspringeLeerraum()
-                if pos < zeichen.count, zeichen[pos] == "\"" || zeichen[pos] == "'" {
-                    let anfuehrung = zeichen[pos]
+                skipWhitespace()
+                if pos < character.count, character[pos] == "\"" || character[pos] == "'" {
+                    let quote = character[pos]
                     pos += 1
-                    while pos < zeichen.count, zeichen[pos] != anfuehrung {
-                        wert.append(zeichen[pos])
+                    while pos < character.count, character[pos] != quote {
+                        value.append(character[pos])
                         pos += 1
                     }
                     pos += 1
                 } else {
-                    while pos < zeichen.count, !zeichen[pos].isWhitespace, zeichen[pos] != ">" {
-                        wert.append(zeichen[pos])
+                    while pos < character.count, !character[pos].isWhitespace, character[pos] != ">" {
+                        value.append(character[pos])
                         pos += 1
                     }
                 }
             }
             if !name.isEmpty {
-                attribute[name.lowercased()] = Self.dekodiere(wert)
+                attribute[name.lowercased()] = Self.decode(value)
             }
         }
         return (attribute, false)
     }
 
-    private func ueberspringeLeerraum() {
-        while pos < zeichen.count, zeichen[pos].isWhitespace { pos += 1 }
+    private func skipWhitespace() {
+        while pos < character.count, character[pos].isWhitespace { pos += 1 }
     }
 
-    private func beginntMit(_ muster: String) -> Bool {
-        let m = Array(muster)
-        return pos + m.count <= zeichen.count && Array(zeichen[pos..<pos + m.count]) == m
+    private func startsWith(_ pattern: String) -> Bool {
+        let m = Array(pattern)
+        return pos + m.count <= character.count && Array(character[pos..<pos + m.count]) == m
     }
 
-    private func finde(_ muster: String) -> Int? {
-        let m = Array(muster)
-        guard m.count <= zeichen.count else { return nil }
+    private func find(_ pattern: String) -> Int? {
+        let m = Array(pattern)
+        guard m.count <= character.count else { return nil }
         var i = pos
-        while i + m.count <= zeichen.count {
-            if Array(zeichen[i..<i + m.count]) == m { return i }
+        while i + m.count <= character.count {
+            if Array(character[i..<i + m.count]) == m { return i }
             i += 1
         }
         return nil
     }
 
-    private func findeOhneGrossKlein(_ muster: String) -> Int? {
-        let m = Array(muster.lowercased())
+    private func findWithoutUpperLowercase(_ pattern: String) -> Int? {
+        let m = Array(pattern.lowercased())
         var i = pos
-        while i + m.count <= zeichen.count {
-            if zeichen[i..<i + m.count].map({ Character($0.lowercased()) }) == m { return i }
+        while i + m.count <= character.count {
+            if character[i..<i + m.count].map({ Character($0.lowercased()) }) == m { return i }
             i += 1
         }
         return nil
@@ -274,38 +274,38 @@ private final class HTMLParser {
 
     // MARK: Entities
 
-    private static let benannteEntitaeten: [String: String] = [
+    private static let namedEntities: [String: String] = [
         "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{00A0}",
         "auml": "ä", "ouml": "ö", "uuml": "ü", "Auml": "Ä", "Ouml": "Ö", "Uuml": "Ü", "szlig": "ß",
         "copy": "©", "ndash": "–", "mdash": "—", "hellip": "…", "rarr": "→", "larr": "←",
     ]
 
-    static func dekodiere(_ text: String) -> String {
+    static func decode(_ text: String) -> String {
         guard text.contains("&") else { return text }
-        var ergebnis = ""
+        var result = ""
         var rest = Substring(text)
         while let amp = rest.firstIndex(of: "&") {
-            ergebnis += rest[..<amp]
-            let nachAmp = rest[rest.index(after: amp)...]
-            if let semikolon = nachAmp.prefix(10).firstIndex(of: ";"),
-               let ersetzt = ersetze(String(nachAmp[..<semikolon])) {
-                ergebnis += ersetzt
-                rest = nachAmp[nachAmp.index(after: semikolon)...]
+            result += rest[..<amp]
+            let byAmp = rest[rest.index(after: amp)...]
+            if let semicolon = byAmp.prefix(10).firstIndex(of: ";"),
+               let replaces = replace(String(byAmp[..<semicolon])) {
+                result += replaces
+                rest = byAmp[byAmp.index(after: semicolon)...]
             } else {
-                ergebnis += "&"
-                rest = nachAmp
+                result += "&"
+                rest = byAmp
             }
         }
-        return ergebnis + rest
+        return result + rest
     }
 
-    private static func ersetze(_ name: String) -> String? {
+    private static func replace(_ name: String) -> String? {
         if name.hasPrefix("#x") || name.hasPrefix("#X") {
             return UInt32(name.dropFirst(2), radix: 16).flatMap(Unicode.Scalar.init).map { String($0) }
         }
         if name.hasPrefix("#") {
             return UInt32(name.dropFirst()).flatMap(Unicode.Scalar.init).map { String($0) }
         }
-        return benannteEntitaeten[name]
+        return namedEntities[name]
     }
 }

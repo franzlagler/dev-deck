@@ -6,40 +6,40 @@ import SwiftUI
 /// Speaker Notes in the inspector, as in Keynote: formatted text without visible Markdown characters, with a narrow
 /// toolbar (bold, italic, list, numbered list). "- " or "1. " at the start of a line becomes a real list,
 /// Return continues it, Tab indents. Markdown is still what gets stored (agent, presenter view, export).
-struct NotizenEditor: View {
-    @Binding var notizen: String
+struct NotesEditor: View {
+    @Binding var notes: String
     /// Identifier of the slide, to detect a change.
-    let kennung: String
+    let identifier: String
     /// Hint in the empty field.
-    var platzhalter: LocalizedStringKey = "Notizen für den Vortrag – nur in der Presenter-Ansicht sichtbar."
+    var placeholder: LocalizedStringKey = "Notizen für den Vortrag – nur in der Presenter-Ansicht sichtbar."
     /// Name of the field for VoiceOver.
-    var beschriftung = String(localized: "Speaker Notes, nur für den Vortragenden")
+    var label = String(localized: "Speaker Notes, nur für den Vortragenden")
     /// Highlight stage directions like [Pause] – only in notes, not e.g. in the text of a callout.
-    var mitRegie = true
+    var withDirection = true
     /// Padding around the editor; 12 in the inspector, 0 in dialogs.
-    var rand: CGFloat = 12
+    var margin: CGFloat = 12
     /// Ready for typing right away on opening (e.g. in the callout dialog).
-    var fokussiert = false
-    @State private var steuerung = NotizenSteuerung()
+    var focused = false
+    @State private var controls = NotesControls()
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 2) {
-                knopf("Fett (⌘B)", "bold") { steuerung.merkmal(.fett) }
-                knopf("Kursiv (⌘I)", "italic") { steuerung.merkmal(.kursiv) }
+                button("Fett (⌘B)", "bold") { controls.feature(.bold) }
+                button("Kursiv (⌘I)", "italic") { controls.feature(.italic) }
                 Divider().frame(height: 16).padding(.horizontal, 4)
-                knopf("Liste", "list.bullet") { steuerung.liste(nummeriert: false) }
-                knopf("Nummerierte Liste", "list.number") { steuerung.liste(nummeriert: true) }
+                button("Liste", "list.bullet") { controls.list(numbered: false) }
+                button("Nummerierte Liste", "list.number") { controls.list(numbered: true) }
                 Spacer()
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
             Divider()
-            NotizenTextFeld(text: $notizen, kennung: kennung, steuerung: steuerung, beschriftung: beschriftung,
-                            mitRegie: mitRegie, fokussiert: fokussiert)
+            NotesTextField(text: $notes, identifier: identifier, controls: controls, label: label,
+                            withDirection: withDirection, focused: focused)
                 .overlay(alignment: .topLeading) {
-                    if notizen.isEmpty {
-                        Text(platzhalter)
+                    if notes.isEmpty {
+                        Text(placeholder)
                             .foregroundStyle(.tertiary)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 10)
@@ -51,11 +51,11 @@ struct NotizenEditor: View {
         .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 8))
         .clipShape(.rect(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
-        .padding(rand)
+        .padding(margin)
     }
 
-    private func knopf(_ name: LocalizedStringResource, _ symbol: String, aktion: @escaping () -> Void) -> some View {
-        Button(action: aktion) {
+    private func button(_ name: LocalizedStringResource, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             Image(systemName: symbol).frame(width: 26, height: 22)
         }
         .buttonStyle(.borderless)
@@ -64,58 +64,58 @@ struct NotizenEditor: View {
     }
 }
 
-enum Schriftmerkmal { case fett, kursiv }
+enum FontFeature { case bold, italic }
 
 /// Connects the toolbar to the text field.
 @MainActor
 @Observable
-final class NotizenSteuerung {
+final class NotesControls {
     @ObservationIgnored weak var textView: NSTextView?
-    @ObservationIgnored weak var koordinator: NotizenTextFeld.Coordinator?
+    @ObservationIgnored weak var coordinator: NotesTextField.Coordinator?
 
-    func merkmal(_ m: Schriftmerkmal) {
-        guard let textView, let koordinator else { return }
-        koordinator.schalte(m, in: textView)
+    func feature(_ m: FontFeature) {
+        guard let textView, let coordinator else { return }
+        coordinator.toggle(m, in: textView)
         textView.window?.makeFirstResponder(textView)
     }
 
-    func liste(nummeriert: Bool) {
-        guard let textView, let koordinator else { return }
-        koordinator.schalteListe(nummeriert: nummeriert, in: textView)
+    func list(numbered: Bool) {
+        guard let textView, let coordinator else { return }
+        coordinator.toggleList(numbered: numbered, in: textView)
         textView.window?.makeFirstResponder(textView)
     }
 }
 
 /// Text field: ⌘B and ⌘I while it has focus; paste only as plain text (formatting comes from the toolbar).
-final class NotizenTextView: NSTextView {
-    var tastenkuerzel: ((String) -> Bool)?
+final class NotesTextView: NSTextView {
+    var keyboardShortcut: ((String) -> Bool)?
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard window?.firstResponder === self,
               event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-              let zeichen = event.charactersIgnoringModifiers?.lowercased(),
-              tastenkuerzel?(zeichen) == true else { return super.performKeyEquivalent(with: event) }
+              let character = event.charactersIgnoringModifiers?.lowercased(),
+              keyboardShortcut?(character) == true else { return super.performKeyEquivalent(with: event) }
         return true
     }
 
     override var readablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
 }
 
-struct NotizenTextFeld: NSViewRepresentable {
+struct NotesTextField: NSViewRepresentable {
     @Binding var text: String
-    let kennung: String
-    let steuerung: NotizenSteuerung
-    var beschriftung = String(localized: "Speaker Notes, nur für den Vortragenden")
-    var mitRegie = true
-    var fokussiert = false
+    let identifier: String
+    let controls: NotesControls
+    var label = String(localized: "Speaker Notes, nur für den Vortragenden")
+    var withDirection = true
+    var focused = false
 
-    func makeCoordinator() -> Coordinator { Coordinator(text: $text, kennung: kennung, mitRegie: mitRegie) }
+    func makeCoordinator() -> Coordinator { Coordinator(text: $text, identifier: identifier, withDirection: withDirection) }
 
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
-        let textView = NotizenTextView(frame: NSRect(origin: .zero, size: scrollView.contentSize))
+        let textView = NotesTextView(frame: NSRect(origin: .zero, size: scrollView.contentSize))
         _ = textView.layoutManager // TextKit 1: lists with a marker in the text as in TextEdit
         textView.minSize = .zero
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
@@ -131,253 +131,253 @@ struct NotizenTextFeld: NSViewRepresentable {
         textView.drawsBackground = false
         textView.usesFontPanel = false
         textView.textContainerInset = NSSize(width: 6, height: 8)
-        textView.typingAttributes = Coordinator.grundattribute
-        textView.setAccessibilityLabel(beschriftung)
-        textView.setAccessibilityHelp(mitRegie
+        textView.typingAttributes = Coordinator.baseAttributes
+        textView.setAccessibilityLabel(label)
+        textView.setAccessibilityHelp(withDirection
             ? String(localized: "⌘B fett, ⌘I kursiv. „- “ oder „1. “ am Zeilenanfang beginnt eine Liste, Return setzt sie fort, Tab rückt ein. Regieanweisungen wie [Pause] in eckigen Klammern.")
             : String(localized: "⌘B fett, ⌘I kursiv. „- “ oder „1. “ am Zeilenanfang beginnt eine Liste, Return setzt sie fort, Tab rückt ein."))
-        textView.textStorage?.setAttributedString(NotizenRichText.text(aus: text))
-        textView.tastenkuerzel = { [weak coordinator = context.coordinator, weak textView] zeichen in
+        textView.textStorage?.setAttributedString(NotesRichText.text(from: text))
+        textView.keyboardShortcut = { [weak coordinator = context.coordinator, weak textView] character in
             guard let coordinator, let textView else { return false }
-            switch zeichen {
-            case "b": coordinator.schalte(.fett, in: textView)
-            case "i": coordinator.schalte(.kursiv, in: textView)
+            switch character {
+            case "b": coordinator.toggle(.bold, in: textView)
+            case "i": coordinator.toggle(.italic, in: textView)
             default: return false
             }
             return true
         }
         scrollView.documentView = textView
-        context.coordinator.hebeRegieHervor(textView)
-        steuerung.textView = textView
-        steuerung.koordinator = context.coordinator
-        if fokussiert {
+        context.coordinator.highlightDirectionHighlight(textView)
+        controls.textView = textView
+        controls.coordinator = context.coordinator
+        if focused {
             DispatchQueue.main.async { [weak textView] in textView?.window?.makeFirstResponder(textView) }
         }
         return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
-        let andereFolie = context.coordinator.kennung != kennung
+        let otherSlide = context.coordinator.identifier != identifier
         context.coordinator.text = $text
-        context.coordinator.kennung = kennung
-        guard let textView = scrollView.documentView as? NSTextView, let speicher = textView.textStorage else { return }
-        steuerung.textView = textView
-        steuerung.koordinator = context.coordinator
-        if andereFolie {
+        context.coordinator.identifier = identifier
+        guard let textView = scrollView.documentView as? NSTextView, let storage = textView.textStorage else { return }
+        controls.textView = textView
+        controls.coordinator = context.coordinator
+        if otherSlide {
             textView.undoManager?.removeAllActions(withTarget: textView)
-            textView.undoManager?.removeAllActions(withTarget: speicher)
+            textView.undoManager?.removeAllActions(withTarget: storage)
         }
-        guard andereFolie || !NotizenRichText.gleich(speicher, text) else { return }
+        guard otherSlide || !NotesRichText.equal(storage, text) else { return }
         // Different slide or change from outside (e.g. by the agent).
-        let auswahl = textView.selectedRange()
-        speicher.setAttributedString(NotizenRichText.text(aus: text))
-        textView.setSelectedRange(NSRange(location: andereFolie ? 0 : min(auswahl.location, speicher.length), length: 0))
-        textView.typingAttributes = Coordinator.grundattribute
-        context.coordinator.hebeRegieHervor(textView)
+        let selection = textView.selectedRange()
+        storage.setAttributedString(NotesRichText.text(from: text))
+        textView.setSelectedRange(NSRange(location: otherSlide ? 0 : min(selection.location, storage.length), length: 0))
+        textView.typingAttributes = Coordinator.baseAttributes
+        context.coordinator.highlightDirectionHighlight(textView)
     }
 
     @MainActor
     final class Coordinator: NSObject, NSTextViewDelegate {
         var text: Binding<String>
-        var kennung: String
-        let mitRegie: Bool
-        private var wandeltUm = false
+        var identifier: String
+        let withDirection: Bool
+        private var convertsFor = false
 
-        static var grundattribute: [NSAttributedString.Key: Any] {
-            [.font: NotizenRichText.grund, .foregroundColor: NSColor.textColor, .paragraphStyle: NotizenRichText.stil(listen: [])]
+        static var baseAttributes: [NSAttributedString.Key: Any] {
+            [.font: NotesRichText.reason, .foregroundColor: NSColor.textColor, .paragraphStyle: NotesRichText.style(listen: [])]
         }
 
-        init(text: Binding<String>, kennung: String, mitRegie: Bool = true) {
+        init(text: Binding<String>, identifier: String, withDirection: Bool = true) {
             self.text = text
-            self.kennung = kennung
-            self.mitRegie = mitRegie
+            self.identifier = identifier
+            self.withDirection = withDirection
         }
 
         /// Handle Tab and Shift-Tab in lists ourselves – otherwise the text view picks its own characters (⁃).
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            let tiefer: Int
+            let deeper: Int
             switch selector {
-            case #selector(NSResponder.insertTab(_:)): tiefer = 1
-            case #selector(NSResponder.insertBacktab(_:)): tiefer = -1
+            case #selector(NSResponder.insertTab(_:)): deeper = 1
+            case #selector(NSResponder.insertBacktab(_:)): deeper = -1
             default: return false
             }
-            return verschiebeEbene(um: tiefer, in: textView)
+            return moveLayer(for: deeper, in: textView)
         }
 
         func textDidChange(_ notification: Notification) {
-            guard let textView = notification.object as? NSTextView, let speicher = textView.textStorage else { return }
-            text.wrappedValue = NotizenRichText.markdown(aus: speicher)
-            hebeRegieHervor(textView)
-            if !wandeltUm { erkenneListe(in: textView) }
+            guard let textView = notification.object as? NSTextView, let storage = textView.textStorage else { return }
+            text.wrappedValue = NotesRichText.markdown(from: storage)
+            highlightDirectionHighlight(textView)
+            if !convertsFor { detectList(in: textView) }
         }
 
         // MARK: Font
 
         /// Turn bold or italic on or off for the selection; without a selection, for what is typed next.
-        func schalte(_ merkmal: Schriftmerkmal, in textView: NSTextView) {
-            guard let speicher = textView.textStorage else { return }
-            let auswahl = textView.selectedRange()
-            func hat(_ schrift: NSFont) -> Bool {
-                let m = NSFontManager.shared.traits(of: schrift)
-                return switch merkmal {
-                case .fett: m.contains(.boldFontMask)
-                case .kursiv: m.contains(.italicFontMask)
+        func toggle(_ feature: FontFeature, in textView: NSTextView) {
+            guard let storage = textView.textStorage else { return }
+            let selection = textView.selectedRange()
+            func has(_ font: NSFont) -> Bool {
+                let m = NSFontManager.shared.traits(of: font)
+                return switch feature {
+                case .bold: m.contains(.boldFontMask)
+                case .italic: m.contains(.italicFontMask)
                 }
             }
-            func umgestellt(_ schrift: NSFont, an: Bool) -> NSFont {
-                let m = NSFontManager.shared.traits(of: schrift)
-                let fett = merkmal == .fett ? an : m.contains(.boldFontMask)
-                let kursiv = merkmal == .kursiv ? an : m.contains(.italicFontMask)
-                return NotizenRichText.schrift(fett: fett, kursiv: kursiv)
+            func switched(_ font: NSFont, an: Bool) -> NSFont {
+                let m = NSFontManager.shared.traits(of: font)
+                let bold = feature == .bold ? an : m.contains(.boldFontMask)
+                let italic = feature == .italic ? an : m.contains(.italicFontMask)
+                return NotesRichText.font(bold: bold, italic: italic)
             }
-            guard auswahl.length > 0 else {
-                let schrift = textView.typingAttributes[.font] as? NSFont ?? NotizenRichText.grund
-                textView.typingAttributes[.font] = umgestellt(schrift, an: !hat(schrift))
+            guard selection.length > 0 else {
+                let font = textView.typingAttributes[.font] as? NSFont ?? NotesRichText.reason
+                textView.typingAttributes[.font] = switched(font, an: !has(font))
                 return
             }
-            var alle = true
-            speicher.enumerateAttribute(.font, in: auswahl) { wert, _, stop in
-                if !hat(wert as? NSFont ?? NotizenRichText.grund) { alle = false; stop.pointee = true }
+            var all = true
+            storage.enumerateAttribute(.font, in: selection) { value, _, stop in
+                if !has(value as? NSFont ?? NotesRichText.reason) { all = false; stop.pointee = true }
             }
-            guard textView.shouldChangeText(in: auswahl, replacementString: nil) else { return }
-            speicher.beginEditing()
-            speicher.enumerateAttribute(.font, in: auswahl) { wert, teil, _ in
-                speicher.addAttribute(.font, value: umgestellt(wert as? NSFont ?? NotizenRichText.grund, an: !alle), range: teil)
+            guard textView.shouldChangeText(in: selection, replacementString: nil) else { return }
+            storage.beginEditing()
+            storage.enumerateAttribute(.font, in: selection) { value, part, _ in
+                storage.addAttribute(.font, value: switched(value as? NSFont ?? NotesRichText.reason, an: !all), range: part)
             }
-            speicher.endEditing()
+            storage.endEditing()
             textView.didChangeText()
-            textView.setSelectedRange(auswahl)
+            textView.setSelectedRange(selection)
         }
 
         // MARK: Lists
 
         /// Line in which a position lies (counted by line breaks).
-        private func zeilenIndex(_ s: NSString, _ ort: Int) -> Int {
-            s.substring(to: min(ort, s.length)).reduce(0) { $1 == "\n" ? $0 + 1 : $0 }
+        private func linesIndex(_ s: NSString, _ place: Int) -> Int {
+            s.substring(to: min(place, s.length)).reduce(0) { $1 == "\n" ? $0 + 1 : $0 }
         }
 
         /// Start of line `index` in the text.
-        private func zeilenAnfang(_ s: NSString, _ index: Int) -> Int {
-            var ort = 0, zeile = 0
-            while zeile < index, ort < s.length {
-                if s.character(at: ort) == 10 { zeile += 1 }
-                ort += 1
+        private func linesStart(_ s: NSString, _ index: Int) -> Int {
+            var place = 0, line = 0
+            while line < index, place < s.length {
+                if s.character(at: place) == 10 { line += 1 }
+                place += 1
             }
-            return ort
+            return place
         }
 
         /// Turn the list on or off for the touched lines.
-        func schalteListe(nummeriert: Bool, in textView: NSTextView) {
-            guard let speicher = textView.textStorage else { return }
-            var zeilen = NotizenRichText.zeilen(aus: speicher)
-            let s = speicher.string as NSString
-            let auswahl = textView.selectedRange()
-            let von = min(zeilenIndex(s, auswahl.location), zeilen.count - 1)
-            let bis = min(zeilenIndex(s, max(auswahl.location, NSMaxRange(auswahl) - (auswahl.length > 0 ? 1 : 0))), zeilen.count - 1)
-            guard von <= bis, zeilen.indices.contains(von) else { return }
-            let entfernen = zeilen[von...bis].allSatisfy { $0.liste?.nummeriert == nummeriert }
-            for i in von...bis {
-                zeilen[i].liste = entfernen ? nil : .init(ebene: zeilen[i].liste?.ebene ?? 0, nummeriert: nummeriert)
+        func toggleList(numbered: Bool, in textView: NSTextView) {
+            guard let storage = textView.textStorage else { return }
+            var lines = NotesRichText.lines(from: storage)
+            let s = storage.string as NSString
+            let selection = textView.selectedRange()
+            let of = min(linesIndex(s, selection.location), lines.count - 1)
+            let to = min(linesIndex(s, max(selection.location, NSMaxRange(selection) - (selection.length > 0 ? 1 : 0))), lines.count - 1)
+            guard of <= to, lines.indices.contains(of) else { return }
+            let remove = lines[of...to].allSatisfy { $0.list?.numbered == numbered }
+            for i in of...to {
+                lines[i].list = remove ? nil : .init(layer: lines[i].list?.layer ?? 0, numbered: numbered)
             }
-            ersetze(textView, durch: zeilen, cursorZeile: bis, amEnde: true)
+            replace(textView, through: lines, cursorLine: to, atEnd: true)
         }
 
         /// List items of the selection one level deeper or higher; `false` if the line is not a list item.
-        private func verschiebeEbene(um tiefer: Int, in textView: NSTextView) -> Bool {
-            guard let speicher = textView.textStorage else { return false }
-            var zeilen = NotizenRichText.zeilen(aus: speicher)
-            let s = speicher.string as NSString
-            let auswahl = textView.selectedRange()
-            let von = min(zeilenIndex(s, auswahl.location), zeilen.count - 1)
-            let bis = min(zeilenIndex(s, max(auswahl.location, NSMaxRange(auswahl) - (auswahl.length > 0 ? 1 : 0))), zeilen.count - 1)
-            guard von <= bis, zeilen.indices.contains(von), zeilen[von...bis].allSatisfy({ $0.liste != nil }) else { return false }
+        private func moveLayer(`for` deeper: Int, in textView: NSTextView) -> Bool {
+            guard let storage = textView.textStorage else { return false }
+            var lines = NotesRichText.lines(from: storage)
+            let s = storage.string as NSString
+            let selection = textView.selectedRange()
+            let of = min(linesIndex(s, selection.location), lines.count - 1)
+            let to = min(linesIndex(s, max(selection.location, NSMaxRange(selection) - (selection.length > 0 ? 1 : 0))), lines.count - 1)
+            guard of <= to, lines.indices.contains(of), lines[of...to].allSatisfy({ $0.list != nil }) else { return false }
             // Sub-item only under an item; not upward beyond the first level.
-            if tiefer > 0, von == 0 || zeilen[von - 1].liste == nil { return true }
-            if tiefer < 0, zeilen[von...bis].allSatisfy({ $0.liste?.ebene == 0 }) { return true }
+            if deeper > 0, of == 0 || lines[of - 1].list == nil { return true }
+            if deeper < 0, lines[of...to].allSatisfy({ $0.list?.layer == 0 }) { return true }
             // Cursor stays at its place in the content.
-            let anfang = zeilenAnfang(s, von)
-            var ende = anfang
-            while ende < s.length, s.character(at: ende) != 10 { ende += 1 }
-            let marke = s.substring(with: NSRange(location: anfang, length: ende - anfang))
+            let start = linesStart(s, of)
+            var end = start
+            while end < s.length, s.character(at: end) != 10 { end += 1 }
+            let mark = s.substring(with: NSRange(location: start, length: end - start))
                 .firstMatch(of: /^\t[^\t\n]*\t/).map { (String($0.0) as NSString).length } ?? 0
-            let versatz = max(0, auswahl.location - anfang - marke)
-            for i in von...bis {
-                if let punkt = zeilen[i].liste {
-                    zeilen[i].liste = .init(ebene: max(0, punkt.ebene + tiefer), nummeriert: punkt.nummeriert)
+            let offset = max(0, selection.location - start - mark)
+            for i in of...to {
+                if let point = lines[i].list {
+                    lines[i].list = .init(layer: max(0, point.layer + deeper), numbered: point.numbered)
                 }
             }
-            ersetze(textView, durch: zeilen, cursorZeile: von, amEnde: false, versatz: versatz)
+            replace(textView, through: lines, cursorLine: of, atEnd: false, offset: offset)
             return true
         }
 
         /// "- ", "* " or "1. " typed at the start of a line: the line becomes a list.
-        private func erkenneListe(in textView: NSTextView) {
-            guard let speicher = textView.textStorage, speicher.length > 0 else { return }
-            let s = speicher.string as NSString
+        private func detectList(in textView: NSTextView) {
+            guard let storage = textView.textStorage, storage.length > 0 else { return }
+            let s = storage.string as NSString
             let cursor = textView.selectedRange().location
             guard cursor > 0, cursor <= s.length else { return }
-            let zeile = s.lineRange(for: NSRange(location: cursor - 1, length: 0))
-            guard cursor >= zeile.location else { return }
-            let davor = s.substring(with: NSRange(location: zeile.location, length: cursor - zeile.location))
-            guard let treffer = davor.wholeMatch(of: #/(?:[-*]|(\d+)\.) /#) else { return }
-            if let stil = speicher.attribute(.paragraphStyle, at: zeile.location, effectiveRange: nil) as? NSParagraphStyle,
-               !stil.textLists.isEmpty { return }
-            var zeilen = NotizenRichText.zeilen(aus: speicher)
-            let index = zeilenIndex(s, zeile.location)
-            guard zeilen.indices.contains(index) else { return }
+            let line = s.lineRange(for: NSRange(location: cursor - 1, length: 0))
+            guard cursor >= line.location else { return }
+            let before = s.substring(with: NSRange(location: line.location, length: cursor - line.location))
+            guard let hits = before.wholeMatch(of: #/(?:[-*]|(\d+)\.) /#) else { return }
+            if let style = storage.attribute(.paragraphStyle, at: line.location, effectiveRange: nil) as? NSParagraphStyle,
+               !style.textLists.isEmpty { return }
+            var lines = NotesRichText.lines(from: storage)
+            let index = linesIndex(s, line.location)
+            guard lines.indices.contains(index) else { return }
             // The typed character together with the space is not part of the content.
-            var weg = davor.count
-            zeilen[index].laeufe = zeilen[index].laeufe.compactMap { lauf in
-                guard weg > 0 else { return lauf }
-                let n = min(weg, lauf.text.count)
-                weg -= n
-                var rest = lauf
-                rest.text = String(lauf.text.dropFirst(n))
+            var out = before.count
+            lines[index].runs = lines[index].runs.compactMap { run in
+                guard out > 0 else { return run }
+                let n = min(out, run.text.count)
+                out -= n
+                var rest = run
+                rest.text = String(run.text.dropFirst(n))
                 return rest.text.isEmpty ? nil : rest
             }
-            zeilen[index].liste = .init(ebene: 0, nummeriert: treffer.1 != nil)
+            lines[index].list = .init(layer: 0, numbered: hits.1 != nil)
             DispatchQueue.main.async { [weak self, weak textView] in
                 guard let self, let textView else { return }
-                self.ersetze(textView, durch: zeilen, cursorZeile: index, amEnde: false)
+                self.replace(textView, through: lines, cursorLine: index, atEnd: false)
             }
         }
 
         /// Replaces the whole text (with undo) and puts the cursor in the line – at the end or after the marker.
-        private func ersetze(_ textView: NSTextView, durch zeilen: [NotizenMarkdown.Zeile], cursorZeile: Int, amEnde: Bool,
-                             versatz: Int = 0) {
-            guard let speicher = textView.textStorage else { return }
-            let neu = NotizenRichText.attributiert(zeilen)
-            let alles = NSRange(location: 0, length: speicher.length)
-            wandeltUm = true
-            defer { wandeltUm = false }
-            guard textView.shouldChangeText(in: alles, replacementString: neu.string) else { return }
-            speicher.replaceCharacters(in: alles, with: neu)
+        private func replace(_ textView: NSTextView, through lines: [NotesMarkdown.Line], cursorLine: Int, atEnd: Bool,
+                             offset: Int = 0) {
+            guard let storage = textView.textStorage else { return }
+            let new = NotesRichText.attributed(lines)
+            let all = NSRange(location: 0, length: storage.length)
+            convertsFor = true
+            defer { convertsFor = false }
+            guard textView.shouldChangeText(in: all, replacementString: new.string) else { return }
+            storage.replaceCharacters(in: all, with: new)
             textView.didChangeText()
-            let s = speicher.string as NSString
-            let anfang = zeilenAnfang(s, cursorZeile)
-            var ende = anfang
-            while ende < s.length, s.character(at: ende) != 10 { ende += 1 }
-            let zeilentext = s.substring(with: NSRange(location: anfang, length: ende - anfang))
-            let marke = zeilentext.firstMatch(of: /^\t[^\t\n]*\t/).map { (String($0.0) as NSString).length } ?? 0
-            textView.setSelectedRange(NSRange(location: amEnde ? ende : min(anfang + marke + versatz, ende), length: 0))
-            var tippen = Self.grundattribute
-            if speicher.length > 0 {
-                tippen[.paragraphStyle] = speicher.attribute(.paragraphStyle, at: min(anfang, speicher.length - 1), effectiveRange: nil)
-                    ?? NotizenRichText.stil(listen: [])
+            let s = storage.string as NSString
+            let start = linesStart(s, cursorLine)
+            var end = start
+            while end < s.length, s.character(at: end) != 10 { end += 1 }
+            let lineText = s.substring(with: NSRange(location: start, length: end - start))
+            let mark = lineText.firstMatch(of: /^\t[^\t\n]*\t/).map { (String($0.0) as NSString).length } ?? 0
+            textView.setSelectedRange(NSRange(location: atEnd ? end : min(start + mark + offset, end), length: 0))
+            var type = Self.baseAttributes
+            if storage.length > 0 {
+                type[.paragraphStyle] = storage.attribute(.paragraphStyle, at: min(start, storage.length - 1), effectiveRange: nil)
+                    ?? NotesRichText.style(listen: [])
             }
-            textView.typingAttributes = tippen
+            textView.typingAttributes = type
         }
 
         // MARK: Stage directions
 
         /// Markers for [Pause] & co.: presentation only (temporary attributes), not part of the text.
-        func hebeRegieHervor(_ textView: NSTextView) {
-            guard mitRegie, let layout = textView.layoutManager, let speicher = textView.textStorage else { return }
-            let alles = NSRange(location: 0, length: speicher.length)
-            layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: alles)
-            for regie in NotizenMarkdown.regieanweisungen(in: speicher.string) where NSMaxRange(regie.bereich) <= speicher.length {
+        func highlightDirectionHighlight(_ textView: NSTextView) {
+            guard withDirection, let layout = textView.layoutManager, let storage = textView.textStorage else { return }
+            let all = NSRange(location: 0, length: storage.length)
+            layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: all)
+            for direction in NotesMarkdown.stageDirections(in: storage.string) where NSMaxRange(direction.range) <= storage.length {
                 layout.addTemporaryAttribute(.backgroundColor, value: NSColor.controlAccentColor.withAlphaComponent(0.2),
-                                             forCharacterRange: regie.bereich)
+                                             forCharacterRange: direction.range)
             }
         }
     }

@@ -4,168 +4,168 @@ import CoreText
 import OSLog
 import WebKit
 
-private let protokoll = Logger(subsystem: "com.example.devdeck", category: "Export")
+private let logger = Logger(subsystem: "com.example.devdeck", category: "Export")
 
 /// Draws the visual export: each page is rendered with the same scaffold as preview and presentation
 /// in an invisible WebView and taken over as a PDF page.
 /// The PDF is deliberately not tagged and therefore not accessible (ADR 0008).
 @MainActor
-final class PDFErzeugung: NSObject, WKNavigationDelegate {
-    enum Fehler: LocalizedError {
-        case laden(String)
-        case zeichnen
+final class PDFGeneration: NSObject, WKNavigationDelegate {
+    enum Failure: LocalizedError {
+        case loading(String)
+        case draw
 
         var errorDescription: String? {
             switch self {
-            case .laden(let grund): "Eine Folie konnte nicht gerendert werden: \(grund)"
-            case .zeichnen: "Das PDF konnte nicht erzeugt werden."
+            case .loading(let reason): "Eine Folie konnte nicht gerendert werden: \(reason)"
+            case .draw: "Das PDF konnte nicht erzeugt werden."
             }
         }
     }
 
     private let webView: WKWebView
-    private let medienSchema = MedienSchema()
-    private var warteAufLaden: CheckedContinuation<Void, Error>?
+    private let mediaSchema = MediaSchema()
+    private var waitOnLoading: CheckedContinuation<Void, Error>?
 
-    private static let folienRahmen = CGRect(x: 0, y: 0, width: FolienGeruest.breite, height: FolienGeruest.hoehe)
+    private static let slidesFrame = CGRect(x: 0, y: 0, width: SlidesScaffold.width, height: SlidesScaffold.height)
 
-    private init(medien: [String: Data]) {
-        medienSchema.medien = medien
-        let konfiguration = WKWebViewConfiguration()
-        konfiguration.defaultWebpagePreferences.allowsContentJavaScript = false
-        konfiguration.setURLSchemeHandler(medienSchema, forURLScheme: MedienSchema.name)
-        webView = WKWebView(frame: Self.folienRahmen, configuration: konfiguration)
+    private init(media: [String: Data]) {
+        mediaSchema.media = media
+        let configuration = WKWebViewConfiguration()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        configuration.setURLSchemeHandler(mediaSchema, forURLScheme: MediaSchema.name)
+        webView = WKWebView(frame: Self.slidesFrame, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
     }
 
-    static func pdf(fuer deck: Deck, optionen: VisuellerExport.Optionen) async throws -> Data {
-        let erzeugung = PDFErzeugung(medien: deck.medienFuerAnzeige)
-        var folienseiten: [(seite: VisuellerExport.Seite, pdf: CGPDFPage)] = []
-        for seite in VisuellerExport.seiten(fuer: deck, proSchritt: optionen.seiteProSchritt) {
-            let html = FolienGeruest.dokument(fuer: deck.slides[seite.folie], in: deck, schritt: seite.schritt)
-            let daten = try await erzeugung.rendere(html)
-            guard let anbieter = CGDataProvider(data: daten as CFData),
-                  let dokument = CGPDFDocument(anbieter), let seitePDF = dokument.page(at: 1)
-            else { throw Fehler.zeichnen }
-            folienseiten.append((seite, seitePDF))
+    static func pdf(`for` deck: Deck, options: VisualExport.Options) async throws -> Data {
+        let generation = PDFGeneration(media: deck.mediaForDisplay)
+        var slidePages: [(page: VisualExport.Page, pdf: CGPDFPage)] = []
+        for page in VisualExport.pages(for: deck, perStep: options.pagePerStep) {
+            let html = SlidesScaffold.document(for: deck.slides[page.slide], in: deck, step: page.step)
+            let data = try await generation.render(html)
+            guard let provider = CGDataProvider(data: data as CFData),
+                  let document = CGPDFDocument(provider), let pagePDF = document.page(at: 1)
+            else { throw Failure.draw }
+            slidePages.append((page, pagePDF))
         }
-        protokoll.notice("PDF: \(folienseiten.count) Seiten gerendert, Notizen \(optionen.mitNotizen)")
-        return try setze(folienseiten, deck: deck, mitNotizen: optionen.mitNotizen)
+        logger.notice("PDF: \(slidePages.count) Seiten gerendert, Notizen \(options.withNotes)")
+        return try set(slidePages, deck: deck, withNotes: options.withNotes)
     }
 
     // MARK: Rendering
 
-    private func rendere(_ html: String) async throws -> Data {
-        try await withCheckedThrowingContinuation { fortsetzung in
-            warteAufLaden = fortsetzung
-            webView.loadHTMLString(html, baseURL: MedienSchema.basis)
+    private func render(_ html: String) async throws -> Data {
+        try await withCheckedThrowingContinuation { continuation in
+            waitOnLoading = continuation
+            webView.loadHTMLString(html, baseURL: MediaSchema.basis)
         }
-        let konfiguration = WKPDFConfiguration()
-        konfiguration.rect = Self.folienRahmen
-        return try await webView.pdf(configuration: konfiguration)
+        let configuration = WKPDFConfiguration()
+        configuration.rect = Self.slidesFrame
+        return try await webView.pdf(configuration: configuration)
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        warteAufLaden?.resume()
-        warteAufLaden = nil
+        waitOnLoading?.resume()
+        waitOnLoading = nil
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        warteAufLaden?.resume(throwing: Fehler.laden(error.localizedDescription))
-        warteAufLaden = nil
+        waitOnLoading?.resume(throwing: Failure.loading(error.localizedDescription))
+        waitOnLoading = nil
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        warteAufLaden?.resume(throwing: Fehler.laden(error.localizedDescription))
-        warteAufLaden = nil
+        waitOnLoading?.resume(throwing: Failure.loading(error.localizedDescription))
+        waitOnLoading = nil
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        warteAufLaden?.resume(throwing: Fehler.laden("WebKit-Prozess beendet"))
-        warteAufLaden = nil
+        waitOnLoading?.resume(throwing: Failure.loading("WebKit-Prozess beendet"))
+        waitOnLoading = nil
     }
 
     // MARK: Layout
 
-    private static func setze(_ seiten: [(seite: VisuellerExport.Seite, pdf: CGPDFPage)], deck: Deck, mitNotizen: Bool) throws -> Data {
-        let daten = NSMutableData()
-        let titel = VisuellerExport.titel(von: deck)
-        var info: [CFString: Any] = [kCGPDFContextTitle: titel, kCGPDFContextCreator: Produkt.name]
-        if !Einstellung.autorName.isEmpty { info[kCGPDFContextAuthor] = Einstellung.autorName }
-        var rahmen = mitNotizen ? CGRect(origin: .zero, size: VisuellerExport.notizenseite) : folienRahmen
-        guard let verbraucher = CGDataConsumer(data: daten as CFMutableData),
-              let kontext = CGContext(consumer: verbraucher, mediaBox: &rahmen, info as CFDictionary)
-        else { throw Fehler.zeichnen }
+    private static func set(_ pages: [(page: VisualExport.Page, pdf: CGPDFPage)], deck: Deck, withNotes: Bool) throws -> Data {
+        let data = NSMutableData()
+        let title = VisualExport.title(of: deck)
+        var info: [CFString: Any] = [kCGPDFContextTitle: title, kCGPDFContextCreator: Product.name]
+        if !Setting.authorName.isEmpty { info[kCGPDFContextAuthor] = Setting.authorName }
+        var frame = withNotes ? CGRect(origin: .zero, size: VisualExport.notesPage) : slidesFrame
+        guard let consumer = CGDataConsumer(data: data as CFMutableData),
+              let context = CGContext(consumer: consumer, mediaBox: &frame, info as CFDictionary)
+        else { throw Failure.draw }
 
-        for (seite, pdf) in seiten {
-            if mitNotizen {
-                zeichneNotizenseiten(pdf, slide: deck.slides[seite.folie], nummer: seite.folie + 1,
-                                     anzahl: deck.slides.count, sprache: deck.sprache, in: kontext, rahmen: rahmen)
+        for (page, pdf) in pages {
+            if withNotes {
+                drawNotesPages(pdf, slide: deck.slides[page.slide], number: page.slide + 1,
+                                     count: deck.slides.count, language: deck.language, in: context, frame: frame)
             } else {
-                kontext.beginPDFPage(nil)
-                kontext.drawPDFPage(pdf)
-                kontext.endPDFPage()
+                context.beginPDFPage(nil)
+                context.drawPDFPage(pdf)
+                context.endPDFPage()
             }
         }
-        kontext.closePDF()
-        return daten as Data
+        context.closePDF()
+        return data as Data
     }
 
     /// A4 portrait: slide on top, the speaker notes below; long notes continue on following pages.
-    private static func zeichneNotizenseiten(_ folie: CGPDFPage, slide: Slide, nummer: Int, anzahl: Int, sprache: String,
-                                             in kontext: CGContext, rahmen: CGRect) {
-        let rand: CGFloat = 40
-        let breite = rahmen.width - 2 * rand
-        let folienHoehe = breite * CGFloat(FolienGeruest.hoehe) / CGFloat(FolienGeruest.breite)
-        let folienFlaeche = CGRect(x: rand, y: rahmen.height - rand - folienHoehe, width: breite, height: folienHoehe)
+    private static func drawNotesPages(_ slide: CGPDFPage, slide: Slide, number: Int, count: Int, language: String,
+                                             in context: CGContext, frame: CGRect) {
+        let margin: CGFloat = 40
+        let width = frame.width - 2 * margin
+        let slidesHeight = width * CGFloat(SlidesScaffold.height) / CGFloat(SlidesScaffold.width)
+        let slidesArea = CGRect(x: margin, y: frame.height - margin - slidesHeight, width: width, height: slidesHeight)
 
-        kontext.beginPDFPage(nil)
-        kontext.saveGState()
-        kontext.translateBy(x: folienFlaeche.minX, y: folienFlaeche.minY)
-        kontext.scaleBy(x: breite / CGFloat(FolienGeruest.breite), y: folienHoehe / CGFloat(FolienGeruest.hoehe))
-        kontext.drawPDFPage(folie)
-        kontext.restoreGState()
-        kontext.setStrokeColor(NSColor.gray.cgColor)
-        kontext.setLineWidth(0.5)
-        kontext.stroke(folienFlaeche)
+        context.beginPDFPage(nil)
+        context.saveGState()
+        context.translateBy(x: slidesArea.minX, y: slidesArea.minY)
+        context.scaleBy(x: width / CGFloat(SlidesScaffold.width), y: slidesHeight / CGFloat(SlidesScaffold.height))
+        context.drawPDFPage(slide)
+        context.restoreGState()
+        context.setStrokeColor(NSColor.gray.cgColor)
+        context.setLineWidth(0.5)
+        context.stroke(slidesArea)
 
         // The notes page belongs to the deck: texts in its language (ADR 0013).
-        let texte = Decktexte(sprache: sprache)
-        let text = notizenText(slide.notizen, ueberschrift: texte.folieVon(nummer, anzahl), leer: texte.keineNotizen)
-        let setzer = CTFramesetterCreateWithAttributedString(text)
+        let texts = DeckTexts(language: language)
+        let text = notesText(slide.notes, heading: texts.slideOf(number, count), empty: texts.noNotes)
+        let setter = CTFramesetterCreateWithAttributedString(text)
         var start = 0
-        var flaeche = CGRect(x: rand, y: rand, width: breite, height: folienFlaeche.minY - 24 - rand)
+        var area = CGRect(x: margin, y: margin, width: width, height: slidesArea.minY - 24 - margin)
         while true {
-            let pfad = CGPath(rect: flaeche, transform: nil)
-            let rahmenText = CTFramesetterCreateFrame(setzer, CFRange(location: start, length: 0), pfad, nil)
-            CTFrameDraw(rahmenText, kontext)
-            let sichtbar = CTFrameGetVisibleStringRange(rahmenText)
-            start += sichtbar.length
-            kontext.endPDFPage()
-            guard sichtbar.length > 0, start < text.length else { break }
-            kontext.beginPDFPage(nil)
-            flaeche = CGRect(x: rand, y: rand, width: breite, height: rahmen.height - 2 * rand)
+            let path = CGPath(rect: area, transform: nil)
+            let frameText = CTFramesetterCreateFrame(setter, CFRange(location: start, length: 0), path, nil)
+            CTFrameDraw(frameText, context)
+            let visible = CTFrameGetVisibleStringRange(frameText)
+            start += visible.length
+            context.endPDFPage()
+            guard visible.length > 0, start < text.length else { break }
+            context.beginPDFPage(nil)
+            area = CGRect(x: margin, y: margin, width: width, height: frame.height - 2 * margin)
         }
     }
 
-    private static func notizenText(_ notizen: String, ueberschrift: String, leer: String) -> NSAttributedString {
-        let absatz = NSMutableParagraphStyle()
-        absatz.paragraphSpacing = 8
-        let ergebnis = NSMutableAttributedString(
-            string: ueberschrift + "\n",
-            attributes: [.font: NSFont.boldSystemFont(ofSize: 11), .foregroundColor: NSColor.darkGray, .paragraphStyle: absatz])
-        let html = NotizenHTML.html(notizen)
-        let inhalt = html.isEmpty ? "<p>\(leer)</p>" : html
-        let mitSchrift = #"<div style="font-family: -apple-system, Helvetica; font-size: 12pt; color: #000">\#(inhalt)</div>"#
-        if let notizenText = NSAttributedString(html: Data(mitSchrift.utf8),
+    private static func notesText(_ notes: String, heading: String, empty: String) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.paragraphSpacing = 8
+        let result = NSMutableAttributedString(
+            string: heading + "\n",
+            attributes: [.font: NSFont.boldSystemFont(ofSize: 11), .foregroundColor: NSColor.darkGray, .paragraphStyle: paragraph])
+        let html = NotesHTML.html(notes)
+        let content = html.isEmpty ? "<p>\(empty)</p>" : html
+        let withFont = #"<div style="font-family: -apple-system, Helvetica; font-size: 12pt; color: #000">\#(content)</div>"#
+        if let notesText = NSAttributedString(html: Data(withFont.utf8),
                                                 options: [.documentType: NSAttributedString.DocumentType.html,
                                                           .characterEncoding: String.Encoding.utf8.rawValue],
                                                 documentAttributes: nil) {
-            ergebnis.append(notizenText)
+            result.append(notesText)
         } else {
-            ergebnis.append(NSAttributedString(string: notizen, attributes: [.font: NSFont.systemFont(ofSize: 12)]))
+            result.append(NSAttributedString(string: notes, attributes: [.font: NSFont.systemFont(ofSize: 12)]))
         }
-        return ergebnis
+        return result
     }
 }

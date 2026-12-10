@@ -5,111 +5,111 @@ import Testing
 /// Developer mode: the built-in Themes can be changed temporarily (ADR 0060). Only the difference to the original is saved;
 /// afterwards they are locked again, the changes continue to apply until they are adopted into the source code.
 @Suite("Änderungen an mitgelieferten Themes")
-struct ThemeAenderungenTests {
-    private var hell: Theme { ThemeBibliothek.festeOriginale[0] }
+struct ThemeChangesTests {
+    private var light: Theme { ThemeLibrary.fixedOriginals[0] }
 
-    private func geaendert(_ aenderung: (inout Theme) -> Void) -> Theme {
-        var t = hell
-        aenderung(&t)
+    private func changed(_ change: (inout Theme) -> Void) -> Theme {
+        var t = light
+        change(&t)
         return t
     }
 
-    @Test func nurDerUnterschiedWirdGespeichert() {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)
-        #expect(a.nachKennung[hell.kennung]?.werte == ["color-accent": "#0050a0"])
-        #expect(a.nachKennung[hell.kennung]?.gestaltung.isEmpty == true)
+    @Test func onlyTheDifferenceIsStored() {
+        var a = ThemeChanges()
+        a.save(changed { $0.values["color-accent"] = "#0050a0" }, original: light)
+        #expect(a.byIdentifier[light.identifier]?.values == ["color-accent": "#0050a0"])
+        #expect(a.byIdentifier[light.identifier]?.design.isEmpty == true)
     }
 
-    @Test func gleichesThemeLoeschtDenEintrag() {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)
-        a.speichere(hell, original: hell)
-        #expect(a.nachKennung[hell.kennung] == nil)
+    @Test func sameThemeDeletesTheEntry() {
+        var a = ThemeChanges()
+        a.save(changed { $0.values["color-accent"] = "#0050a0" }, original: light)
+        a.save(light, original: light)
+        #expect(a.byIdentifier[light.identifier] == nil)
     }
 
-    @Test func gestaltungUndEntfernteWerte() {
-        var a = ThemeAenderungen()
-        let neu = geaendert {
-            $0.gestaltungswerte["title-align"] = "center"
-            $0.werte["color-info"] = nil
+    @Test func designAndRemovedValues() {
+        var a = ThemeChanges()
+        let new = changed {
+            $0.designValues["title-align"] = "center"
+            $0.values["color-info"] = nil
         }
-        a.speichere(neu, original: hell)
-        let e = a.nachKennung[hell.kennung]
-        #expect(e?.gestaltung == ["title-align": "center"])
-        #expect(e?.entfernt == ["color-info"])
+        a.save(new, original: light)
+        let e = a.byIdentifier[light.identifier]
+        #expect(e?.design == ["title-align": "center"])
+        #expect(e?.removed == ["color-info"])
     }
 
-    @Test func angewandtGibtDasGeaenderteTheme() {
-        var a = ThemeAenderungen()
-        let neu = geaendert {
-            $0.werte["color-accent"] = "#0050a0"
-            $0.werte["color-info"] = nil
-            $0.gestaltungswerte["title-align"] = "center"
+    @Test func appliedExistsTheChangedTheme() {
+        var a = ThemeChanges()
+        let new = changed {
+            $0.values["color-accent"] = "#0050a0"
+            $0.values["color-info"] = nil
+            $0.designValues["title-align"] = "center"
         }
-        a.speichere(neu, original: hell)
-        let t = a.angewandt(auf: hell)
-        #expect(t.werte["color-accent"] == "#0050a0")
-        #expect(t.werte["color-info"] == nil)
-        #expect(t.gestaltungswerte["title-align"] == "center")
+        a.save(new, original: light)
+        let t = a.applied(on: light)
+        #expect(t.values["color-accent"] == "#0050a0")
+        #expect(t.values["color-info"] == nil)
+        #expect(t.designValues["title-align"] == "center")
         // Everything else stays, including identifier, name and version.
-        #expect(t.werte["color-text"] == hell.werte["color-text"] && t.kennung == hell.kennung)
+        #expect(t.values["color-text"] == light.values["color-text"] && t.identifier == light.identifier)
     }
 
     /// Decks with a copy of the Theme are offered the change as an update: every change raises the version.
-    @Test func jedeAenderungHebtDieVersion() {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)
-        #expect(a.angewandt(auf: hell).version == hell.version + 1)
-        a.speichere(geaendert { $0.werte["color-accent"] = "#004a94" }, original: hell)
-        #expect(a.angewandt(auf: hell).version == hell.version + 2)
+    @Test func eachChangeHighlightsTheVersion() {
+        var a = ThemeChanges()
+        a.save(changed { $0.values["color-accent"] = "#0050a0" }, original: light)
+        #expect(a.applied(on: light).version == light.version + 1)
+        a.save(changed { $0.values["color-accent"] = "#004a94" }, original: light)
+        #expect(a.applied(on: light).version == light.version + 2)
     }
 
-    @Test func andereThemesBleibenUnberuehrt() {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)
-        let dunkel = ThemeBibliothek.festeOriginale[1]
-        #expect(a.angewandt(auf: dunkel) == dunkel)
+    @Test func otherThemesRemainUntouched() {
+        var a = ThemeChanges()
+        a.save(changed { $0.values["color-accent"] = "#0050a0" }, original: light)
+        let dark = ThemeLibrary.fixedOriginals[1]
+        #expect(a.applied(on: dark) == dark)
     }
 
-    @Test func zuruecksetzen() {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)
-        a.setzeZurueck(hell.kennung)
-        #expect(a.angewandt(auf: hell) == hell)
+    @Test func reset() {
+        var a = ThemeChanges()
+        a.save(changed { $0.values["color-accent"] = "#0050a0" }, original: light)
+        a.setBack(light.identifier)
+        #expect(a.applied(on: light) == light)
     }
 
-    @Test func bibliothekZeigtDieAenderungen() {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)
-        ThemeUeberschreibungen.$ersatz.withValue(a) {
-            #expect(ThemeBibliothek().theme(hell.kennung)?.werte["color-accent"] == "#0050a0")
-            #expect(ThemeBibliothek.fest.count == ThemeBibliothek.festeOriginale.count)
+    @Test func libraryShowsTheChanges() {
+        var a = ThemeChanges()
+        a.save(changed { $0.values["color-accent"] = "#0050a0" }, original: light)
+        ThemeOverrides.$replacement.withValue(a) {
+            #expect(ThemeLibrary().theme(light.identifier)?.values["color-accent"] == "#0050a0")
+            #expect(ThemeLibrary.fixed.count == ThemeLibrary.fixedOriginals.count)
         }
-        #expect(ThemeBibliothek().theme(hell.kennung) == hell)
+        #expect(ThemeLibrary().theme(light.identifier) == light)
     }
 
-    @Test func festeThemesBleibenFuerDieBibliothekGesperrt() {
-        var b = ThemeBibliothek()
-        #expect(throws: ThemeBibliothekFehler.standardUnveraenderlich) { try b.speichere(hell) }
+    @Test func fixedThemesRemainForTheLibraryLocked() {
+        var b = ThemeLibrary()
+        #expect(throws: ThemeLibraryError.standardImmutable) { try b.save(light) }
     }
 
-    @Test func kopiertextListetDieAenderungen() {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert {
-            $0.werte["color-accent"] = "#0050a0"
-            $0.gestaltungswerte["title-align"] = "center"
-        }, original: hell)
-        let text = a.kopiertext()
+    @Test func copyTextListsTheChanges() {
+        var a = ThemeChanges()
+        a.save(changed {
+            $0.values["color-accent"] = "#0050a0"
+            $0.designValues["title-align"] = "center"
+        }, original: light)
+        let text = a.copyText()
         #expect(text.contains("Hell"))
         #expect(text.contains("\"color-accent\": \"#0050a0\""))
         #expect(text.contains("\"title-align\": \"center\""))
-        #expect(ThemeAenderungen().kopiertext().isEmpty)
+        #expect(ThemeChanges().copyText().isEmpty)
     }
 
-    @Test func ueberstehtDasSpeichern() throws {
-        var a = ThemeAenderungen()
-        a.speichere(geaendert { $0.werte["color-accent"] = "#0050a0" }, original: hell)
-        #expect(try ThemeAenderungen(daten: a.daten) == a)
+    @Test func survivesTheSave() throws {
+        var a = ThemeChanges()
+        a.save(changed { $0.values["color-accent"] = "#0050a0" }, original: light)
+        #expect(try ThemeChanges(data: a.data) == a)
     }
 }

@@ -3,20 +3,20 @@ import Foundation
 /// Bundled fonts (ADR 0078): Inter and Inter Tight (Signal) for headings and text, JetBrains Mono for code.
 /// Both are under the SIL Open Font License; the license texts sit next to the files and in the export.
 /// Every installation thus shows the same picture, including export and PDF.
-public enum Schriften {
-    static let verzeichnis = Deck.schriftenOrdner
+public enum Fonts {
+    static let directory = Deck.fontsFolder
 
     /// Files under their reference (`schriften/<Name>`), for preview, presentation, PDF and export.
-    public static let alle: [String: Data] = {
-        var daten: [String: Data] = [:]
-        for datei in ["Inter.ttf", "InterTight.ttf", "JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf", "JetBrainsMono-Italic.ttf",
+    public static let all: [String: Data] = {
+        var data: [String: Data] = [:]
+        for file in ["Inter.ttf", "InterTight.ttf", "JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf", "JetBrainsMono-Italic.ttf",
                       "OFL-Inter.txt", "OFL-InterTight.txt", "OFL-JetBrainsMono.txt"] {
-            let teile = datei.split(separator: ".").map(String.init)
-            guard let url = Bundle.module.url(forResource: teile[0], withExtension: teile[1], subdirectory: verzeichnis),
-                  let inhalt = try? Data(contentsOf: url) else { continue }
-            daten["\(verzeichnis)/\(datei)"] = inhalt
+            let parts = file.split(separator: ".").map(String.init)
+            guard let url = Bundle.module.url(forResource: parts[0], withExtension: parts[1], subdirectory: directory),
+                  let content = try? Data(contentsOf: url) else { continue }
+            data["\(directory)/\(file)"] = content
         }
-        return daten
+        return data
     }()
 
     /// `@font-face` rules; the addresses are relative to the page (export) or to the media scheme of the preview.

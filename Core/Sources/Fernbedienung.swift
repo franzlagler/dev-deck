@@ -7,142 +7,142 @@ import Foundation
 // MARK: - HTTP
 
 /// An HTTP/1.1 request, as far as the Fernbedienung needs it.
-public struct HTTPAnfrage: Equatable, Sendable {
-    public let methode: String
-    public let pfad: String
+public struct HTTPRequest: Equatable, Sendable {
+    public let method: String
+    public let path: String
     public let query: [String: String]
-    public let koepfe: [String: String]
-    public let koerper: Data
+    public let heads: [String: String]
+    public let body: Data
 
-    public enum Ergebnis: Equatable, Sendable {
-        case fertig(HTTPAnfrage, verbraucht: Int)
-        case unvollstaendig
-        case ungueltig
+    public enum Result: Equatable, Sendable {
+        case done(HTTPRequest, consumed: Int)
+        case incomplete
+        case invalid
     }
 
-    static let maxKopf = 16 * 1024
-    static let maxKoerper = 4 * 1024
+    static let maxHeader = 16 * 1024
+    static let maxBody = 4 * 1024
 
-    public func kopf(_ name: String) -> String? { koepfe[name.lowercased()] }
+    public func header(_ name: String) -> String? { heads[name.lowercased()] }
 
     /// Fields of a form (`application/x-www-form-urlencoded`).
-    public var formular: [String: String] { Self.felder(String(decoding: koerper, as: UTF8.self)) }
+    public var form: [String: String] { Self.fields(String(decoding: body, as: UTF8.self)) }
 
     /// Reads a request from the start of the data; waits until head and body are complete.
-    public static func lies(_ daten: Data) -> Ergebnis {
-        let trenner = Data("\r\n\r\n".utf8)
-        guard let ende = daten.range(of: trenner) else {
-            return daten.count > maxKopf ? .ungueltig : .unvollstaendig
+    public static func read(_ data: Data) -> Result {
+        let separator = Data("\r\n\r\n".utf8)
+        guard let end = data.range(of: separator) else {
+            return data.count > maxHeader ? .invalid : .incomplete
         }
-        guard ende.lowerBound <= maxKopf,
-              let kopfText = String(data: daten[daten.startIndex..<ende.lowerBound], encoding: .utf8) else { return .ungueltig }
-        var zeilen = kopfText.components(separatedBy: "\r\n")
-        let start = zeilen.removeFirst().split(separator: " ")
-        guard start.count == 3, start[2].hasPrefix("HTTP/1."), start[1].hasPrefix("/") else { return .ungueltig }
-        var koepfe: [String: String] = [:]
-        for zeile in zeilen {
-            guard let doppelpunkt = zeile.firstIndex(of: ":") else { return .ungueltig }
-            koepfe[zeile[..<doppelpunkt].lowercased()] = zeile[zeile.index(after: doppelpunkt)...].trimmingCharacters(in: .whitespaces)
+        guard end.lowerBound <= maxHeader,
+              let headerText = String(data: data[data.startIndex..<end.lowerBound], encoding: .utf8) else { return .invalid }
+        var lines = headerText.components(separatedBy: "\r\n")
+        let start = lines.removeFirst().split(separator: " ")
+        guard start.count == 3, start[2].hasPrefix("HTTP/1."), start[1].hasPrefix("/") else { return .invalid }
+        var heads: [String: String] = [:]
+        for line in lines {
+            guard let colon = line.firstIndex(of: ":") else { return .invalid }
+            heads[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
         }
-        let laenge = koepfe["content-length"].flatMap(Int.init) ?? 0
-        guard (0...maxKoerper).contains(laenge) else { return .ungueltig }
-        let koerperStart = ende.upperBound
-        guard daten.distance(from: koerperStart, to: daten.endIndex) >= laenge else { return .unvollstaendig }
-        let koerper = daten[koerperStart..<daten.index(koerperStart, offsetBy: laenge)]
-        let ziel = start[1].split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
-        let anfrage = HTTPAnfrage(methode: String(start[0]), pfad: String(ziel[0]),
-                                  query: ziel.count > 1 ? felder(String(ziel[1])) : [:],
-                                  koepfe: koepfe, koerper: Data(koerper))
-        return .fertig(anfrage, verbraucht: daten.distance(from: daten.startIndex, to: koerperStart) + laenge)
+        let length = heads["content-length"].flatMap(Int.init) ?? 0
+        guard (0...maxBody).contains(length) else { return .invalid }
+        let bodyStart = end.upperBound
+        guard data.distance(from: bodyStart, to: data.endIndex) >= length else { return .incomplete }
+        let body = data[bodyStart..<data.index(bodyStart, offsetBy: length)]
+        let target = start[1].split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let request = HTTPRequest(method: String(start[0]), path: String(target[0]),
+                                  query: target.count > 1 ? fields(String(target[1])) : [:],
+                                  heads: heads, body: Data(body))
+        return .done(request, consumed: data.distance(from: data.startIndex, to: bodyStart) + length)
     }
 
-    static func felder(_ text: String) -> [String: String] {
-        var ergebnis: [String: String] = [:]
-        for paar in text.split(separator: "&") {
-            let teile = paar.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-            func dekodiert(_ s: Substring) -> String {
+    static func fields(_ text: String) -> [String: String] {
+        var result: [String: String] = [:]
+        for pair in text.split(separator: "&") {
+            let parts = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            func decoded(_ s: Substring) -> String {
                 String(s).replacingOccurrences(of: "+", with: " ").removingPercentEncoding ?? String(s)
             }
-            ergebnis[dekodiert(teile[0])] = teile.count > 1 ? dekodiert(teile[1]) : ""
+            result[decoded(parts[0])] = parts.count > 1 ? decoded(parts[1]) : ""
         }
-        return ergebnis
+        return result
     }
 }
 
 /// A response; each one closes the connection (except the event stream).
-public struct HTTPAntwort: Sendable {
+public struct HTTPResponse: Sendable {
     public var status: Int
-    public var typ: String
-    public var inhalt: Data
+    public var type: String
+    public var content: Data
 
-    public init(status: Int, typ: String = "text/plain; charset=utf-8", inhalt: Data = Data()) {
+    public init(status: Int, type: String = "text/plain; charset=utf-8", content: Data = Data()) {
         self.status = status
-        self.typ = typ
-        self.inhalt = inhalt
+        self.type = type
+        self.content = content
     }
 
     static let statusText = [200: "OK", 204: "No Content", 400: "Bad Request", 403: "Forbidden", 404: "Not Found",
                              405: "Method Not Allowed", 429: "Too Many Requests", 503: "Service Unavailable"]
 
     /// Only sources from the Mac itself, no embedding in foreign pages.
-    static let sicherheitskoepfe = [
+    static let securityHeaders = [
         "Cache-Control: no-store",
         "Content-Security-Policy: default-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'",
         "X-Content-Type-Options: nosniff",
         "Referrer-Policy: no-referrer",
     ]
 
-    public var daten: Data {
-        var kopf = "HTTP/1.1 \(status) \(Self.statusText[status] ?? "OK")\r\n"
-        kopf += "Content-Type: \(typ)\r\nContent-Length: \(inhalt.count)\r\nConnection: close\r\n"
-        kopf += Self.sicherheitskoepfe.map { $0 + "\r\n" }.joined() + "\r\n"
-        return Data(kopf.utf8) + inhalt
+    public var data: Data {
+        var header = "HTTP/1.1 \(status) \(Self.statusText[status] ?? "OK")\r\n"
+        header += "Content-Type: \(type)\r\nContent-Length: \(content.count)\r\nConnection: close\r\n"
+        header += Self.securityHeaders.map { $0 + "\r\n" }.joined() + "\r\n"
+        return Data(header.utf8) + content
     }
 
     /// Head of the event stream (Server-Sent Events); events follow until a page disconnects.
-    public static var ereignisstromKopf: Data {
+    public static var eventStreamHeader: Data {
         Data(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: keep-alive\r\n"
-              + sicherheitskoepfe.map { $0 + "\r\n" }.joined() + "\r\n").utf8)
+              + securityHeaders.map { $0 + "\r\n" }.joined() + "\r\n").utf8)
     }
 }
 
 // MARK: - Fernbedienung
 
-public enum Fernbedienung {
+public enum RemoteControl {
     /// The page can go forward, back and end the talk – compact, and none of the content goes over the network.
-    public enum Befehl: String, Equatable, Sendable { case weiter, zurueck, beenden }
+    public enum Command: String, Equatable, Sendable { case next, back, end }
 
     public enum Route: Equatable, Sendable {
-        case seite, skript, stil
+        case page, script, style
         /// Response to the PIN: the token, or `nil` for a wrong PIN.
-        case koppeln(String?)
-        case gesperrt
-        case zustand, ereignisse
-        case befehl(Befehl)
-        case verboten, nichtGefunden, falscheMethode
+        case pair(String?)
+        case locked
+        case state, events
+        case command(Command)
+        case forbidden, notFound, wrongMethod
     }
 
     /// New random PIN; the app generates it itself (ADR 0020).
-    public static func neuePIN() -> String {
-        var zufall = SystemRandomNumberGenerator()
-        return String(format: "%04d", Int.random(in: 0..<10_000, using: &zufall))
+    public static func newPIN() -> String {
+        var random = SystemRandomNumberGenerator()
+        return String(format: "%04d", Int.random(in: 0..<10_000, using: &random))
     }
 
     /// A PIN has exactly four digits (ADR 0020).
-    public static func pinGueltig(_ pin: String) -> Bool {
+    public static func pinValid(_ pin: String) -> Bool {
         pin.count == 4 && pin.unicodeScalars.allSatisfy { ("0"..."9").contains($0) }
     }
 
     /// Pairing of a talk: the PIN from the settings and a token that is valid only for this talk.
-    public struct Kopplung: Sendable {
+    public struct Pairing: Sendable {
         public let token: String
         let pin: String
-        var fehlversuche = 0
-        static let maxFehlversuche = 10
+        var failedAttempts = 0
+        static let maxFailedAttempts = 10
 
         public init(pin: String) {
-            var zufall = SystemRandomNumberGenerator()
-            self.init(token: (0..<16).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max, using: &zufall)) }.joined(),
+            var random = SystemRandomNumberGenerator()
+            self.init(token: (0..<16).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max, using: &random)) }.joined(),
                       pin: pin)
         }
 
@@ -151,44 +151,44 @@ public enum Fernbedienung {
             self.pin = pin
         }
 
-        func passt(token kandidat: String?) -> Bool {
-            guard let kandidat else { return false }
-            return Fernbedienung.gleich(kandidat, token)
+        func fits(token candidate: String?) -> Bool {
+            guard let candidate else { return false }
+            return RemoteControl.equal(candidate, token)
         }
     }
 
     /// Comparison in constant time, so the response time reveals nothing about the secret.
-    static func gleich(_ a: String, _ b: String) -> Bool {
+    static func equal(_ a: String, _ b: String) -> Bool {
         let x = Array(a.utf8), y = Array(b.utf8)
         guard x.count == y.count else { return false }
         return zip(x, y).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
     }
 
     /// Maps a request to a route. Without a valid token, there is only the page and the PIN entry.
-    public static func route(_ anfrage: HTTPAnfrage, kopplung: inout Kopplung) -> Route {
-        let get = anfrage.methode == "GET", post = anfrage.methode == "POST"
-        switch anfrage.pfad {
-        case "/": return get ? .seite : .falscheMethode
-        case "/fernbedienung.js": return get ? .skript : .falscheMethode
-        case "/fernbedienung.css": return get ? .stil : .falscheMethode
+    public static func route(_ request: HTTPRequest, pairing: inout Pairing) -> Route {
+        let get = request.method == "GET", post = request.method == "POST"
+        switch request.path {
+        case "/": return get ? .page : .wrongMethod
+        case "/fernbedienung.js": return get ? .script : .wrongMethod
+        case "/fernbedienung.css": return get ? .style : .wrongMethod
         case "/koppeln":
-            guard post else { return .falscheMethode }
-            guard kopplung.fehlversuche < Kopplung.maxFehlversuche else { return .gesperrt }
-            let pin = (anfrage.formular["pin"] ?? "").filter { !$0.isWhitespace }
-            if gleich(pin, kopplung.pin) { return .koppeln(kopplung.token) }
-            kopplung.fehlversuche += 1
-            return .koppeln(nil)
+            guard post else { return .wrongMethod }
+            guard pairing.failedAttempts < Pairing.maxFailedAttempts else { return .locked }
+            let pin = (request.form["pin"] ?? "").filter { !$0.isWhitespace }
+            if equal(pin, pairing.pin) { return .pair(pairing.token) }
+            pairing.failedAttempts += 1
+            return .pair(nil)
         default: break
         }
-        guard kopplung.passt(token: anfrage.query["t"]) else { return .verboten }
-        switch anfrage.pfad {
-        case "/zustand": return get ? .zustand : .falscheMethode
-        case "/ereignisse": return get ? .ereignisse : .falscheMethode
+        guard pairing.fits(token: request.query["t"]) else { return .forbidden }
+        switch request.path {
+        case "/zustand": return get ? .state : .wrongMethod
+        case "/ereignisse": return get ? .events : .wrongMethod
         case "/befehl":
             // Only via POST: a prefetched link must not trigger anything.
-            guard post else { return .falscheMethode }
-            return anfrage.query["b"].flatMap(Befehl.init(rawValue:)).map(Route.befehl) ?? .nichtGefunden
-        default: return .nichtGefunden
+            guard post else { return .wrongMethod }
+            return request.query["b"].flatMap(Command.init(rawValue:)).map(Route.command) ?? .notFound
+        default: return .notFound
         }
     }
 
@@ -196,90 +196,90 @@ public enum Fernbedienung {
 
     /// What the page shows of the talk: position and time. Neither notes nor slide content –
     /// the connection is not encrypted (ADR 0020).
-    public struct Zustand: Codable, Equatable, Sendable {
+    public struct State: Codable, Equatable, Sendable {
         /// Number of the slide (starting at 1).
-        public let folie: Int
-        public let anzahl: Int
+        public let slide: Int
+        public let count: Int
         /// Announcement for VoiceOver on change, as on the Mac.
-        public let ansage: String
+        public let announcement: String
         /// Start of the talk in seconds since 1970.
-        public let beginn: Double
-        public let zielzeitMinuten: Int
+        public let start: Double
+        public let targetTimeMinutes: Int
 
-        public init(vortrag: Vortrag, beginn: Date, zielzeitMinuten: Int) {
-            folie = vortrag.folie + 1
-            anzahl = vortrag.deck.slides.count
-            ansage = vortrag.ansage
-            self.beginn = beginn.timeIntervalSince1970
-            self.zielzeitMinuten = zielzeitMinuten
+        public init(talk: Talk, start: Date, targetTimeMinutes: Int) {
+            slide = talk.slide + 1
+            count = talk.deck.slides.count
+            announcement = talk.announcement
+            self.start = start.timeIntervalSince1970
+            self.targetTimeMinutes = targetTimeMinutes
         }
     }
 
-    public static func json(_ zustand: Zustand) -> Data {
+    public static func json(_ state: State) -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
-        return (try? encoder.encode(zustand)) ?? Data("{}".utf8)
+        return (try? encoder.encode(state)) ?? Data("{}".utf8)
     }
 
     /// An event in the stream: one line of JSON.
-    public static func ereignis(_ zustand: Zustand) -> Data {
-        Data("data: ".utf8) + json(zustand) + Data("\n\n".utf8)
+    public static func event(_ state: State) -> Data {
+        Data("data: ".utf8) + json(state) + Data("\n\n".utf8)
     }
 
     /// Keeps the connection open without displaying anything.
-    public static let lebenszeichen = Data(":\n\n".utf8)
+    public static let heartbeat = Data(":\n\n".utf8)
 
     // MARK: Page
 
     /// Texts of the page in the app language; `{1}` and `{2}` are filled in by the script.
-    public static var texte: [String: String] {
+    public static var texts: [String: String] {
         [
             "position": L("Folie \("{1}") von \("{2}")"),
             "vergangen": L("\("{1}") vergangen"),
-            "noch": L("\("{1}") übrig"),
+            "yet": L("\("{1}") übrig"),
             "ueberzogen": L("\("{1}") überzogen"),
-            "getrennt": L("Verbindung getrennt – wird wiederhergestellt …"),
-            "falschePin": L("Falsche PIN. Bitte noch einmal."),
-            "gesperrt": L("Zu viele falsche PINs. Starte den Vortrag neu, um es erneut zu versuchen."),
-            "neuKoppeln": L("Der Vortrag wurde beendet oder neu gestartet. Gib die PIN erneut ein."),
-            "weiter": L("Weiter"),
-            "beendenKurz": L("Beenden"),
-            "beendenTitel": L("Vortrag endet in \("{1}")"),
-            "beendenAnsage": L("Vortrag endet in \("{1}") Sekunden. Abbrechen oder jetzt beenden."),
-            "beendet": L("Vortrag beendet."),
+            "separate": L("Verbindung getrennt – wird wiederhergestellt …"),
+            "wrongPin": L("Falsche PIN. Bitte noch einmal."),
+            "locked": L("Zu viele falsche PINs. Starte den Vortrag neu, um es erneut zu versuchen."),
+            "newPair": L("Der Vortrag wurde beendet oder neu gestartet. Gib die PIN erneut ein."),
+            "next": L("Weiter"),
+            "endShort": L("Beenden"),
+            "endTitle": L("Vortrag endet in \("{1}")"),
+            "endAnnouncement": L("Vortrag endet in \("{1}") Sekunden. Abbrechen oder jetzt beenden."),
+            "finished": L("Vortrag beendet."),
         ]
     }
 
-    private static func m(_ text: String) -> String { FolienGeruest.maskiert(text) }
+    private static func m(_ text: String) -> String { SlidesScaffold.masked(text) }
 
     /// Arrow as an embedded SVG – no font and no external file.
-    private static func pfeil(_ pfad: String) -> String {
-        #"<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="\#(pfad)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"#
+    private static func arrow(_ path: String) -> String {
+        #"<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="\#(path)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"#
     }
 
-    public static var seite: String {
-        let sprache = String(Lokalisierung.sprache.prefix(2)).lowercased()
+    public static var page: String {
+        let language = String(Localization.language.prefix(2)).lowercased()
         // JSON in the HTML: escape "<" so that no </script> ends the block.
-        let texteJSON = (try? JSONSerialization.data(withJSONObject: texte, options: [.sortedKeys]))
+        let textsJSON = (try? JSONSerialization.data(withJSONObject: texts, options: [.sortedKeys]))
             .map { String(decoding: $0, as: UTF8.self).replacingOccurrences(of: "<", with: "\\u003c") } ?? "{}"
         return """
         <!doctype html>
-        <html lang="\(m(sprache))">
+        <html lang="\(m(language))">
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="color-scheme" content="light dark">
-        <title>\(m(L("Fernbedienung"))) – \(m(Produkt.name))</title>
+        <title>\(m(L("RemoteControl"))) – \(m(Product.name))</title>
         <link rel="stylesheet" href="fernbedienung.css">
         </head>
         <body>
-        <script type="application/json" id="texte">\(texteJSON)</script>
+        <script type="application/json" id="texte">\(textsJSON)</script>
         <main>
         <section id="kopplung" hidden aria-labelledby="kopplung-titel">
-        <h1 id="kopplung-titel">\(m(L("Mit dem Mac verbinden")))</h1>
+        <h1 id="kopplung-titel">\(m(L("With the Mac connect")))</h1>
         <form id="kopplungsformular">
         <label for="pin">PIN</label>
-        <p id="pin-hinweis" class="hinweis">\(m(L("Steht in Dev Deck unter Einstellungen ▸ Präsentieren.")))</p>
+        <p id="pin-hinweis" class="hinweis">\(m(L("Stands in Dev Deck below Settings ▸ Präsent.")))</p>
         <div class="pin-feld">
         <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="pin-hinweis kopplungsfehler" required>
         <div class="kaesten" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -288,27 +288,27 @@ public enum Fernbedienung {
         </form>
         </section>
         <section id="steuerung" hidden aria-labelledby="position">
-        <h1 class="visually-hidden">\(m(L("Fernbedienung")))</h1>
+        <h1 class="visually-hidden">\(m(L("RemoteControl")))</h1>
         <p id="status" class="status" role="status"></p>
         <div class="anzeige">
         <p id="position" class="position"><span id="zaehler" class="zaehler" aria-hidden="true"></span><span id="position-text" class="visually-hidden"></span></p>
         <p class="zeiten"><span id="vergangen"></span><span id="rest"></span></p>
         </div>
         <div class="tasten">
-        <button type="button" class="rund zurueck" data-befehl="zurueck">\(pfeil("M15 5l-7 7 7 7"))<span class="visually-hidden">\(m(L("Zurück")))</span></button>
-        <button type="button" class="rund weiter" data-befehl="weiter">\(pfeil("M9 5l7 7-7 7"))\(pfeil("M6 6l12 12M18 6L6 18"))<span id="weiter-text" class="visually-hidden">\(m(L("Weiter")))</span></button>
+        <button type="button" class="rund zurueck" data-befehl="zurueck">\(arrow("M15 5l-7 7 7 7"))<span class="visually-hidden">\(m(L("Forück")))</span></button>
+        <button type="button" class="rund weiter" data-befehl="weiter">\(arrow("M9 5l7 7-7 7"))\(arrow("M6 6l12 12M18 6L6 18"))<span id="weiter-text" class="visually-hidden">\(m(L("Next")))</span></button>
         </div>
-        <button type="button" class="beenden" id="beenden-oeffnen">\(m(L("Vortrag beenden")))</button>
+        <button type="button" class="beenden" id="beenden-oeffnen">\(m(L("Talk end")))</button>
         </section>
         <section id="ende" hidden aria-labelledby="ende-titel">
-        <h1 id="ende-titel">\(m(L("Vortrag beendet.")))</h1>
+        <h1 id="ende-titel">\(m(L("Talk finished.")))</h1>
         </section>
         <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-titel" hidden>
         <div id="drawer-balken" class="balken" aria-hidden="true"><span></span></div>
         <p id="drawer-titel" class="drawer-titel"></p>
         <div class="drawer-tasten">
-        <button type="button" class="haupt" id="drawer-abbrechen">\(m(L("Abbrechen")))</button>
-        <button type="button" id="drawer-jetzt">\(m(L("Jetzt beenden")))</button>
+        <button type="button" class="haupt" id="drawer-abbrechen">\(m(L("Cancel")))</button>
+        <button type="button" id="drawer-jetzt">\(m(L("Now end")))</button>
         </div>
         </div>
         <div id="ansage" class="visually-hidden" aria-live="polite"></div>
@@ -319,7 +319,7 @@ public enum Fernbedienung {
         """
     }
 
-    public static let stil = #"""
+    public static let style = #"""
     :root { color-scheme: light dark; --grund: #f2f2f7; --flaeche: #ffffff; --text: #1c1c1e; --neben: #3a3a3c;
       --akzent: #0a58ca; --auf-akzent: #ffffff; --rand: #8e8e93; --warnung: #8a4b00; }
     @media (prefers-color-scheme: dark) {
@@ -398,7 +398,7 @@ public enum Fernbedienung {
     }
     """#
 
-    public static let skript = #"""
+    public static let script = #"""
     // Dev Deck – Fernbedienung (ADR 0020).
     (() => {
       "use strict";

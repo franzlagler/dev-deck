@@ -4,63 +4,63 @@ import Testing
 
 /// Light and Dark: the pair of fixed Themes in the style of a code editor (ADR 0025).
 @Suite("Light and Dark")
-struct HellUndDunkelTests {
-    @Test func ersetzenStandardUndEditor() {
-        let bibliothek = ThemeBibliothek()
-        #expect(Array(bibliothek.alle.map(\.name).prefix(2)) == ["Hell", "Dunkel"])
-        #expect(Array(bibliothek.alle.map(\.kennung).prefix(2)) == [ThemeBibliothek.standardKennung, "editor"])
-        #expect(ThemeBibliothek.hell.version == 1 && ThemeBibliothek.dunkel.version == 1)
+struct LightAndDarkTests {
+    @Test func replaceStandardAndEditor() {
+        let library = ThemeLibrary()
+        #expect(Array(library.all.map(\.name).prefix(2)) == ["Hell", "Dunkel"])
+        #expect(Array(library.all.map(\.identifier).prefix(2)) == [ThemeLibrary.standardIdentifier, "editor"])
+        #expect(ThemeLibrary.light.version == 1 && ThemeLibrary.dark.version == 1)
     }
 
-    @Test func einPaarMitGleicherGestaltung() {
-        let hell = ThemeBibliothek.hell, dunkel = ThemeBibliothek.dunkel
+    @Test func aPairWithSameDesign() {
+        let light = ThemeLibrary.light, dark = ThemeLibrary.dark
         // Equal except for the color of the agenda numbers (the accent blue is not enough for text on anthracite, 3.5 : 1), the title size and the shape of the guide lines.
-        let verschieden: Set<String> = ["agenda-number-color", "title-size", "chart-grid"]
-        #expect(hell.gestaltungswerte.filter { !verschieden.contains($0.key) } == dunkel.gestaltungswerte.filter { !verschieden.contains($0.key) })
-        #expect(hell.gestaltung("agenda-number-color") == "accent" && dunkel.gestaltung("agenda-number-color") == "heading")
-        #expect(hell.gestaltung("title-align") == "start" && hell.gestaltung("title-valign") == "bottom")
-        #expect(hell.gestaltung("agenda-numbers") == "decimal")
-        #expect(hell.gestaltung("agenda-number-size") == "md" && hell.gestaltung("section-kicker-font") == "text")
-        #expect(hell.gestaltung("section-size") == "2xl" && hell.gestaltung("statement-size") == "2xl")
-        #expect(hell.gestaltung("statement-align") == "center")
-        for theme in [hell, dunkel] {
-            #expect(theme.wert("callout-style") == "stripe", "\(theme.name)")
+        let different: Set<String> = ["agenda-number-color", "title-size", "chart-grid"]
+        #expect(light.designValues.filter { !different.contains($0.key) } == dark.designValues.filter { !different.contains($0.key) })
+        #expect(light.design("agenda-number-color") == "accent" && dark.design("agenda-number-color") == "heading")
+        #expect(light.design("title-align") == "start" && light.design("title-valign") == "bottom")
+        #expect(light.design("agenda-numbers") == "decimal")
+        #expect(light.design("agenda-number-size") == "md" && light.design("section-kicker-font") == "text")
+        #expect(light.design("section-size") == "2xl" && light.design("statement-size") == "2xl")
+        #expect(light.design("statement-align") == "center")
+        for theme in [light, dark] {
+            #expect(theme.value("callout-style") == "stripe", "\(theme.name)")
             // No border around boxes, callouts and code blocks: the area alone delimits. The lines of the structures stay 2 px.
-            #expect(theme.wert("border-width") == "0px", "\(theme.name)")
-            #expect(theme.wert("code-border-width") == "0px", "\(theme.name)")
-            #expect(theme.wert("line-width") == "2px", "\(theme.name)")
-            #expect(theme.wert("font-code").hasPrefix("\"JetBrains Mono\""), "\(theme.name)")
+            #expect(theme.value("border-width") == "0px", "\(theme.name)")
+            #expect(theme.value("code-border-width") == "0px", "\(theme.name)")
+            #expect(theme.value("line-width") == "2px", "\(theme.name)")
+            #expect(theme.value("font-code").hasPrefix("\"JetBrains Mono\""), "\(theme.name)")
         }
     }
 
-    @Test func farbenWieVereinbart() {
-        let hell = ThemeBibliothek.hell, dunkel = ThemeBibliothek.dunkel
-        #expect(hell.wert("color-background") == "#ffffff" && hell.wert("color-accent") == "#0064d2")
-        #expect(dunkel.wert("color-background") == "#1f1f24")
+    @Test func colorsLikeAgreed() {
+        let light = ThemeLibrary.light, dark = ThemeLibrary.dark
+        #expect(light.value("color-background") == "#ffffff" && light.value("color-accent") == "#0064d2")
+        #expect(dark.value("color-background") == "#1f1f24")
         // System blue, a touch darker for white text; links lighter for the dark ground.
-        #expect(dunkel.wert("color-accent") == "#0071e3" && dunkel.wert("color-on-accent") == "#ffffff")
-        #expect(dunkel.wert("color-link") == "#5aa9ff")
-        #expect(!hell.istDunkel && dunkel.istDunkel)
-        #expect(hell.wert("color-box-border") == "#c7c7cc" && dunkel.wert("color-box-border") == "#5a5a60")
+        #expect(dark.value("color-accent") == "#0071e3" && dark.value("color-on-accent") == "#ffffff")
+        #expect(dark.value("color-link") == "#5aa9ff")
+        #expect(!light.isDark && dark.isDark)
+        #expect(light.value("color-box-border") == "#c7c7cc" && dark.value("color-box-border") == "#5a5a60")
     }
 
-    @Test func werteStehenImThemeNichtImSchema() {
+    @Test func valuesStandInThemeNotInSchema() {
         // Every color value is in the Theme: if a default value of the scheme changes, Light and Dark stay the same.
-        for theme in [ThemeBibliothek.hell, ThemeBibliothek.dunkel] {
-            for token in TokenSchema.tokens where token.art == .farbe && token.erbtVon == nil {
-                #expect(theme.werte[token.name] != nil, "\(theme.name): \(token.name)")
+        for theme in [ThemeLibrary.light, ThemeLibrary.dark] {
+            for token in TokenSchema.tokens where token.kind == .color && token.inheritsOf == nil {
+                #expect(theme.values[token.name] != nil, "\(theme.name): \(token.name)")
             }
         }
         // The scheme itself remains unchanged.
-        #expect(Theme.standard.wert("color-accent") == TokenSchema.token("color-accent")?.standardwert)
+        #expect(Theme.standard.value("color-accent") == TokenSchema.token("color-accent")?.defaultValue)
     }
 
-    @Test func namenUebersetzt() {
-        Lokalisierung.$ueberschrieben.withValue("en") {
-            #expect(ThemeBibliothek.hell.anzeigename == "Light")
-            #expect(ThemeBibliothek.dunkel.anzeigename == "Dark")
+    @Test func namesTranslated() {
+        Localization.$overwritten.withValue("en") {
+            #expect(ThemeLibrary.light.displayName == "Light")
+            #expect(ThemeLibrary.dark.displayName == "Dark")
             // Custom Themes are named as they were called.
-            #expect(Theme(name: "Hell").anzeigename == "Hell")
+            #expect(Theme(name: "Hell").displayName == "Hell")
         }
     }
 }
@@ -68,20 +68,20 @@ struct HellUndDunkelTests {
 /// Card of the Theme gallery: type samples in title, body and code fonts, below them the colors of the Theme as
 /// overlapping circles – all with the real stylesheet. The name sits under the card, not on it.
 @Suite("Gallery card")
-struct GaleriefolieTests {
-    @Test func schriftprobeInDerTitelschrift() {
-        #expect(Theme.galeriefolie.folientitel == "Aa Bb Cc")
-        #expect(Theme.galeriefolie.html.contains("<h2>Aa Bb Cc</h2>"))
+struct GallerySlideTests {
+    @Test func typeSampleInTheTitleFont() {
+        #expect(Theme.gallerySlide.slideTitle == "Aa Bb Cc")
+        #expect(Theme.gallerySlide.html.contains("<h2>Aa Bb Cc</h2>"))
     }
 
-    @Test func schriftprobeInFliesstextUndCodeSchrift() {
-        let html = Theme.galeriefolie.html
+    @Test func typeSampleInBodyTextAndCodeFont() {
+        let html = Theme.gallerySlide.html
         #expect(html.contains("<span>Aa Bb Cc</span>"))
         #expect(html.contains("<code>{ } =&gt; 0x1F</code>"))
     }
 
-    @Test func farbenAusDenTokensDesThemes() {
-        let html = Theme.galeriefolie.html
+    @Test func colorsFromTheTokensOfTheThemes() {
+        let html = Theme.gallerySlide.html
         for token in ["color-accent", "color-text", "color-surface", "syntax-keyword", "syntax-string"] {
             #expect(html.contains("var(--\(token))"), "\(token)")
         }
@@ -89,32 +89,32 @@ struct GaleriefolieTests {
         #expect(html.contains(#"aria-hidden="true""#))
     }
 
-    @Test func kreiseMitKontur() {
+    @Test func circlesWithOutline() {
         // 1 pt in the gallery: cards there are a good 200 pt wide, the slide 1920 px – so 8 px on the slide. In the
         // text color: dark on light Themes, light on dark ones.
         // Otherwise the area disappears when it has almost the color of the background.
-        let html = Theme.galeriefolie.html
+        let html = Theme.gallerySlide.html
         #expect(html.contains("box-shadow: inset 0 0 0 8px var(--color-text)"))
     }
 
-    @Test func bestehtDasRegelwerk() {
-        #expect(Regelwerk.standard.pruefe(Theme.galeriefolie).isEmpty)
+    @Test func consistsTheRules() {
+        #expect(Rules.standard.check(Theme.gallerySlide).isEmpty)
     }
 
-    @Test func keinPlatzhalterbildAufDerKarte() {
-        var theme = ThemeBibliothek.hell
-        theme.gestaltungswerte["title-background"] = "image"
-        let folie = Theme.galeriefolie
-        let html = FolienGeruest.dokument(fuer: folie, in: Deck(sprache: "de", slides: [folie], theme: theme), platzhalter: true)
+    @Test func noPlaceholderImageOnTheCard() {
+        var theme = ThemeLibrary.light
+        theme.designValues["title-background"] = "image"
+        let slide = Theme.gallerySlide
+        let html = SlidesScaffold.document(for: slide, in: Deck(language: "de", slides: [slide], theme: theme), placeholder: true)
         #expect(html.contains("img.placeholder { display: none; }"))
     }
 
-    @Test func zeigtDasBildDesThemes() {
-        var theme = ThemeBibliothek.hell
-        theme.gestaltungswerte["section-background"] = "image"
-        theme.bilder["section-background"] = Data([0xff, 0xd8, 0xff])
-        let folie = Slide(id: "g", html: "<p>Teil 1</p><h2>Grundlagen</h2>", folienart: .section)
-        let html = FolienGeruest.dokument(fuer: folie, in: Deck(sprache: "de", slides: [folie], theme: theme), platzhalter: true)
+    @Test func showsTheImageOfTheThemes() {
+        var theme = ThemeLibrary.light
+        theme.designValues["section-background"] = "image"
+        theme.images["section-background"] = Data([0xff, 0xd8, 0xff])
+        let slide = Slide(id: "g", html: "<p>Teil 1</p><h2>Grundlagen</h2>", slideType: .section)
+        let html = SlidesScaffold.document(for: slide, in: Deck(language: "de", slides: [slide], theme: theme), placeholder: true)
         #expect(html.contains(#"src="theme-bilder/section-background.jpg""#))
     }
 }

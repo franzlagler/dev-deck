@@ -6,66 +6,66 @@ import Foundation
 public enum HTMLExport {
     /// Files of the export by relative path.
     /// - Parameter autor: appears as `<meta name="author">`, empty is omitted.
-    public static func dateien(fuer deck: Deck, autor: String = "") -> [String: Data] {
-        var dateien: [String: Data] = [
-            "index.html": Data(index(deck, autor: autor).utf8),
-            "stil.css": Data((stil(deck.theme) + "\n" + Gestaltung.folienCss(fuer: deck) + "\n" + Hintergrund.css(fuer: deck)).utf8),
-            "steuerung.js": Data(steuerung(Decktexte(sprache: deck.sprache)).utf8),
+    public static func files(`for` deck: Deck, author: String = "") -> [String: Data] {
+        var files: [String: Data] = [
+            "index.html": Data(index(deck, author: author).utf8),
+            "stil.css": Data((style(deck.theme) + "\n" + Design.slidesCss(for: deck) + "\n" + Background.css(for: deck)).utf8),
+            "steuerung.js": Data(controls(DeckTexts(language: deck.language)).utf8),
         ]
-        dateien.merge(Schriften.alle) { _, neu in neu }
-        for (name, daten) in deck.medien {
-            dateien[Deck.verweis(aufMedium: name)] = daten
+        files.merge(Fonts.all) { _, new in new }
+        for (name, data) in deck.media {
+            files[Deck.reference(onMedium: name)] = data
         }
-        for (option, daten) in deck.theme.bilder {
-            dateien[Deck.verweis(aufThemeBild: option)] = daten
+        for (option, data) in deck.theme.images {
+            files[Deck.reference(onThemeImage: option)] = data
         }
-        return dateien
+        return files
     }
 
     // MARK: index.html
 
-    static func index(_ deck: Deck, autor: String = "") -> String {
-        let texte = Decktexte(sprache: deck.sprache)
-        let titel = deck.seitenueberschrift
-        let anzahl = deck.slides.count
-        let folien = deck.slides.enumerated().map { index, slide -> String in
-            let nummer = index + 1
-            let label = texte.folieVon(nummer, anzahl) + (slide.folientitel.map { ": \($0)" } ?? "")
-            let schritte = CodeSchritte.schritte(in: slide)
-            let schrittDaten = schritte.isEmpty ? "" :
-                #" data-step-lines="[\#(schritte.map { "[\($0.block),[\($0.zeilen.map(String.init).joined(separator: ","))]]" }.joined(separator: ","))]""#
-                + #" data-step-announcements="\#(FolienGeruest.maskiert(schritte.map { CodeSchritte.beschreibung($0.zeilen, sprache: deck.sprache) }.joined(separator: "|")))""#
-            let inhalt = FolienGeruest.inhalt(fuer: slide, schritt: nil, sprache: deck.sprache, theme: deck.theme)
-            let notizen = NotizenHTML.html(slide.notizen)
-            var block = #"<section class="slide" id="folie-\#(nummer)">"#
-            block += #"<div class="stage"><section aria-roledescription="\#(texte.folie)" aria-label="\#(FolienGeruest.maskiert(label))"\#(Hintergrund.attribut(fuer: slide, nummer: nummer, in: deck))\#(Hintergrund.formatAttribut(fuer: slide, nummer: nummer))\#(schrittDaten)>"#
-            block += "\n\(inhalt)\n</section></div>"
-            if !notizen.isEmpty {
-                block += #"<aside class="notes" aria-label="\#(texte.notizenZuFolie(nummer))">\#(notizen)</aside>"#
+    static func index(_ deck: Deck, author: String = "") -> String {
+        let texts = DeckTexts(language: deck.language)
+        let title = deck.pageHeading
+        let count = deck.slides.count
+        let slides = deck.slides.enumerated().map { index, slide -> String in
+            let number = index + 1
+            let label = texts.slideOf(number, count) + (slide.slideTitle.map { ": \($0)" } ?? "")
+            let steps = CodeSteps.steps(in: slide)
+            let stepData = steps.isEmpty ? "" :
+                #" data-step-lines="[\#(steps.map { "[\($0.block),[\($0.lines.map(String.init).joined(separator: ","))]]" }.joined(separator: ","))]""#
+                + #" data-step-announcements="\#(SlidesScaffold.masked(steps.map { CodeSteps.description($0.lines, language: deck.language) }.joined(separator: "|")))""#
+            let content = SlidesScaffold.content(for: slide, step: nil, language: deck.language, theme: deck.theme)
+            let notes = NotesHTML.html(slide.notes)
+            var block = #"<section class="slide" id="folie-\#(number)">"#
+            block += #"<div class="stage"><section aria-roledescription="\#(texts.slide)" aria-label="\#(SlidesScaffold.masked(label))"\#(Background.attribute(for: slide, number: number, in: deck))\#(Background.formatAttribute(for: slide, number: number))\#(stepData)>"#
+            block += "\n\(content)\n</section></div>"
+            if !notes.isEmpty {
+                block += #"<aside class="notes" aria-label="\#(texts.notesToSlide(number))">\#(notes)</aside>"#
             }
             return block + "</section>"
         }.joined(separator: "\n")
 
         return """
         <!doctype html>
-        <html lang="\(FolienGeruest.maskiert(deck.sprache))">
+        <html lang="\(SlidesScaffold.masked(deck.language))">
         <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">\(autorMeta(autor))
-        <title>\(CodeBlock.maskiert(titel))</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">\(authorMeta(author))
+        <title>\(CodeBlock.masked(title))</title>
         <link rel="stylesheet" href="stil.css">
         </head>
         <body class="reading-mode no-js">
-        <nav class="controls" aria-label="\(texte.praesentation)" hidden>
-        <button type="button" data-action="back">\(texte.zurueck)</button>
-        <button type="button" data-action="next">\(texte.weiter)</button>
+        <nav class="controls" aria-label="\(texts.presentation)" hidden>
+        <button type="button" data-action="back">\(texts.back)</button>
+        <button type="button" data-action="next">\(texts.next)</button>
         <span class="position" aria-hidden="true"></span>
-        <button type="button" data-action="notes" aria-pressed="false" hidden>\(texte.notizen)</button>
-        <button type="button" data-action="mode">\(texte.vortragStarten)</button>
+        <button type="button" data-action="notes" aria-pressed="false" hidden>\(texts.notes)</button>
+        <button type="button" data-action="mode">\(texts.talkStart)</button>
         </nav>
         <main>
-        <h1>\(CodeBlock.maskiert(titel))</h1>
-        \(folien)
+        <h1>\(CodeBlock.masked(title))</h1>
+        \(slides)
         </main>
         <div id="ansage" class="visually-hidden" aria-live="polite"></div>
         <script src="steuerung.js"></script>
@@ -75,18 +75,18 @@ public enum HTMLExport {
     }
 
     /// `<meta name="author">` on its own line, or nothing.
-    static func autorMeta(_ autor: String) -> String {
-        let name = autor.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? "" : "\n" + #"<meta name="author" content="\#(FolienGeruest.maskiert(name))">"#
+    static func authorMeta(_ author: String) -> String {
+        let name = author.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? "" : "\n" + #"<meta name="author" content="\#(SlidesScaffold.masked(name))">"#
     }
 
     // MARK: stil.css
 
-    static func stil(_ theme: Theme) -> String {
-        theme.css + "\n" + FolienGeruest.folienStil + "\n" + Gestaltung.css(fuer: theme) + "\n" + exportStil
+    static func style(_ theme: Theme) -> String {
+        theme.css + "\n" + SlidesScaffold.slidesStyle + "\n" + Design.css(for: theme) + "\n" + exportStyle
     }
 
-    static let exportStil = #"""
+    static let exportStyle = #"""
     /* Export: page, control, reading and presentation mode */
     html, body { margin: 0; background: var(--color-background); color: var(--color-text); font-family: var(--font-body); }
     .controls { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
@@ -135,14 +135,14 @@ public enum HTMLExport {
     // MARK: steuerung.js
 
     /// Controls with the texts in the language of the deck.
-    static func steuerung(_ texte: Decktexte) -> String {
-        let ersetzungen = [("__LESEMODUS__", texte.lesemodus), ("__VORTRAG_STARTEN__", texte.vortragStarten),
-                           ("__VORTRAGSMODUS__", texte.vortragsmodus), ("__NOTIZEN_EIN__", texte.notizenEingeblendet),
-                           ("__NOTIZEN_AUS__", texte.notizenAusgeblendet), ("__SCHRITT__", texte.schritt), ("__VON__", texte.von)]
-        return ersetzungen.reduce(steuerungsVorlage) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+    static func controls(_ texts: DeckTexts) -> String {
+        let replacements = [("__LESEMODUS__", texts.readingMode), ("__VORTRAG_STARTEN__", texts.talkStart),
+                           ("__VORTRAGSMODUS__", texts.presentationMode), ("__NOTIZEN_EIN__", texts.notesShown),
+                           ("__NOTIZEN_AUS__", texts.notesHidden), ("__SCHRITT__", texts.step), ("__VON__", texts.of)]
+        return replacements.reduce(controlLayout) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
     }
 
-    private static let steuerungsVorlage = #"""
+    private static let controlLayout = #"""
     // Dev Deck – control of the HTML export. Without JavaScript all slides stay readable one below the other.
     (() => {
       "use strict";
@@ -276,8 +276,8 @@ public enum HTMLExport {
 
 extension Deck {
     /// The `<h1>` of the page in the HTML export: the chosen page title, otherwise the title of the first slide (ADR 0035).
-    public var seitenueberschrift: String {
-        let eigener = seitentitel.trimmingCharacters(in: .whitespacesAndNewlines)
-        return eigener.isEmpty ? (slides.first?.folientitel ?? Decktexte(sprache: sprache).praesentation) : eigener
+    public var pageHeading: String {
+        let own = pageTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        return own.isEmpty ? (slides.first?.slideTitle ?? DeckTexts(language: language).presentation) : own
     }
 }

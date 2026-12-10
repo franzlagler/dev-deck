@@ -3,17 +3,17 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Lokalisierung der Fachlogik")
-struct LokalisierungTests {
-    @Test func standardIstDeutsch() {
-        #expect(Lokalisierung.text("Folie", sprache: "de") == "Folie")
+struct LocalizationTests {
+    @Test func standardIsGerman() {
+        #expect(Localization.text("Folie", language: "de") == "Folie")
     }
 
-    @Test func englisch() {
-        #expect(Lokalisierung.text("Folie", sprache: "en") == "Slide")
-        #expect(Lokalisierung.text("Folie", sprache: "en-GB") == "Slide")
+    @Test func english() {
+        #expect(Localization.text("Folie", language: "en") == "Slide")
+        #expect(Localization.text("Folie", language: "en-gb") == "Slide")
     }
 
-    @Test func unbekannteSpracheBleibtDeutsch() {
-        #expect(Lokalisierung.text("Folie", sprache: "fr") == "Folie")
+    @Test func unknownLanguageStaysGerman() {
+        #expect(Localization.text("Folie", language: "fr") == "Folie")
     }
 }

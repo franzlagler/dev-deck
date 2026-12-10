@@ -3,130 +3,130 @@ import SwiftUI
 
 /// What the frontmost deck window offers the menu bar. Every action of the toolbar is also here,
 /// with the same shortcut – discoverable, for keyboard and VoiceOver.
-struct DeckAktionen {
-    var hatFolien: Bool
-    var hatZielFolie: Bool
-    var kannNachOben: Bool
-    var kannNachUnten: Bool
-    var inspektorOffen: Bool
-    var themeKennung: String
+struct DeckActions {
+    var hasSlides: Bool
+    var hasTargetSlide: Bool
+    var canByUp: Bool
+    var canByBottom: Bool
+    var inspectorOpen: Bool
+    var themeIdentifier: String
 
-    var exportieren: () -> Void
-    var neueFolie: () -> Void
-    var folieNachOben: () -> Void
-    var folieNachUnten: () -> Void
-    var folieLoeschen: () -> Void
-    var elementGalerie: () -> Void
-    var fuegeEin: (FolienElement) -> Void
-    var mediumHinzufuegen: () -> Void
-    var waehleTheme: (Theme) -> Void
-    var inspektorTeil: InspektorTeil
-    var zeigeInspektor: (InspektorTeil) -> Void
-    var praesentieren: () -> Void
-    var themesVerwalten: () -> Void
+    var export: () -> Void
+    var newSlide: () -> Void
+    var slideByUp: () -> Void
+    var slideByBottom: () -> Void
+    var slideDelete: () -> Void
+    var elementGallery: () -> Void
+    var addA: (SlidesElement) -> Void
+    var mediumAdd: () -> Void
+    var selectTheme: (Theme) -> Void
+    var inspectorPart: InspectorPart
+    var showInspector: (InspectorPart) -> Void
+    var present: () -> Void
+    var themesManage: () -> Void
 }
 
 extension FocusedValues {
-    @Entry var deckAktionen: DeckAktionen?
+    @Entry var deckActions: DeckActions?
 }
 
 /// Menus modeled on Keynote: File ▸ Export, Insert, Slide, Format, View, Play.
-struct DeckBefehle: Commands {
-    @FocusedValue(\.deckAktionen) private var aktionen
+struct DeckCommands: Commands {
+    @FocusedValue(\.deckActions) private var actions
 
     var body: some Commands {
         CommandGroup(after: .importExport) {
             // Opens the same window as the "Teilen" button in the toolbar: choose format, save or send.
-            Button("Exportieren …") { aktionen?.exportieren() }
+            Button("Exportieren …") { actions?.export() }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
-                .disabled(!(aktionen?.hatFolien ?? false))
+                .disabled(!(actions?.hasSlides ?? false))
         }
 
         CommandGroup(after: .sidebar) {
             Menu("Inspektor") {
-                ForEach(InspektorTeil.allCases, id: \.self) { teil in
-                    Toggle(teil.name, isOn: Binding(get: { aktionen?.inspektorOffen == true && aktionen?.inspektorTeil == teil },
-                                                    set: { _ in aktionen?.zeigeInspektor(teil) }))
-                        .keyboardShortcut(teil.kurzbefehl, modifiers: [.command, .option])
+                ForEach(InspectorPart.allCases, id: \.self) { part in
+                    Toggle(part.name, isOn: Binding(get: { actions?.inspectorOpen == true && actions?.inspectorPart == part },
+                                                    set: { _ in actions?.showInspector(part) }))
+                        .keyboardShortcut(part.shortcut, modifiers: [.command, .option])
                 }
             }
-            .disabled(aktionen == nil)
+            .disabled(actions == nil)
         }
 
         CommandMenu("Einfügen") {
-            Button("Element …") { aktionen?.elementGalerie() }
+            Button("Element …") { actions?.elementGallery() }
                 .keyboardShortcut("e", modifiers: [.command, .option])
-                .disabled(!(aktionen?.hatZielFolie ?? false))
+                .disabled(!(actions?.hasTargetSlide ?? false))
             Divider()
-            ForEach(FolienElement.gruppen, id: \.self) { gruppe in
-                Section(FolienElement.gruppenName(gruppe)) {
-                    ForEach(FolienElement.allCases.filter { $0.gruppe == gruppe }, id: \.self) { element in
-                        elementEintrag(element)
+            ForEach(SlidesElement.groups, id: \.self) { group in
+                Section(SlidesElement.groupsName(group)) {
+                    ForEach(SlidesElement.allCases.filter { $0.group == group }, id: \.self) { element in
+                        elementEntry(element)
                     }
                 }
             }
             Divider()
-            Button("Medium hinzufügen …") { aktionen?.mediumHinzufuegen() }
-                .disabled(aktionen == nil)
+            Button("Medium hinzufügen …") { actions?.mediumAdd() }
+                .disabled(actions == nil)
         }
 
         CommandMenu("Folie") {
-            Button("Neue Folie …") { aktionen?.neueFolie() }
+            Button("Neue Folie …") { actions?.newSlide() }
                 .keyboardShortcut("n", modifiers: [.command, .option])
-                .disabled(aktionen == nil)
+                .disabled(actions == nil)
             Divider()
-            Button("Folie nach oben") { aktionen?.folieNachOben() }
+            Button("Folie nach oben") { actions?.slideByUp() }
                 .keyboardShortcut(.upArrow, modifiers: [.command, .option])
-                .disabled(!(aktionen?.kannNachOben ?? false))
-            Button("Folie nach unten") { aktionen?.folieNachUnten() }
+                .disabled(!(actions?.canByUp ?? false))
+            Button("Folie nach unten") { actions?.slideByBottom() }
                 .keyboardShortcut(.downArrow, modifiers: [.command, .option])
-                .disabled(!(aktionen?.kannNachUnten ?? false))
+                .disabled(!(actions?.canByBottom ?? false))
             Divider()
             // Deliberately without a shortcut: ⌘⌫ deletes the line in text fields and must never delete a slide.
-            Button("Folie löschen") { aktionen?.folieLoeschen() }
-                .disabled(!(aktionen?.hatZielFolie ?? false))
+            Button("Folie löschen") { actions?.slideDelete() }
+                .disabled(!(actions?.hasTargetSlide ?? false))
         }
 
         CommandMenu("Format") {
-            ThemeMenueEintraege(aktionen: aktionen)
+            ThemeMenuEntries(actions: actions)
             Divider()
-            ThemesVerwaltenBefehl()
+            ThemesManageCommand()
         }
 
         CommandMenu("Abspielen") {
-            Button("Präsentieren") { aktionen?.praesentieren() }
+            Button("Präsentieren") { actions?.present() }
                 .keyboardShortcut("p", modifiers: [.command, .option])
-                .disabled(!(aktionen?.hatFolien ?? false))
+                .disabled(!(actions?.hasSlides ?? false))
         }
     }
 
     @ViewBuilder
-    private func elementEintrag(_ element: FolienElement) -> some View {
-        let titel = element.name + (element.brauchtDialog ? " …" : "")
+    private func elementEntry(_ element: SlidesElement) -> some View {
+        let title = element.name + (element.needsDialog ? " …" : "")
         if element == .codeBlock {
-            Button(titel) { aktionen?.fuegeEin(element) }
+            Button(title) { actions?.addA(element) }
                 .keyboardShortcut("k", modifiers: [.command, .option])
-                .disabled(!(aktionen?.hatZielFolie ?? false))
+                .disabled(!(actions?.hasTargetSlide ?? false))
         } else {
-            Button(titel) { aktionen?.fuegeEin(element) }
-                .disabled(!(aktionen?.hatZielFolie ?? false))
+            Button(title) { actions?.addA(element) }
+                .disabled(!(actions?.hasTargetSlide ?? false))
         }
     }
 }
 
 /// Format ▸ Theme: all Themes of the library, the frontmost deck's with a checkmark.
-private struct ThemeMenueEintraege: View {
-    let aktionen: DeckAktionen?
-    @State private var speicher = ThemeBibliothekSpeicher.shared
+private struct ThemeMenuEntries: View {
+    let actions: DeckActions?
+    @State private var storage = ThemeLibraryStorage.shared
 
     var body: some View {
         Menu("Theme") {
-            ForEach(speicher.bibliothek.alle, id: \.kennung) { theme in
-                Toggle(theme.anzeigename, isOn: Binding(
-                    get: { aktionen?.themeKennung == theme.kennung },
-                    set: { _ in aktionen?.waehleTheme(theme) }))
+            ForEach(storage.library.all, id: \.identifier) { theme in
+                Toggle(theme.displayName, isOn: Binding(
+                    get: { actions?.themeIdentifier == theme.identifier },
+                    set: { _ in actions?.selectTheme(theme) }))
             }
         }
-        .disabled(aktionen == nil)
+        .disabled(actions == nil)
     }
 }

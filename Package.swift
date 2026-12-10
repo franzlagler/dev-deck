@@ -15,12 +15,12 @@ let package = Package(
             name: "DevDeckCore",
             path: "Core/Sources",
             // highlight.js 11.11.1 (BSD-3-Clause) for syntax highlighting via JavaScriptCore.
-            resources: [.copy("Resources/highlightjs"), .copy("Resources/theme-bilder"), .copy("Resources/schriften"), .process("Resources/en.lproj")]
+            resources: [.copy("Resources/highlightjs"), .copy("Resources/theme-images"), .copy("Resources/fonts"), .process("Resources/en.lproj")]
         ),
         .executableTarget(
             name: "devdeck-mcp",
             dependencies: ["DevDeckCore"],
-            path: "Helfer"
+            path: "Helper"
         ),
         .testTarget(
             name: "DevDeckCoreTests",

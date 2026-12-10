@@ -3,145 +3,145 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Vorlagen")
-struct VorlagenTests {
-    private let leeresDeck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>Start</h2>")])
+struct LayoutsTests {
+    private let emptyDeck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>Start</h2>")])
 
-    @Test func reihenfolgeUndNamen() {
-        #expect(Vorlage.allCases.map(\.name) == [
+    @Test func orderAndNames() {
+        #expect(Layout.allCases.map(\.name) == [
             "Titelfolie", "Agenda", "Section", "Statement", "Vollbild", "Leer",
         ])
     }
 
-    @Test(arguments: Vorlage.allCases)
-    func jedeVorlageErzeugtEineSlideOhneBefunde(_ vorlage: Vorlage) {
-        let slide = Slide(id: "v", html: vorlage.html(in: leeresDeck))
-        #expect(Regelwerk.standard.pruefe(slide).isEmpty, "\(vorlage.name)")
-        #expect(slide.folientitel != nil, "\(vorlage.name)")
-        #expect(CodeSchritte.fehler(in: slide).isEmpty)
+    @Test(arguments: Layout.allCases)
+    func eachLayoutGeneratesASlideWithoutFindings(_ layout: Layout) {
+        let slide = Slide(id: "v", html: layout.html(in: emptyDeck))
+        #expect(Rules.standard.check(slide).isEmpty, "\(layout.name)")
+        #expect(slide.slideTitle != nil, "\(layout.name)")
+        #expect(CodeSteps.error(in: slide).isEmpty)
     }
 
-    @Test func gerahmtUndFrei() {
+    @Test func framedAndFree() {
         // The gallery shows the Vorlagen in two groups like the Folienarten (ADR 0047).
-        #expect(Vorlage.allCases.filter(\.gerahmt) == [.titelfolie, .agenda, .section, .statement, .vollbild])
-        #expect(Vorlage.allCases.filter { !$0.gerahmt } == [.leer])
+        #expect(Layout.allCases.filter(\.framed) == [.titleSlide, .agenda, .section, .statement, .fullscreen])
+        #expect(Layout.allCases.filter { !$0.framed } == [.empty])
         // Framed Vorlagen come before the free ones.
-        #expect(Vorlage.allCases.prefix(5).allSatisfy { $0.gerahmt })
-        for vorlage in Vorlage.allCases { #expect(vorlage.gerahmt == (vorlage.folienart != .standard), "\(vorlage.name)") }
+        #expect(Layout.allCases.prefix(5).allSatisfy { $0.framed })
+        for layout in Layout.allCases { #expect(layout.framed == (layout.slideType != .standard), "\(layout.name)") }
     }
 
-    @Test func titelUndUntertitelSindImmerDabei() {
+    @Test func titleAndSubtitleAreAlwaysPresent() {
         // No more switches: title visible, subtitle in Leer and Agenda; the Titelfolie has always had it.
-        for vorlage in [Vorlage.leer, .agenda] {
-            let html = vorlage.html(in: leeresDeck)
-            #expect(html.contains("<hgroup>") && html.contains("<p>Untertitel</p>"), "\(vorlage.name)")
-            #expect(!html.contains("visually-hidden"), "\(vorlage.name)")
+        for layout in [Layout.empty, .agenda] {
+            let html = layout.html(in: emptyDeck)
+            #expect(html.contains("<hgroup>") && html.contains("<p>Untertitel</p>"), "\(layout.name)")
+            #expect(!html.contains("visually-hidden"), "\(layout.name)")
         }
-        for vorlage in [Vorlage.statement, .section] { #expect(!vorlage.html(in: leeresDeck).contains("<hgroup>"), "\(vorlage.name)") }
-        #expect(Vorlage.titelfolie.html(in: leeresDeck).contains("<p>Untertitel</p>"))
+        for layout in [Layout.statement, .section] { #expect(!layout.html(in: emptyDeck).contains("<hgroup>"), "\(layout.name)") }
+        #expect(Layout.titleSlide.html(in: emptyDeck).contains("<p>Untertitel</p>"))
     }
 
-    @Test func titelPlusInhaltGibtEsNichtMehr() {
-        #expect(Vorlage(rawValue: "titelInhalt") == nil)
-        #expect(!Vorlage.allCases.map(\.name).contains("Titel + Inhalt"))
+    @Test func titlePlusContentExistsEsNotMore() {
+        #expect(Layout(rawValue: "titleContent") == nil)
+        #expect(!Layout.allCases.map(\.name).contains("Titel + Inhalt"))
     }
 
-    @Test func neuesDeckBeginntMitEinerTitelfolie() {
-        let deck = Deck.neu(sprache: "en")
+    @Test func newDeckStartsWithATitleSlide() {
+        let deck = Deck.new(language: "en")
         #expect(deck.slides.count == 1)
-        #expect(deck.slides[0].folienart == .titelfolie)
-        #expect(deck.slides[0].html == Vorlage.titelfolie.html(in: deck))
-        #expect(deck.slides[0].folientitel == "Presentation title")
-        #expect(Deck.neu(sprache: "de").slides[0].folientitel == "Titel der Präsentation")
-        #expect(Regelwerk.standard.pruefe(deck.slides[0]).isEmpty)
+        #expect(deck.slides[0].slideType == .titleSlide)
+        #expect(deck.slides[0].html == Layout.titleSlide.html(in: deck))
+        #expect(deck.slides[0].slideTitle == "Presentation title")
+        #expect(Deck.new(language: "de").slides[0].slideTitle == "Titel der Präsentation")
+        #expect(Rules.standard.check(deck.slides[0]).isEmpty)
     }
 
-    @Test func leerEnthaeltNurTitelUndUntertitel() {
-        #expect(Vorlage.leer.html(in: leeresDeck) == "<hgroup>\n  <h2>Titel</h2>\n  <p>Untertitel</p>\n</hgroup>")
-        #expect(!Vorlage.leer.html(in: leeresDeck).contains("<ul>"))
+    @Test func emptyContainsOnlyTitleAndSubtitle() {
+        #expect(Layout.empty.html(in: emptyDeck) == "<hgroup>\n  <h2>Titel</h2>\n  <p>Untertitel</p>\n</hgroup>")
+        #expect(!Layout.empty.html(in: emptyDeck).contains("<ul>"))
     }
 
-    @Test func spaltenGibtEsAlsBausteinNichtAlsVorlage() {
+    @Test func columnsExistsEsAsBuildingBlockNotAsLayout() {
         // Two columns is no longer a Vorlage (ADR 0049): Leer and the Baustein „Spalten“ from „Einfügen“ replace it.
-        #expect(Vorlage(rawValue: "spalten") == nil)
-        #expect(!Vorlage.allCases.map(\.name).contains("Zwei Spalten"))
-        #expect(FolienElement.spalten.html(in: leeresDeck)?.hasPrefix(#"<div class="columns">"#) == true)
+        #expect(Layout(rawValue: "columns") == nil)
+        #expect(!Layout.allCases.map(\.name).contains("Zwei Spalten"))
+        #expect(SlidesElement.columns.html(in: emptyDeck)?.hasPrefix(#"<div class="columns">"#) == true)
     }
 
-    @Test func keineVorlagenFuerUngleicheSpalten() {
-        #expect(Vorlage(rawValue: "spalten3366") == nil)
-        #expect(Vorlage(rawValue: "spalten6633") == nil)
+    @Test func noLayoutsForUnequalColumns() {
+        #expect(Layout(rawValue: "spalten3366") == nil)
+        #expect(Layout(rawValue: "spalten6633") == nil)
     }
 
-    @Test func statementIstDerFolientitel() {
-        let slide = Slide(id: "s", html: Vorlage.statement.html(in: leeresDeck))
+    @Test func statementIsTheSlideTitle() {
+        let slide = Slide(id: "s", html: Layout.statement.html(in: emptyDeck))
         // The wrapper puts the scaffold around the content (ADR 0016).
         #expect(slide.html.hasPrefix("<h2>"))
-        #expect(Vorlage.statement.folienart == .statement)
-        #expect(slide.folientitel == "Eine Aussage oder Frage")
+        #expect(Layout.statement.slideType == .statement)
+        #expect(slide.slideTitle == "Eine Aussage oder Frage")
     }
 
-    @Test func sectionZaehltDieTeile() {
-        var deck = leeresDeck
-        #expect(Vorlage.section.html(in: deck).contains("<p>Teil 1</p>"))
-        deck.slides.append(Slide(id: "s", html: Vorlage.section.html(in: deck), folienart: .section))
-        #expect(Vorlage.section.html(in: deck).contains("<p>Teil 2</p>"))
+    @Test func sectionCountsTheParts() {
+        var deck = emptyDeck
+        #expect(Layout.section.html(in: deck).contains("<p>Teil 1</p>"))
+        deck.slides.append(Slide(id: "s", html: Layout.section.html(in: deck), slideType: .section))
+        #expect(Layout.section.html(in: deck).contains("<p>Teil 2</p>"))
     }
 
-    @Test func agendaUebernimmtDieSections() {
-        var deck = leeresDeck
+    @Test func agendaTakesOverTheSections() {
+        var deck = emptyDeck
         deck.slides.append(Slide(id: "s1", html: #"<div class="section"><p>Teil 1</p><h2>Grundlagen</h2></div>"#))
         deck.slides.append(Slide(id: "x", html: "<h2>Zwischendurch</h2>"))
         deck.slides.append(Slide(id: "s2", html: #"<div class="section"><h2>Praxis &amp; Alltag</h2></div>"#))
-        let html = Vorlage.agenda.html(in: deck)
+        let html = Layout.agenda.html(in: deck)
         #expect(html.contains("<ol>") && !html.contains(#"class="agenda""#))
         #expect(html.contains("<li>Grundlagen<p>Unterzeile</p></li>\n  <li>Praxis &amp; Alltag<p>Unterzeile</p></li>"))
         #expect(!html.contains("Zwischendurch"))
     }
 
-    @Test func agendaOhneSectionsMitPlatzhaltern() {
-        let html = Vorlage.agenda.html(in: leeresDeck)
+    @Test func agendaWithoutSectionsWithPlaceholders() {
+        let html = Layout.agenda.html(in: emptyDeck)
         #expect(html.contains("<li>Erster Abschnitt<p>Unterzeile</p></li>"))
         // Every point has a sub-line from the start; without it nobody would ever discover it.
-        #expect(HTMLFragment(html).elemente("li").allSatisfy { !$0.nachfahren("p").isEmpty })
+        #expect(HTMLFragment(html).elements("li").allSatisfy { !$0.descendants("p").isEmpty })
     }
 
-    @Test func englischeUnterzeile() {
-        #expect(Vorlage.agenda.html(in: Deck(sprache: "en", slides: [])).contains("<li>First section<p>Subline</p></li>"))
+    @Test func englishSubtitle() {
+        #expect(Layout.agenda.html(in: Deck(language: "en", slides: [])).contains("<li>First section<p>Subline</p></li>"))
     }
 
-    @Test func englischePlatzhalter() {
-        let deck = Deck(sprache: "en", slides: [])
-        #expect(Vorlage.leer.html(in: deck) == "<hgroup>\n  <h2>Title</h2>\n  <p>Subtitle</p>\n</hgroup>")
-        #expect(Vorlage.section.html(in: deck).contains("<p>Part 1</p>"))
+    @Test func englishPlaceholder() {
+        let deck = Deck(language: "en", slides: [])
+        #expect(Layout.empty.html(in: deck) == "<hgroup>\n  <h2>Title</h2>\n  <p>Subtitle</p>\n</hgroup>")
+        #expect(Layout.section.html(in: deck).contains("<p>Part 1</p>"))
     }
 
-    @Test func neueSlideAusVorlageNachDerAuswahl() {
-        var deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>"), Slide(id: "b", html: "<h2>B</h2>")])
-        let id = deck.neueSlide(nach: "a", vorlage: .leer)
+    @Test func newSlideFromLayoutByTheSelection() {
+        var deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>"), Slide(id: "b", html: "<h2>B</h2>")])
+        let id = deck.newSlide(by: "a", layout: .empty)
         #expect(deck.slides.map(\.id) == ["a", id, "b"])
         #expect(deck.slides[1].html.contains("<hgroup>"))
     }
 
     // MARK: Gestaltung
 
-    @Test func layoutsFuellenDieHoeheUnterDemTitel() {
-        let stil = FolienGeruest.folienStil
-        #expect(stil.contains(":has(> .columns"))
-        #expect(stil.contains("grid-template-columns: 1fr 2fr"))
-        #expect(stil.contains("grid-template-columns: 2fr 1fr"))
-        #expect(stil.contains("flex: 1"))
+    @Test func layoutsFillTheHeightBelowTheTitle() {
+        let style = SlidesScaffold.slidesStyle
+        #expect(style.contains(":has(> .columns"))
+        #expect(style.contains("grid-template-columns: 1fr 2fr"))
+        #expect(style.contains("grid-template-columns: 2fr 1fr"))
+        #expect(style.contains("flex: 1"))
     }
 
-    @Test func sectionStehtAufDerAkzentfarbe() {
-        let stil = FolienGeruest.folienStil
-        #expect(stil.contains(".section {"))
-        #expect(stil.contains("background: var(--color-accent); color: var(--color-on-accent)"))
+    @Test func sectionStandsOnTheAccentColor() {
+        let style = SlidesScaffold.slidesStyle
+        #expect(style.contains(".section {"))
+        #expect(style.contains("background: var(--color-accent); color: var(--color-on-accent)"))
     }
 
-    @Test func vorlagenKlassenSindDemAgentBekannt() {
+    @Test func layoutsClassesAreTheAgentKnown() {
         // Folienarten are no longer classes but a property (ADR 0016).
-        for klasse in ["folienart_setzen", "titelfolie", "statement", "section", "columns", "columns-2-1", "columns-1-2", "agenda"] {
-            #expect(AgentKontext.systemPrompt.contains(klasse), "\(klasse)")
+        for className in ["slide_type_set", "titleSlide", "statement", "section", "columns", "columns-2-1", "columns-1-2", "agenda"] {
+            #expect(AgentContext.systemPrompt.contains(className), "\(className)")
         }
     }
 }

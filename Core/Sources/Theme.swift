@@ -2,225 +2,225 @@ import Foundation
 
 /// A Token of the token schema: a named design value with default value and check rule.
 public struct TokenDefinition: Equatable, Sendable {
-    public enum Art: String, Sendable {
-        case farbe, schrift, groesse, abstand, radius, verhaeltnis
+    public enum Kind: String, Sendable {
+        case color, font, size, gap, radius, ratio
         /// Font weight 100–900 in steps of one hundred.
-        case schriftstaerke
+        case fontWeight
         /// Letter spacing in `em`, e.g. `-0.02em`.
-        case laufweite
+        case tracking
         /// Number without unit in the allowed `bereich`, e.g. line height or factor.
-        case zahl
+        case number
         /// Stroke width in px in the allowed `bereich`.
-        case linie
+        case line
         /// Style of the callouts: only the values of `CalloutStil`.
-        case calloutstil
+        case calloutStyle
         /// One of a few options that `TokenSchema.auswahl` names for the Token (tables).
-        case auswahl
+        case selection
     }
 
     public let name: String
-    public let art: Art
-    public let beschreibung: String
+    public let kind: Kind
+    public let description: String
     /// Description in the app language.
-    public var beschreibungText: String { Lokalisierung.anzeige(beschreibung) }
+    public var descriptionText: String { Localization.display(description) }
     /// Title in the app language – this is how the UI names the Token, never by its name (ADR 0019).
-    public var titelText: String { Lokalisierung.anzeige(TokenSchema.titel[name] ?? name) }
-    public let standardwert: String
+    public var titleText: String { Localization.display(TokenSchema.title[name] ?? name) }
+    public let defaultValue: String
     /// Lower bound in px for sizes and spacing.
     public let minimumPx: Double?
     /// Allowed range for number, letter spacing (in em) and line (in px).
-    public var bereich: ClosedRange<Double>? = nil
+    public var range: ClosedRange<Double>? = nil
     /// Without its own value, this Token's value applies – so the look of existing Themes stays the same.
-    public var erbtVon: String? = nil
+    public var inheritsOf: String? = nil
     /// Step of the stepper in the Theme editor; together with `bereich`.
-    public var schritt: Double? = nil
+    public var step: Double? = nil
 
     /// Title in the Theme editor: shorter within the group, e.g. „Text“ instead of „Textschrift“. Messages outside
     /// the group (contrast) use the unambiguous `titelText`.
-    public var editorTitel: String {
-        TokenSchema.kurztitel[name].map(Lokalisierung.anzeige) ?? titelText
+    public var editorTitle: String {
+        TokenSchema.shortTitle[name].map(Localization.display) ?? titleText
     }
 
     /// Number with stepper: range and step are fixed.
-    public var mitStepper: Bool { bereich != nil && schritt != nil }
+    public var withStepper: Bool { range != nil && step != nil }
 
     /// Unit after the number: px, em or none.
-    public var einheit: String {
-        if inPixeln { return "px" }
-        return art == .laufweite ? "em" : ""
+    public var unit: String {
+        if inPixels { return "px" }
+        return kind == .tracking ? "em" : ""
     }
 
     /// Value from a number, rounded to the step's precision and with unit, e.g. 1.45 or „-0.02em“.
-    public func formatiert(_ zahl: Double) -> String {
-        let stellen = max(0, Int((-log10(schritt ?? 1)).rounded(.up)))
-        let faktor = pow(10, Double(stellen))
-        let gerundet = (zahl * faktor).rounded() / faktor
-        return Self.text(gerundet == 0 ? 0 : gerundet) + einheit
+    public func formatted(_ number: Double) -> String {
+        let places = max(0, Int((-log10(step ?? 1)).rounded(.up)))
+        let factor = pow(10, Double(places))
+        let rounded = (number * factor).rounded() / factor
+        return Self.text(rounded == 0 ? 0 : rounded) + unit
     }
 
     /// The number of a value without unit.
-    public func zahl(aus wert: String) -> Double? {
-        var w = wert.trimmingCharacters(in: .whitespaces)
-        if !einheit.isEmpty, w.hasSuffix(einheit) { w = String(w.dropLast(einheit.count)) }
+    public func number(from value: String) -> Double? {
+        var w = value.trimmingCharacters(in: .whitespaces)
+        if !unit.isEmpty, w.hasSuffix(unit) { w = String(w.dropLast(unit.count)) }
         return Double(w)
     }
 
     /// Value from input in the number field: digits, a decimal separator (comma becomes period) and a minus where the
     /// range allows negative values; plus the unit. Empty without a digit.
-    public func wert(ausEingabe eingabe: String) -> String {
-        let zahl = Self.zahlText(ausEingabe: eingabe, negativ: (bereich?.lowerBound ?? 0) < 0)
-        return zahl.isEmpty ? "" : zahl + einheit
+    public func value(fromInput input: String) -> String {
+        let number = Self.numberText(fromInput: input, negative: (range?.lowerBound ?? 0) < 0)
+        return number.isEmpty ? "" : number + unit
     }
 
-    static func zahlText(ausEingabe eingabe: String, negativ: Bool) -> String {
-        var zahl = "", trenner = false
-        let minus = negativ && eingabe.trimmingCharacters(in: .whitespaces).hasPrefix("-")
-        for zeichen in eingabe {
-            if zeichen.isASCII, zeichen.isNumber { zahl.append(zeichen) }
-            else if (zeichen == "." || zeichen == ","), !trenner, !zahl.isEmpty { zahl.append("."); trenner = true }
+    static func numberText(fromInput input: String, negative: Bool) -> String {
+        var number = "", separator = false
+        let minus = negative && input.trimmingCharacters(in: .whitespaces).hasPrefix("-")
+        for character in input {
+            if character.isASCII, character.isNumber { number.append(character) }
+            else if (character == "." || character == ","), !separator, !number.isEmpty { number.append("."); separator = true }
         }
-        if zahl.hasSuffix(".") { zahl.removeLast() }
-        return zahl.isEmpty ? "" : (minus ? "-" : "") + zahl
+        if number.hasSuffix(".") { number.removeLast() }
+        return number.isEmpty ? "" : (minus ? "-" : "") + number
     }
 
     /// Group in the Theme editor (lines, corners and callouts are with the boxes, table lines with the diagrams, code colors with code).
-    public var gruppe: TokenGruppe {
-        if name.hasPrefix("color-chart") || name.hasPrefix("table-") { return .diagramme }
-        if name.hasPrefix("letter-spacing") || name.hasPrefix("line-height") || name.hasPrefix("font") { return .schrift }
-        if name.hasPrefix("size") { return .groessen }
-        if name.hasPrefix("space-box") { return .kaesten }
-        if name.hasPrefix("space") { return .abstaende }
-        if name.hasPrefix("radius") || ["border-width", "line-width", "shadow-offset", "callout-style", "color-border", "color-box-border"].contains(name) { return .kaesten }
+    public var group: TokenGroup {
+        if name.hasPrefix("color-chart") || name.hasPrefix("table-") { return .charts }
+        if name.hasPrefix("letter-spacing") || name.hasPrefix("line-height") || name.hasPrefix("font") { return .font }
+        if name.hasPrefix("size") { return .sizes }
+        if name.hasPrefix("space-box") { return .boxes }
+        if name.hasPrefix("space") { return .spacing }
+        if name.hasPrefix("radius") || ["border-width", "line-width", "shadow-offset", "callout-style", "color-border", "color-box-border"].contains(name) { return .boxes }
         if name.hasPrefix("color-code") || name.hasPrefix("code-") || name.hasPrefix("syntax") { return .code }
-        if ["info", "success", "warning", "error"].contains(where: { name.hasPrefix("color-\($0)") }) { return .kaesten }
-        return .farben
+        if ["info", "success", "warning", "error"].contains(where: { name.hasPrefix("color-\($0)") }) { return .boxes }
+        return .colors
     }
 
     /// Value in px: the Theme editor shows only the number, „px“ stays fixed behind it.
-    public var inPixeln: Bool { [.groesse, .abstand, .radius, .linie].contains(art) }
+    public var inPixels: Bool { [.size, .gap, .radius, .line].contains(kind) }
 
     /// The number of a pixel value without unit, e.g. „12“ from „12px“.
-    public static func pixelzahl(_ wert: String) -> String {
-        let w = wert.trimmingCharacters(in: .whitespaces)
+    public static func pixelCount(_ value: String) -> String {
+        let w = value.trimmingCharacters(in: .whitespaces)
         return w.hasSuffix("px") ? String(w.dropLast(2)) : w
     }
 
     /// Pixel value from input in the number field: only digits and a decimal separator (comma becomes period);
     /// empty without a digit.
-    public static func pixelwert(ausEingabe eingabe: String) -> String {
-        let zahl = zahlText(ausEingabe: eingabe, negativ: false)
-        return zahl.isEmpty ? "" : zahl + "px"
+    public static func pixelValue(fromInput input: String) -> String {
+        let number = numberText(fromInput: input, negative: false)
+        return number.isEmpty ? "" : number + "px"
     }
 
     /// Value from another Token (`erbtVon`), brought into its own range – e.g. the line width
     /// at border 0 px to 1 px.
-    func angepasst(_ geerbt: String) -> String {
-        guard pruefe(geerbt) != nil else { return geerbt }
-        if art == .linie, let bereich, let px = Double(Self.pixelzahl(geerbt)) {
-            return Self.text(min(max(px, bereich.lowerBound), bereich.upperBound)) + "px"
+    func adjusted(_ inherited: String) -> String {
+        guard check(inherited) != nil else { return inherited }
+        if kind == .line, let range, let px = Double(Self.pixelCount(inherited)) {
+            return Self.text(min(max(px, range.lowerBound), range.upperBound)) + "px"
         }
-        return standardwert
+        return defaultValue
     }
 
     /// `nil` if the value is valid, otherwise a message.
-    public func pruefe(_ wert: String) -> String? {
-        let w = wert.trimmingCharacters(in: .whitespaces)
-        switch art {
-        case .farbe:
-            return Farbe(css: w) == nil ? L("„\(wert)“ ist keine gültige Farbe. Erlaubt sind #rgb, #rrggbb und rgb(r, g, b).") : nil
-        case .schrift:
+    public func check(_ value: String) -> String? {
+        let w = value.trimmingCharacters(in: .whitespaces)
+        switch kind {
+        case .color:
+            return Color(css: w) == nil ? L("„\(value)“ ist keine gültige Farbe. Erlaubt sind #rgb, #rrggbb und rgb(r, g, b).") : nil
+        case .font:
             if w.isEmpty { return L("Die Schriftangabe darf nicht leer sein.") }
             if w.contains(where: { ";{}<>\n\r\\".contains($0) }) { return L("Die Schriftangabe enthält unzulässige Zeichen.") }
             return nil
-        case .verhaeltnis:
-            return TypoSkala.verhaeltnisse.contains { $0.wert == w } ? nil
-                : L("„\(wert)“ ist kein Verhältnis der Typo-Skala. Erlaubt: \(TypoSkala.verhaeltnisse.map(\.wert).joined(separator: ", ")).")
-        case .schriftstaerke:
+        case .ratio:
+            return TypoScale.ratios.contains { $0.value == w } ? nil
+                : L("„\(value)“ ist kein Verhältnis der Typo-Skala. Erlaubt: \(TypoScale.ratios.map(\.value).joined(separator: ", ")).")
+        case .fontWeight:
             guard let z = Int(w), (100...900).contains(z), z % 100 == 0 else {
-                return L("„\(wert)“ ist keine Schriftstärke. Erlaubt sind 100 bis 900 in Hunderterschritten.")
+                return L("„\(value)“ ist keine Schriftstärke. Erlaubt sind 100 bis 900 in Hunderterschritten.")
             }
             return nil
-        case .laufweite:
-            let zahl = w == "0" ? 0 : w.hasSuffix("em") ? Double(w.dropLast(2)) : nil
-            guard let zahl, bereich.map({ $0.contains(zahl) }) ?? true else {
-                return L("„\(wert)“ ist keine erlaubte Laufweite. Erlaubt sind Werte in em von \(Self.text(bereich?.lowerBound)) bis \(Self.text(bereich?.upperBound)), z. B. „-0.02em“.")
+        case .tracking:
+            let number = w == "0" ? 0 : w.hasSuffix("em") ? Double(w.dropLast(2)) : nil
+            guard let number, range.map({ $0.contains(number) }) ?? true else {
+                return L("„\(value)“ ist keine erlaubte Laufweite. Erlaubt sind Werte in em von \(Self.text(range?.lowerBound)) bis \(Self.text(range?.upperBound)), z. B. „-0.02em“.")
             }
             return nil
-        case .zahl:
-            guard let zahl = Double(w), bereich.map({ $0.contains(zahl) }) ?? true else {
-                return L("„\(wert)“ ist keine Zahl von \(Self.text(bereich?.lowerBound)) bis \(Self.text(bereich?.upperBound)).")
+        case .number:
+            guard let number = Double(w), range.map({ $0.contains(number) }) ?? true else {
+                return L("„\(value)“ ist keine Zahl von \(Self.text(range?.lowerBound)) bis \(Self.text(range?.upperBound)).")
             }
             return nil
-        case .linie:
+        case .line:
             guard w.wholeMatch(of: /\d+(\.\d+)?px/) != nil, let px = Double(w.dropLast(2)),
-                  bereich.map({ $0.contains(px) }) ?? true else {
-                return L("„\(wert)“ ist keine Strichstärke von \(Self.text(bereich?.lowerBound))px bis \(Self.text(bereich?.upperBound))px.")
+                  range.map({ $0.contains(px) }) ?? true else {
+                return L("„\(value)“ ist keine Strichstärke von \(Self.text(range?.lowerBound))px bis \(Self.text(range?.upperBound))px.")
             }
             return nil
-        case .calloutstil:
-            return CalloutStil(rawValue: w) == nil
-                ? L("„\(wert)“ ist kein Callout-Stil. Erlaubt: \(CalloutStil.allCases.map(\.wert).joined(separator: ", ")).") : nil
-        case .auswahl:
-            let erlaubt = TokenSchema.auswahl[name]?.map(\.wert) ?? []
-            return erlaubt.contains(w) ? nil : L("„\(wert)“ ist nicht erlaubt. Erlaubt: \(erlaubt.joined(separator: ", ")).")
-        case .groesse, .abstand, .radius:
+        case .calloutStyle:
+            return CalloutStyle(rawValue: w) == nil
+                ? L("„\(value)“ ist kein Callout-Stil. Erlaubt: \(CalloutStyle.allCases.map(\.value).joined(separator: ", ")).") : nil
+        case .selection:
+            let allowed = TokenSchema.selection[name]?.map(\.value) ?? []
+            return allowed.contains(w) ? nil : L("„\(value)“ ist nicht erlaubt. Erlaubt: \(allowed.joined(separator: ", ")).")
+        case .size, .gap, .radius:
             guard w.wholeMatch(of: /\d+(\.\d+)?px/) != nil, let px = Double(w.dropLast(2)) else {
-                return L("„\(wert)“ ist keine Pixelangabe wie „40px“.")
+                return L("„\(value)“ ist keine Pixelangabe wie „40px“.")
             }
             if let minimum = minimumPx, px < minimum {
                 return L("Mindestens \(String(Int(minimum)))px, damit es auf der Folie lesbar bleibt.")
             }
-            if let bereich, px > bereich.upperBound {
-                return L("Höchstens \(Self.text(bereich.upperBound))px.")
+            if let range, px > range.upperBound {
+                return L("Höchstens \(Self.text(range.upperBound))px.")
             }
             return nil
         }
     }
 
     /// Number without superfluous decimal places, e.g. „1“ instead of „1.0“.
-    static func text(_ zahl: Double?) -> String {
-        guard let zahl else { return "" }
-        return zahl == zahl.rounded() ? String(Int(zahl)) : String(zahl)
+    static func text(_ number: Double?) -> String {
+        guard let number else { return "" }
+        return number == number.rounded() ? String(Int(number)) : String(number)
     }
 }
 
 /// Style of the callouts (ADR 0025): stripe on the left or border all around in the variant color, or neither (tinted surface only).
 /// The border has the border width of the boxes: no border for Themes whose boxes have none.
-public enum CalloutStil: String, CaseIterable, Sendable {
-    case streifen = "stripe", rahmen = "border", ohne = "none"
+public enum CalloutStyle: String, CaseIterable, Sendable {
+    case stripe = "stripe", frame = "border", without = "none"
 
-    public var wert: String { rawValue }
+    public var value: String { rawValue }
 
     /// Name in the app language.
     public var name: String { let text = switch self {
-        case .streifen: "Streifen"
-        case .rahmen: "Rahmen"
-        case .ohne: "Ohne"
+        case .stripe: "Streifen"
+        case .frame: "Rahmen"
+        case .without: "Ohne"
         }
-        return Lokalisierung.anzeige(text) }
+        return Localization.display(text) }
 }
 
 /// Strength of a table's lines: header row and row header thick, everything else thin – or all lines thick.
-public enum TabellenLinienstaerke: String, CaseIterable, Sendable {
-    case kopf = "header", alle = "all"
+public enum TablesLineWidth: String, CaseIterable, Sendable {
+    case header = "header", all = "all"
 
-    public var wert: String { rawValue }
+    public var value: String { rawValue }
 
     /// Name in the app language.
-    public var name: String { Lokalisierung.anzeige(self == .kopf ? "Nur Kopf dick" : "Alle dick") }
+    public var name: String { Localization.display(self == .header ? "Nur Kopf dick" : "Alle dick") }
 }
 
 /// A pair of foreground and background Token that must keep a minimum contrast (rule „Kontrast im Theme“).
-public struct Kontrastpaar: Equatable, Sendable {
-    public let vordergrund: String
-    public let hintergrund: String
+public struct ContrastPair: Equatable, Sendable {
+    public let foreground: String
+    public let background: String
     public let minimum: Double
     /// Gestaltungsoption that causes the pair, e.g. „Section: Dachzeile“; `nil` for pairs of the token schema.
-    public var grund: String? = nil
+    public var reason: String? = nil
 
     /// The reason in the app language: area and option translated individually.
-    public var grundText: String? {
-        grund.map { $0.components(separatedBy: ": ").map(Lokalisierung.anzeige).joined(separator: ": ") }
+    public var reasonText: String? {
+        reason.map { $0.components(separatedBy: ": ").map(Localization.display).joined(separator: ": ") }
     }
 }
 
@@ -228,15 +228,15 @@ public struct Kontrastpaar: Equatable, Sendable {
 /// Theme editor, contrast check, rule „Farben aus dem Theme“, agent tools and export all read from this table.
 public enum TokenSchema {
     /// The allowed values of Tokens of kind `.auswahl`, with names for the Theme editor.
-    public static var auswahl: [String: [(wert: String, name: String)]] {
-        ["table-lines-weight": TabellenLinienstaerke.allCases.map { ($0.wert, $0.name) }]
+    public static var selection: [String: [(value: String, name: String)]] {
+        ["table-lines-weight": TablesLineWidth.allCases.map { ($0.value, $0.name) }]
     }
 
     /// Title per Token for the UI (German source text). Tokens are internal (ADR 0019).
     /// Title of a Token in the app language.
-    public static func titelText(_ name: String) -> String { token(name)?.titelText ?? name }
+    public static func titleText(_ name: String) -> String { token(name)?.titleText ?? name }
 
-    public static let titel: [String: String] = [
+    public static let title: [String: String] = [
         "color-background": "Hintergrund",
         "color-text": "Text",
         "color-text-muted": "Nebentext",
@@ -297,7 +297,7 @@ public enum TokenSchema {
     ]
 
     /// Shorter titles in the Theme editor where the group says the rest (German source text).
-    public static let kurztitel: [String: String] = [
+    public static let shortTitle: [String: String] = [
         "font-body": "Text", "font-heading": "Überschriften", "font-code": "Code",
         "color-code-background": "Hintergrund", "color-code-text": "Text",
         "color-code-border": "Rahmen", "code-border-width": "Rahmenstärke",
@@ -314,121 +314,121 @@ public enum TokenSchema {
     public static let version = 1
 
     /// Default for new Themes: the bundled fonts (ADR 0078), with the system font as fallback.
-    private static let systemschrift = "\"Inter\", system-ui, -apple-system, sans-serif"
+    private static let systemFont = "\"Inter\", system-ui, -apple-system, sans-serif"
 
     public static let tokens: [TokenDefinition] = [
-        .init(name: "color-background", art: .farbe, beschreibung: "", standardwert: "#ffffff", minimumPx: nil),
-        .init(name: "color-text", art: .farbe, beschreibung: "Fließtext, Listen und Tabellen", standardwert: "#1b1b1f", minimumPx: nil),
-        .init(name: "color-text-muted", art: .farbe, beschreibung: "Untertitel und Quellen", standardwert: "#4a4a55", minimumPx: nil),
-        .init(name: "color-heading", art: .farbe, beschreibung: "Folientitel und Zwischenüberschriften", standardwert: "#0b2e59", minimumPx: nil),
-        .init(name: "color-link", art: .farbe, beschreibung: "", standardwert: "#0a58ca", minimumPx: nil),
-        .init(name: "color-surface", art: .farbe, beschreibung: "Kästen und Tabellenköpfe", standardwert: "#f2f4f7", minimumPx: nil),
-        .init(name: "color-accent", art: .farbe, beschreibung: "Titelfolie, Section, Statement und <mark>", standardwert: "#0b5cad", minimumPx: nil),
-        .init(name: "color-on-accent", art: .farbe, beschreibung: "", standardwert: "#ffffff", minimumPx: nil),
-        .init(name: "color-border", art: .farbe, beschreibung: "Pfeile in Abläufen und Linien der Hierarchie", standardwert: "#4a4a55", minimumPx: nil,
-              erbtVon: "color-text-muted"),
-        .init(name: "color-box-border", art: .farbe, beschreibung: "Kästen, Abläufe, Gruppen und Hierarchie", standardwert: "#4a4a55", minimumPx: nil,
-              erbtVon: "color-border"),
-        .init(name: "font-body", art: .schrift, beschreibung: "", standardwert: systemschrift, minimumPx: nil),
-        .init(name: "font-heading", art: .schrift, beschreibung: "", standardwert: systemschrift, minimumPx: nil),
-        .init(name: "font-code", art: .schrift, beschreibung: "", standardwert: "\"JetBrains Mono\", ui-monospace, Menlo, monospace", minimumPx: nil),
-        .init(name: "font-weight-heading", art: .schriftstaerke, beschreibung: "", standardwert: "700", minimumPx: nil),
-        .init(name: "letter-spacing-heading", art: .laufweite, beschreibung: "Negativ rückt die Buchstaben enger", standardwert: "0em", minimumPx: nil,
-              bereich: -0.1...0.2, schritt: 0.01),
-        .init(name: "line-height-heading", art: .zahl, beschreibung: "", standardwert: "1.15", minimumPx: nil,
-              bereich: 0.9...1.6, schritt: 0.05),
-        .init(name: "line-height-text", art: .zahl, beschreibung: "Als Vielfaches der Schriftgröße", standardwert: "1.4", minimumPx: nil,
-              bereich: 1.2...2.0, schritt: 0.05),
-        .init(name: "size-base", art: .groesse, beschreibung: "Fließtext (MD); alle Stufen bauen darauf auf", standardwert: "40px", minimumPx: 24,
-              bereich: 24...72, schritt: 1),
-        .init(name: "size-scale", art: .verhaeltnis, beschreibung: "Jede Stufe ist um diesen Faktor größer als die vorige", standardwert: "1.333", minimumPx: nil),
-        .init(name: "size-code", art: .zahl, beschreibung: "Im Verhältnis zum Text, nie unter 24 px", standardwert: "1", minimumPx: nil,
-              bereich: 0.6...1.0, schritt: 0.05),
-        .init(name: "space-slide", art: .abstand, beschreibung: "An allen vier Seiten", standardwert: "96px", minimumPx: 0,
-              bereich: 0...240, schritt: 4),
-        .init(name: "space-block", art: .abstand, beschreibung: "Zwischen Absätzen, Listen, Code und Tabellen", standardwert: "32px", minimumPx: 0,
-              bereich: 0...120, schritt: 4),
-        .init(name: "space-gap", art: .abstand, beschreibung: "Zwischen Spalten und den Kästen von Abläufen und Gruppen", standardwert: "48px", minimumPx: 0,
-              bereich: 0...160, schritt: 4),
-        .init(name: "space-box-y", art: .abstand, beschreibung: "In Kästen von Abläufen, Gruppen, Hierarchien, Matrizen und Boxen", standardwert: "16px", minimumPx: 0,
-              bereich: 0...80, schritt: 2),
-        .init(name: "space-box-x", art: .abstand, beschreibung: "In Kästen von Abläufen, Gruppen, Hierarchien, Matrizen und Boxen", standardwert: "32px", minimumPx: 0,
-              bereich: 0...120, schritt: 2),
-        .init(name: "radius", art: .radius, beschreibung: "Kästen, Callouts und Code-Blöcke", standardwert: "12px", minimumPx: 0,
-              bereich: 0...64, schritt: 2),
-        .init(name: "radius-small", art: .radius, beschreibung: "Inline-Code und <mark>", standardwert: "6px", minimumPx: 0,
-              bereich: 0...32, schritt: 1),
-        .init(name: "border-width", art: .linie, beschreibung: "Kästen und Callouts; bei 0 grenzt nur die Fläche ab", standardwert: "3px", minimumPx: nil,
-              bereich: 0...10, schritt: 1),
-        .init(name: "line-width", art: .linie, beschreibung: "Mindestens 1 px, die Linien zeigen die Struktur", standardwert: "3px", minimumPx: nil,
-              bereich: 1...10, erbtVon: "border-width", schritt: 1),
-        .init(name: "shadow-offset", art: .abstand, beschreibung: "Harter Schatten in der Rahmenfarbe unter Kästen, Abläufen, Gruppen und Callouts mit Rahmen; bei 0 ohne", standardwert: "0px", minimumPx: 0,
-              bereich: 0...16, schritt: 1),
-        .init(name: "color-code-background", art: .farbe, beschreibung: "", standardwert: "#f2f4f7", minimumPx: nil,
-              erbtVon: "color-surface"),
-        .init(name: "color-code-text", art: .farbe, beschreibung: "", standardwert: "#1b1b1f", minimumPx: nil,
-              erbtVon: "color-text"),
-        .init(name: "color-code-border", art: .farbe, beschreibung: "", standardwert: "#4a4a55", minimumPx: nil,
-              erbtVon: "color-box-border"),
-        .init(name: "code-border-width", art: .linie, beschreibung: "Bei 0 ohne Rahmen", standardwert: "0px", minimumPx: nil,
-              bereich: 0...10, schritt: 1),
-        .init(name: "syntax-keyword", art: .farbe, beschreibung: "z. B. let, func, return", standardwert: "#7b2bb0", minimumPx: nil),
-        .init(name: "syntax-string", art: .farbe, beschreibung: "Text in Anführungszeichen", standardwert: "#1e6b30", minimumPx: nil),
-        .init(name: "syntax-number", art: .farbe, beschreibung: "z. B. 42, true, nil", standardwert: "#8a4b00", minimumPx: nil),
-        .init(name: "syntax-function", art: .farbe, beschreibung: "", standardwert: "#0b55a8", minimumPx: nil),
-        .init(name: "syntax-comment", art: .farbe, beschreibung: "Zusätzlich kursiv", standardwert: "#5b6270", minimumPx: nil),
-        .init(name: "callout-style", art: .calloutstil, beschreibung: "", standardwert: CalloutStil.streifen.wert, minimumPx: nil),
-        .init(name: "color-info", art: .farbe, beschreibung: "", standardwert: "#1f6feb", minimumPx: nil),
-        .init(name: "color-info-surface", art: .farbe, beschreibung: "", standardwert: "#f2f4f7", minimumPx: nil,
-              erbtVon: "color-surface"),
-        .init(name: "color-success", art: .farbe, beschreibung: "", standardwert: "#1a7f37", minimumPx: nil),
-        .init(name: "color-success-surface", art: .farbe, beschreibung: "", standardwert: "#f2f4f7", minimumPx: nil,
-              erbtVon: "color-surface"),
-        .init(name: "color-warning", art: .farbe, beschreibung: "", standardwert: "#9a6700", minimumPx: nil),
-        .init(name: "color-warning-surface", art: .farbe, beschreibung: "", standardwert: "#f2f4f7", minimumPx: nil,
-              erbtVon: "color-surface"),
-        .init(name: "color-error", art: .farbe, beschreibung: "", standardwert: "#cf222e", minimumPx: nil),
-        .init(name: "color-error-surface", art: .farbe, beschreibung: "", standardwert: "#f2f4f7", minimumPx: nil,
-              erbtVon: "color-surface"),
+        .init(name: "color-background", kind: .color, description: "", defaultValue: "#ffffff", minimumPx: nil),
+        .init(name: "color-text", kind: .color, description: "Fließtext, Listen und Tabellen", defaultValue: "#1b1b1f", minimumPx: nil),
+        .init(name: "color-text-muted", kind: .color, description: "Untertitel und Quellen", defaultValue: "#4a4a55", minimumPx: nil),
+        .init(name: "color-heading", kind: .color, description: "Folientitel und Zwischenüberschriften", defaultValue: "#0b2e59", minimumPx: nil),
+        .init(name: "color-link", kind: .color, description: "", defaultValue: "#0a58ca", minimumPx: nil),
+        .init(name: "color-surface", kind: .color, description: "Kästen und Tabellenköpfe", defaultValue: "#f2f4f7", minimumPx: nil),
+        .init(name: "color-accent", kind: .color, description: "Titelfolie, Section, Statement und <mark>", defaultValue: "#0b5cad", minimumPx: nil),
+        .init(name: "color-on-accent", kind: .color, description: "", defaultValue: "#ffffff", minimumPx: nil),
+        .init(name: "color-border", kind: .color, description: "Pfeile in Abläufen und Linien der Hierarchie", defaultValue: "#4a4a55", minimumPx: nil,
+              inheritsOf: "color-text-muted"),
+        .init(name: "color-box-border", kind: .color, description: "Kästen, Abläufe, Gruppen und Hierarchie", defaultValue: "#4a4a55", minimumPx: nil,
+              inheritsOf: "color-border"),
+        .init(name: "font-body", kind: .font, description: "", defaultValue: systemFont, minimumPx: nil),
+        .init(name: "font-heading", kind: .font, description: "", defaultValue: systemFont, minimumPx: nil),
+        .init(name: "font-code", kind: .font, description: "", defaultValue: "\"JetBrains Mono\", ui-monospace, Menlo, monospace", minimumPx: nil),
+        .init(name: "font-weight-heading", kind: .fontWeight, description: "", defaultValue: "700", minimumPx: nil),
+        .init(name: "letter-spacing-heading", kind: .tracking, description: "Negativ rückt die Buchstaben enger", defaultValue: "0em", minimumPx: nil,
+              range: -0.1...0.2, step: 0.01),
+        .init(name: "line-height-heading", kind: .number, description: "", defaultValue: "1.15", minimumPx: nil,
+              range: 0.9...1.6, step: 0.05),
+        .init(name: "line-height-text", kind: .number, description: "Als Vielfaches der Schriftgröße", defaultValue: "1.4", minimumPx: nil,
+              range: 1.2...2.0, step: 0.05),
+        .init(name: "size-base", kind: .size, description: "Fließtext (MD); alle Stufen bauen darauf auf", defaultValue: "40px", minimumPx: 24,
+              range: 24...72, step: 1),
+        .init(name: "size-scale", kind: .ratio, description: "Jede Stufe ist um diesen Faktor größer als die vorige", defaultValue: "1.333", minimumPx: nil),
+        .init(name: "size-code", kind: .number, description: "Im Verhältnis zum Text, nie unter 24 px", defaultValue: "1", minimumPx: nil,
+              range: 0.6...1.0, step: 0.05),
+        .init(name: "space-slide", kind: .gap, description: "An allen vier Seiten", defaultValue: "96px", minimumPx: 0,
+              range: 0...240, step: 4),
+        .init(name: "space-block", kind: .gap, description: "Zwischen Absätzen, Listen, Code und Tabellen", defaultValue: "32px", minimumPx: 0,
+              range: 0...120, step: 4),
+        .init(name: "space-gap", kind: .gap, description: "Zwischen Spalten und den Kästen von Abläufen und Gruppen", defaultValue: "48px", minimumPx: 0,
+              range: 0...160, step: 4),
+        .init(name: "space-box-y", kind: .gap, description: "In Kästen von Abläufen, Gruppen, Hierarchien, Matrizen und Boxen", defaultValue: "16px", minimumPx: 0,
+              range: 0...80, step: 2),
+        .init(name: "space-box-x", kind: .gap, description: "In Kästen von Abläufen, Gruppen, Hierarchien, Matrizen und Boxen", defaultValue: "32px", minimumPx: 0,
+              range: 0...120, step: 2),
+        .init(name: "radius", kind: .radius, description: "Kästen, Callouts und Code-Blöcke", defaultValue: "12px", minimumPx: 0,
+              range: 0...64, step: 2),
+        .init(name: "radius-small", kind: .radius, description: "Inline-Code und <mark>", defaultValue: "6px", minimumPx: 0,
+              range: 0...32, step: 1),
+        .init(name: "border-width", kind: .line, description: "Kästen und Callouts; bei 0 grenzt nur die Fläche ab", defaultValue: "3px", minimumPx: nil,
+              range: 0...10, step: 1),
+        .init(name: "line-width", kind: .line, description: "Mindestens 1 px, die Linien zeigen die Struktur", defaultValue: "3px", minimumPx: nil,
+              range: 1...10, inheritsOf: "border-width", step: 1),
+        .init(name: "shadow-offset", kind: .gap, description: "Harter Schatten in der Rahmenfarbe unter Kästen, Abläufen, Gruppen und Callouts mit Rahmen; bei 0 ohne", defaultValue: "0px", minimumPx: 0,
+              range: 0...16, step: 1),
+        .init(name: "color-code-background", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
+              inheritsOf: "color-surface"),
+        .init(name: "color-code-text", kind: .color, description: "", defaultValue: "#1b1b1f", minimumPx: nil,
+              inheritsOf: "color-text"),
+        .init(name: "color-code-border", kind: .color, description: "", defaultValue: "#4a4a55", minimumPx: nil,
+              inheritsOf: "color-box-border"),
+        .init(name: "code-border-width", kind: .line, description: "Bei 0 ohne Rahmen", defaultValue: "0px", minimumPx: nil,
+              range: 0...10, step: 1),
+        .init(name: "syntax-keyword", kind: .color, description: "z. B. let, func, return", defaultValue: "#7b2bb0", minimumPx: nil),
+        .init(name: "syntax-string", kind: .color, description: "Text in Anführungszeichen", defaultValue: "#1e6b30", minimumPx: nil),
+        .init(name: "syntax-number", kind: .color, description: "z. B. 42, true, nil", defaultValue: "#8a4b00", minimumPx: nil),
+        .init(name: "syntax-function", kind: .color, description: "", defaultValue: "#0b55a8", minimumPx: nil),
+        .init(name: "syntax-comment", kind: .color, description: "Zusätzlich kursiv", defaultValue: "#5b6270", minimumPx: nil),
+        .init(name: "callout-style", kind: .calloutStyle, description: "", defaultValue: CalloutStyle.stripe.value, minimumPx: nil),
+        .init(name: "color-info", kind: .color, description: "", defaultValue: "#1f6feb", minimumPx: nil),
+        .init(name: "color-info-surface", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
+              inheritsOf: "color-surface"),
+        .init(name: "color-success", kind: .color, description: "", defaultValue: "#1a7f37", minimumPx: nil),
+        .init(name: "color-success-surface", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
+              inheritsOf: "color-surface"),
+        .init(name: "color-warning", kind: .color, description: "", defaultValue: "#9a6700", minimumPx: nil),
+        .init(name: "color-warning-surface", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
+              inheritsOf: "color-surface"),
+        .init(name: "color-error", kind: .color, description: "", defaultValue: "#cf222e", minimumPx: nil),
+        .init(name: "color-error-surface", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
+              inheritsOf: "color-surface"),
         // Diagrams (ADR 0045): without their own value they look as before.
-        .init(name: "color-chart-grid", art: .farbe, beschreibung: "Linien hinter den Werten und zwischen den Zeilen von Tabellen; die Form im Diagramm wählst du bei Vorlagen im Bereich Diagramme",
-              standardwert: "#4a4a55", minimumPx: nil, erbtVon: "color-box-border"),
-        .init(name: "color-chart-border", art: .farbe, beschreibung: "Balken, Segmente, Legende, Nulllinie und der Rahmen von Tabellen",
-              standardwert: "#4a4a55", minimumPx: nil, erbtVon: "color-box-border"),
-        .init(name: "color-chart-1", art: .farbe, beschreibung: "Reihenfolge der Farben in jedem Diagramm, beim Donut je Teil",
-              standardwert: "#0b5cad", minimumPx: nil, erbtVon: "color-accent"),
-        .init(name: "color-chart-2", art: .farbe, beschreibung: "", standardwert: "#1b1b1f", minimumPx: nil, erbtVon: "color-text"),
-        .init(name: "color-chart-3", art: .farbe, beschreibung: "", standardwert: "#1f6feb", minimumPx: nil, erbtVon: "color-info"),
-        .init(name: "color-chart-4", art: .farbe, beschreibung: "", standardwert: "#1a7f37", minimumPx: nil, erbtVon: "color-success"),
-        .init(name: "color-chart-5", art: .farbe, beschreibung: "", standardwert: "#9a6700", minimumPx: nil, erbtVon: "color-warning"),
-        .init(name: "color-chart-6", art: .farbe, beschreibung: "", standardwert: "#cf222e", minimumPx: nil, erbtVon: "color-error"),
-        .init(name: "table-lines-weight", art: .auswahl, beschreibung: "", standardwert: TabellenLinienstaerke.kopf.wert, minimumPx: nil),
+        .init(name: "color-chart-grid", kind: .color, description: "Linien hinter den Werten und zwischen den Zeilen von Tabellen; die Form im Diagramm wählst du bei Vorlagen im Bereich Diagramme",
+              defaultValue: "#4a4a55", minimumPx: nil, inheritsOf: "color-box-border"),
+        .init(name: "color-chart-border", kind: .color, description: "Balken, Segmente, Legende, Nulllinie und der Rahmen von Tabellen",
+              defaultValue: "#4a4a55", minimumPx: nil, inheritsOf: "color-box-border"),
+        .init(name: "color-chart-1", kind: .color, description: "Reihenfolge der Farben in jedem Diagramm, beim Donut je Teil",
+              defaultValue: "#0b5cad", minimumPx: nil, inheritsOf: "color-accent"),
+        .init(name: "color-chart-2", kind: .color, description: "", defaultValue: "#1b1b1f", minimumPx: nil, inheritsOf: "color-text"),
+        .init(name: "color-chart-3", kind: .color, description: "", defaultValue: "#1f6feb", minimumPx: nil, inheritsOf: "color-info"),
+        .init(name: "color-chart-4", kind: .color, description: "", defaultValue: "#1a7f37", minimumPx: nil, inheritsOf: "color-success"),
+        .init(name: "color-chart-5", kind: .color, description: "", defaultValue: "#9a6700", minimumPx: nil, inheritsOf: "color-warning"),
+        .init(name: "color-chart-6", kind: .color, description: "", defaultValue: "#cf222e", minimumPx: nil, inheritsOf: "color-error"),
+        .init(name: "table-lines-weight", kind: .selection, description: "", defaultValue: TablesLineWidth.header.value, minimumPx: nil),
     ]
 
-    public static let kontrastpaare: [Kontrastpaar] = [
-        .init(vordergrund: "color-text", hintergrund: "color-background", minimum: 4.5),
-        .init(vordergrund: "color-text-muted", hintergrund: "color-background", minimum: 4.5),
-        .init(vordergrund: "color-link", hintergrund: "color-background", minimum: 4.5),
-        .init(vordergrund: "color-text", hintergrund: "color-surface", minimum: 4.5),
-        .init(vordergrund: "color-link", hintergrund: "color-surface", minimum: 4.5),
+    public static let contrastPairs: [ContrastPair] = [
+        .init(foreground: "color-text", background: "color-background", minimum: 4.5),
+        .init(foreground: "color-text-muted", background: "color-background", minimum: 4.5),
+        .init(foreground: "color-link", background: "color-background", minimum: 4.5),
+        .init(foreground: "color-text", background: "color-surface", minimum: 4.5),
+        .init(foreground: "color-link", background: "color-surface", minimum: 4.5),
         // Headings are always large type on the slide (WCAG 1.4.3: 3 : 1).
-        .init(vordergrund: "color-heading", hintergrund: "color-background", minimum: 3),
-        .init(vordergrund: "color-on-accent", hintergrund: "color-accent", minimum: 4.5),
+        .init(foreground: "color-heading", background: "color-background", minimum: 3),
+        .init(foreground: "color-on-accent", background: "color-accent", minimum: 4.5),
         // Borders, arrows and lines carry meaning: 3 : 1 against the background (WCAG 1.4.11).
-        .init(vordergrund: "color-border", hintergrund: "color-background", minimum: 3),
+        .init(foreground: "color-border", background: "color-background", minimum: 3),
         // Code blocks sit on their own background.
-        .init(vordergrund: "color-code-text", hintergrund: "color-code-background", minimum: 4.5),
-        .init(vordergrund: "syntax-keyword", hintergrund: "color-code-background", minimum: 4.5),
-        .init(vordergrund: "syntax-string", hintergrund: "color-code-background", minimum: 4.5),
-        .init(vordergrund: "syntax-number", hintergrund: "color-code-background", minimum: 4.5),
-        .init(vordergrund: "syntax-function", hintergrund: "color-code-background", minimum: 4.5),
-        .init(vordergrund: "syntax-comment", hintergrund: "color-code-background", minimum: 4.5),
+        .init(foreground: "color-code-text", background: "color-code-background", minimum: 4.5),
+        .init(foreground: "syntax-keyword", background: "color-code-background", minimum: 4.5),
+        .init(foreground: "syntax-string", background: "color-code-background", minimum: 4.5),
+        .init(foreground: "syntax-number", background: "color-code-background", minimum: 4.5),
+        .init(foreground: "syntax-function", background: "color-code-background", minimum: 4.5),
+        .init(foreground: "syntax-comment", background: "color-code-background", minimum: 4.5),
     ] + ["info", "success", "warning", "error"].flatMap { v in
         // Tinted callouts: text, links and headings as usual, stripe 3 : 1 against the surface.
-        [Kontrastpaar(vordergrund: "color-text", hintergrund: "color-\(v)-surface", minimum: 4.5),
-         Kontrastpaar(vordergrund: "color-link", hintergrund: "color-\(v)-surface", minimum: 4.5),
-         Kontrastpaar(vordergrund: "color-heading", hintergrund: "color-\(v)-surface", minimum: 3),
-         Kontrastpaar(vordergrund: "color-\(v)", hintergrund: "color-\(v)-surface", minimum: 3)]
+        [ContrastPair(foreground: "color-text", background: "color-\(v)-surface", minimum: 4.5),
+         ContrastPair(foreground: "color-link", background: "color-\(v)-surface", minimum: 4.5),
+         ContrastPair(foreground: "color-heading", background: "color-\(v)-surface", minimum: 3),
+         ContrastPair(foreground: "color-\(v)", background: "color-\(v)-surface", minimum: 3)]
     }
 
     public static func token(_ name: String) -> TokenDefinition? {
@@ -440,204 +440,204 @@ public enum TokenSchema {
 /// Missing or invalid values are replaced by the default value.
 public struct Theme: Equatable, Hashable, Sendable, Codable {
     /// Fixed identifier in the Theme library; stays the same on rename.
-    public var kennung: String
+    public var identifier: String
     /// Increases on every save to the library; basis for „Theme-Update verfügbar“.
     public var version: Int
     public var name: String
     /// Schema version with which the Theme was last saved.
     public var schemaVersion: Int
     /// Values by Token name (without leading `--`).
-    public var werte: [String: String]
+    public var values: [String: String]
     /// Chosen Gestaltungsoptionen by name (ADR 0009); missing ones apply with their default value.
-    public var gestaltungswerte: [String: String]
+    public var designValues: [String: String]
     /// The Vorlagen's own backgrounds by Gestaltungsoption, e.g. `title-background` (ADR 0012).
     /// Apply only if the option „Eigene Farbe“ or „Verlauf“ is chosen.
-    public var hintergruende: [String: Hintergrund] = [:]
+    public var backgrounds: [String: Background] = [:]
     /// Background images per area (Gestaltungsoption, e.g. `title-background`) as JPEG (ADR 0028). Not in the JSON:
     /// they live in the library next to `themes.json` and in the deck package under `theme-bilder/`.
-    public var bilder: [String: Data] = [:]
+    public var images: [String: Data] = [:]
 
-    public init(name: String, werte: [String: String] = [:], gestaltung: [String: String] = [:],
-                kennung: String = UUID().uuidString, version: Int = 1, schemaVersion: Int = TokenSchema.version) {
+    public init(name: String, values: [String: String] = [:], design: [String: String] = [:],
+                identifier: String = UUID().uuidString, version: Int = 1, schemaVersion: Int = TokenSchema.version) {
         self.name = name
-        self.werte = werte
-        self.gestaltungswerte = gestaltung
-        self.kennung = kennung
+        self.values = values
+        self.designValues = design
+        self.identifier = identifier
         self.version = version
         self.schemaVersion = schemaVersion
     }
 
     /// Theme that is a fixed part of the app; not editable, not deletable.
     /// Only „Standard“ has tinted callout surfaces; other Themes take over the surface without their own value.
-    public static let standard = Theme(name: "Standard", werte: [
+    public static let standard = Theme(name: "Standard", values: [
         "color-info-surface": "#e8f0fe", "color-success-surface": "#e6f4ea",
         "color-warning-surface": "#fff4d6", "color-error-surface": "#fdecea",
-    ], kennung: ThemeBibliothek.standardKennung)
+    ], identifier: ThemeLibrary.standardIdentifier)
 
     /// Renamed Tokens: old name → new name. Adopted on load, provided the new one is missing.
-    static let umbenannt = ["space": "space-slide"]
+    static let renamed = ["space": "space-slide"]
 
-    private enum Schluessel: String, CodingKey { case kennung, version, name, schemaVersion, werte, gestaltung, hintergruende }
+    private enum Key: String, CodingKey { case identifier, version, name, schemaVersion, values, design, backgrounds }
 
     public func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: Schluessel.self)
-        try c.encode(kennung, forKey: .kennung)
+        var c = encoder.container(keyedBy: Key.self)
+        try c.encode(identifier, forKey: .identifier)
         try c.encode(version, forKey: .version)
         try c.encode(name, forKey: .name)
         try c.encode(schemaVersion, forKey: .schemaVersion)
-        try c.encode(werte, forKey: .werte)
-        if !gestaltungswerte.isEmpty { try c.encode(gestaltungswerte, forKey: .gestaltung) }
-        if !hintergruende.isEmpty { try c.encode(hintergruende, forKey: .hintergruende) }
+        try c.encode(values, forKey: .values)
+        if !designValues.isEmpty { try c.encode(designValues, forKey: .design) }
+        if !backgrounds.isEmpty { try c.encode(backgrounds, forKey: .backgrounds) }
     }
 
     public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: Schluessel.self)
+        let c = try decoder.container(keyedBy: Key.self)
         name = try c.decode(String.self, forKey: .name)
         schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? TokenSchema.version
-        var gelesen = try c.decodeIfPresent([String: String].self, forKey: .werte) ?? [:]
-        TypoSkala.rechneEinzelgroessenUm(&gelesen)
-        for (alt, neu) in Self.umbenannt {
-            if let wert = gelesen.removeValue(forKey: alt), gelesen[neu] == nil { gelesen[neu] = wert }
+        var read = try c.decodeIfPresent([String: String].self, forKey: .values) ?? [:]
+        TypoScale.calculateIndividualSizesFor(&read)
+        for (alt, new) in Self.renamed {
+            if let value = read.removeValue(forKey: alt), read[new] == nil { read[new] = value }
         }
-        werte = gelesen
-        var gestaltung = try c.decodeIfPresent([String: String].self, forKey: .gestaltung) ?? [:]
+        values = read
+        var design = try c.decodeIfPresent([String: String].self, forKey: .design) ?? [:]
         // Former option „section-kicker“ (color or code font in one) split into color and font.
-        if let alt = gestaltung.removeValue(forKey: "section-kicker") {
-            if alt == "accent", gestaltung["section-kicker-color"] == nil { gestaltung["section-kicker-color"] = "accent" }
-            if alt == "code", gestaltung["section-kicker-font"] == nil { gestaltung["section-kicker-font"] = "code" }
+        if let alt = design.removeValue(forKey: "section-kicker") {
+            if alt == "accent", design["section-kicker-color"] == nil { design["section-kicker-color"] = "accent" }
+            if alt == "code", design["section-kicker-font"] == nil { design["section-kicker-font"] = "code" }
         }
         // The divider line between columns no longer exists (ADR 0021).
-        gestaltung["split-divider"] = nil
+        design["split-divider"] = nil
         // „Text auf Hintergrundbild“ (box or veil) is replaced: dimming the image is the default (ADR 0029).
-        for praefix in ["title", "section", "statement"] { gestaltung["\(praefix)-image-text"] = nil }
+        for prefix in ["title", "section", "statement"] { design["\(prefix)-image-text"] = nil }
         // Title sizes as size steps (ADR 0018).
         for name in ["title-size", "content-title-size", "section-size", "statement-size"] {
-            if let alt = gestaltung[name], let stufe = ["m": "2xl", "l": "3xl", "xl": "4xl"][alt] { gestaltung[name] = stufe }
+            if let alt = design[name], let step = ["m": "2xl", "l": "3xl", "xl": "4xl"][alt] { design[name] = step }
         }
-        gestaltungswerte = gestaltung
-        hintergruende = try c.decodeIfPresent([String: Hintergrund].self, forKey: .hintergruende) ?? [:]
+        designValues = design
+        backgrounds = try c.decodeIfPresent([String: Background].self, forKey: .backgrounds) ?? [:]
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
-        if let k = try c.decodeIfPresent(String.self, forKey: .kennung) {
-            kennung = k
-        } else if name == "Standard" && werte.isEmpty {
-            kennung = ThemeBibliothek.standardKennung
+        if let k = try c.decodeIfPresent(String.self, forKey: .identifier) {
+            identifier = k
+        } else if name == "Standard" && values.isEmpty {
+            identifier = ThemeLibrary.standardIdentifier
         } else {
             // Theme from before the library: stable identifier from the name.
-            kennung = "import-" + Deck.vereinheitlicht(name)
+            identifier = "import-" + Deck.unified(name)
         }
     }
 
     /// The effective value of a Token: its own if valid, otherwise the default value.
-    public func wert(_ token: String) -> String {
-        guard let definition = TokenSchema.token(token) else { return werte[token] ?? "" }
-        if let eigener = werte[token], definition.pruefe(eigener) == nil {
-            return eigener.trimmingCharacters(in: .whitespaces)
+    public func value(_ token: String) -> String {
+        guard let definition = TokenSchema.token(token) else { return values[token] ?? "" }
+        if let own = values[token], definition.check(own) == nil {
+            return own.trimmingCharacters(in: .whitespaces)
         }
-        if let erbt = definition.erbtVon { return definition.angepasst(wert(erbt)) }
-        return definition.standardwert
+        if let inherits = definition.inheritsOf { return definition.adjusted(value(inherits)) }
+        return definition.defaultValue
     }
 
     /// All Tokens as CSS variables, in schema order, plus the size steps of the type scale (ADR 0018).
     public var css: String {
-        var zeilen = TokenSchema.tokens.map { "  --\($0.name): \(wert($0.name));" }
-        zeilen += Groessenstufe.allCases.map { "  \($0.token): \(TypoSkala.px(groesse($0)));" }
-        return ":root {\n" + zeilen.joined(separator: "\n") + "\n}"
+        var lines = TokenSchema.tokens.map { "  --\($0.name): \(value($0.name));" }
+        lines += SizeStep.allCases.map { "  \($0.token): \(TypoScale.px(size($0)));" }
+        return ":root {\n" + lines.joined(separator: "\n") + "\n}"
     }
 
     /// Dark Theme: light text on a dark background – background closer to black than to white.
-    public var istDunkel: Bool {
-        guard let grund = Farbe(css: wert("color-background")) else { return false }
-        return grund.kontrast(zu: Farbe(rot: 0, gruen: 0, blau: 0)) < grund.kontrast(zu: Farbe(rot: 255, gruen: 255, blau: 255))
+    public var isDark: Bool {
+        guard let reason = Color(css: value("color-background")) else { return false }
+        return reason.contrast(to: Color(red: 0, green: 0, blue: 0)) < reason.contrast(to: Color(red: 255, green: 255, blue: 255))
     }
 
     /// Below this margin (in pixels) the content sits so close to the edge that projectors can crop it.
-    public static let mindestrand = 32.0
+    public static let minimumMargin = 32.0
 
     /// The slide margin is narrower than the minimum margin: the editor points this out, it is not a block.
-    public var folienrandZuSchmal: Bool { (Double(wert("space-slide").dropLast(2)) ?? 96) < Self.mindestrand }
+    public var slideMarginToNarrow: Bool { (Double(value("space-slide").dropLast(2)) ?? 96) < Self.minimumMargin }
 
     /// Size of code in running text: `size-code` times the text size, never below 24 px (as in the slide's stylesheet).
-    public var codegroesse: (px: Double, amMinimum: Bool) {
-        let gewuenscht = groesse(.md) * (Double(wert("size-code")) ?? 1)
-        return (max(TypoSkala.mindestgroesse, gewuenscht), gewuenscht < TypoSkala.mindestgroesse)
+    public var codeSize: (px: Double, atMinimum: Bool) {
+        let requested = size(.md) * (Double(value("size-code")) ?? 1)
+        return (max(TypoScale.minimumSize, requested), requested < TypoScale.minimumSize)
     }
 
     /// Size of a step in slide pixels: base size × ratio^exponent, never below 24 px.
-    public func groesse(_ stufe: Groessenstufe) -> Double {
-        let basis = Double(wert("size-base").dropLast(2)) ?? 40
-        let faktor = TypoSkala.verhaeltnisse.first { $0.wert == wert("size-scale") }?.faktor ?? 4.0 / 3.0
-        return max(TypoSkala.mindestgroesse, basis * pow(faktor, Double(stufe.exponent)))
+    public func size(_ step: SizeStep) -> Double {
+        let basis = Double(value("size-base").dropLast(2)) ?? 40
+        let factor = TypoScale.ratios.first { $0.value == value("size-scale") }?.factor ?? 4.0 / 3.0
+        return max(TypoScale.minimumSize, basis * pow(factor, Double(step.exponent)))
     }
 }
 
 /// Step of the type scale in T-shirt size (ADR 0018). In slides as class `size-…`, the Token behind it is internal (ADR 0019).
 /// A step belongs to no HTML element; which step text and headings get is determined by the scaffold.
-public enum Groessenstufe: String, CaseIterable, Sendable {
+public enum SizeStep: String, CaseIterable, Sendable {
     case sm, md, lg, xl, xxl = "2xl", xxxl = "3xl", xxxxl = "4xl"
 
     /// Power of the ratio: `md` is the base size.
     var exponent: Int { Self.allCases.firstIndex(of: self)! - 1 }
 
     public var token: String { "--size-\(rawValue)" }
-    public var klasse: String { "size-\(rawValue)" }
+    public var className: String { "size-\(rawValue)" }
     /// Short name in the UI, e.g. „2XL“.
-    public var anzeige: String { rawValue.uppercased() }
+    public var display: String { rawValue.uppercased() }
 
     /// Step shifted by `schritte`, limited to the scale and never below `untergrenze`.
-    func verschoben(um schritte: Int, untergrenze: Groessenstufe = .sm) -> Groessenstufe {
-        let alle = Self.allCases
-        let index = min(max(alle.firstIndex(of: self)! + schritte, alle.firstIndex(of: untergrenze)!), alle.count - 1)
-        return alle[index]
+    func moved(`for` steps: Int, lowerBound: SizeStep = .sm) -> SizeStep {
+        let all = Self.allCases
+        let index = min(max(all.firstIndex(of: self)! + steps, all.firstIndex(of: lowerBound)!), all.count - 1)
+        return all[index]
     }
 
     /// Former size Tokens in slides (ADR 0010) → steps.
-    static let fruehereTokens = ["--size-text": "--size-md", "--size-h3": "--size-lg", "--size-h2": "--size-xl", "--size-h1": "--size-2xl"]
+    static let earlierTokens = ["--size-text": "--size-md", "--size-h3": "--size-lg", "--size-h2": "--size-xl", "--size-h1": "--size-2xl"]
 }
 
 /// Type scale (ADR 0010): font sizes from base size and ratio.
-public enum TypoSkala {
-    public struct Verhaeltnis: Equatable, Sendable {
-        public let wert: String
+public enum TypoScale {
+    public struct Ratio: Equatable, Sendable {
+        public let value: String
         public let name: String
-        public let faktor: Double
+        public let factor: Double
 
     }
 
     /// No step lies below it: text on slides stays legible from a distance.
-    public static let mindestgroesse = 24.0
+    public static let minimumSize = 24.0
 
     /// Named by effect, not by musical intervals (ADR 0018).
-    public static var verhaeltnisse: [Verhaeltnis] {
+    public static var ratios: [Ratio] {
         [
-            .init(wert: "1.2", name: Lokalisierung.anzeige("Dezent"), faktor: 1.2),
-            .init(wert: "1.25", name: Lokalisierung.anzeige("Ausgewogen"), faktor: 1.25),
-            .init(wert: "1.333", name: Lokalisierung.anzeige("Deutlich"), faktor: 4.0 / 3.0),
-            .init(wert: "1.5", name: Lokalisierung.anzeige("Kräftig"), faktor: 1.5),
+            .init(value: "1.2", name: Localization.display("Dezent"), factor: 1.2),
+            .init(value: "1.25", name: Localization.display("Ausgewogen"), factor: 1.25),
+            .init(value: "1.333", name: Localization.display("Deutlich"), factor: 4.0 / 3.0),
+            .init(value: "1.5", name: Localization.display("Kräftig"), factor: 1.5),
         ]
     }
 
     /// Pixel value with at most one decimal place, without „.0“.
-    public static func px(_ wert: Double) -> String {
-        let gerundet = (wert * 10).rounded() / 10
-        return gerundet == gerundet.rounded() ? "\(Int(gerundet))px" : "\(gerundet)px"
+    public static func px(_ value: Double) -> String {
+        let rounded = (value * 10).rounded() / 10
+        return rounded == rounded.rounded() ? "\(Int(rounded))px" : "\(rounded)px"
     }
 
     /// The ratio closest to (Folientitel / text)^(1/3).
-    static func naechstesVerhaeltnis(text: Double, h1: Double) -> String {
-        let ziel = pow(h1 / text, 1.0 / 3.0)
-        return verhaeltnisse.min { abs($0.faktor - ziel) < abs($1.faktor - ziel) }!.wert
+    static func nextRatio(text: Double, h1: Double) -> String {
+        let target = pow(h1 / text, 1.0 / 3.0)
+        return ratios.min { abs($0.factor - target) < abs($1.factor - target) }!.value
     }
 
     /// Converts Themes with the former individual sizes (`size-text`, `size-h1` …) into base size and ratio.
-    static func rechneEinzelgroessenUm(_ werte: inout [String: String]) {
+    static func calculateIndividualSizesFor(_ values: inout [String: String]) {
         let alt = ["size-text", "size-h1", "size-h2", "size-h3"]
-        guard alt.contains(where: { werte[$0] != nil }) else { return }
+        guard alt.contains(where: { values[$0] != nil }) else { return }
         func px(_ name: String, _ standard: Double) -> Double {
-            werte[name].flatMap { w in w.hasSuffix("px") ? Double(w.dropLast(2).trimmingCharacters(in: .whitespaces)) : nil } ?? standard
+            values[name].flatMap { w in w.hasSuffix("px") ? Double(w.dropLast(2).trimmingCharacters(in: .whitespaces)) : nil } ?? standard
         }
         let text = px("size-text", 40), h1 = px("size-h1", 88)
-        if werte["size-text"] != nil, werte["size-base"] == nil { werte["size-base"] = Self.px(text) }
-        if werte["size-scale"] == nil { werte["size-scale"] = naechstesVerhaeltnis(text: text, h1: h1) }
-        for name in alt { werte[name] = nil }
+        if values["size-text"] != nil, values["size-base"] == nil { values["size-base"] = Self.px(text) }
+        if values["size-scale"] == nil { values["size-scale"] = nextRatio(text: text, h1: h1) }
+        for name in alt { values[name] = nil }
     }
 }

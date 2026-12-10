@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the agent learns about the active deck at the start of each chat message, and its fixed instructions.
-public enum AgentKontext {
+public enum AgentContext {
     public static let systemPrompt = """
     Diese Werkzeuge verbinden dich mit Dev Deck, einer macOS-App, mit der Developer barrierefreie Präsentationen in HTML und CSS erstellen. Du veränderst das Deck im vordersten Dev-Deck-Fenster (das aktive Deck) ausschließlich über diese Werkzeuge; der Nutzer sieht jede Änderung sofort in der App.
 
@@ -40,29 +40,29 @@ public enum AgentKontext {
     """
 
     /// Context about the active deck as JSON text.
-    public static func nachricht(fuer deck: Deck, ausgewaehlteSlide: Slide.ID?) -> String {
-        let befunde = Regelwerk.standard.pruefe(deck)
-        let verweise = Verweispruefung.pruefe(deck)
-        let auswahl: JSONWert = ausgewaehlteSlide
-            .flatMap { id in AgentWerkzeuge.finde(id, in: deck) }
+    public static func message(`for` deck: Deck, selectedSlide: Slide.ID?) -> String {
+        let findings = Rules.standard.check(deck)
+        let references = ReferenceCheck.check(deck)
+        let selection: JSONValue = selectedSlide
+            .flatMap { id in AgentTools.find(id, in: deck) }
             .map { index, slide in
-                ["slide_id": .text(slide.id), "nummer": .zahl(Double(index + 1)), "html": .text(slide.html)]
+                ["slide_id": .text(slide.id), "number": .number(Double(index + 1)), "html": .text(slide.html)]
             } ?? .null
 
-        let kontext: JSONWert = [
-            "sprache": .text(deck.sprache),
-            "ausgewaehlte_slide": auswahl,
-            "slides": .liste(deck.slides.enumerated().map { index, slide in
+        let context: JSONValue = [
+            "language": .text(deck.language),
+            "selected_slide": selection,
+            "slides": .list(deck.slides.enumerated().map { index, slide in
                 [
                     "slide_id": .text(slide.id),
-                    "nummer": .zahl(Double(index + 1)),
-                    "folientitel": slide.folientitel.map { .text($0) } ?? .null,
+                    "number": .number(Double(index + 1)),
+                    "slideTitle": slide.slideTitle.map { .text($0) } ?? .null,
                 ]
             }),
-            "medien": AgentWerkzeuge.medien(deck).inhalt["medien"] ?? [],
-            "befunde": .liste(befunde.map(\.json)),
-            "verweisfehler": .liste(verweise.map(\.json)),
+            "media": AgentTools.media(deck).content["media"] ?? [],
+            "findings": .list(findings.map(\.json)),
+            "referenceErrors": .list(references.map(\.json)),
         ]
-        return kontext.zeichenkette()
+        return context.string()
     }
 }

@@ -3,87 +3,87 @@ import Foundation
 import Observation
 import OSLog
 
-private let protokoll = Logger(subsystem: "com.example.devdeck", category: "Themes")
+private let logger = Logger(subsystem: "com.example.devdeck", category: "Themes")
 
 /// The app's Theme library, stored in the app container.
 @MainActor
 @Observable
-final class ThemeBibliothekSpeicher {
-    static let shared = ThemeBibliothekSpeicher()
+final class ThemeLibraryStorage {
+    static let shared = ThemeLibraryStorage()
 
-    private(set) var bibliothek = ThemeBibliothek()
+    private(set) var library = ThemeLibrary()
     /// Increases when the bundled Themes change in developer mode: The views re-read them (ADR 0060).
-    private(set) var aenderungsZaehler = 0
+    private(set) var changeCounter = 0
 
-    private let datei = ThemeBibliothekSpeicher.dateiURL
+    private let file = ThemeLibraryStorage.fileURL
 
-    nonisolated static var dateiURL: URL {
-        let ordner = URL.applicationSupportDirectory.appending(path: "DevDeck", directoryHint: .isDirectory)
-        try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
-        return ordner.appending(path: "themes.json")
+    nonisolated static var fileURL: URL {
+        let folder = URL.applicationSupportDirectory.appending(path: "DevDeck", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appending(path: "themes.json")
     }
 
     /// Reads a Theme of the library directly from disk – from any thread
     /// (macOS also creates new documents off the main thread).
-    nonisolated static func theme(_ kennung: String) -> Theme? {
+    nonisolated static func theme(_ identifier: String) -> Theme? {
         // The default and bundled Themes are not in the file but in the code.
-        if ThemeBibliothek.istFest(kennung) { return ThemeBibliothek().theme(kennung) }
-        guard let daten = try? Data(contentsOf: dateiURL),
-              var theme = try? JSONDecoder().decode(ThemeBibliothek.self, from: daten).theme(kennung) else { return nil }
+        if ThemeLibrary.isFixed(identifier) { return ThemeLibrary().theme(identifier) }
+        guard let data = try? Data(contentsOf: fileURL),
+              var theme = try? JSONDecoder().decode(ThemeLibrary.self, from: data).theme(identifier) else { return nil }
         // Images sit next to themes.json (ADR 0028).
-        theme.bilder = ThemeBildSpeicher.lies(kennung)
+        theme.images = ThemeImageStorage.read(identifier)
         return theme
     }
 
     init() {
-        if let daten = try? Data(contentsOf: datei) {
+        if let data = try? Data(contentsOf: file) {
             do {
-                bibliothek = try JSONDecoder().decode(ThemeBibliothek.self, from: daten)
-                for theme in bibliothek.themes {
-                    bibliothek.setzeGeladeneBilder(ThemeBildSpeicher.lies(theme.kennung), fuer: theme.kennung)
+                library = try JSONDecoder().decode(ThemeLibrary.self, from: data)
+                for theme in library.themes {
+                    library.setLoadedImages(ThemeImageStorage.read(theme.identifier), for: theme.identifier)
                 }
             } catch {
-                protokoll.error("Theme-Bibliothek nicht lesbar: \(error.localizedDescription, privacy: .public)")
+                logger.error("Theme-Bibliothek nicht lesbar: \(error.localizedDescription, privacy: .public)")
             }
         }
     }
 
     /// Performs a change and saves. Errors (e.g. changing "Standard") are ignored.
     @discardableResult
-    func aendere<T>(_ aenderung: (inout ThemeBibliothek) throws -> T) -> T? {
+    func change<T>(_ change: (inout ThemeLibrary) throws -> T) -> T? {
         do {
-            let ergebnis = try aenderung(&bibliothek)
-            speichere()
-            return ergebnis
+            let result = try change(&library)
+            save()
+            return result
         } catch {
-            protokoll.notice("Theme-Änderung abgelehnt: \(String(describing: error), privacy: .public)")
+            logger.notice("Theme-Änderung abgelehnt: \(String(describing: error), privacy: .public)")
             return nil
         }
     }
 
     /// Developer mode: Saves the change to a bundled Theme as a difference from the original.
-    func aendereFest(_ neu: Theme) {
-        guard let original = ThemeBibliothek.festeOriginale.first(where: { $0.kennung == neu.kennung }) else { return }
-        var a = ThemeUeberschreibungen.aktuell
-        a.speichere(neu, original: original)
-        Einstellung.speichereThemeAenderungen(a)
-        aenderungsZaehler += 1
+    func changeFixed(_ new: Theme) {
+        guard let original = ThemeLibrary.fixedOriginals.first(where: { $0.identifier == new.identifier }) else { return }
+        var a = ThemeOverrides.current
+        a.save(new, original: original)
+        Setting.saveThemeChanges(a)
+        changeCounter += 1
     }
 
     /// Developer mode: Restores a bundled Theme to what is in the source code (`nil`: all).
-    func setzeFestZurueck(_ kennung: String? = nil) {
-        var a = ThemeUeberschreibungen.aktuell
-        if let kennung { a.setzeZurueck(kennung) } else { a = ThemeAenderungen() }
-        Einstellung.speichereThemeAenderungen(a)
-        aenderungsZaehler += 1
+    func setFixedBack(_ identifier: String? = nil) {
+        var a = ThemeOverrides.current
+        if let identifier { a.setBack(identifier) } else { a = ThemeChanges() }
+        Setting.saveThemeChanges(a)
+        changeCounter += 1
     }
 
-    private func speichere() {
+    private func save() {
         do {
-            try JSONEncoder().encode(bibliothek).write(to: datei, options: .atomic)
-            try ThemeBildSpeicher.schreibe(bibliothek.themes)
+            try JSONEncoder().encode(library).write(to: file, options: .atomic)
+            try ThemeImageStorage.write(library.themes)
         } catch {
-            protokoll.error("Theme-Bibliothek nicht gespeichert: \(error.localizedDescription, privacy: .public)")
+            logger.error("Theme-Bibliothek nicht gespeichert: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

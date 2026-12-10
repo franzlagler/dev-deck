@@ -2,110 +2,110 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Theme-Bibliothek")
-struct ThemeBibliothekTests {
-    @Test func standardIstImmerDaUndUnveraenderlich() {
-        var b = ThemeBibliothek()
+@Suite("theme-library")
+struct ThemeLibraryTests {
+    @Test func standardIsAlwaysDaAndImmutable() {
+        var b = ThemeLibrary()
         // „Hell“ carries the identifier of the former „Standard“ (ADR 0025).
-        #expect(b.alle.first == ThemeBibliothek.hell)
-        #expect(ThemeBibliothek.hell.kennung == ThemeBibliothek.standardKennung)
-        var geaendert = ThemeBibliothek.hell
-        geaendert.werte["color-text"] = "#000000"
-        #expect(throws: ThemeBibliothekFehler.standardUnveraenderlich) { try b.speichere(geaendert) }
-        #expect(throws: ThemeBibliothekFehler.standardUnveraenderlich) { try b.loesche(ThemeBibliothek.standardKennung) }
+        #expect(b.all.first == ThemeLibrary.light)
+        #expect(ThemeLibrary.light.identifier == ThemeLibrary.standardIdentifier)
+        var changed = ThemeLibrary.light
+        changed.values["color-text"] = "#000000"
+        #expect(throws: ThemeLibraryError.standardImmutable) { try b.save(changed) }
+        #expect(throws: ThemeLibraryError.standardImmutable) { try b.delete(ThemeLibrary.standardIdentifier) }
     }
 
-    @Test func neuesThemeHatEigeneKennungUndVersion1() {
-        var b = ThemeBibliothek()
-        let t = b.neu(name: "Firma")
+    @Test func newThemeHasOwnIdentifierAndVersion1() {
+        var b = ThemeLibrary()
+        let t = b.new(name: "Firma")
         #expect(t.version == 1)
-        #expect(t.kennung != ThemeBibliothek.standardKennung)
-        #expect(b.alle.map(\.name) == ["Hell"] + ThemeBibliothek.mitgeliefert.map(\.name) + ["Firma"])
+        #expect(t.identifier != ThemeLibrary.standardIdentifier)
+        #expect(b.all.map(\.name) == ["Hell"] + ThemeLibrary.bundled.map(\.name) + ["Firma"])
     }
 
-    @Test func speichernErhoehtVersion() throws {
-        var b = ThemeBibliothek()
-        var t = b.neu(name: "Firma")
-        t.werte["color-accent"] = "#004488"
-        try b.speichere(t)
-        #expect(b.theme(t.kennung)?.version == 2)
-        #expect(b.theme(t.kennung)?.werte["color-accent"] == "#004488")
+    @Test func saveIncreasesVersion() throws {
+        var b = ThemeLibrary()
+        var t = b.new(name: "Firma")
+        t.values["color-accent"] = "#004488"
+        try b.save(t)
+        #expect(b.theme(t.identifier)?.version == 2)
+        #expect(b.theme(t.identifier)?.values["color-accent"] == "#004488")
     }
 
-    @Test func duplizierenErzeugtUnabhaengigeKopie() throws {
-        var b = ThemeBibliothek()
-        var t = b.neu(name: "Firma")
-        t.werte["color-accent"] = "#004488"
-        try b.speichere(t)
-        let kopie = try b.dupliziere(t.kennung, name: "Firma grün")
-        #expect(kopie.kennung != t.kennung)
-        #expect(kopie.version == 1)
-        #expect(kopie.werte == b.theme(t.kennung)?.werte)
-        #expect(try b.dupliziere(ThemeBibliothek.standardKennung, name: "Mein Hell").werte == ThemeBibliothek.hell.werte)
+    @Test func duplicateGeneratesIndependentCopy() throws {
+        var b = ThemeLibrary()
+        var t = b.new(name: "Firma")
+        t.values["color-accent"] = "#004488"
+        try b.save(t)
+        let copy = try b.duplicate(t.identifier, name: "Firma grün")
+        #expect(copy.identifier != t.identifier)
+        #expect(copy.version == 1)
+        #expect(copy.values == b.theme(t.identifier)?.values)
+        #expect(try b.duplicate(ThemeLibrary.standardIdentifier, name: "Mein Hell").values == ThemeLibrary.light.values)
     }
 
-    @Test func umbenennenUndLoeschen() throws {
-        var b = ThemeBibliothek()
-        let t = b.neu(name: "Firma")
-        try b.benenne(t.kennung, in: "Firma 2026")
-        #expect(b.theme(t.kennung)?.name == "Firma 2026")
-        try b.loesche(t.kennung)
-        #expect(b.theme(t.kennung) == nil)
+    @Test func renameAndDelete() throws {
+        var b = ThemeLibrary()
+        let t = b.new(name: "Firma")
+        try b.rename(t.identifier, in: "Firma 2026")
+        #expect(b.theme(t.identifier)?.name == "Firma 2026")
+        try b.delete(t.identifier)
+        #expect(b.theme(t.identifier) == nil)
     }
 
-    @Test func statusEinerThemeKopie() throws {
-        var b = ThemeBibliothek()
-        let t = b.neu(name: "Firma")
-        let kopie = b.theme(t.kennung)!
-        #expect(b.status(von: kopie) == .aktuell)
+    @Test func statusAThemeCopy() throws {
+        var b = ThemeLibrary()
+        let t = b.new(name: "Firma")
+        let copy = b.theme(t.identifier)!
+        #expect(b.status(of: copy) == .current)
 
-        var neuer = kopie
-        neuer.werte["font-body"] = "Inter, sans-serif"
-        try b.speichere(neuer)
-        #expect(b.status(von: kopie) == .updateVerfuegbar(b.theme(t.kennung)!))
+        var new = copy
+        new.values["font-body"] = "Inter, sans-serif"
+        try b.save(new)
+        #expect(b.status(of: copy) == .updateAvailable(b.theme(t.identifier)!))
 
-        try b.loesche(t.kennung)
-        #expect(b.status(von: kopie) == .nichtInBibliothek)
-        #expect(b.status(von: ThemeBibliothek.hell) == .aktuell)
+        try b.delete(t.identifier)
+        #expect(b.status(of: copy) == .notInLibrary)
+        #expect(b.status(of: ThemeLibrary.light) == .current)
     }
 
-    @Test func fremdesThemeUebernehmen() {
-        var b = ThemeBibliothek()
-        let fremd = Theme(name: "Kollegin", werte: ["color-accent": "#aa0055"], kennung: "fremd-1", version: 7)
-        #expect(b.status(von: fremd) == .nichtInBibliothek)
-        b.uebernimm(fremd)
-        #expect(b.theme("fremd-1") == fremd)
-        #expect(b.status(von: fremd) == .aktuell)
+    @Test func foreignThemeAdopt() {
+        var b = ThemeLibrary()
+        let foreign = Theme(name: "Kollegin", values: ["color-accent": "#aa0055"], identifier: "foreign-1", version: 7)
+        #expect(b.status(of: foreign) == .notInLibrary)
+        b.adopt(foreign)
+        #expect(b.theme("foreign-1") == foreign)
+        #expect(b.status(of: foreign) == .current)
     }
 
-    @Test func bibliothekLaesstSichSpeichernUndLaden() throws {
-        var b = ThemeBibliothek()
-        _ = b.neu(name: "Firma")
-        let daten = try JSONEncoder().encode(b)
-        #expect(try JSONDecoder().decode(ThemeBibliothek.self, from: daten) == b)
+    @Test func libraryAllowsItselfSaveAndLoading() throws {
+        var b = ThemeLibrary()
+        _ = b.new(name: "Firma")
+        let data = try JSONEncoder().encode(b)
+        #expect(try JSONDecoder().decode(ThemeLibrary.self, from: data) == b)
     }
 }
 
 @Suite("Theme-Herkunft im Deck")
-struct ThemeHerkunftTests {
-    @Test func herkunftBleibtBeimSpeichernErhalten() throws {
-        let theme = Theme(name: "Firma", werte: [:], kennung: "abc", version: 3)
-        let deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")], theme: theme)
-        let gelesen = try Deck(package: deck.package())
-        #expect(gelesen.theme.kennung == "abc")
-        #expect(gelesen.theme.version == 3)
+struct ThemeOriginTests {
+    @Test func originStaysOnSavePreserved() throws {
+        let theme = Theme(name: "Firma", values: [:], identifier: "abc", version: 3)
+        let deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")], theme: theme)
+        let read = try Deck(package: deck.package())
+        #expect(read.theme.identifier == "abc")
+        #expect(read.theme.version == 3)
     }
 
-    @Test func altesThemeOhneKennungBekommtEine() throws {
+    @Test func oldThemeWithoutIdentifierGetsA() throws {
         let json = ##"{"name":"Alt","schemaVersion":1,"werte":{"color-accent":"#004488"}}"##
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
-        #expect(!theme.kennung.isEmpty)
-        #expect(theme.kennung != ThemeBibliothek.standardKennung)
+        #expect(!theme.identifier.isEmpty)
+        #expect(theme.identifier != ThemeLibrary.standardIdentifier)
         #expect(theme.version == 1)
     }
 
-    @Test func altesStandardThemeBleibtStandard() throws {
+    @Test func oldStandardThemeStaysStandard() throws {
         let json = #"{"name":"Standard","schemaVersion":1,"werte":{}}"#
-        #expect(try JSONDecoder().decode(Theme.self, from: Data(json.utf8)).kennung == ThemeBibliothek.standardKennung)
+        #expect(try JSONDecoder().decode(Theme.self, from: Data(json.utf8)).identifier == ThemeLibrary.standardIdentifier)
     }
 }

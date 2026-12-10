@@ -3,32 +3,32 @@ import Foundation
 /// Remembers the Befunde of each slide as long as the slide does not change: while typing, only the changed slide is checked
 /// again instead of the whole deck. The rules of a slide depend only on the slide itself; the rules of the deck
 /// (Theme, order, language) run every time, they are cheap.
-public final class BefundeSpeicher: @unchecked Sendable {
-    private let schloss = NSLock()
-    private var proFolie: [String: (folie: Slide, befunde: [Befund])] = [:]
-    private var letztes: (deck: Deck, befunde: [Befund])?
+public final class FindingsStorage: @unchecked Sendable {
+    private let lock = NSLock()
+    private var perSlide: [String: (slide: Slide, findings: [Finding])] = [:]
+    private var last: (deck: Deck, findings: [Finding])?
 
     public init() {}
 
-    public func pruefe(_ deck: Deck, mit regelwerk: Regelwerk = .standard) -> [Befund] {
-        schloss.lock()
-        defer { schloss.unlock() }
-        if let letztes, letztes.deck == deck { return letztes.befunde }
-        var neu: [String: (folie: Slide, befunde: [Befund])] = [:]
-        var folienBefunde: [Befund] = []
-        for folie in deck.slides {
-            let befunde: [Befund]
-            if let alt = proFolie[folie.id], alt.folie == folie {
-                befunde = alt.befunde
+    public func check(_ deck: Deck, with rules: Rules = .standard) -> [Finding] {
+        lock.lock()
+        defer { lock.unlock() }
+        if let last, last.deck == deck { return last.findings }
+        var new: [String: (slide: Slide, findings: [Finding])] = [:]
+        var slidesFindings: [Finding] = []
+        for slide in deck.slides {
+            let findings: [Finding]
+            if let alt = perSlide[slide.id], alt.slide == slide {
+                findings = alt.findings
             } else {
-                befunde = regelwerk.pruefe(folie)
+                findings = rules.check(slide)
             }
-            neu[folie.id] = (folie, befunde)
-            folienBefunde += befunde
+            new[slide.id] = (slide, findings)
+            slidesFindings += findings
         }
-        proFolie = neu
-        let ergebnis = regelwerk.regeln.flatMap { $0.pruefeDeck(deck) } + folienBefunde
-        letztes = (deck, ergebnis)
-        return ergebnis
+        perSlide = new
+        let result = rules.rules.flatMap { $0.checkDeck(deck) } + slidesFindings
+        last = (deck, result)
+        return result
     }
 }

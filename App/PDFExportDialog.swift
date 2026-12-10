@@ -3,21 +3,21 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The visual export for the save dialog: with text version a folder, otherwise just the PDF file.
-struct PDFExportDokument: FileDocument {
+struct PDFExportDocument: FileDocument {
     static let readableContentTypes: [UTType] = [.pdf, .folder]
     static let writableContentTypes: [UTType] = [.pdf, .folder]
 
     let pdf: Data
-    let textfassung: String?
-    let namen: VisuellerExport.Dateinamen
+    let textVersion: String?
+    let names: VisualExport.FileNames
 
-    var inhaltstyp: UTType { textfassung == nil ? .pdf : .folder }
-    var vorgeschlagenerName: String { textfassung == nil ? String(namen.pdf.dropLast(4)) : namen.ordner }
+    var contentType: UTType { textVersion == nil ? .pdf : .folder }
+    var suggestedName: String { textVersion == nil ? String(names.pdf.dropLast(4)) : names.folder }
 
-    init(pdf: Data, textfassung: String?, namen: VisuellerExport.Dateinamen) {
+    init(pdf: Data, textVersion: String?, names: VisualExport.FileNames) {
         self.pdf = pdf
-        self.textfassung = textfassung
-        self.namen = namen
+        self.textVersion = textVersion
+        self.names = names
     }
 
     init(configuration: ReadConfiguration) throws {
@@ -25,10 +25,10 @@ struct PDFExportDokument: FileDocument {
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        guard let textfassung else { return FileWrapper(regularFileWithContents: pdf) }
+        guard let textVersion else { return FileWrapper(regularFileWithContents: pdf) }
         return FileWrapper(directoryWithFileWrappers: [
-            namen.pdf: FileWrapper(regularFileWithContents: pdf),
-            namen.textfassung: FileWrapper(regularFileWithContents: Data(textfassung.utf8)),
+            names.pdf: FileWrapper(regularFileWithContents: pdf),
+            names.textVersion: FileWrapper(regularFileWithContents: Data(textVersion.utf8)),
         ])
     }
 }
@@ -36,15 +36,15 @@ struct PDFExportDokument: FileDocument {
 /// Options of the visual export. Explicitly marks the PDF as not accessible (ADR 0008).
 struct PDFExportDialog: View {
     let deck: Deck
-    let exportiere: (PDFExportDokument) -> Void
+    let export: (PDFExportDocument) -> Void
 
-    @Environment(\.dismiss) private var schliessen
-    @State private var optionen = VisuellerExport.Optionen()
-    @State private var arbeitet = false
-    @State private var fehler: String?
+    @Environment(\.dismiss) private var close
+    @State private var options = VisualExport.Options()
+    @State private var works = false
+    @State private var error: String?
 
-    private var offeneProbleme: Int { Vortrag.offeneProbleme(in: deck) }
-    private var hatSchritte: Bool { deck.slides.contains { !CodeSchritte.schritte(in: $0).isEmpty } }
+    private var openProblems: Int { Talk.openProblems(in: deck) }
+    private var hasSteps: Bool { deck.slides.contains { !CodeSteps.steps(in: $0).isEmpty } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -57,47 +57,47 @@ struct PDFExportDialog: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            PDFOptionen(optionen: $optionen, hatSchritte: hatSchritte)
+            PDFOptions(options: $options, hasSteps: hasSteps)
 
-            if offeneProbleme > 0 {
-                Label(offeneProbleme == 1 ? "Das Deck hat ein offenes Problem (Befunde, Verweisfehler oder Schrittfehler)." : "Das Deck hat \(offeneProbleme) offene Probleme (Befunde, Verweisfehler oder Schrittfehler).",
+            if openProblems > 0 {
+                Label(openProblems == 1 ? "Das Deck hat ein offenes Problem (Befunde, Verweisfehler oder Schrittfehler)." : "Das Deck hat \(openProblems) offene Probleme (Befunde, Verweisfehler oder Schrittfehler).",
                       systemImage: "exclamationmark.circle")
                     .foregroundStyle(.secondary)
             }
-            if let fehler {
-                Text(fehler).foregroundStyle(.red)
+            if let error {
+                Text(error).foregroundStyle(.red)
             }
 
             HStack {
-                if arbeitet {
+                if works {
                     ProgressView().controlSize(.small)
                     Text("PDF wird erzeugt …").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Abbrechen", role: .cancel) { schliessen() }
+                Button("Abbrechen", role: .cancel) { close() }
                     .keyboardShortcut(.cancelAction)
-                Button(offeneProbleme > 0 ? "Trotzdem exportieren …" : "Exportieren …") { Task { await erzeuge() } }
+                Button(openProblems > 0 ? "Trotzdem exportieren …" : "Exportieren …") { Task { await generate() } }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(arbeitet)
+                    .disabled(works)
             }
         }
         .padding(24)
         .frame(width: 520)
     }
 
-    private func erzeuge() async {
-        arbeitet = true
-        fehler = nil
-        defer { arbeitet = false }
+    private func generate() async {
+        works = true
+        error = nil
+        defer { works = false }
         do {
-            let pdf = try await PDFErzeugung.pdf(fuer: deck, optionen: optionen)
-            let textfassung = optionen.mitTextfassung ? Textfassung.html(fuer: deck, mitNotizen: optionen.mitNotizen, autor: Einstellung.autorName) : nil
-            let dokument = PDFExportDokument(pdf: pdf, textfassung: textfassung,
-                                             namen: .init(titel: VisuellerExport.titel(von: deck), sprache: deck.sprache))
-            schliessen()
-            exportiere(dokument)
+            let pdf = try await PDFGeneration.pdf(for: deck, options: options)
+            let textVersion = options.withTextVersion ? TextVersion.html(for: deck, withNotes: options.withNotes, author: Setting.authorName) : nil
+            let document = PDFExportDocument(pdf: pdf, textVersion: textVersion,
+                                             names: .init(title: VisualExport.title(of: deck), language: deck.language))
+            close()
+            export(document)
         } catch {
-            fehler = error.localizedDescription
+            error = error.localizedDescription
         }
     }
 }

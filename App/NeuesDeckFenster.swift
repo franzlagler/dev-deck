@@ -4,37 +4,37 @@ import SwiftUI
 
 /// Opens the "Neue Präsentation" chooser window from anywhere (including the menu ⌘N, ADR 0068).
 @MainActor
-final class NeuesDeckAuswahl {
-    static let shared = NeuesDeckAuswahl()
-    var oeffne: (() -> Void)?
+final class NewDeckSelection {
+    static let shared = NewDeckSelection()
+    var open: (() -> Void)?
 }
 
 @MainActor @Observable
-final class StartZustand {
-    static let shared = StartZustand()
-    var fertig = false
+final class StartState {
+    static let shared = StartState()
+    var done = false
     private init() {
         NotificationCenter.default.addObserver(forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { StartZustand.shared.fertig = true }
+            MainActor.assumeIsolated { StartState.shared.done = true }
         }
     }
 }
 
 /// Menu items "Neu …" (⌘N), "Öffnen …" and "Benutzte Präsentationen" in place of the document model's standard items.
-struct NeuBefehle: Commands {
+struct NewCommands: Commands {
     /// The document controller may only be touched after launch – otherwise SwiftUI cannot cope with its own.
-    @State private var gestartet = StartZustand.shared
-    @Environment(\.openWindow) private var oeffneFenster
+    @State private var started = StartState.shared
+    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Neu …") { oeffneFenster(id: NeuesDeckFenster.fensterID) }
+            Button("Neu …") { openWindow(id: NewDeckWindow.windowID) }
                 .keyboardShortcut("n")
             Button("Öffnen …") { NSDocumentController.shared.openDocument(nil) }
                 .keyboardShortcut("o")
-                .disabled(!gestartet.fertig)
+                .disabled(!started.done)
             Menu("Benutzte Präsentationen") {
-                ForEach(gestartet.fertig ? NSDocumentController.shared.recentDocumentURLs : [], id: \.self) { url in
+                ForEach(started.done ? NSDocumentController.shared.recentDocumentURLs : [], id: \.self) { url in
                     Button(url.deletingPathExtension().lastPathComponent) {
                         NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in }
                     }
@@ -49,17 +49,17 @@ struct NeuBefehle: Commands {
 final class DevDeckAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { MainActor.assumeIsolated { NeuesDeckAuswahl.shared.oeffne?() } }
+        if !flag { MainActor.assumeIsolated { NewDeckSelection.shared.open?() } }
         return false
     }
 }
 
 /// Theme picker for a new presentation: the same cards as in the Theme library.
-struct NeuesDeckFenster: View {
-    static let fensterID = "neues-deck"
-    @State private var speicher = ThemeBibliothekSpeicher.shared
-    @Environment(\.dismissWindow) private var schliesse
-    @Environment(\.openWindow) private var oeffneFenster
+struct NewDeckWindow: View {
+    static let windowID = "new-deck"
+    @State private var storage = ThemeLibraryStorage.shared
+    @Environment(\.dismissWindow) private var close
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -67,8 +67,8 @@ struct NeuesDeckFenster: View {
             Text("Wähle ein Theme für die neue Präsentation.").foregroundStyle(.secondary)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 16)], spacing: 16) {
-                    ForEach(speicher.bibliothek.alle, id: \.kennung) { theme in
-                        ThemeKarte(theme: theme, ausgewaehlt: false, hinweis: nil) { erstelle(mit: theme) }
+                    ForEach(storage.library.all, id: \.identifier) { theme in
+                        ThemeCard(theme: theme, selected: false, hint: nil) { create(with: theme) }
                     }
                 }
                 .padding(2)
@@ -76,23 +76,23 @@ struct NeuesDeckFenster: View {
             Divider()
             HStack {
                 Button("Öffnen …") {
-                    schliesse(id: Self.fensterID)
+                    close(id: Self.windowID)
                     NSDocumentController.shared.openDocument(nil)
                 }
                 Spacer()
-                Button("Abbrechen") { schliesse(id: Self.fensterID) }
+                Button("Abbrechen") { close(id: Self.windowID) }
                     .keyboardShortcut(.cancelAction)
             }
         }
         .padding(20)
         .onAppear {
-            NeuesDeckAuswahl.shared.oeffne = { oeffneFenster(id: Self.fensterID) }
+            NewDeckSelection.shared.open = { openWindow(id: Self.windowID) }
         }
     }
 
-    private func erstelle(mit theme: Theme) {
-        GewaehltesTheme.wert = theme
-        schliesse(id: Self.fensterID)
+    private func create(with theme: Theme) {
+        ChosenTheme.value = theme
+        close(id: Self.windowID)
         NSDocumentController.shared.newDocument(nil)
     }
 }

@@ -3,37 +3,37 @@ import SwiftUI
 
 /// Theme picker in the deck window's toolbar: opens a gallery with previews.
 /// Editing happens only in the settings.
-struct ThemeMenue: View {
+struct ThemeMenu: View {
     @Binding var deck: Deck
-    @State private var offen = false
+    @State private var open = false
 
     var body: some View {
         Button {
-            offen.toggle()
+            open.toggle()
         } label: {
-            Label("Theme: \(deck.theme.anzeigename)", systemImage: "paintpalette")
+            Label("Theme: \(deck.theme.displayName)", systemImage: "paintpalette")
         }
-        .help("Theme: \(deck.theme.anzeigename)")
-        .accessibilityLabel("Theme wählen, aktuell \(deck.theme.anzeigename)")
-        .popover(isPresented: $offen, arrowEdge: .bottom) {
-            ThemeGalerie(deck: $deck) { offen = false }
+        .help("Theme: \(deck.theme.displayName)")
+        .accessibilityLabel("Theme wählen, aktuell \(deck.theme.displayName)")
+        .popover(isPresented: $open, arrowEdge: .bottom) {
+            ThemeGallery(deck: $deck) { open = false }
         }
     }
 }
 
 /// Gallery of all library Themes as small previews, with the name below.
-struct ThemeGalerie: View {
+struct ThemeGallery: View {
     @Binding var deck: Deck
-    let schliessen: () -> Void
-    @State private var speicher = ThemeBibliothekSpeicher.shared
-    @Environment(\.openWindow) private var oeffneFenster
-    @Environment(\.themesVerwalten) private var themesVerwalten
+    let close: () -> Void
+    @State private var storage = ThemeLibraryStorage.shared
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.themesManage) private var themesManage
 
-    private var status: ThemeStatus { speicher.bibliothek.status(von: deck.theme) }
+    private var status: ThemeStatus { storage.library.status(of: deck.theme) }
 
     /// Library Themes, plus the deck's Theme if it is not in the library.
     private var themes: [Theme] {
-        speicher.bibliothek.alle + (status == .nichtInBibliothek ? [deck.theme] : [])
+        storage.library.all + (status == .notInLibrary ? [deck.theme] : [])
     }
 
     var body: some View {
@@ -41,11 +41,11 @@ struct ThemeGalerie: View {
             Text("Theme").font(.headline)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 16)], spacing: 16) {
-                    ForEach(themes, id: \.kennung) { theme in
-                        ThemeKarte(theme: theme, ausgewaehlt: theme.kennung == deck.theme.kennung,
-                                   hinweis: hinweis(fuer: theme)) {
-                            if let ausBibliothek = speicher.bibliothek.theme(theme.kennung) {
-                                deck.theme = ausBibliothek
+                    ForEach(themes, id: \.identifier) { theme in
+                        ThemeCard(theme: theme, selected: theme.identifier == deck.theme.identifier,
+                                   hint: hint(for: theme)) {
+                            if let fromLibrary = storage.library.theme(theme.identifier) {
+                                deck.theme = fromLibrary
                             }
                         }
                     }
@@ -56,19 +56,19 @@ struct ThemeGalerie: View {
 
             Divider()
             HStack {
-                if case .updateVerfuegbar(let neu) = status {
-                    Button("Theme-Update übernehmen") { deck.theme = neu }
+                if case .updateAvailable(let new) = status {
+                    Button("Theme-Update übernehmen") { deck.theme = new }
                 }
-                if status == .nichtInBibliothek {
+                if status == .notInLibrary {
                     Button("In die Bibliothek übernehmen") {
                         let theme = deck.theme
-                        speicher.aendere { $0.uebernimm(theme) }
+                        storage.change { $0.adopt(theme) }
                     }
                 }
                 Spacer()
                 Button("Themes verwalten …") {
-                    schliessen()
-                    if let themesVerwalten { themesVerwalten() } else { oeffneFenster(id: ThemeVerwaltung.fensterID) }
+                    close()
+                    if let themesManage { themesManage() } else { openWindow(id: ThemeManagement.windowID) }
                 }
             }
         }
@@ -76,42 +76,42 @@ struct ThemeGalerie: View {
         .frame(width: 680)
     }
 
-    private func hinweis(fuer theme: Theme) -> String? {
-        guard theme.kennung == deck.theme.kennung else { return nil }
+    private func hint(`for` theme: Theme) -> String? {
+        guard theme.identifier == deck.theme.identifier else { return nil }
         switch status {
-        case .aktuell: return nil
-        case .updateVerfuegbar: return String(localized: "Update verfügbar")
-        case .nichtInBibliothek: return String(localized: "Nicht in der Bibliothek")
+        case .current: return nil
+        case .updateAvailable: return String(localized: "Update verfügbar")
+        case .notInLibrary: return String(localized: "Nicht in der Bibliothek")
         }
     }
 }
 
 /// A card in the gallery: preview of the gallery slide, with the name below.
-struct ThemeKarte: View {
+struct ThemeCard: View {
     let theme: Theme
-    let ausgewaehlt: Bool
-    let hinweis: String?
-    let waehle: () -> Void
+    let selected: Bool
+    let hint: String?
+    let select: () -> Void
 
     var body: some View {
-        Button(action: waehle) {
+        Button(action: select) {
             VStack(alignment: .leading, spacing: 6) {
-                ThemeVorschau(theme: theme, slide: Theme.galeriefolie, medien: [:], rand: 0, klein: true)
+                ThemePreview(theme: theme, slide: Theme.gallerySlide, media: [:], margin: 0, lowercase: true)
                     .allowsHitTesting(false)
                     .clipShape(.rect(cornerRadius: 6))
                     .overlay {
                         RoundedRectangle(cornerRadius: 6)
-                            .strokeBorder(ausgewaehlt ? Color.accentColor : Color.secondary.opacity(0.3),
-                                          lineWidth: ausgewaehlt ? 3 : 1)
+                            .strokeBorder(selected ? Color.accentColor : Color.secondary.opacity(0.3),
+                                          lineWidth: selected ? 3 : 1)
                     }
                 HStack(spacing: 4) {
-                    if ausgewaehlt {
+                    if selected {
                         Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
                     }
-                    Text(theme.anzeigename).lineLimit(1)
+                    Text(theme.displayName).lineLimit(1)
                     Spacer()
-                    if let hinweis {
-                        Text(hinweis).font(.caption).foregroundStyle(.secondary)
+                    if let hint {
+                        Text(hint).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -119,50 +119,50 @@ struct ThemeKarte: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Theme \(theme.anzeigename)")
-        .accessibilityValue([ausgewaehlt ? "ausgewählt" : nil, hinweis].compactMap { $0 }.joined(separator: ", "))
-        .accessibilityAddTraits(ausgewaehlt ? [.isButton, .isSelected] : .isButton)
+        .accessibilityLabel("Theme \(theme.displayName)")
+        .accessibilityValue([selected ? "ausgewählt" : nil, hint].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
 /// Narrow bar at the top of the deck window when something concerns the Theme.
-struct ThemeHinweisBalken: View {
+struct ThemeHintBar: View {
     @Binding var deck: Deck
-    let kontrastBefunde: [Befund]
-    @State private var speicher = ThemeBibliothekSpeicher.shared
-    @Environment(\.openWindow) private var oeffneFenster
-    @Environment(\.themesVerwalten) private var themesVerwalten
+    let contrastFindings: [Finding]
+    @State private var storage = ThemeLibraryStorage.shared
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.themesManage) private var themesManage
 
     var body: some View {
-        let status = speicher.bibliothek.status(von: deck.theme)
+        let status = storage.library.status(of: deck.theme)
         VStack(spacing: 0) {
-            if case .updateVerfuegbar(let neu) = status {
-                zeile(String(localized: "Für das Theme „\(deck.theme.anzeigename)“ ist ein Update verfügbar."),
-                      symbol: "arrow.triangle.2.circlepath", knopf: String(localized: "Übernehmen")) { deck.theme = neu }
+            if case .updateAvailable(let new) = status {
+                line(String(localized: "Für das Theme „\(deck.theme.displayName)“ ist ein Update verfügbar."),
+                      symbol: "arrow.triangle.2.circlepath", button: String(localized: "Übernehmen")) { deck.theme = new }
             }
-            if status == .nichtInBibliothek {
-                zeile(String(localized: "Das Theme „\(deck.theme.anzeigename)“ ist nicht in deiner Bibliothek."),
-                      symbol: "questionmark.folder", knopf: String(localized: "In die Bibliothek übernehmen")) {
+            if status == .notInLibrary {
+                line(String(localized: "Das Theme „\(deck.theme.displayName)“ ist nicht in deiner Bibliothek."),
+                      symbol: "questionmark.folder", button: String(localized: "In die Bibliothek übernehmen")) {
                     let theme = deck.theme
-                    speicher.aendere { $0.uebernimm(theme) }
+                    storage.change { $0.adopt(theme) }
                 }
             }
-            if !kontrastBefunde.isEmpty {
-                zeile(kontrastBefunde.count == 1 ? String(localized: "Das Theme hat ein Kontrastproblem.") : String(localized: "Das Theme hat \(kontrastBefunde.count) Kontrastprobleme."),
-                      symbol: "exclamationmark.triangle.fill", knopf: String(localized: "In den Themes beheben")) {
-                    if let themesVerwalten { themesVerwalten() } else { oeffneFenster(id: ThemeVerwaltung.fensterID) }
+            if !contrastFindings.isEmpty {
+                line(contrastFindings.count == 1 ? String(localized: "Das Theme hat ein Kontrastproblem.") : String(localized: "Das Theme hat \(contrastFindings.count) Kontrastprobleme."),
+                      symbol: "exclamationmark.triangle.fill", button: String(localized: "In den Themes beheben")) {
+                    if let themesManage { themesManage() } else { openWindow(id: ThemeManagement.windowID) }
                 }
-                    .help(kontrastBefunde.map(\.meldung).joined(separator: "\n"))
+                    .help(contrastFindings.map(\.message).joined(separator: "\n"))
             }
         }
     }
 
-    private func zeile(_ text: String, symbol: String, knopf: String, aktion: @escaping () -> Void) -> some View {
+    private func line(_ text: String, symbol: String, button: String, action: @escaping () -> Void) -> some View {
         HStack {
             Label(text, systemImage: symbol)
                 .symbolRenderingMode(.multicolor)
             Spacer()
-            Button(knopf, action: aktion)
+            Button(button, action: action)
         }
         .font(.callout)
         .padding(.horizontal, 12)

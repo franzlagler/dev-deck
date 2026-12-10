@@ -4,176 +4,176 @@ import Foundation
 // The rule „Kontrast im Theme“ (Kontrast) is in ThemeRegeln.swift because it checks the Theme. The numbers have no gaps (ADR 0033).
 
 /// Rule „Folientitel“: every Slide has a Folientitel (<h2>); several are only a hint (WCAG 2.4.6, 1.3.1).
-struct FolientitelRegel: Regel {
-    let id = RegelID.folientitel
+struct SlideTitleRule: Rule {
+    let id = RuleID.slideTitle
 
-    func pruefe(_ slide: Slide) -> [Befund] {
+    func check(_ slide: Slide) -> [Finding] {
         // No title is a violation; several <h2> are not an error under WCAG, only a hint (ADR 0040).
-        let beschriftet = HTMLFragment(slide.html).elemente("h2").filter { !$0.normalisierterText.isEmpty }.count
-        guard beschriftet > 0 else {
-            return [befund(slide, L("Die Slide hat keinen Folientitel. Füge genau eine nicht-leere <h2> hinzu – soll er nicht zu sehen sein (z. B. bei einem Zitat), als <h2 class=\"visually-hidden\">."))]
+        let labeled = HTMLFragment(slide.html).elements("h2").filter { !$0.normalizedText.isEmpty }.count
+        guard labeled > 0 else {
+            return [finding(slide, L("Die Slide hat keinen Folientitel. Füge genau eine nicht-leere <h2> hinzu – soll er nicht zu sehen sein (z. B. bei einem Zitat), als <h2 class=\"visually-hidden\">."))]
         }
-        guard slide.anzahlHauptueberschriften > 1 else { return [] }
-        return [befund(slide, L("Die Folie hat mehr als eine <h2>. Empfohlen ist eine pro Folie als Folientitel; weitere Abschnitte lassen sich als <h3> darunter gliedern."), stufe: .zuPruefen)]
+        guard slide.countMainHeadings > 1 else { return [] }
+        return [finding(slide, L("Die Folie hat mehr als eine <h2>. Empfohlen ist eine pro Folie als Folientitel; weitere Abschnitte lassen sich als <h3> darunter gliedern."), step: .toCheck)]
     }
 }
 
 /// Rule „Überschriftenebenen“: slides start at <h2>, headings do not skip a level (WCAG 1.3.1).
-struct UeberschriftenRegel: Regel {
-    let id = RegelID.ueberschriften
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct HeadingsRule: Rule {
+    let id = RuleID.headings
+    var standardStep: Finding.Step { .toCheck }
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        let ebenen = HTMLFragment(slide.html).alleElemente.compactMap { element -> Int? in
+    func check(_ slide: Slide) -> [Finding] {
+        let levels = HTMLFragment(slide.html).allElements.compactMap { element -> Int? in
             guard element.name.count == 2, element.name.first == "h",
-                  let ebene = element.name.last?.wholeNumberValue, (1...6).contains(ebene) else { return nil }
-            return ebene
+                  let layer = element.name.last?.wholeNumberValue, (1...6).contains(layer) else { return nil }
+            return layer
         }
         // The <h1> belongs to the page in the export (ADR 0035); slides start at <h2>.
-        if ebenen.contains(1) {
-            return [befund(slide, L("Die Slide enthält eine <h1>. Sie gehört der Seite im Export: Nimm <h2> für den Folientitel und <h3> darunter."))]
+        if levels.contains(1) {
+            return [finding(slide, L("Die Slide enthält eine <h1>. Sie gehört der Seite im Export: Nimm <h2> für den Folientitel und <h3> darunter."))]
         }
-        var vorherige = 2
-        for ebene in ebenen {
-            if ebene > vorherige + 1 {
-                return [befund(slide,
-                    L("Auf eine <h\(String(vorherige))> folgt eine <h\(String(ebene))>. Überschriften dürfen keine Ebene überspringen."))]
+        var previous = 2
+        for layer in levels {
+            if layer > previous + 1 {
+                return [finding(slide,
+                    L("Auf eine <h\(String(previous))> folgt eine <h\(String(layer))>. Überschriften dürfen keine Ebene überspringen."))]
             }
-            vorherige = ebene
+            previous = layer
         }
         return []
     }
 }
 
 /// Rule „Textalternativen“: every image has an alt attribute – a text alternative, or alt="" for purely decorative images (WCAG 1.1.1).
-struct TextalternativeRegel: Regel {
-    let id = RegelID.textalternative
+struct TextAlternativeRule: Rule {
+    let id = RuleID.textAlternative
 
-    func pruefe(_ slide: Slide) -> [Befund] {
+    func check(_ slide: Slide) -> [Finding] {
         let fragment = HTMLFragment(slide.html)
-        var befunde: [Befund] = []
+        var findings: [Finding] = []
 
-        for bild in fragment.elemente("img") {
-            let quelle = bild.attribut("src").map { " (\($0))" } ?? ""
-            guard let alt = bild.attribut("alt") else {
-                befunde.append(befund(slide, L("Bild\(quelle) ohne Textalternative. Ergänze ein alt-Attribut.")))
+        for image in fragment.elements("img") {
+            let source = image.attribute("src").map { " (\($0))" } ?? ""
+            guard let alt = image.attribute("alt") else {
+                findings.append(finding(slide, L("Bild\(source) ohne Textalternative. Ergänze ein alt-Attribut.")))
                 continue
             }
             // In HTML, alt="" means „decorative“ (implicit role presentation) – no Befund.
             // Whitespace only is not an empty alt, though, but usually a mistake.
-            if !alt.isEmpty, alt.normalisiert.isEmpty {
-                befunde.append(befund(slide,
-                    L("Bild\(quelle) hat eine Textalternative nur aus Leerzeichen. Beschreibe es, oder schreibe alt=\"\" für ein rein dekoratives Bild.")))
+            if !alt.isEmpty, alt.normalized.isEmpty {
+                findings.append(finding(slide,
+                    L("Bild\(source) hat eine Textalternative nur aus Leerzeichen. Beschreibe es, oder schreibe alt=\"\" für ein rein dekoratives Bild.")))
             }
         }
 
-        for grafik in fragment.elemente("svg") where !grafik.istAusdruecklichDekorativ {
-            let label = grafik.attribut("aria-label")?.normalisiert ?? ""
-            let titel = grafik.kinder("title").first?.normalisierterText ?? ""
-            if label.isEmpty && titel.isEmpty && grafik.attribut("aria-labelledby") == nil {
-                befunde.append(befund(slide,
+        for graphic in fragment.elements("svg") where !graphic.isExplicitlyDecorative {
+            let label = graphic.attribute("aria-label")?.normalized ?? ""
+            let title = graphic.children("title").first?.normalizedText ?? ""
+            if label.isEmpty && title.isEmpty && graphic.attribute("aria-labelledby") == nil {
+                findings.append(finding(slide,
                     L("SVG-Grafik ohne Textalternative. Ergänze <title> oder aria-label, oder markiere sie mit aria-hidden=\"true\" als dekorativ.")))
             }
         }
-        return befunde
+        return findings
     }
 }
 
 /// Rule „Sprache“: the deck has a valid language; language changes in slides are validly marked up (WCAG 3.1.1, 3.1.2).
-struct SpracheRegel: Regel {
-    let id = RegelID.sprache
+struct LanguageRule: Rule {
+    let id = RuleID.language
 
-    func pruefeDeck(_ deck: Deck) -> [Befund] {
-        guard !Self.istGueltig(deck.sprache) else { return [] }
-        let meldung = deck.sprache.normalisiert.isEmpty
+    func checkDeck(_ deck: Deck) -> [Finding] {
+        guard !Self.isValid(deck.language) else { return [] }
+        let message = deck.language.normalized.isEmpty
             ? L("Das Deck hat keine Sprache. Lege eine Sprache wie „de“ oder „en“ fest.")
-            : L("„\(deck.sprache)“ ist keine gültige Sprachangabe. Verwende z. B. „de“, „en“ oder „de-AT“.")
-        return [Befund(regel: id, slideID: nil, meldung: meldung)]
+            : L("„\(deck.language)“ ist keine gültige Sprachangabe. Verwende z. B. „de“, „en“ oder „de-AT“.")
+        return [Finding(rule: id, slideID: nil, message: message)]
     }
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        HTMLFragment(slide.html).alleElemente
-            .compactMap { $0.attribut("lang") }
-            .filter { !Self.istGueltig($0) }
-            .map { befund(slide, L("„\($0)“ ist keine gültige Sprachangabe im lang-Attribut. Verwende z. B. „en“.")) }
+    func check(_ slide: Slide) -> [Finding] {
+        HTMLFragment(slide.html).allElements
+            .compactMap { $0.attribute("long") }
+            .filter { !Self.isValid($0) }
+            .map { finding(slide, L("„\($0)“ ist keine gültige Sprachangabe im lang-Attribut. Verwende z. B. „en“.")) }
     }
 
     /// Form of a BCP-47 language tag: primary language of 2–3 letters, optionally further parts.
-    static func istGueltig(_ sprache: String) -> Bool {
-        sprache.wholeMatch(of: /[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*/) != nil
+    static func isValid(_ language: String) -> Bool {
+        language.wholeMatch(of: /[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*/) != nil
     }
 }
 
 /// Rule „Linktexte“: links have a meaningful text (WCAG 2.4.4).
-struct LinkRegel: Regel {
-    let id = RegelID.links
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct LinkRule: Rule {
+    let id = RuleID.links
+    var standardStep: Finding.Step { .toCheck }
 
-    private static let generisch: Set<String> = [
-        "hier", "klick hier", "hier klicken", "mehr", "mehr erfahren", "weiter", "weiterlesen", "link",
+    private static let generic: Set<String> = [
+        "here", "klick hier", "hier klicken", "more", "mehr erfahren", "next", "weiterlesen", "link",
         "here", "click here", "more", "read more", "learn more", "this",
     ]
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        HTMLFragment(slide.html).elemente("a")
-            .filter { $0.attribut("href") != nil }
-            .compactMap { link -> Befund? in
-                let name = Self.zugaenglicherName(link)
+    func check(_ slide: Slide) -> [Finding] {
+        HTMLFragment(slide.html).elements("a")
+            .filter { $0.attribute("href") != nil }
+            .compactMap { link -> Finding? in
+                let name = Self.accessibleName(link)
                 if name.isEmpty {
-                    return befund(slide, L("Link ohne Text. Gib dem Link einen Text, der sein Ziel beschreibt."))
+                    return finding(slide, L("Link ohne Text. Gib dem Link einen Text, der sein Ziel beschreibt."))
                 }
-                if Self.generisch.contains(name.lowercased()) {
-                    return befund(slide, L("Der Linktext „\(name)“ sagt nichts über das Ziel. Beschreibe, wohin der Link führt."))
+                if Self.generic.contains(name.lowercased()) {
+                    return finding(slide, L("Der Linktext „\(name)“ sagt nichts über das Ziel. Beschreibe, wohin der Link führt."))
                 }
-                if Self.istURL(name) {
-                    return befund(slide, L("Der Linktext ist eine nackte URL. Beschreibe stattdessen, wohin der Link führt."))
+                if Self.isURL(name) {
+                    return finding(slide, L("Der Linktext ist eine nackte URL. Beschreibe stattdessen, wohin der Link führt."))
                 }
                 return nil
             }
     }
 
     /// Simplified computation of the accessible name: aria-label, otherwise text plus the alt texts of contained images.
-    static func zugaenglicherName(_ link: HTMLElement) -> String {
-        if let label = link.attribut("aria-label")?.normalisiert, !label.isEmpty {
+    static func accessibleName(_ link: HTMLElement) -> String {
+        if let label = link.attribute("aria-label")?.normalized, !label.isEmpty {
             return label
         }
-        let bildTexte = link.nachfahren("img").compactMap { $0.attribut("alt") }
-        return ([link.text] + bildTexte).joined(separator: " ").normalisiert
+        let imageTexts = link.descendants("img").compactMap { $0.attribute("alt") }
+        return ([link.text] + imageTexts).joined(separator: " ").normalized
     }
 
-    static func istURL(_ text: String) -> Bool {
-        let klein = text.lowercased()
-        return klein.hasPrefix("http://") || klein.hasPrefix("https://") || klein.hasPrefix("www.")
+    static func isURL(_ text: String) -> Bool {
+        let lowercase = text.lowercased()
+        return lowercase.hasPrefix("http://") || lowercase.hasPrefix("https://") || lowercase.hasPrefix("www.")
     }
 }
 
 /// Rule „Tabellenköpfe“: data tables have header cells (WCAG 1.3.1).
-struct TabellenRegel: Regel {
-    let id = RegelID.tabellen
+struct TablesRule: Rule {
+    let id = RuleID.tables
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        HTMLFragment(slide.html).elemente("table")
-            .filter { !$0.istAusdruecklichDekorativ && $0.nachfahren("th").isEmpty }
-            .map { _ in befund(slide, L("Tabelle ohne Kopfzellen. Kennzeichne Spalten- oder Zeilenköpfe mit <th>.")) }
+    func check(_ slide: Slide) -> [Finding] {
+        HTMLFragment(slide.html).elements("table")
+            .filter { !$0.isExplicitlyDecorative && $0.descendants("th").isEmpty }
+            .map { _ in finding(slide, L("Tabelle ohne Kopfzellen. Kennzeichne Spalten- oder Zeilenköpfe mit <th>.")) }
     }
 }
 
 /// Rule „Tabellen mit Namen“: data tables have a caption (WCAG 1.3.1). Only a hint (ADR 0057).
-struct TabellenNamenRegel: Regel {
-    let id = RegelID.tabellenNamen
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct TablesNamesRule: Rule {
+    let id = RuleID.tablesNames
+    var standardStep: Finding.Step { .toCheck }
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        HTMLFragment(slide.html).elemente("table")
-            .filter { tabelle in
-                guard !tabelle.istAusdruecklichDekorativ else { return false }
-                let caption = tabelle.nachfahren("caption").contains { !$0.normalisierterText.isEmpty }
-                let aria = ["aria-label", "aria-labelledby"].contains { !(tabelle.attribut($0) ?? "").normalisiert.isEmpty }
+    func check(_ slide: Slide) -> [Finding] {
+        HTMLFragment(slide.html).elements("table")
+            .filter { table in
+                guard !table.isExplicitlyDecorative else { return false }
+                let caption = table.descendants("caption").contains { !$0.normalizedText.isEmpty }
+                let aria = ["aria-label", "aria-labelledby"].contains { !(table.attribute($0) ?? "").normalized.isEmpty }
                 return !caption && !aria
             }
-            .map { tabelle in
-                let istDiagramm = (tabelle.attribut("class") ?? "").split(separator: " ").contains { $0.hasPrefix("chart-") }
-                return befund(slide, istDiagramm
+            .map { table in
+                let isChart = (table.attribute("class") ?? "").split(separator: " ").contains { $0.hasPrefix("chart-") }
+                return finding(slide, isChart
                     ? L("Diagramm ohne Titel. Setze eine <caption> in die Tabelle, sie ist der Titel des Diagramms.")
                     : L("Tabelle ohne Namen. Setze eine <caption> oder ein aria-label, damit Screenreader sagen, worum es geht."))
             }
@@ -181,123 +181,123 @@ struct TabellenNamenRegel: Regel {
 }
 
 /// Rule „Bewegung“: animations respect reduced motion (WCAG 2.2.2, 2.3.3).
-struct BewegungRegel: Regel {
-    let id = RegelID.bewegung
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct MotionRule: Rule {
+    let id = RuleID.motion
+    var standardStep: Finding.Step { .toCheck }
 
-    private static var bewegung: Regex<(Substring, Substring, Substring)> {
+    private static var motion: Regex<(Substring, Substring, Substring)> {
         /(?i)(^|[\s;{])(animation|transition)\s*:/
     }
 
-    func pruefe(_ slide: Slide) -> [Befund] {
+    func check(_ slide: Slide) -> [Finding] {
         let fragment = HTMLFragment(slide.html)
-        var befunde: [Befund] = []
+        var findings: [Finding] = []
 
-        if !fragment.elemente("marquee").isEmpty {
-            befunde.append(befund(slide, L("Laufschrift (<marquee>) lässt sich nicht anhalten. Verwende statischen Text."), stufe: .verstoss))
+        if !fragment.elements("marquee").isEmpty {
+            findings.append(finding(slide, L("Laufschrift (<marquee>) lässt sich nicht anhalten. Verwende statischen Text."), step: .violation))
         }
 
-        if !fragment.elemente("blink").isEmpty {
-            befunde.append(befund(slide, L("Blinkender Text (<blink>) lässt sich nicht anhalten. Verwende statischen Text."), stufe: .verstoss))
+        if !fragment.elements("blink").isEmpty {
+            findings.append(finding(slide, L("Blinkender Text (<blink>) lässt sich nicht anhalten. Verwende statischen Text."), step: .violation))
         }
 
         // Motion is a hint (ADR 0040): in a talk the audience cannot turn it off.
-        let css = (fragment.elemente("style").map(\.text) + fragment.alleElemente.compactMap { $0.attribut("style") })
+        let css = (fragment.elements("style").map(\.text) + fragment.allElements.compactMap { $0.attribute("style") })
             .joined(separator: "\n")
-        if css.contains(Self.bewegung) || css.localizedCaseInsensitiveContains("@keyframes") {
-            befunde.append(befund(slide,
+        if css.contains(Self.motion) || css.localizedCaseInsensitiveContains("@keyframes") {
+            findings.append(finding(slide,
                 L("Die Folie bewegt sich (animation, transition oder @keyframes). Im Vortrag kann das Publikum die Bewegung nicht abschalten. Beachte: Nichts bewegt sich von selbst länger als 5 Sekunden, nichts blitzt öfter als dreimal pro Sekunde, und was sich bewegt, steht auch ohne Bewegung lesbar da. Im HTML-Export schaltet die App Bewegung ab, wenn das System „Bewegung reduzieren“ meldet.")))
         }
-        return befunde
+        return findings
     }
 }
 
 /// Rule „Hintergrund“: the background of a slide is a property of its own (ADR 0012). A background image works on every slide;
 /// a box or veil secures the contrast (ADR 0015).
 /// For color and gradient, a font color group of the Theme must suffice at every point.
-struct HintergrundRegel: Regel {
-    let id = RegelID.hintergrund
+struct BackgroundRule: Rule {
+    let id = RuleID.background
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        var befunde: [Befund] = []
-        let imHTML = HTMLFragment(slide.html).elemente("img")
-            .contains { ($0.attribut("class") ?? "").split(separator: " ").contains("background") }
-        if imHTML {
-            befunde.append(befund(slide, L("Ein Hintergrundbild gehört nicht ins HTML der Folie: Setze es im Reiter „Hintergrund“ (Agent: Werkzeug hintergrund_setzen) und entferne das <img class=\"background\">."), stufe: .zuPruefen))
+    func check(_ slide: Slide) -> [Finding] {
+        var findings: [Finding] = []
+        let inHTML = HTMLFragment(slide.html).elements("img")
+            .contains { ($0.attribute("class") ?? "").split(separator: " ").contains("background") }
+        if inHTML {
+            findings.append(finding(slide, L("Ein Hintergrundbild gehört nicht ins HTML der Folie: Setze es im Reiter „Hintergrund“ (Agent: Werkzeug hintergrund_setzen) und entferne das <img class=\"background\">."), step: .toCheck))
         }
-        guard let hintergrund = slide.hintergrund else { return befunde }
-        if !hintergrund.hatGueltigeFarben {
-            befunde.append(befund(slide, L("Der Hintergrund hat eine ungültige Farbe (\(hintergrund.farben.joined(separator: ", "))). Erlaubt sind deckende Farben wie #1b1b1f.")))
+        guard let background = slide.background else { return findings }
+        if !background.hasValidColors {
+            findings.append(finding(slide, L("Der Hintergrund hat eine ungültige Farbe (\(background.colors.joined(separator: ", "))). Erlaubt sind deckende Farben wie #1b1b1f.")))
         }
-        return befunde
+        return findings
     }
 
-    func pruefeDeck(_ deck: Deck) -> [Befund] {
+    func checkDeck(_ deck: Deck) -> [Finding] {
         deck.slides.compactMap { slide in
-            guard let h = slide.hintergrund, h.art != .bild, h.hatGueltigeFarben,
-                  h.schriftfarben(fuer: deck.theme) == nil else { return nil }
-            let wert = h.kontrast(fuer: deck.theme).map { String(format: "%.2f", $0) } ?? "–"
-            return befund(slide, h.art == .verlauf
+            guard let h = slide.background, h.kind != .image, h.hasValidColors,
+                  h.fontColors(for: deck.theme) == nil else { return nil }
+            let value = h.contrast(for: deck.theme).map { String(format: "%.2f", $0) } ?? "–"
+            return finding(slide, h.kind == .gradient
                 ? L("Der Text ist auf dem Verlauf womöglich nicht überall lesbar. Prüfe selbst, ob er gut lesbar ist, oder wähle hellere oder dunklere Farben.")
-                : L("Auf dem Hintergrund erreicht keine Schriftfarbe des Themes genug Kontrast (bestenfalls \(wert) : 1); nötig sind 4,5 : 1 für Text und 3 : 1 für Überschriften. Wähle eine hellere oder dunklere Farbe."), stufe: h.art == .verlauf ? .zuPruefen : .verstoss)
+                : L("Auf dem Hintergrund erreicht keine Schriftfarbe des Themes genug Kontrast (bestenfalls \(value) : 1); nötig sind 4,5 : 1 für Text und 3 : 1 für Überschriften. Wähle eine hellere oder dunklere Farbe."), step: h.kind == .gradient ? .toCheck : .violation)
         }
     }
 }
 
 /// Rule „Videos“: videos exactly per WCAG 2.1 AA (ADR 0014) – controls, no autoplay with sound,
 /// with sound captions and a statement on audio description, without sound a description.
-struct VideoRegel: Regel {
-    let id = RegelID.video
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct VideoRule: Rule {
+    let id = RuleID.video
+    var standardStep: Finding.Step { .toCheck }
 
-    func pruefe(_ slide: Slide) -> [Befund] {
+    func check(_ slide: Slide) -> [Finding] {
         let fragment = HTMLFragment(slide.html)
-        let figuren = fragment.elemente("figure")
-        var befunde: [Befund] = []
-        for video in fragment.elemente("video") {
-            let quelle = video.attribut("src").map { " (\($0))" } ?? ""
-            let ohneTon = video.attribut("muted") != nil
-            if video.attribut("controls") == nil {
-                befunde.append(befund(slide, L("Video\(quelle) ohne Bedienelemente. Ergänze controls, damit es sich mit der Tastatur starten und anhalten lässt.")))
+        let shapes = fragment.elements("figure")
+        var findings: [Finding] = []
+        for video in fragment.elements("video") {
+            let source = video.attribute("src").map { " (\($0))" } ?? ""
+            let withoutTone = video.attribute("muted") != nil
+            if video.attribute("controls") == nil {
+                findings.append(finding(slide, L("Video\(source) ohne Bedienelemente. Ergänze controls, damit es sich mit der Tastatur starten und anhalten lässt.")))
             }
-            if video.attribut("autoplay") != nil, !ohneTon {
-                befunde.append(befund(slide, L("Video\(quelle) startet mit Ton von selbst. Entferne autoplay oder setze muted, wenn es keinen Ton hat.")))
+            if video.attribute("autoplay") != nil, !withoutTone {
+                findings.append(finding(slide, L("Video\(source) startet mit Ton von selbst. Entferne autoplay oder setze muted, wenn es keinen Ton hat.")))
             }
-            if ohneTon {
-                let bildunterschrift = figuren.contains { figur in
-                    figur.nachfahren("video").contains { $0 === video }
-                        && figur.kinder("figcaption").contains { !$0.normalisierterText.isEmpty }
+            if withoutTone {
+                let imageCaption = shapes.contains { figure in
+                    figure.descendants("video").contains { $0 === video }
+                        && figure.children("figcaption").contains { !$0.normalizedText.isEmpty }
                 }
-                let beschrieben = !(video.attribut("aria-describedby") ?? "").trimmingCharacters(in: .whitespaces).isEmpty
-                if !bildunterschrift && !beschrieben {
-                    befunde.append(befund(slide, L("Video\(quelle) ohne Ton braucht eine Beschreibung, was zu sehen ist: <figcaption> in einer <figure> oder aria-describedby.")))
+                let described = !(video.attribute("aria-describedby") ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+                if !imageCaption && !described {
+                    findings.append(finding(slide, L("Video\(source) ohne Ton braucht eine Beschreibung, was zu sehen ist: <figcaption> in einer <figure> oder aria-describedby.")))
                 }
             } else {
-                let untertitel = video.kinder("track").contains {
-                    $0.attribut("kind")?.lowercased() == "captions" && !($0.attribut("src") ?? "").isEmpty
+                let subtitle = video.children("track").contains {
+                    $0.attribute("kind")?.lowercased() == "captions" && !($0.attribute("src") ?? "").isEmpty
                 }
-                if !untertitel {
-                    befunde.append(befund(slide, L("Video\(quelle) mit Ton braucht Untertitel: <track kind=\"captions\" src=\"medien/….vtt\">. Hat es keinen Ton, setze muted.")))
+                if !subtitle {
+                    findings.append(finding(slide, L("Video\(source) mit Ton braucht Untertitel: <track kind=\"captions\" src=\"medien/….vtt\">. Hat es keinen Ton, setze muted.")))
                 }
-                if !["not-needed", "included"].contains(video.attribut("data-audio-description") ?? "") {
-                    befunde.append(befund(slide, L("Gib für Video\(quelle) an, ob es eine Audiodeskription braucht: data-audio-description=\"not-needed\" (das Bild zeigt nichts, was man nicht hört) oder \"included\" (im Ton enthalten).")))
+                if !["not-needed", "included"].contains(video.attribute("data-audio-description") ?? "") {
+                    findings.append(finding(slide, L("Gib für Video\(source) an, ob es eine Audiodeskription braucht: data-audio-description=\"not-needed\" (das Bild zeigt nichts, was man nicht hört) oder \"included\" (im Ton enthalten).")))
                 }
             }
         }
-        return befunde
+        return findings
     }
 }
 
 /// Rule „Folienart“: the Folienart is a property of the slide; its wrapper does not belong in the HTML (ADR 0016).
-struct FolienartRegel: Regel {
-    let id = RegelID.folienart
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct SlideTypeRule: Rule {
+    let id = RuleID.slideType
+    var standardStep: Finding.Step { .toCheck }
 
-    func pruefe(_ slide: Slide) -> [Befund] {
-        let klassen = Set(HTMLFragment(slide.html).alleElemente.flatMap { ($0.attribut("class") ?? "").split(separator: " ").map(String.init) })
-        let gefunden = Folienart.allCases.filter { $0.klasse.map(klassen.contains) ?? false }
-        return gefunden.map { art in
-            befund(slide, L("Die Folienart „\(art.name)“ steht als Klasse im HTML. Wähle sie als Folienart der Folie und entferne die Hülle (Agent: Werkzeug folienart_setzen)."))
+    func check(_ slide: Slide) -> [Finding] {
+        let classes = Set(HTMLFragment(slide.html).allElements.flatMap { ($0.attribute("class") ?? "").split(separator: " ").map(String.init) })
+        let found = SlideType.allCases.filter { $0.className.map(classes.contains) ?? false }
+        return found.map { kind in
+            finding(slide, L("Die Folienart „\(kind.name)“ steht als Klasse im HTML. Wähle sie als Folienart der Folie und entferne die Hülle (Agent: Werkzeug folienart_setzen)."))
         }
     }
 }
@@ -305,15 +305,15 @@ struct FolienartRegel: Regel {
 /// Rule „Text auf Bild“: text on an unmodified background image – without dimming and without a box – always gets a
 /// hint to check the contrast yourself (ADR 0029): the app sees only a grid of the image, not gradients, shadows or
 /// the spot where the text sits. The hint names no value. The app never switches silently.
-struct TextAufBildRegel: Regel {
-    let id = RegelID.textAufBild
-    var standardStufe: Befund.Stufe { .zuPruefen }
+struct TextOnImageRule: Rule {
+    let id = RuleID.textOnImage
+    var standardStep: Finding.Step { .toCheck }
 
-    func pruefeDeck(_ deck: Deck) -> [Befund] {
-        deck.slides.compactMap { slide -> Befund? in
-            guard deck.textfarbeAufBild(fuer: slide) != nil else { return nil }
-            if slide.wirksameFolienart != .standard, slide.titelImKasten { return nil }
-            return befund(slide, L("Prüfe selbst, ob der Text auf dem Bild gut lesbar ist: Die App kann das nicht an jeder Stelle sicher beurteilen. Wähle im Zweifel Bild abschwächen, Titel im Kasten oder eine andere Textfarbe auf Bild."))
+    func checkDeck(_ deck: Deck) -> [Finding] {
+        deck.slides.compactMap { slide -> Finding? in
+            guard deck.textColorOnImage(for: slide) != nil else { return nil }
+            if slide.effectiveSlideType != .standard, slide.titleInBox { return nil }
+            return finding(slide, L("Prüfe selbst, ob der Text auf dem Bild gut lesbar ist: Die App kann das nicht an jeder Stelle sicher beurteilen. Wähle im Zweifel Bild abschwächen, Titel im Kasten oder eine andere Textfarbe auf Bild."))
         }
     }
 }

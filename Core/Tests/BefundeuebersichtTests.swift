@@ -3,38 +3,38 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Befunde overview")
-struct BefundeuebersichtTests {
-    private let deck = Deck(sprache: "de", slides: [
+struct FindingsOverviewTests {
+    private let deck = Deck(language: "de", slides: [
         Slide(id: "a", html: "<h2>Eins</h2>"),
         Slide(id: "b", html: "<h2>Zwei</h2>"),
         Slide(id: "c", html: "<p>Ohne Titel</p>"),
     ])
 
-    private func befund(_ id: Slide.ID?, _ stufe: Befund.Stufe = .verstoss) -> Befund {
-        Befund(regel: .textalternative, slideID: id, meldung: "m", stufe: stufe)
+    private func finding(_ id: Slide.ID?, _ step: Finding.Step = .violation) -> Finding {
+        Finding(rule: .textAlternative, slideID: id, message: "m", step: step)
     }
 
-    @Test func zaehltJeFolieUndNurFolienMitBefunden() {
-        let uebersicht = Befundeuebersicht(deck: deck, befunde: [befund("c"), befund("a"), befund("a", .zuPruefen), befund("c")])
-        #expect(uebersicht.folien.map(\.slideID) == ["a", "c"])
-        #expect(uebersicht.folien[0].nummer == 1 && uebersicht.folien[0].titel == "Eins")
-        #expect(uebersicht.folien[0].verstoesse == 1 && uebersicht.folien[0].zuPruefen == 1)
-        #expect(uebersicht.folien[1].nummer == 3 && uebersicht.folien[1].titel == nil)
-        #expect(uebersicht.folien[1].verstoesse == 2)
+    @Test func countsJeSlideAndOnlySlidesWithFindings() {
+        let overview = FindingsOverview(deck: deck, findings: [finding("c"), finding("a"), finding("a", .toCheck), finding("c")])
+        #expect(overview.slides.map(\.slideID) == ["a", "c"])
+        #expect(overview.slides[0].number == 1 && overview.slides[0].title == "One")
+        #expect(overview.slides[0].violations == 1 && overview.slides[0].toCheck == 1)
+        #expect(overview.slides[1].number == 3 && overview.slides[1].title == nil)
+        #expect(overview.slides[1].violations == 2)
     }
 
-    @Test func summenUndDeckBefunde() {
-        let uebersicht = Befundeuebersicht(deck: deck, befunde: [befund("a"), befund(nil, .zuPruefen), befund("b", .zuPruefen)])
-        #expect(uebersicht.verstoesse == 1)
-        #expect(uebersicht.zuPruefen == 2)
-        #expect(uebersicht.folienMitBefunden == 2)
-        #expect(uebersicht.folienGesamt == 3)
-        #expect(uebersicht.deck.count == 1)
-        #expect(uebersicht.folien.count == 2)
+    @Test func sumsAndDeckFindings() {
+        let overview = FindingsOverview(deck: deck, findings: [finding("a"), finding(nil, .toCheck), finding("b", .toCheck)])
+        #expect(overview.violations == 1)
+        #expect(overview.toCheck == 2)
+        #expect(overview.slidesWithFindings == 2)
+        #expect(overview.slidesTotal == 3)
+        #expect(overview.deck.count == 1)
+        #expect(overview.slides.count == 2)
     }
 
-    @Test func leerOhneBefunde() {
-        let uebersicht = Befundeuebersicht(deck: deck, befunde: [])
-        #expect(uebersicht.istLeer)
+    @Test func emptyWithoutFindings() {
+        let overview = FindingsOverview(deck: deck, findings: [])
+        #expect(overview.isEmpty)
     }
 }

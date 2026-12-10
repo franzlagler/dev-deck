@@ -3,49 +3,49 @@ import Testing
 @testable import DevDeckCore
 
 /// New rules on structure, images and links (ADR 0034).
-@Suite("Struktur-Regeln")
-struct StrukturRegelnTests {
-    private func befunde(_ html: String, regel: RegelID) -> [Befund] {
-        Regelwerk.standard.pruefe(Slide(id: "a", html: "<h2>Titel</h2>" + html)).filter { $0.regel == regel }
+@Suite("structure-rules")
+struct StructureRulesTests {
+    private func findings(_ html: String, rule: RuleID) -> [Finding] {
+        Rules.standard.check(Slide(id: "a", html: "<h2>Titel</h2>" + html)).filter { $0.rule == rule }
     }
 
     // MARK: Paragraphs
 
-    @Test func absatzMitDoppeltemUmbruchIstEinHinweis() {
-        let b = befunde("<p>eins<br><br>zwei</p>", regel: .absaetze)
-        #expect(b.count == 1 && b[0].stufe == .zuPruefen)
-        #expect(befunde("<p>eins<br>zwei</p>", regel: .absaetze).isEmpty)
+    @Test func paragraphWithDoubleBreakIsAHint() {
+        let b = findings("<p>eins<br><br>zwei</p>", rule: .paragraphs)
+        #expect(b.count == 1 && b[0].step == .toCheck)
+        #expect(findings("<p>eins<br>zwei</p>", rule: .paragraphs).isEmpty)
     }
 
-    @Test func listenzeichenAmAnfangWerdenNichtMehrGemeldet() {
+    @Test func listMarkerAtStartAreNotMoreReported() {
         // Detection of „-“, „•“ and „1.“ is dropped: it produced false hits (dash, „2. Quartal“).
         for text in ["- eins", "• eins", "1. eins", "* eins", "2) eins", "– Zitatgeber"] {
-            #expect(befunde("<p>\(text)</p>", regel: .absaetze).isEmpty, "\(text)")
+            #expect(findings("<p>\(text)</p>", rule: .paragraphs).isEmpty, "\(text)")
         }
     }
 
-    @Test func textImDivOderSpanIstEinHinweis() {
+    @Test func textInDivOrSpanIsAHint() {
         for html in ["<div>Ein Satz</div>", "<span>Ein Satz</span>", "<div><span>Ein Satz</span></div>", #"<div class="box">Text</div>"#] {
-            let b = befunde(html, regel: .absaetze)
-            #expect(b.count == 1 && b[0].stufe == .zuPruefen, "\(html)")
+            let b = findings(html, rule: .paragraphs)
+            #expect(b.count == 1 && b[0].step == .toCheck, "\(html)")
         }
-        let div = befunde("<div>Ein Satz</div>", regel: .absaetze)
-        #expect(div[0].meldung.contains("<div>") && div[0].meldung.contains("<p>"))
+        let div = findings("<div>Ein Satz</div>", rule: .paragraphs)
+        #expect(div[0].message.contains("<div>") && div[0].message.contains("<p>"))
         // A nested hit is reported once, not per element.
-        #expect(befunde("<div>a <span>b</span> c</div>", regel: .absaetze).count == 1)
-        #expect(befunde("<div>a</div><div>b</div>", regel: .absaetze).count == 2)
+        #expect(findings("<div>a <span>b</span> c</div>", rule: .paragraphs).count == 1)
+        #expect(findings("<div>a</div><div>b</div>", rule: .paragraphs).count == 2)
     }
 
-    @Test func textAufObersterEbeneIstEinHinweis() {
+    @Test func textOnTopLayerIsAHint() {
         for html in ["Lose Zeile", #"<a href="https://example.org">Link ohne Absatz</a>"#, "<strong>Fett ohne Absatz</strong>"] {
-            let b = befunde(html, regel: .absaetze)
-            #expect(b.count == 1 && b[0].stufe == .zuPruefen, "\(html)")
+            let b = findings(html, rule: .paragraphs)
+            #expect(b.count == 1 && b[0].step == .toCheck, "\(html)")
         }
-        #expect(befunde("Lose Zeile", regel: .absaetze)[0].meldung.contains("außerhalb"))
+        #expect(findings("Lose Zeile", rule: .paragraphs)[0].message.contains("außerhalb"))
     }
 
-    @Test func textInTextelementenIstInOrdnung() {
-        let ordnung = [
+    @Test func textInTextElementsIsInOrder() {
+        let order = [
             "<p>Text</p>", "<div><p>Text</p></div>", "<p><span>Text</span> und <strong>mehr</strong> <a href=\"x\">Link</a></p>",
             "<ul><li>Eins</li><li><span>Zwei</span></li></ul>", "<ol><li>Eins</li></ol>",
             "<table><tr><th>A</th></tr><tr><td>1</td></tr></table>",
@@ -56,85 +56,85 @@ struct StrukturRegelnTests {
             #"<video src="medien/a.mp4" controls>Das Video lässt sich nicht abspielen</video>"#,
             "<style>p { color: red; }</style>",
         ]
-        for html in ordnung { #expect(befunde(html, regel: .absaetze).isEmpty, "\(html)") }
+        for html in order { #expect(findings(html, rule: .paragraphs).isEmpty, "\(html)") }
     }
 
     // MARK: Leere Elemente
 
-    @Test func leereAbsaetzeSindEinHinweis() {
-        #expect(befunde("<p></p>", regel: .leereElemente).first?.stufe == .zuPruefen)
-        #expect(befunde("<p>&nbsp;</p>", regel: .leereElemente).count == 1)
-        #expect(befunde("<h3> </h3>", regel: .leereElemente).isEmpty)
-        #expect(befunde(#"<p><img src="medien/a.png" alt="Hund"></p>"#, regel: .leereElemente).isEmpty)
-        #expect(befunde("<p>Text</p>", regel: .leereElemente).isEmpty)
+    @Test func emptyParagraphsAreAHint() {
+        #expect(findings("<p></p>", rule: .emptyElements).first?.step == .toCheck)
+        #expect(findings("<p>&nbsp;</p>", rule: .emptyElements).count == 1)
+        #expect(findings("<h3> </h3>", rule: .emptyElements).isEmpty)
+        #expect(findings(#"<p><img src="medien/a.png" alt="Hund"></p>"#, rule: .emptyElements).isEmpty)
+        #expect(findings("<p>Text</p>", rule: .emptyElements).isEmpty)
     }
 
-    @Test func leereUeberschriftenSindEinVerstoss() {
-        #expect(befunde("<h3> </h3>", regel: .leereUeberschriften).first?.stufe == .verstoss)
-        #expect(befunde("<h6></h6>", regel: .leereUeberschriften).count == 1)
-        #expect(befunde("<h3>Text</h3>", regel: .leereUeberschriften).isEmpty)
-        #expect(befunde("<p></p>", regel: .leereUeberschriften).isEmpty)
+    @Test func emptyHeadingsAreAViolation() {
+        #expect(findings("<h3> </h3>", rule: .emptyHeadings).first?.step == .violation)
+        #expect(findings("<h6></h6>", rule: .emptyHeadings).count == 1)
+        #expect(findings("<h3>Text</h3>", rule: .emptyHeadings).isEmpty)
+        #expect(findings("<p></p>", rule: .emptyHeadings).isEmpty)
     }
 
-    @Test func einBildInDerUeberschriftBrauchtEinenAlternativtext() {
+    @Test func aImageInTheHeadingNeedsATextAlternative() {
         // The alternative text is the content of the heading; without it the heading is empty for screen readers.
-        #expect(befunde(#"<h3><img src="medien/a.png" alt="Logo"></h3>"#, regel: .leereUeberschriften).isEmpty)
-        #expect(befunde(#"<h3><img src="medien/a.png" alt=""></h3>"#, regel: .leereUeberschriften).count == 1)
-        #expect(befunde(#"<h3><img src="medien/a.png" alt="  "></h3>"#, regel: .leereUeberschriften).count == 1)
-        #expect(befunde(#"<h3><svg viewBox="0 0 4 4"><title>Logo</title></svg></h3>"#, regel: .leereUeberschriften).isEmpty)
-        #expect(befunde(#"<h3><svg viewBox="0 0 4 4" aria-label="Logo"></svg></h3>"#, regel: .leereUeberschriften).isEmpty)
-        #expect(befunde(#"<h3><svg viewBox="0 0 4 4"></svg></h3>"#, regel: .leereUeberschriften).count == 1)
+        #expect(findings(#"<h3><img src="medien/a.png" alt="Logo"></h3>"#, rule: .emptyHeadings).isEmpty)
+        #expect(findings(#"<h3><img src="medien/a.png" alt=""></h3>"#, rule: .emptyHeadings).count == 1)
+        #expect(findings(#"<h3><img src="medien/a.png" alt="  "></h3>"#, rule: .emptyHeadings).count == 1)
+        #expect(findings(#"<h3><svg viewBox="0 0 4 4"><title>Logo</title></svg></h3>"#, rule: .emptyHeadings).isEmpty)
+        #expect(findings(#"<h3><svg viewBox="0 0 4 4" aria-label="Logo"></svg></h3>"#, rule: .emptyHeadings).isEmpty)
+        #expect(findings(#"<h3><svg viewBox="0 0 4 4"></svg></h3>"#, rule: .emptyHeadings).count == 1)
         // A video, audio or a frame yields no name.
-        #expect(befunde(#"<h3><video src="medien/a.mp4"></video></h3>"#, regel: .leereUeberschriften).count == 1)
+        #expect(findings(#"<h3><video src="medien/a.mp4"></video></h3>"#, rule: .emptyHeadings).count == 1)
         // Text and image together: the text suffices.
-        #expect(befunde(#"<h3>Text <img src="medien/a.png" alt=""></h3>"#, regel: .leereUeberschriften).isEmpty)
+        #expect(findings(#"<h3>Text <img src="medien/a.png" alt=""></h3>"#, rule: .emptyHeadings).isEmpty)
     }
 
-    @Test func auchEineLeereZweiteH2WirdGemeldet() {
+    @Test func alsoAEmptySecondH2IsReported() {
         // A second, empty <h2> next to the title; Folientitel only counts headings with text and does not report it.
-        let b = befunde("<h2></h2>", regel: .leereUeberschriften)
-        #expect(b.count == 1 && b[0].stufe == .verstoss && b[0].meldung.contains("<h2>"))
+        let b = findings("<h2></h2>", rule: .emptyHeadings)
+        #expect(b.count == 1 && b[0].step == .violation && b[0].message.contains("<h2>"))
         // If the only <h2> is empty, the rule Folientitel already reports it: no duplicate report.
-        let ohneTitel = Regelwerk.standard.pruefe(Slide(id: "a", html: "<h2></h2>"))
-        #expect(ohneTitel.contains { $0.regel == .folientitel })
-        #expect(!ohneTitel.contains { $0.regel == .leereUeberschriften })
+        let withoutTitle = Rules.standard.check(Slide(id: "a", html: "<h2></h2>"))
+        #expect(withoutTitle.contains { $0.rule == .slideTitle })
+        #expect(!withoutTitle.contains { $0.rule == .emptyHeadings })
     }
 
     // MARK: Bausteine
 
-    @Test func ablaufBrauchtEineGeordneteListe() {
-        #expect(befunde(#"<ul class="flow-horizontal"><li>a</li><li>b</li></ul>"#, regel: .bausteine).count == 1)
-        #expect(befunde(#"<ol class="flow-horizontal"><li>a</li><li>b</li></ol>"#, regel: .bausteine).isEmpty)
+    @Test func flowNeedsAOrderedList() {
+        #expect(findings(#"<ul class="flow-horizontal"><li>a</li><li>b</li></ul>"#, rule: .buildingBlocks).count == 1)
+        #expect(findings(#"<ol class="flow-horizontal"><li>a</li><li>b</li></ol>"#, rule: .buildingBlocks).isEmpty)
     }
 
-    @Test func hierarchieBrauchtEineUnterliste() {
-        #expect(befunde(#"<ul class="hierarchy"><li>a</li></ul>"#, regel: .bausteine).count == 1)
-        #expect(befunde(#"<ul class="hierarchy"><li>a<ul><li>b</li></ul></li></ul>"#, regel: .bausteine).isEmpty)
+    @Test func hierarchyNeedsASublist() {
+        #expect(findings(#"<ul class="hierarchy"><li>a</li></ul>"#, rule: .buildingBlocks).count == 1)
+        #expect(findings(#"<ul class="hierarchy"><li>a<ul><li>b</li></ul></li></ul>"#, rule: .buildingBlocks).isEmpty)
     }
 
     // MARK: Lesereihenfolge
 
-    @Test func verschobeneReihenfolgeIstZuPruefen() {
+    @Test func movedOrderIsToCheck() {
         for css in ["<style>.a { position: absolute; }</style>", "<style>.a { flex-direction: row-reverse; }</style>"] {
-            #expect(befunde(css, regel: .lesereihenfolge).first?.stufe == .zuPruefen, "\(css)")
+            #expect(findings(css, rule: .readingOrder).first?.step == .toCheck, "\(css)")
         }
-        #expect(befunde(#"<p style="order: 2">x</p>"#, regel: .lesereihenfolge).count == 1)
-        #expect(befunde("<style>.a { color: inherit; }</style>", regel: .lesereihenfolge).isEmpty)
+        #expect(findings(#"<p style="order: 2">x</p>"#, rule: .readingOrder).count == 1)
+        #expect(findings("<style>.a { color: inherit; }</style>", rule: .readingOrder).isEmpty)
     }
 
     // MARK: Quality of the alternative text
 
-    @Test func schwacherAlternativtextIstZuPruefen() {
+    @Test func weakTextAlternativeIsToCheck() {
         for alt in ["Bild von einem Hund", "Image of a dog", "foto.png", String(repeating: "wort ", count: 30)] {
-            #expect(befunde(#"<img src="medien/a.png" alt="\#(alt)">"#, regel: .alternativtextQualitaet).first?.stufe == .zuPruefen, "\(alt)")
+            #expect(findings(#"<img src="medien/a.png" alt="\#(alt)">"#, rule: .textAlternativeQuality).first?.step == .toCheck, "\(alt)")
         }
-        #expect(befunde(#"<img src="medien/a.png" alt="Hund im Park">"#, regel: .alternativtextQualitaet).isEmpty)
-        #expect(befunde(#"<img src="medien/a.png" alt="">"#, regel: .alternativtextQualitaet).isEmpty)
+        #expect(findings(#"<img src="medien/a.png" alt="Hund im Park">"#, rule: .textAlternativeQuality).isEmpty)
+        #expect(findings(#"<img src="medien/a.png" alt="">"#, rule: .textAlternativeQuality).isEmpty)
     }
 
     // MARK: Bewegung
 
-    @Test func blinkenIstEinVerstoss() {
-        #expect(befunde("<blink>x</blink>", regel: .bewegung).count == 1)
+    @Test func blinkingIsAViolation() {
+        #expect(findings("<blink>x</blink>", rule: .motion).count == 1)
     }
 }

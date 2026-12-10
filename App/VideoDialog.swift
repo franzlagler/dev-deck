@@ -6,26 +6,26 @@ import UniformTypeIdentifiers
 /// With sound: subtitle file and a statement on audio description. Without sound: description.
 struct VideoDialog: View {
     @Binding var deck: Deck
-    let oeffneMedien: () -> Void
-    let einfuegen: (String) -> Void
+    let openMedia: () -> Void
+    let insert: (String) -> Void
 
-    @Environment(\.dismiss) private var schliessen
+    @Environment(\.dismiss) private var close
     @State private var medium: String?
-    @State private var mitTon = true
-    @State private var untertitel: String?
-    @State private var audiodeskription: Audiodeskription?
-    @State private var beschreibung = ""
-    @State private var untertitelImportieren = false
+    @State private var withTone = true
+    @State private var subtitle: String?
+    @State private var audioDescription: AudioDescription?
+    @State private var description = ""
+    @State private var subtitleIngest = false
 
-    private var videos: [String] { deck.medien.keys.filter { Deck.art(vonMedium: $0) == .video }.sorted() }
+    private var videos: [String] { deck.media.keys.filter { Deck.kind(ofMedium: $0) == .video }.sorted() }
     /// Only the subtitles of the chosen video.
-    private var untertitelDateien: [String] { medium.map { deck.zubehoer(vonVideo: $0).untertitel } ?? [] }
-    private var standbild: String? { medium.flatMap { deck.zubehoer(vonVideo: $0).standbild } }
+    private var subtitleFiles: [String] { medium.map { deck.accessories(ofVideo: $0).subtitle } ?? [] }
+    private var stillImage: String? { medium.flatMap { deck.accessories(ofVideo: $0).stillImage } }
 
-    private var bereit: Bool {
+    private var ready: Bool {
         guard medium != nil else { return false }
-        return mitTon ? (untertitel != nil && audiodeskription != nil)
-                      : !beschreibung.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return withTone ? (subtitle != nil && audioDescription != nil)
+                      : !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var body: some View {
@@ -37,7 +37,7 @@ struct VideoDialog: View {
                 } description: {
                     Text("Füge zuerst im Medien-Bereich ein Video hinzu (MP4, MOV oder M4V).")
                 } actions: {
-                    Button("Medien öffnen") { schliessen(); oeffneMedien() }
+                    Button("Medien öffnen") { close(); openMedia() }
                 }
             } else {
                 Form {
@@ -45,35 +45,35 @@ struct VideoDialog: View {
                         Text("Bitte wählen").tag(String?.none)
                         ForEach(videos, id: \.self) { Text($0).tag(Optional($0)) }
                     }
-                    Picker("Ton", selection: $mitTon) {
+                    Picker("Ton", selection: $withTone) {
                         Text("Mit Ton").tag(true)
                         Text("Ohne Ton").tag(false)
                     }
                     .pickerStyle(.radioGroup)
                     .horizontalRadioGroupLayout()
-                    if mitTon {
-                        Picker("Untertitel", selection: $untertitel) {
+                    if withTone {
+                        Picker("Untertitel", selection: $subtitle) {
                             Text("Bitte wählen").tag(String?.none)
-                            ForEach(untertitelDateien, id: \.self) { Text($0).tag(Optional($0)) }
+                            ForEach(subtitleFiles, id: \.self) { Text($0).tag(Optional($0)) }
                         }
                         if medium != nil {
                             LabeledContent("") {
-                                Button("Untertitel hinzufügen …") { untertitelImportieren = true }
+                                Button("Untertitel hinzufügen …") { subtitleIngest = true }
                             }
                         }
-                        if medium != nil && untertitelDateien.isEmpty {
+                        if medium != nil && subtitleFiles.isEmpty {
                             Text("Ein Video mit Ton braucht Untertitel als WebVTT-Datei (.vtt).")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
-                        Picker("Audiodeskription", selection: $audiodeskription) {
-                            Text("Bitte wählen").tag(Audiodeskription?.none)
-                            Text("Nicht nötig – das Bild zeigt nichts, was man nicht hört").tag(Audiodeskription?.some(.nichtNoetig))
-                            Text("Im Ton enthalten").tag(Audiodeskription?.some(.imTon))
+                        Picker("Audiodeskription", selection: $audioDescription) {
+                            Text("Bitte wählen").tag(AudioDescription?.none)
+                            Text("Nicht nötig – das Bild zeigt nichts, was man nicht hört").tag(AudioDescription?.some(.notNecessary))
+                            Text("Im Ton enthalten").tag(AudioDescription?.some(.inTone))
                         }
-                        TextField("Beschreibung (optional)", text: $beschreibung, axis: .vertical)
+                        TextField("Beschreibung (optional)", text: $description, axis: .vertical)
                             .lineLimit(1...3)
                     } else {
-                        TextField("Beschreibung: Was ist zu sehen?", text: $beschreibung, axis: .vertical)
+                        TextField("Beschreibung: Was ist zu sehen?", text: $description, axis: .vertical)
                             .lineLimit(2...4)
                         Text("Ein Video ohne Ton braucht eine Beschreibung; sie steht als Bildunterschrift darunter.")
                             .font(.caption).foregroundStyle(.secondary)
@@ -83,33 +83,33 @@ struct VideoDialog: View {
             }
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { schliessen() }.keyboardShortcut(.cancelAction)
-                Button("Einfügen") { fuegeEin() }.keyboardShortcut(.defaultAction).disabled(!bereit)
+                Button("Abbrechen", role: .cancel) { close() }.keyboardShortcut(.cancelAction)
+                Button("Einfügen") { addA() }.keyboardShortcut(.defaultAction).disabled(!ready)
             }
         }
         .padding(20)
         .frame(width: 520)
         .onAppear {
             if videos.count == 1 { medium = videos[0] }
-            if untertitelDateien.count == 1 { untertitel = untertitelDateien[0] }
+            if subtitleFiles.count == 1 { subtitle = subtitleFiles[0] }
         }
-        .onChange(of: medium) { _, _ in untertitel = untertitelDateien.count == 1 ? untertitelDateien[0] : nil }
-        .fileImporter(isPresented: $untertitelImportieren, allowedContentTypes: [UTType(filenameExtension: "vtt") ?? .plainText]) { ergebnis in
-            guard case .success(let url) = ergebnis, let medium else { return }
-            let zugriff = url.startAccessingSecurityScopedResource()
-            defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-            if let daten = try? Data(contentsOf: url) {
-                untertitel = deck.fuegeUntertitelHinzu(dateiname: url.lastPathComponent, daten: daten, zuVideo: medium)
+        .onChange(of: medium) { _, _ in subtitle = subtitleFiles.count == 1 ? subtitleFiles[0] : nil }
+        .fileImporter(isPresented: $subtitleIngest, allowedContentTypes: [UTType(filenameExtension: "vtt") ?? .plainText]) { result in
+            guard case .success(let url) = result, let medium else { return }
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            if let data = try? Data(contentsOf: url) {
+                subtitle = deck.addSubtitleAdd(fileName: url.lastPathComponent, data: data, toVideo: medium)
             }
         }
     }
 
-    private func fuegeEin() {
+    private func addA() {
         guard let medium else { return }
-        let html = deck.videoHTML(.init(medium: medium, mitTon: mitTon, untertitel: mitTon ? untertitel : nil,
-                                        audiodeskription: mitTon ? audiodeskription : nil,
-                                        beschreibung: beschreibung, standbild: standbild))
-        schliessen()
-        einfuegen(html)
+        let html = deck.videoHTML(.init(medium: medium, withTone: withTone, subtitle: withTone ? subtitle : nil,
+                                        audioDescription: withTone ? audioDescription : nil,
+                                        description: description, stillImage: stillImage))
+        close()
+        insert(html)
     }
 }

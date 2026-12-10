@@ -7,7 +7,7 @@ extension UTType {
 }
 
 /// Set by the Theme picker for the next new deck.
-enum GewaehltesTheme { nonisolated(unsafe) static var wert: Theme? }
+enum ChosenTheme { nonisolated(unsafe) static var value: Theme? }
 
 /// Binds a deck to the macOS document model (open, save, autosave).
 struct DeckDocument: FileDocument {
@@ -16,22 +16,22 @@ struct DeckDocument: FileDocument {
 
     var deck: Deck
 
-    init(deck: Deck = DeckDocument.neuesDeck()) {
+    init(deck: Deck = DeckDocument.newDeck()) {
         self.deck = deck
     }
 
     /// New deck with the Theme from the settings. The language is that of the app (ADR 0013); it belongs to the deck and is
     /// chosen on export.
-    static func neuesDeck() -> Deck {
-        let sprache = Bundle.main.preferredLocalizations.first ?? "de"
+    static func newDeck() -> Deck {
+        let language = Bundle.main.preferredLocalizations.first ?? "de"
         // The Theme from the "Neue Präsentation" picker applies exactly once, afterwards the one from the settings again.
-        if let gewaehlt = GewaehltesTheme.wert {
-            GewaehltesTheme.wert = nil
-            return .neu(sprache: sprache, theme: gewaehlt)
+        if let selected = ChosenTheme.value {
+            ChosenTheme.value = nil
+            return .new(language: language, theme: selected)
         }
-        let kennung = UserDefaults.standard.string(forKey: Einstellung.neuesDeckTheme) ?? ThemeBibliothek.standardKennung
-        let theme = ThemeBibliothekSpeicher.theme(kennung) ?? ThemeBibliothek.hell
-        return .neu(sprache: sprache, theme: theme)
+        let identifier = UserDefaults.standard.string(forKey: Setting.newDeckTheme) ?? ThemeLibrary.standardIdentifier
+        let theme = ThemeLibraryStorage.theme(identifier) ?? ThemeLibrary.light
+        return .new(language: language, theme: theme)
     }
 
     init(configuration: ReadConfiguration) throws {

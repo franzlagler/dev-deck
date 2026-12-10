@@ -4,38 +4,38 @@ import Testing
 
 /// Remote control on the local network (ADR 0020): requests, pairing, state and page.
 @Suite("Remote control")
-struct FernbedienungTests {
-    private func anfrage(_ text: String) -> HTTPAnfrage? {
-        if case .fertig(let a, _) = HTTPAnfrage.lies(Data(text.utf8)) { return a }
+struct RemoteControlTests {
+    private func request(_ text: String) -> HTTPRequest? {
+        if case .done(let a, _) = HTTPRequest.read(Data(text.utf8)) { return a }
         return nil
     }
 
-    private func kopplung() -> Fernbedienung.Kopplung {
-        Fernbedienung.Kopplung(token: String(repeating: "a", count: 32), pin: "4829")
+    private func pairing() -> RemoteControl.Pairing {
+        RemoteControl.Pairing(token: String(repeating: "a", count: 32), pin: "4829")
     }
 
     // MARK: HTTP
 
-    @Test func liestAnfrageMitQueryUndKoerper() throws {
-        let a = try #require(anfrage("POST /koppeln?x=1&y=a%20b HTTP/1.1\r\nHost: m\r\nContent-Length: 11\r\n\r\ncode=123456"))
-        #expect(a.methode == "POST")
-        #expect(a.pfad == "/koppeln")
+    @Test func readsRequestWithQueryAndBody() throws {
+        let a = try #require(request("POST /koppeln?x=1&y=a%20b HTTP/1.1\r\nHost: m\r\nContent-Length: 11\r\n\r\ncode=123456"))
+        #expect(a.method == "POST")
+        #expect(a.path == "/koppeln")
         #expect(a.query == ["x": "1", "y": "a b"])
-        #expect(a.kopf("content-length") == "11")
-        #expect(String(decoding: a.koerper, as: UTF8.self) == "code=123456")
-        #expect(a.formular == ["code": "123456"])
+        #expect(a.header("content-length") == "11")
+        #expect(String(decoding: a.body, as: UTF8.self) == "code=123456")
+        #expect(a.form == ["code": "123456"])
     }
 
-    @Test func unvollstaendigeAnfrageWartet() {
-        #expect(HTTPAnfrage.lies(Data("GET / HTTP/1.1\r\nHost: m\r\n".utf8)) == .unvollstaendig)
-        #expect(HTTPAnfrage.lies(Data("POST /b HTTP/1.1\r\nContent-Length: 5\r\n\r\nab".utf8)) == .unvollstaendig)
-        #expect(HTTPAnfrage.lies(Data("Quatsch\r\n\r\n".utf8)) == .ungueltig)
+    @Test func incompleteRequestWaits() {
+        #expect(HTTPRequest.read(Data("GET / HTTP/1.1\r\nHost: m\r\n".utf8)) == .incomplete)
+        #expect(HTTPRequest.read(Data("POST /b HTTP/1.1\r\nContent-Length: 5\r\n\r\nab".utf8)) == .incomplete)
+        #expect(HTTPRequest.read(Data("Quatsch\r\n\r\n".utf8)) == .invalid)
         // Requests that are too large are not buffered.
-        #expect(HTTPAnfrage.lies(Data(("GET / HTTP/1.1\r\nX: " + String(repeating: "a", count: 20_000)).utf8)) == .ungueltig)
+        #expect(HTTPRequest.read(Data(("GET / HTTP/1.1\r\nX: " + String(repeating: "a", count: 20_000)).utf8)) == .invalid)
     }
 
-    @Test func antwortMitSicherheitskoepfen() {
-        let text = String(decoding: HTTPAntwort(status: 200, typ: "text/html; charset=utf-8", inhalt: Data("hi".utf8)).daten, as: UTF8.self)
+    @Test func responseWithSecurityHeaders() {
+        let text = String(decoding: HTTPResponse(status: 200, type: "text/html; charset=utf-8", content: Data("hi".utf8)).data, as: UTF8.self)
         #expect(text.hasPrefix("HTTP/1.1 200 OK\r\n"))
         #expect(text.contains("Content-Length: 2\r\n"))
         #expect(text.contains("Cache-Control: no-store\r\n"))
@@ -46,96 +46,96 @@ struct FernbedienungTests {
 
     // MARK: Pairing and routes
 
-    @Test func neueKopplungHatZufaelligesToken() {
-        let a = Fernbedienung.Kopplung(pin: "4829"), b = Fernbedienung.Kopplung(pin: "4829")
+    @Test func newPairingHasRandomToken() {
+        let a = RemoteControl.Pairing(pin: "4829"), b = RemoteControl.Pairing(pin: "4829")
         #expect(a.token.count == 32 && a.token.allSatisfy(\.isHexDigit))
         #expect(a.token != b.token)
     }
 
-    @Test func neuePinHatVierZiffernUndIstZufaellig() {
-        let pins = (0..<50).map { _ in Fernbedienung.neuePIN() }
-        #expect(pins.allSatisfy(Fernbedienung.pinGueltig))
+    @Test func newPinHasFourDigitsAndIsRandom() {
+        let pins = (0..<50).map { _ in RemoteControl.newPIN() }
+        #expect(pins.allSatisfy(RemoteControl.pinValid))
         #expect(Set(pins).count > 1)
     }
 
-    @Test func pinHatVierZiffern() {
-        #expect(Fernbedienung.pinGueltig("4829"))
-        for ungueltig in ["", "123", "12345", "12a4", "12 4", "١٢٣٤"] { #expect(!Fernbedienung.pinGueltig(ungueltig), "\(ungueltig)") }
+    @Test func pinHasFourDigits() {
+        #expect(RemoteControl.pinValid("4829"))
+        for invalid in ["", "123", "12345", "12a4", "12 4", "١٢٣٤"] { #expect(!RemoteControl.pinValid(invalid), "\(invalid)") }
     }
 
-    @Test func ohneTokenNurSeiteUndKopplung() throws {
-        var k = kopplung()
-        for pfad in ["/", "/fernbedienung.js", "/fernbedienung.css"] {
-            #expect(Fernbedienung.route(try #require(anfrage("GET \(pfad) HTTP/1.1\r\n\r\n")), kopplung: &k) != .verboten)
+    @Test func withoutTokenOnlyPageAndPairing() throws {
+        var k = pairing()
+        for path in ["/", "/fernbedienung.js", "/fernbedienung.css"] {
+            #expect(RemoteControl.route(try #require(request("GET \(path) HTTP/1.1\r\n\r\n")), pairing: &k) != .forbidden)
         }
-        for pfad in ["/zustand", "/ereignisse", "/zustand?t=falsch"] {
-            #expect(Fernbedienung.route(try #require(anfrage("GET \(pfad) HTTP/1.1\r\n\r\n")), kopplung: &k) == .verboten, "\(pfad)")
+        for path in ["/zustand", "/ereignisse", "/zustand?t=falsch"] {
+            #expect(RemoteControl.route(try #require(request("GET \(path) HTTP/1.1\r\n\r\n")), pairing: &k) == .forbidden, "\(path)")
         }
-        #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?b=weiter HTTP/1.1\r\n\r\n")), kopplung: &k) == .verboten)
+        #expect(RemoteControl.route(try #require(request("POST /befehl?b=weiter HTTP/1.1\r\n\r\n")), pairing: &k) == .forbidden)
     }
 
-    @Test func mitTokenSteuern() throws {
-        var k = kopplung()
+    @Test func withTokenControl() throws {
+        var k = pairing()
         let t = k.token
-        #expect(Fernbedienung.route(try #require(anfrage("GET /zustand?t=\(t) HTTP/1.1\r\n\r\n")), kopplung: &k) == .zustand)
-        #expect(Fernbedienung.route(try #require(anfrage("GET /ereignisse?t=\(t) HTTP/1.1\r\n\r\n")), kopplung: &k) == .ereignisse)
-        #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=weiter HTTP/1.1\r\n\r\n")), kopplung: &k) == .befehl(.weiter))
-        #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=zurueck HTTP/1.1\r\n\r\n")), kopplung: &k) == .befehl(.zurueck))
-        #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .befehl(.beenden))
+        #expect(RemoteControl.route(try #require(request("GET /zustand?t=\(t) HTTP/1.1\r\n\r\n")), pairing: &k) == .state)
+        #expect(RemoteControl.route(try #require(request("GET /ereignisse?t=\(t) HTTP/1.1\r\n\r\n")), pairing: &k) == .events)
+        #expect(RemoteControl.route(try #require(request("POST /befehl?t=\(t)&b=weiter HTTP/1.1\r\n\r\n")), pairing: &k) == .command(.next))
+        #expect(RemoteControl.route(try #require(request("POST /befehl?t=\(t)&b=zurueck HTTP/1.1\r\n\r\n")), pairing: &k) == .command(.back))
+        #expect(RemoteControl.route(try #require(request("POST /befehl?t=\(t)&b=beenden HTTP/1.1\r\n\r\n")), pairing: &k) == .command(.end))
         // The page can only go forward, back and end the talk (compact, ADR 0020).
-        for unbekannt in ["schwarz", "loeschen"] {
-            #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=\(t)&b=\(unbekannt) HTTP/1.1\r\n\r\n")), kopplung: &k) == .nichtGefunden)
+        for unknown in ["black", "delete"] {
+            #expect(RemoteControl.route(try #require(request("POST /befehl?t=\(t)&b=\(unknown) HTTP/1.1\r\n\r\n")), pairing: &k) == .notFound)
         }
-        #expect(Fernbedienung.route(try #require(anfrage("GET /bild/aktuell?t=\(t) HTTP/1.1\r\n\r\n")), kopplung: &k) == .nichtGefunden)
+        #expect(RemoteControl.route(try #require(request("GET /bild/aktuell?t=\(t) HTTP/1.1\r\n\r\n")), pairing: &k) == .notFound)
         // Commands only via POST: a prefetched link must not trigger anything.
-        #expect(Fernbedienung.route(try #require(anfrage("GET /befehl?t=\(t)&b=weiter HTTP/1.1\r\n\r\n")), kopplung: &k) == .falscheMethode)
-        #expect(Fernbedienung.route(try #require(anfrage("GET /x?t=\(t) HTTP/1.1\r\n\r\n")), kopplung: &k) == .nichtGefunden)
+        #expect(RemoteControl.route(try #require(request("GET /befehl?t=\(t)&b=weiter HTTP/1.1\r\n\r\n")), pairing: &k) == .wrongMethod)
+        #expect(RemoteControl.route(try #require(request("GET /x?t=\(t) HTTP/1.1\r\n\r\n")), pairing: &k) == .notFound)
     }
 
-    private func koppeln(_ pin: String) -> HTTPAnfrage {
-        let koerper = "pin=" + pin
-        return anfrage("POST /koppeln HTTP/1.1\r\nContent-Length: \(koerper.utf8.count)\r\n\r\n\(koerper)")!
+    private func pair(_ pin: String) -> HTTPRequest {
+        let body = "pin=" + pin
+        return request("POST /koppeln HTTP/1.1\r\nContent-Length: \(body.utf8.count)\r\n\r\n\(body)")!
     }
 
-    @Test func pinLiefertToken() {
-        var k = kopplung()
-        #expect(Fernbedienung.route(koppeln("0000"), kopplung: &k) == .koppeln(nil))
+    @Test func pinReturnsToken() {
+        var k = pairing()
+        #expect(RemoteControl.route(pair("0000"), pairing: &k) == .pair(nil))
         // Spaces that the numeric keypad or pasting brings along do not count.
-        #expect(Fernbedienung.route(koppeln("48+29+"), kopplung: &k) == .koppeln(k.token))
+        #expect(RemoteControl.route(pair("48+29+"), pairing: &k) == .pair(k.token))
     }
 
-    @Test func nachZehnFehlversuchenGesperrt() {
-        var k = kopplung()
-        for _ in 0..<10 { _ = Fernbedienung.route(koppeln("9999"), kopplung: &k) }
-        #expect(Fernbedienung.route(koppeln("4829"), kopplung: &k) == .gesperrt)
+    @Test func byTenFailedAttemptsLocked() {
+        var k = pairing()
+        for _ in 0..<10 { _ = RemoteControl.route(pair("9999"), pairing: &k) }
+        #expect(RemoteControl.route(pair("4829"), pairing: &k) == .locked)
     }
 
     // MARK: State
 
-    @Test func zustandNurPositionUndZeit() throws {
-        let deck = Deck(sprache: "de", slides: [
-            Slide(id: "a", html: "<h1>Start</h1>", notizen: "Geheime Notiz"),
+    @Test func stateOnlyPositionAndTime() throws {
+        let deck = Deck(language: "de", slides: [
+            Slide(id: "a", html: "<h1>Start</h1>", notes: "Geheime Notiz"),
             Slide(id: "b", html: #"<h1>Code</h1><pre><code data-steps="1 | 2">a\#nb</code></pre>"#),
         ])
-        var v = Vortrag(deck: deck)
-        var z = Fernbedienung.Zustand(vortrag: v, beginn: Date(timeIntervalSince1970: 100), zielzeitMinuten: 20)
-        #expect(z.folie == 1 && z.anzahl == 2)
-        #expect(z.beginn == 100 && z.zielzeitMinuten == 20)
-        v.weiter(); v.weiter()
-        z = Fernbedienung.Zustand(vortrag: v, beginn: .now, zielzeitMinuten: 0)
-        #expect(z.folie == 2)
-        #expect(z.ansage == v.ansage)
+        var v = Talk(deck: deck)
+        var z = RemoteControl.State(talk: v, start: Date(timeIntervalSince1970: 100), targetTimeMinutes: 20)
+        #expect(z.slide == 1 && z.count == 2)
+        #expect(z.start == 100 && z.targetTimeMinutes == 20)
+        v.next(); v.next()
+        z = RemoteControl.State(talk: v, start: .now, targetTimeMinutes: 0)
+        #expect(z.slide == 2)
+        #expect(z.announcement == v.announcement)
         // Neither notes nor slide content go over the unencrypted network.
-        let json = String(decoding: Fernbedienung.json(z), as: UTF8.self)
+        let json = String(decoding: RemoteControl.json(z), as: UTF8.self)
         #expect(!json.contains("Geheime"))
-        let schluessel = try #require(try JSONSerialization.jsonObject(with: Fernbedienung.json(z)) as? [String: Any]).keys.sorted()
-        #expect(schluessel == ["ansage", "anzahl", "beginn", "folie", "zielzeitMinuten"])
+        let key = try #require(try JSONSerialization.jsonObject(with: RemoteControl.json(z)) as? [String: Any]).keys.sorted()
+        #expect(key == ["announcement", "count", "start", "slide", "targetTimeMinutes"])
     }
 
-    @Test func ereignisIstEineSSEZeile() throws {
-        let deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h1>A</h1>")])
-        let z = Fernbedienung.Zustand(vortrag: Vortrag(deck: deck), beginn: .now, zielzeitMinuten: 0)
-        let text = String(decoding: Fernbedienung.ereignis(z), as: UTF8.self)
+    @Test func eventIsASSELine() throws {
+        let deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h1>A</h1>")])
+        let z = RemoteControl.State(talk: Talk(deck: deck), start: .now, targetTimeMinutes: 0)
+        let text = String(decoding: RemoteControl.event(z), as: UTF8.self)
         #expect(text.hasPrefix("data: {"))
         #expect(text.hasSuffix("}\n\n"))
         #expect(!text.dropLast(2).contains("\n"))
@@ -143,106 +143,106 @@ struct FernbedienungTests {
 
     // MARK: Page
 
-    @Test func seiteIstBarrierefreiUndOhneFremdeQuellen() {
-        let seite = Lokalisierung.$ueberschrieben.withValue("de") { Fernbedienung.seite }
-        #expect(seite.contains(#"<html lang="de">"#))
-        #expect(seite.contains(#"<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">"#))
-        #expect(seite.contains(#"aria-live="polite""#))
+    @Test func pageIsAccessibleAndWithoutForeignSources() {
+        let page = Localization.$overwritten.withValue("de") { RemoteControl.page }
+        #expect(page.contains(#"<html lang="de">"#))
+        #expect(page.contains(#"<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">"#))
+        #expect(page.contains(#"aria-live="polite""#))
         // Round keys with an arrow; the name is in the button for VoiceOver.
-        #expect(seite.contains(#"<button type="button" class="rund zurueck" data-befehl="zurueck">"#))
-        #expect(seite.contains(#"<button type="button" class="rund weiter" data-befehl="weiter">"#))
-        #expect(seite.contains(#"<span class="visually-hidden">Zurück</span>"#))
-        #expect(seite.contains(#"<span id="weiter-text" class="visually-hidden">Weiter</span>"#))
+        #expect(page.contains(#"<button type="button" class="rund zurueck" data-befehl="zurueck">"#))
+        #expect(page.contains(#"<button type="button" class="rund weiter" data-befehl="weiter">"#))
+        #expect(page.contains(#"<span class="visually-hidden">Zurück</span>"#))
+        #expect(page.contains(#"<span id="weiter-text" class="visually-hidden">Weiter</span>"#))
         // Large counter „3 / 12“ for the eye, „Folie 3 von 12“ for VoiceOver.
-        #expect(seite.contains(#"<span id="zaehler" class="zaehler" aria-hidden="true">"#))
-        #expect(seite.contains(#"<span id="position-text" class="visually-hidden">"#))
+        #expect(page.contains(#"<span id="zaehler" class="zaehler" aria-hidden="true">"#))
+        #expect(page.contains(#"<span id="position-text" class="visually-hidden">"#))
         // One real input for VoiceOver and pasting; the four boxes are presentation only.
-        #expect(seite.contains(#"<input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="pin-hinweis kopplungsfehler" required>"#))
-        #expect(seite.contains(#"<label for="pin">PIN</label>"#))
-        #expect(seite.contains(#"<div class="kaesten" aria-hidden="true"><span></span><span></span><span></span><span></span></div>"#))
+        #expect(page.contains(#"<input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="pin-hinweis kopplungsfehler" required>"#))
+        #expect(page.contains(#"<label for="pin">PIN</label>"#))
+        #expect(page.contains(#"<div class="kaesten" aria-hidden="true"><span></span><span></span><span></span><span></span></div>"#))
         // Compact: no images, no notes.
-        #expect(!seite.contains("<img"))
-        #expect(!seite.contains("notizen"))
-        #expect(seite.contains(#"<script src="fernbedienung.js"></script>"#))
+        #expect(!page.contains("<img"))
+        #expect(!page.contains("notes"))
+        #expect(page.contains(#"<script src="fernbedienung.js"></script>"#))
         // No inline scripts (CSP) and no sources outside the Mac.
-        #expect(!seite.contains("<script>"))
-        #expect(!seite.contains("http://") && !seite.contains("https://"))
-        #expect(!Fernbedienung.skript.contains("http://") && !Fernbedienung.skript.contains("https://"))
+        #expect(!page.contains("<script>"))
+        #expect(!page.contains("http://") && !page.contains("https://"))
+        #expect(!RemoteControl.script.contains("http://") && !RemoteControl.script.contains("https://"))
     }
 
-    @Test func vortragBeendenGehtNurMitTokenUndPost() throws {
-        var k = kopplung()
+    @Test func talkEndWorksOnlyWithTokenAndPost() throws {
+        var k = pairing()
         let t = k.token
-        #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .verboten)
-        #expect(Fernbedienung.route(try #require(anfrage("POST /befehl?t=falsch&b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .verboten)
+        #expect(RemoteControl.route(try #require(request("POST /befehl?b=beenden HTTP/1.1\r\n\r\n")), pairing: &k) == .forbidden)
+        #expect(RemoteControl.route(try #require(request("POST /befehl?t=falsch&b=beenden HTTP/1.1\r\n\r\n")), pairing: &k) == .forbidden)
         // A prefetched link must not end the talk.
-        #expect(Fernbedienung.route(try #require(anfrage("GET /befehl?t=\(t)&b=beenden HTTP/1.1\r\n\r\n")), kopplung: &k) == .falscheMethode)
+        #expect(RemoteControl.route(try #require(request("GET /befehl?t=\(t)&b=beenden HTTP/1.1\r\n\r\n")), pairing: &k) == .wrongMethod)
     }
 
-    @Test func seiteHatEinenDrawerZumBeendenMitCountdown() {
-        let seite = Lokalisierung.$ueberschrieben.withValue("de") { Fernbedienung.seite }
+    @Test func pageHasADrawerToTheEndWithCountdown() {
+        let page = Localization.$overwritten.withValue("de") { RemoteControl.page }
         // A small button, always there; it opens the drawer from the bottom.
-        #expect(seite.contains(#"<button type="button" class="beenden" id="beenden-oeffnen">Vortrag beenden</button>"#))
-        #expect(seite.contains(#"<div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-titel" hidden>"#))
-        #expect(seite.contains(#"id="drawer-titel""#) && seite.contains(#"<div id="drawer-balken" class="balken" aria-hidden="true">"#))
+        #expect(page.contains(#"<button type="button" class="beenden" id="beenden-oeffnen">Vortrag beenden</button>"#))
+        #expect(page.contains(#"<div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-titel" hidden>"#))
+        #expect(page.contains(#"id="drawer-titel""#) && page.contains(#"<div id="drawer-balken" class="balken" aria-hidden="true">"#))
         // Cancel is the main action and gets the focus; „Jetzt beenden“ applies immediately.
-        #expect(seite.contains(#"<button type="button" class="haupt" id="drawer-abbrechen">Abbrechen</button>"#))
-        #expect(seite.contains(#"<button type="button" id="drawer-jetzt">Jetzt beenden</button>"#))
+        #expect(page.contains(#"<button type="button" class="haupt" id="drawer-abbrechen">Abbrechen</button>"#))
+        #expect(page.contains(#"<button type="button" id="drawer-jetzt">Jetzt beenden</button>"#))
         // After the end: a message instead of a connection that tries in vain to reconnect.
-        #expect(seite.contains(#"<section id="ende" hidden"#) && seite.contains("Vortrag beendet."))
+        #expect(page.contains(#"<section id="ende" hidden"#) && page.contains("Vortrag beendet."))
         // On the last slide the large key becomes the end key.
-        #expect(seite.contains(#"class="rund weiter" data-befehl="weiter""#))
-        #expect(seite.contains(#"<span id="weiter-text" class="visually-hidden">Weiter</span>"#))
+        #expect(page.contains(#"class="rund weiter" data-befehl="weiter""#))
+        #expect(page.contains(#"<span id="weiter-text" class="visually-hidden">Weiter</span>"#))
     }
 
-    @Test func drawerSkriptSchicktBeendenErstNachDemCountdown() {
-        let skript = Fernbedienung.skript
-        #expect(skript.contains("const sekunden = 6"))
-        #expect(skript.contains(#"befehl("beenden")"#))
+    @Test func drawerScriptSendsEndOnlyByTheCountdown() {
+        let script = RemoteControl.script
+        #expect(script.contains("const sekunden = 6"))
+        #expect(script.contains(#"befehl("beenden")"#))
         // Esc cancels; the focus returns to the button that opened the drawer.
-        #expect(skript.contains(#""Escape""#))
+        #expect(script.contains(#""Escape""#))
         // On opening, VoiceOver hears once what is happening, and not every second.
-        #expect(skript.contains("sage(setze(texte.beendenAnsage"))
-        #expect(Fernbedienung.texte.keys.contains("beendenTitel") && Fernbedienung.texte.keys.contains("beendenAnsage"))
-        #expect(Fernbedienung.texte.keys.contains("beendet") && Fernbedienung.texte.keys.contains("beendenKurz"))
+        #expect(script.contains("sage(setze(texte.beendenAnsage"))
+        #expect(RemoteControl.texts.keys.contains("endTitle") && RemoteControl.texts.keys.contains("endAnnouncement"))
+        #expect(RemoteControl.texts.keys.contains("finished") && RemoteControl.texts.keys.contains("endShort"))
     }
 
-    @Test func zurueckIstAufDerErstenFolieGesperrt() {
+    @Test func backIsOnTheFirstSlideLocked() {
         // On the first slide (and with only one) there is no back: the key stays visible but is disabled.
-        let skript = Fernbedienung.skript
-        #expect(skript.contains(#"document.querySelector(".rund.zurueck").disabled = z.folie <= 1"#))
-        #expect(Fernbedienung.stil.contains(".rund:disabled"))
+        let script = RemoteControl.script
+        #expect(script.contains(#"document.querySelector(".rund.zurueck").disabled = z.folie <= 1"#))
+        #expect(RemoteControl.style.contains(".rund:disabled"))
     }
 
-    @Test func drawerStilOhneBewegungWennGewuenscht() {
-        let stil = Fernbedienung.stil
-        #expect(stil.contains(".drawer"))
-        #expect(stil.contains("env(safe-area-inset-bottom)"))
-        let reduziert = stil.components(separatedBy: "prefers-reduced-motion: reduce").dropFirst().joined()
-        #expect(reduziert.contains(".drawer"))
+    @Test func drawerStyleWithoutMotionWhenRequested() {
+        let style = RemoteControl.style
+        #expect(style.contains(".drawer"))
+        #expect(style.contains("env(safe-area-inset-bottom)"))
+        let reduced = style.components(separatedBy: "prefers-reduced-motion: reduce").dropFirst().joined()
+        #expect(reduced.contains(".drawer"))
     }
 
-    @Test func seiteInEnglisch() {
-        let seite = Lokalisierung.$ueberschrieben.withValue("en") { Fernbedienung.seite }
-        #expect(seite.contains(#"<html lang="en">"#))
-        #expect(seite.contains(#"<span id="weiter-text" class="visually-hidden">Next</span>"#))
-        #expect(seite.contains(#"<span class="visually-hidden">Back</span>"#))
-        #expect(seite.contains(">End presentation</button>") && seite.contains(">Cancel</button>") && seite.contains(">End now</button>"))
-        #expect(Lokalisierung.$ueberschrieben.withValue("en") { Fernbedienung.texte["beendenTitel"] } == "Presentation ends in {1}")
+    @Test func pageInEnglish() {
+        let page = Localization.$overwritten.withValue("en") { RemoteControl.page }
+        #expect(page.contains(#"<html lang="en">"#))
+        #expect(page.contains(#"<span id="weiter-text" class="visually-hidden">Next</span>"#))
+        #expect(page.contains(#"<span class="visually-hidden">Back</span>"#))
+        #expect(page.contains(">End presentation</button>") && page.contains(">Cancel</button>") && page.contains(">End now</button>"))
+        #expect(Localization.$overwritten.withValue("en") { RemoteControl.texts["endTitle"] } == "Presentation ends in {1}")
     }
 
-    @Test func stilFolgtTextgroesseUndHellDunkel() {
-        let stil = Fernbedienung.stil
-        #expect(stil.contains("font: -apple-system-body"))
-        #expect(stil.contains("prefers-color-scheme: dark"))
-        #expect(stil.contains("env(safe-area-inset-bottom)"))
-        #expect(stil.contains("min-height: 44px"))
+    @Test func styleFollowsTextSizeAndLightDark() {
+        let style = RemoteControl.style
+        #expect(style.contains("font: -apple-system-body"))
+        #expect(style.contains("prefers-color-scheme: dark"))
+        #expect(style.contains("env(safe-area-inset-bottom)"))
+        #expect(style.contains("min-height: 44px"))
         // Feedback on press; without motion when reduced motion is requested.
-        #expect(stil.contains(".rund:active"))
-        #expect(stil.contains("prefers-reduced-motion: reduce"))
+        #expect(style.contains(".rund:active"))
+        #expect(style.contains("prefers-reduced-motion: reduce"))
         // Fills the screen without scrolling, also in landscape and on the iPad.
-        #expect(stil.contains("100dvh"))
+        #expect(style.contains("100dvh"))
         // Below 16 px Safari zooms in when tapping into the page.
-        #expect(stil.contains("#pin { font-size: 16px"))
+        #expect(style.contains("#pin { font-size: 16px"))
     }
 }

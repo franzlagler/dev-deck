@@ -7,27 +7,27 @@ import WebKit
 /// Collapsible area on the right: add, rename, delete the deck's media,
 /// for images set the text alternative and copy as a ready-made `<img>`.
 /// Videos and subtitle files are media as well; videos are inserted via the element "Video".
-struct MedienBereich: View {
+struct MediaRange: View {
     @Binding var deck: Deck
     /// Einfügen ▸ Medium hinzufügen: opens the file picker on appearing or immediately.
-    @Binding var importAnfordern: Bool
+    @Binding var importRequest: Bool
 
-    @State private var auswahl: String?
-    @State private var importiert = false
-    @State private var meldung: String?
-    @State private var umbenennen: String?
-    @State private var neuerName = ""
-    @State private var loeschenBestaetigen: String?
+    @State private var selection: String?
+    @State private var imported = false
+    @State private var message: String?
+    @State private var rename: String?
+    @State private var newName = ""
+    @State private var deleteConfirm: String?
 
     /// The still image and subtitles of a video are not in the list but in the video's details.
-    private var namen: [String] { deck.hauptmedien }
+    private var names: [String] { deck.mainMedia }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Text("Medien").font(.headline)
                 Spacer()
-                Button("Medium hinzufügen", systemImage: "plus") { importiert = true }
+                Button("Medium hinzufügen", systemImage: "plus") { imported = true }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
                     .help("Bilder, Videos und Untertitel ins Deck übernehmen")
@@ -35,7 +35,7 @@ struct MedienBereich: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
 
-            if namen.isEmpty {
+            if names.isEmpty {
                 ContentUnavailableView {
                     Label("Keine Medien", systemImage: "photo.on.rectangle")
                 } description: {
@@ -43,33 +43,33 @@ struct MedienBereich: View {
                 }
                 .frame(maxHeight: .infinity)
             } else {
-                List(selection: $auswahl) {
-                    ForEach(namen, id: \.self) { name in
-                        let art = Deck.art(vonMedium: name)
-                        MedienZeile(name: name, art: art,
-                                    vorschau: art == .video ? deck.zubehoer(vonVideo: name).standbild.flatMap { deck.medien[$0] } : deck.medien[name],
-                                    verwendungen: deck.verwendungen(vonMedium: name).count,
-                                    ohneTextalternative: art == .bild && deck.textalternative(vonMedium: name) == Textalternative())
+                List(selection: $selection) {
+                    ForEach(names, id: \.self) { name in
+                        let kind = Deck.kind(ofMedium: name)
+                        MediaLine(name: name, kind: kind,
+                                    preview: kind == .video ? deck.accessories(ofVideo: name).stillImage.flatMap { deck.media[$0] } : deck.media[name],
+                                    usages: deck.usages(ofMedium: name).count,
+                                    withoutTextAlternative: kind == .image && deck.textAlternative(ofMedium: name) == TextAlternative())
                             .tag(name)
-                            .contextMenu { aktionen(fuer: name) }
+                            .contextMenu { actions(for: name) }
                             // Dragging: into the HTML field inserts the image, onto the preview of a title slide
                             // or section sets it as the background. Videos are inserted by the element "Video".
-                            .draggable(art == .bild ? deck.bildHTML(fuerMedium: name) : "")
+                            .draggable(kind == .image ? deck.imageHTML(forMedium: name) : "")
                     }
                 }
                 .listStyle(.inset)
-                .onDeleteCommand { if let auswahl { loesche(auswahl) } }
+                .onDeleteCommand { if let selection { delete(selection) } }
                 // The list takes up the remaining space and scrolls; the window does not grow with it.
                 .frame(minHeight: 60, maxHeight: .infinity)
 
-                if let auswahl, deck.medien[auswahl] != nil {
+                if let selection, deck.media[selection] != nil {
                     Divider()
                     // Own scroll area without a minimum height: The window is never dragged larger.
                     ScrollView {
-                        MedienDetails(deck: $deck, name: auswahl,
-                                      kopiere: { kopiereBild(auswahl) },
-                                      benenneUm: { beginneUmbenennen(auswahl) },
-                                      ersetze: { ersetze(auswahl) })
+                        MediaDetails(deck: $deck, name: selection,
+                                      copy: { copyImage(selection) },
+                                      renameFor: { beginRename(selection) },
+                                      replace: { replace(selection) })
                     }
                     .frame(minHeight: 0, maxHeight: 360)
                     .layoutPriority(1)
@@ -77,155 +77,155 @@ struct MedienBereich: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .dropDestination(for: URL.self) { urls, _ in importiere(urls) }
-        .onAppear { if importAnfordern { importAnfordern = false; importiert = true } }
-        .onChange(of: importAnfordern) { _, neu in if neu { importAnfordern = false; importiert = true } }
-        .fileImporter(isPresented: $importiert,
+        .dropDestination(for: URL.self) { urls, _ in ingest(urls) }
+        .onAppear { if importRequest { importRequest = false; imported = true } }
+        .onChange(of: importRequest) { _, new in if new { importRequest = false; imported = true } }
+        .fileImporter(isPresented: $imported,
                       allowedContentTypes: [.png, .jpeg, .gif, .webP, .svg, .mpeg4Movie, .quickTimeMovie, .movie]
                           + [UTType(filenameExtension: "vtt")].compactMap { $0 },
-                      allowsMultipleSelection: true) { ergebnis in
-            if case .success(let urls) = ergebnis { _ = importiere(urls) }
+                      allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { _ = ingest(urls) }
         }
-        .alert("Medium umbenennen", isPresented: Binding(get: { umbenennen != nil }, set: { if !$0 { umbenennen = nil } })) {
-            TextField("Name", text: $neuerName)
-            Button("Umbenennen") { benenneUm() }
+        .alert("Medium umbenennen", isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } })) {
+            TextField("Name", text: $newName)
+            Button("Umbenennen") { renameFor() }
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("Die Endung bleibt. Folien, die das Medium unter dem alten Namen verwenden, zeigen danach einen Verweisfehler.")
         }
-        .confirmationDialog("Medium löschen?", isPresented: Binding(get: { loeschenBestaetigen != nil }, set: { if !$0 { loeschenBestaetigen = nil } })) {
-            Button("Löschen", role: .destructive) { if let name = loeschenBestaetigen { entferne(name) } }
+        .confirmationDialog("Medium löschen?", isPresented: Binding(get: { deleteConfirm != nil }, set: { if !$0 { deleteConfirm = nil } })) {
+            Button("Löschen", role: .destructive) { if let name = deleteConfirm { remove(name) } }
         } message: {
-            let anzahl = loeschenBestaetigen.map { deck.verwendungen(vonMedium: $0).count } ?? 0
-            Text(anzahl == 1 ? "Eine Folie verwendet das Medium noch und zeigt danach einen Verweisfehler."
-                             : "\(anzahl) Folien verwenden das Medium noch und zeigen danach einen Verweisfehler.")
+            let count = deleteConfirm.map { deck.usages(ofMedium: $0).count } ?? 0
+            Text(count == 1 ? "Eine Folie verwendet das Medium noch und zeigt danach einen Verweisfehler."
+                             : "\(count) Folien verwenden das Medium noch und zeigen danach einen Verweisfehler.")
         }
-        .alert("Medien", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
+        .alert("Medien", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") {}
         } message: {
-            Text(meldung ?? "")
+            Text(message ?? "")
         }
     }
 
     @ViewBuilder
-    private func aktionen(fuer name: String) -> some View {
-        if Deck.art(vonMedium: name) == .bild {
-            Button("Bild-HTML kopieren") { kopiereBild(name) }
+    private func actions(`for` name: String) -> some View {
+        if Deck.kind(ofMedium: name) == .image {
+            Button("Bild-HTML kopieren") { copyImage(name) }
         }
-        Button("Umbenennen …") { beginneUmbenennen(name) }
-        if Deck.art(vonMedium: name) == .bild {
-            Button("Ersetzen …") { ersetze(name) }
+        Button("Umbenennen …") { beginRename(name) }
+        if Deck.kind(ofMedium: name) == .image {
+            Button("Ersetzen …") { replace(name) }
         }
         Divider()
-        Button("Löschen …", role: .destructive) { loesche(name) }
+        Button("Löschen …", role: .destructive) { delete(name) }
     }
 
     // MARK: Actions
 
-    private func kopiereBild(_ name: String) {
+    private func copyImage(_ name: String) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(deck.bildHTML(fuerMedium: name), forType: .string)
+        NSPasteboard.general.setString(deck.imageHTML(forMedium: name), forType: .string)
         AccessibilityNotification.Announcement(String(localized: "Bild-HTML kopiert")).post()
     }
 
     /// Replaces the image with another file; name, text alternative and references (including backgrounds) are kept.
-    private func ersetze(_ name: String) {
-        let endung = (name as NSString).pathExtension
+    private func replace(_ name: String) {
+        let ending = (name as NSString).pathExtension
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.allowedContentTypes = (endung.lowercased() == "jpg" ? ["jpg", "jpeg"] : [endung]).compactMap { UTType(filenameExtension: $0) }
+        panel.allowedContentTypes = (ending.lowercased() == "jpg" ? ["jpg", "jpeg"] : [ending]).compactMap { UTType(filenameExtension: $0) }
         panel.message = String(localized: "Neue Datei für „\(name)“ wählen. Name, Textalternative und Verweise bleiben.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        guard let daten = try? Data(contentsOf: url) else {
-            meldung = String(localized: "Die Datei „\(url.lastPathComponent)“ konnte nicht gelesen werden.")
+        guard let data = try? Data(contentsOf: url) else {
+            message = String(localized: "Die Datei „\(url.lastPathComponent)“ konnte nicht gelesen werden.")
             return
         }
         do {
-            var neu = deck
-            try neu.ersetzeMedium(name, durch: daten, dateiname: url.lastPathComponent)
-            deck = neu
+            var new = deck
+            try new.replaceMedium(name, through: data, fileName: url.lastPathComponent)
+            deck = new
             AccessibilityNotification.Announcement(String(localized: "Medium ersetzt")).post()
         } catch {
-            meldung = error.localizedDescription
+            message = error.localizedDescription
         }
     }
 
-    private func beginneUmbenennen(_ name: String) {
-        neuerName = (name as NSString).deletingPathExtension
-        umbenennen = name
+    private func beginRename(_ name: String) {
+        newName = (name as NSString).deletingPathExtension
+        rename = name
     }
 
-    private func benenneUm() {
-        guard let alt = umbenennen else { return }
+    private func renameFor() {
+        guard let alt = rename else { return }
         do {
-            let neu = try deck.benenneMediumUm(alt, in: neuerName)
-            if auswahl == alt { auswahl = neu }
+            let new = try deck.renameMediumFor(alt, in: newName)
+            if selection == alt { selection = new }
         } catch {
-            meldung = error.localizedDescription
+            message = error.localizedDescription
         }
-        umbenennen = nil
+        rename = nil
     }
 
     /// Unused media are deleted immediately, used ones only after confirmation.
-    private func loesche(_ name: String) {
-        if deck.verwendungen(vonMedium: name).isEmpty { entferne(name) } else { loeschenBestaetigen = name }
+    private func delete(_ name: String) {
+        if deck.usages(ofMedium: name).isEmpty { remove(name) } else { deleteConfirm = name }
     }
 
-    private func entferne(_ name: String) {
-        deck.loescheMedium(name)
-        if auswahl == name { auswahl = nil }
-        loeschenBestaetigen = nil
+    private func remove(_ name: String) {
+        deck.deleteMedium(name)
+        if selection == name { selection = nil }
+        deleteConfirm = nil
     }
 
     /// Takes over image files as media into the deck – in one undo step. They are inserted via "Bild-HTML kopieren".
-    private func importiere(_ urls: [URL]) -> Bool {
-        var abgelehnt: [String] = []
-        var neu = deck
-        var letztes: String?
-        var videos: [(name: String, daten: Data)] = []
-        var ohneVideo: [String] = []
+    private func ingest(_ urls: [URL]) -> Bool {
+        var rejected: [String] = []
+        var new = deck
+        var last: String?
+        var videos: [(name: String, data: Data)] = []
+        var withoutVideo: [String] = []
         for url in urls {
-            let zugriff = url.startAccessingSecurityScopedResource()
-            defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-            guard Deck.istUnterstuetztesMedium(url.lastPathComponent), let daten = try? Data(contentsOf: url) else {
-                abgelehnt.append(url.lastPathComponent)
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            guard Deck.isSupportedMedium(url.lastPathComponent), let data = try? Data(contentsOf: url) else {
+                rejected.append(url.lastPathComponent)
                 continue
             }
             // Subtitles belong to a video: to the one with the same name, otherwise via the video's details.
-            if Deck.art(vonMedium: url.lastPathComponent) == .untertitel {
-                if let video = neu.videoFuerUntertitel(url.lastPathComponent) {
-                    neu.fuegeUntertitelHinzu(dateiname: url.lastPathComponent, daten: daten, zuVideo: video)
-                    letztes = video
+            if Deck.kind(ofMedium: url.lastPathComponent) == .subtitle {
+                if let video = new.videoForSubtitle(url.lastPathComponent) {
+                    new.addSubtitleAdd(fileName: url.lastPathComponent, data: data, toVideo: video)
+                    last = video
                 } else {
-                    ohneVideo.append(url.lastPathComponent)
+                    withoutVideo.append(url.lastPathComponent)
                 }
                 continue
             }
-            let name = neu.fuegeMediumHinzu(dateiname: url.lastPathComponent, daten: daten)
-            if Deck.art(vonMedium: name) == .video { videos.append((name, daten)) }
-            letztes = name
+            let name = new.addMediumAdd(fileName: url.lastPathComponent, data: data)
+            if Deck.kind(ofMedium: name) == .video { videos.append((name, data)) }
+            last = name
         }
-        if neu != deck { deck = neu }
-        erzeugeStandbilder(videos)
-        if let letztes { auswahl = letztes }
-        if !abgelehnt.isEmpty {
-            let endungen = Deck.medienEndungen.sorted().joined(separator: ", ")
-            meldung = String(localized: "Nur Bilder, Videos und Untertitel (\(endungen)) können Medien sein: \(abgelehnt.joined(separator: ", "))")
+        if new != deck { deck = new }
+        generateStillImages(videos)
+        if let last { selection = last }
+        if !rejected.isEmpty {
+            let extensions = Deck.mediaExtensions.sorted().joined(separator: ", ")
+            message = String(localized: "Nur Bilder, Videos und Untertitel (\(extensions)) können Medien sein: \(rejected.joined(separator: ", "))")
         }
-        if !ohneVideo.isEmpty {
-            meldung = String(localized: "Untertitel gehören zu einem Video. Wähle das Video aus und füge sie dort mit „Untertitel hinzufügen …“ hinzu: \(ohneVideo.joined(separator: ", "))")
+        if !withoutVideo.isEmpty {
+            message = String(localized: "Untertitel gehören zu einem Video. Wähle das Video aus und füge sie dort mit „Untertitel hinzufügen …“ hinzu: \(withoutVideo.joined(separator: ", "))")
         }
-        return abgelehnt.count + ohneVideo.count < urls.count
+        return rejected.count + withoutVideo.count < urls.count
     }
 
     /// Still image of every new video as its own medium (ADR 0014); it later goes into the `poster` attribute.
-    private func erzeugeStandbilder(_ videos: [(name: String, daten: Data)]) {
-        for (name, daten) in videos {
+    private func generateStillImages(_ videos: [(name: String, data: Data)]) {
+        for (name, data) in videos {
             Task {
-                guard let bild = await Standbild.erzeuge(aus: daten, endung: (name as NSString).pathExtension) else { return }
-                if deck.medien[name] != nil, deck.zubehoer(vonVideo: name).standbild == nil {
-                    deck.fuegeStandbildHinzu(bild, zuVideo: name)
+                guard let image = await StillImage.generate(from: data, ending: (name as NSString).pathExtension) else { return }
+                if deck.media[name] != nil, deck.accessories(ofVideo: name).stillImage == nil {
+                    deck.addStillImageAdd(image, toVideo: name)
                 }
             }
         }
@@ -233,40 +233,40 @@ struct MedienBereich: View {
 }
 
 /// A row of the media list: small preview image, name and notices.
-private struct MedienZeile: View {
+private struct MediaLine: View {
     let name: String
-    let art: Deck.MedienArt
-    let vorschau: Data?
-    let verwendungen: Int
-    let ohneTextalternative: Bool
+    let kind: Deck.MediaKind
+    let preview: Data?
+    let usages: Int
+    let withoutTextAlternative: Bool
 
     private var symbol: String {
-        switch art {
-        case .bild: "photo"
+        switch kind {
+        case .image: "photo"
         case .video: "play.rectangle"
-        case .untertitel: "captions.bubble"
+        case .subtitle: "captions.bubble"
         }
     }
 
-    private var hinweis: String {
-        [verwendungen == 0 ? String(localized: "unbenutzt") : nil,
-         ohneTextalternative ? String(localized: "ohne Textalternative") : nil].compactMap { $0 }.joined(separator: " · ")
+    private var hint: String {
+        [usages == 0 ? String(localized: "unbenutzt") : nil,
+         withoutTextAlternative ? String(localized: "ohne Textalternative") : nil].compactMap { $0 }.joined(separator: " · ")
     }
 
-    private var beschreibung: String {
-        var teile = [String(localized: "Medium \(name)")]
-        teile.append(verwendungen == 0 ? String(localized: "unbenutzt")
-                     : verwendungen == 1 ? String(localized: "in einer Folie") : String(localized: "in \(verwendungen) Folien"))
-        if ohneTextalternative { teile.append(String(localized: "ohne Textalternative")) }
-        return teile.joined(separator: ", ")
+    private var description: String {
+        var parts = [String(localized: "Medium \(name)")]
+        parts.append(usages == 0 ? String(localized: "unbenutzt")
+                     : usages == 1 ? String(localized: "in einer Folie") : String(localized: "in \(usages) Folien"))
+        if withoutTextAlternative { parts.append(String(localized: "ohne Textalternative")) }
+        return parts.joined(separator: ", ")
     }
 
     var body: some View {
         HStack(spacing: 8) {
             Group {
-                if let vorschau, let bild = NSImage(data: vorschau) {
-                    Image(nsImage: bild).resizable().scaledToFit()
-                        .overlay { if art == .video { Image(systemName: "play.fill").foregroundStyle(.white).shadow(radius: 2).accessibilityHidden(true) } }
+                if let preview, let image = NSImage(data: preview) {
+                    Image(nsImage: image).resizable().scaledToFit()
+                        .overlay { if kind == .video { Image(systemName: "play.fill").foregroundStyle(.white).shadow(radius: 2).accessibilityHidden(true) } }
                 } else {
                     Image(systemName: symbol).foregroundStyle(.secondary)
                 }
@@ -276,32 +276,32 @@ private struct MedienZeile: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).lineLimit(1).truncationMode(.middle)
-                if !hinweis.isEmpty {
-                    Text(hinweis).font(.caption).foregroundStyle(.secondary)
+                if !hint.isEmpty {
+                    Text(hint).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(beschreibung)
+        .accessibilityLabel(description)
     }
 }
 
 /// Details of the selected medium: preview and text alternative.
-private struct MedienDetails: View {
+private struct MediaDetails: View {
     @Binding var deck: Deck
     let name: String
-    let kopiere: () -> Void
-    let benenneUm: () -> Void
-    let ersetze: () -> Void
+    let copy: () -> Void
+    let renameFor: () -> Void
+    let replace: () -> Void
 
-    private var alternative: Binding<Textalternative> {
-        Binding(get: { deck.textalternative(vonMedium: name) },
-                set: { deck.setzeTextalternative($0, fuerMedium: name) })
+    private var alternative: Binding<TextAlternative> {
+        Binding(get: { deck.textAlternative(ofMedium: name) },
+                set: { deck.setTextAlternative($0, forMedium: name) })
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            MedienVorschau(name: name, medien: deck.medien)
+            MediaPreview(name: name, media: deck.media)
                 .frame(height: 110)
                 .frame(maxWidth: .infinity)
                 .clipShape(.rect(cornerRadius: 6))
@@ -309,27 +309,27 @@ private struct MedienDetails: View {
 
             Text(name).font(.headline).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
 
-            if Deck.art(vonMedium: name) == .video {
-                VideoZubehoerAngaben(deck: $deck, video: name)
-                HStack { Button("Umbenennen …", action: benenneUm) }
+            if Deck.kind(ofMedium: name) == .video {
+                VideoAccessoriesDetails(deck: $deck, video: name)
+                HStack { Button("Umbenennen …", action: renameFor) }
                 Text("Einfügen über Einfügen ▸ Video.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                bildAngaben
+                imageDetails
             }
         }
         .padding(12)
     }
 
     @ViewBuilder
-    private var bildAngaben: some View {
+    private var imageDetails: some View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Textalternative").font(.subheadline.weight(.semibold))
                 TextField("Was zeigt das Bild?", text: alternative.text, axis: .vertical)
                     .lineLimit(2...5)
-                    .disabled(alternative.wrappedValue.dekorativ)
+                    .disabled(alternative.wrappedValue.decorative)
                     .accessibilityLabel("Textalternative für \(name)")
-                Toggle("Rein dekorativ", isOn: alternative.dekorativ)
+                Toggle("Rein dekorativ", isOn: alternative.decorative)
                     .help("Das Bild trägt keine Information: alt=\"\"")
                 Text("Vorgabe für das alt beim Einfügen. Bereits eingefügte Bilder ändern sich nicht.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -337,46 +337,46 @@ private struct MedienDetails: View {
             }
 
             HStack {
-                Button("Bild-HTML kopieren", systemImage: "doc.on.doc", action: kopiere)
+                Button("Bild-HTML kopieren", systemImage: "doc.on.doc", action: copy)
                     .help("Kopiert <img src=… alt=…> zum Einfügen ins HTML einer Slide")
-                Button("Umbenennen …", action: benenneUm)
-                Button("Ersetzen …", action: ersetze)
+                Button("Umbenennen …", action: renameFor)
+                Button("Ersetzen …", action: replace)
                     .help("Tauscht das Bild gegen eine andere Datei aus; Name, Textalternative und Verweise bleiben.")
             }
     }
 }
 
 /// Shows a medium via the same URL scheme as the slide preview (also works for SVG).
-private struct MedienVorschau: NSViewRepresentable {
+private struct MediaPreview: NSViewRepresentable {
     let name: String
-    let medien: [String: Data]
+    let media: [String: Data]
 
-    @MainActor final class Koordinator {
-        let schema = MedienSchema()
-        var geladen: String?
+    @MainActor final class Coordinator {
+        let schema = MediaSchema()
+        var loaded: String?
     }
 
-    func makeCoordinator() -> Koordinator { Koordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> WKWebView {
-        let konfiguration = WKWebViewConfiguration()
-        konfiguration.defaultWebpagePreferences.allowsContentJavaScript = false
-        konfiguration.setURLSchemeHandler(context.coordinator.schema, forURLScheme: MedienSchema.name)
-        return WKWebView(frame: .zero, configuration: konfiguration)
+        let configuration = WKWebViewConfiguration()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        configuration.setURLSchemeHandler(context.coordinator.schema, forURLScheme: MediaSchema.name)
+        return WKWebView(frame: .zero, configuration: configuration)
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
-        context.coordinator.schema.medien = medien
-        let schluessel = name + "\u{0}" + (medien[name]?.kennwert ?? "")
-        guard context.coordinator.geladen != schluessel else { return }
-        context.coordinator.geladen = schluessel
-        let verweis = Deck.verweis(aufMedium: name)
-        let inhalt = switch Deck.art(vonMedium: name) {
-        case .bild: #"<img src="\#(verweis)" alt="">"#
+        context.coordinator.schema.media = media
+        let key = name + "\u{0}" + (media[name]?.metric ?? "")
+        guard context.coordinator.loaded != key else { return }
+        context.coordinator.loaded = key
+        let reference = Deck.reference(onMedium: name)
+        let content = switch Deck.kind(ofMedium: name) {
+        case .image: #"<img src="\#(reference)" alt="">"#
         // Native controls work without JavaScript; sound is off in the preview.
-        case .video: #"<video src="\#(verweis)" controls muted></video>"#
-        case .untertitel:
-            "<pre>" + String(String(decoding: medien[name] ?? Data(), as: UTF8.self).prefix(600))
+        case .video: #"<video src="\#(reference)" controls muted></video>"#
+        case .subtitle:
+            "<pre>" + String(String(decoding: media[name] ?? Data(), as: UTF8.self).prefix(600))
                 .replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;") + "</pre>"
         }
         let html = """
@@ -385,29 +385,29 @@ private struct MedienVorschau: NSViewRepresentable {
         body { display: flex; align-items: center; justify-content: center; }
         img, video { max-width: 100%; max-height: 100%; object-fit: contain; }
         pre { font: 11px ui-monospace, monospace; margin: 8px; white-space: pre-wrap; align-self: flex-start; }
-        </style></head><body>\(inhalt)</body></html>
+        </style></head><body>\(content)</body></html>
         """
-        webView.loadHTMLString(html, baseURL: MedienSchema.basis)
+        webView.loadHTMLString(html, baseURL: MediaSchema.basis)
     }
 }
 
 /// Still image and subtitles of a video – visible only here, not in the media list (ADR 0014).
-private struct VideoZubehoerAngaben: View {
+private struct VideoAccessoriesDetails: View {
     @Binding var deck: Deck
     let video: String
-    @State private var importieren = false
-    @State private var bildWaehlen = false
-    @State private var erzeugt = false
+    @State private var ingest = false
+    @State private var imageChoose = false
+    @State private var generates = false
 
-    private var zubehoer: VideoZubehoer { deck.zubehoer(vonVideo: video) }
+    private var accessories: VideoAccessories { deck.accessories(ofVideo: video) }
 
-    private func erstesBild() {
-        guard let daten = deck.medien[video] else { return }
-        erzeugt = true
+    private func firstImage() {
+        guard let data = deck.media[video] else { return }
+        generates = true
         Task {
-            defer { erzeugt = false }
-            guard let bild = await Standbild.erzeuge(aus: daten, endung: (video as NSString).pathExtension) else { return }
-            deck.fuegeStandbildHinzu(bild, zuVideo: video)
+            defer { generates = false }
+            guard let image = await StillImage.generate(from: data, ending: (video as NSString).pathExtension) else { return }
+            deck.addStillImageAdd(image, toVideo: video)
             AccessibilityNotification.Announcement(String(localized: "Standbild ersetzt")).post()
         }
     }
@@ -415,8 +415,8 @@ private struct VideoZubehoerAngaben: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Standbild").font(.subheadline.weight(.semibold))
-            if let standbild = zubehoer.standbild, let daten = deck.medien[standbild], let bild = NSImage(data: daten) {
-                Image(nsImage: bild).resizable().scaledToFit().frame(maxHeight: 60)
+            if let stillImage = accessories.stillImage, let data = deck.media[stillImage], let image = NSImage(data: data) {
+                Image(nsImage: image).resizable().scaledToFit().frame(maxHeight: 60)
                     .clipShape(.rect(cornerRadius: 4))
                     .accessibilityHidden(true)
                 Text("Steht im PDF und solange das Video nicht läuft.")
@@ -426,21 +426,21 @@ private struct VideoZubehoerAngaben: View {
                 Text("Wird erzeugt …").font(.caption).foregroundStyle(.secondary)
             }
             HStack {
-                Button("Bild wählen …") { bildWaehlen = true }
+                Button("Bild wählen …") { imageChoose = true }
                     .help("Ein eigenes Bild als Standbild verwenden")
-                Button("Erstes Bild verwenden") { erstesBild() }
-                    .disabled(erzeugt)
+                Button("Erstes Bild verwenden") { firstImage() }
+                    .disabled(generates)
                     .help("Das Standbild wieder aus dem ersten Bild des Videos erzeugen")
             }
             .controlSize(.small)
             .background {
                 // Own file dialog on its own view – two fileImporters on the same view interfere with each other.
-                Color.clear.fileImporter(isPresented: $bildWaehlen, allowedContentTypes: [.png, .jpeg, .gif, .webP, .heic, .tiff]) { ergebnis in
-                    guard case .success(let url) = ergebnis else { return }
-                    let zugriff = url.startAccessingSecurityScopedResource()
-                    defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-                    if let daten = try? Data(contentsOf: url), let jpeg = Standbild.jpeg(aus: daten) {
-                        deck.fuegeStandbildHinzu(jpeg, zuVideo: video)
+                Color.clear.fileImporter(isPresented: $imageChoose, allowedContentTypes: [.png, .jpeg, .gif, .webP, .heic, .tiff]) { result in
+                    guard case .success(let url) = result else { return }
+                    let access = url.startAccessingSecurityScopedResource()
+                    defer { if access { url.stopAccessingSecurityScopedResource() } }
+                    if let data = try? Data(contentsOf: url), let jpeg = StillImage.jpeg(from: data) {
+                        deck.addStillImageAdd(jpeg, toVideo: video)
                         AccessibilityNotification.Announcement(String(localized: "Standbild ersetzt")).post()
                     }
                 }
@@ -448,33 +448,33 @@ private struct VideoZubehoerAngaben: View {
         }
         VStack(alignment: .leading, spacing: 6) {
             Text("Untertitel").font(.subheadline.weight(.semibold))
-            if zubehoer.untertitel.isEmpty {
+            if accessories.subtitle.isEmpty {
                 Text("Keine – ein Video mit Ton braucht Untertitel als WebVTT-Datei (.vtt).")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(zubehoer.untertitel, id: \.self) { datei in
+            ForEach(accessories.subtitle, id: \.self) { file in
                 HStack {
-                    Label(datei, systemImage: "captions.bubble").lineLimit(1).truncationMode(.middle)
+                    Label(file, systemImage: "captions.bubble").lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    Button("Entfernen", systemImage: "minus.circle") { deck.entferneUntertitel(datei, vonVideo: video) }
+                    Button("Entfernen", systemImage: "minus.circle") { deck.removeSubtitle(file, ofVideo: video) }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
                         .help("Untertitel entfernen")
-                        .accessibilityLabel("Untertitel \(datei) entfernen")
+                        .accessibilityLabel("Untertitel \(file) entfernen")
                 }
             }
-            Button("Untertitel hinzufügen …", systemImage: "plus") { importieren = true }
+            Button("Untertitel hinzufügen …", systemImage: "plus") { ingest = true }
                 .buttonStyle(.borderless)
         }
-        .fileImporter(isPresented: $importieren, allowedContentTypes: [UTType(filenameExtension: "vtt") ?? .plainText],
-                      allowsMultipleSelection: true) { ergebnis in
-            guard case .success(let urls) = ergebnis else { return }
+        .fileImporter(isPresented: $ingest, allowedContentTypes: [UTType(filenameExtension: "vtt") ?? .plainText],
+                      allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result else { return }
             for url in urls {
-                let zugriff = url.startAccessingSecurityScopedResource()
-                defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-                if let daten = try? Data(contentsOf: url) {
-                    deck.fuegeUntertitelHinzu(dateiname: url.lastPathComponent, daten: daten, zuVideo: video)
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url) {
+                    deck.addSubtitleAdd(fileName: url.lastPathComponent, data: data, toVideo: video)
                 }
             }
         }

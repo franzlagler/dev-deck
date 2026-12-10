@@ -2,11 +2,11 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Token-Schema")
+@Suite("token-schema")
 struct TokenSchemaTests {
-    @Test func enthaeltDieVereinbartenTokens() {
-        let namen = TokenSchema.tokens.map(\.name)
-        #expect(namen == [
+    @Test func containsTheAgreedTokens() {
+        let names = TokenSchema.tokens.map(\.name)
+        #expect(names == [
             "color-background", "color-text", "color-text-muted", "color-heading", "color-link",
             "color-surface", "color-accent", "color-on-accent",
             "color-border", "color-box-border",
@@ -22,116 +22,116 @@ struct TokenSchemaTests {
             "color-chart-grid", "color-chart-border", "color-chart-1", "color-chart-2", "color-chart-3",
             "color-chart-4", "color-chart-5", "color-chart-6", "table-lines-weight",
         ])
-        #expect(Set(namen).count == namen.count)
+        #expect(Set(names).count == names.count)
     }
 
-    @Test func gruppeErgibtSichAusDemPraefix() {
-        #expect(TokenSchema.token("color-text")?.gruppe == .farben)
-        #expect(TokenSchema.token("size-scale")?.gruppe == .groessen)
-        #expect(TokenSchema.token("space-gap")?.gruppe == .abstaende)
-        #expect(TokenSchema.token("radius")?.gruppe == .kaesten)
+    @Test func groupYieldsItselfFromThePrefix() {
+        #expect(TokenSchema.token("color-text")?.group == .colors)
+        #expect(TokenSchema.token("size-scale")?.group == .sizes)
+        #expect(TokenSchema.token("space-gap")?.group == .spacing)
+        #expect(TokenSchema.token("radius")?.group == .boxes)
     }
 
-    @Test func jederStandardwertIstGueltig() {
+    @Test func everyDefaultValueIsValid() {
         for token in TokenSchema.tokens {
-            #expect(token.pruefe(token.standardwert) == nil, "\(token.name)")
+            #expect(token.check(token.defaultValue) == nil, "\(token.name)")
         }
     }
 
-    @Test func kontrastpaareVerweisenAufFarbTokens() {
-        for paar in TokenSchema.kontrastpaare {
-            #expect(TokenSchema.token(paar.vordergrund)?.art == .farbe)
-            #expect(TokenSchema.token(paar.hintergrund)?.art == .farbe)
+    @Test func contrastPairsReferOnColorTokens() {
+        for pair in TokenSchema.contrastPairs {
+            #expect(TokenSchema.token(pair.foreground)?.kind == .color)
+            #expect(TokenSchema.token(pair.background)?.kind == .color)
         }
-        #expect(TokenSchema.kontrastpaare.contains { $0.vordergrund == "color-heading" && $0.minimum == 3 })
-        #expect(TokenSchema.kontrastpaare.contains { $0.vordergrund == "color-on-accent" && $0.hintergrund == "color-accent" && $0.minimum == 4.5 })
+        #expect(TokenSchema.contrastPairs.contains { $0.foreground == "color-heading" && $0.minimum == 3 })
+        #expect(TokenSchema.contrastPairs.contains { $0.foreground == "color-on-accent" && $0.background == "color-accent" && $0.minimum == 4.5 })
         for syntax in ["syntax-keyword", "syntax-string", "syntax-number", "syntax-function", "syntax-comment"] {
             // Code sits on a background of its own (which takes the surface when it has no value of its own).
-            #expect(TokenSchema.kontrastpaare.contains { $0.vordergrund == syntax && $0.hintergrund == "color-code-background" && $0.minimum == 4.5 }, "\(syntax)")
+            #expect(TokenSchema.contrastPairs.contains { $0.foreground == syntax && $0.background == "color-code-background" && $0.minimum == 4.5 }, "\(syntax)")
         }
     }
 
-    @Test func wertpruefung() {
-        let farbe = TokenSchema.token("color-text")!
-        #expect(farbe.pruefe("#123456") == nil)
-        #expect(farbe.pruefe("blau") != nil)
-        let groesse = TokenSchema.token("size-base")!
-        #expect(groesse.pruefe("40px") == nil)
-        #expect(groesse.pruefe("20px") != nil)      // below 24px
-        #expect(groesse.pruefe("2em") != nil)
+    @Test func valueCheck() {
+        let color = TokenSchema.token("color-text")!
+        #expect(color.check("#123456") == nil)
+        #expect(color.check("blue") != nil)
+        let size = TokenSchema.token("size-base")!
+        #expect(size.check("40px") == nil)
+        #expect(size.check("20px") != nil)      // below 24px
+        #expect(size.check("2em") != nil)
         let radius = TokenSchema.token("radius")!
-        #expect(radius.pruefe("0px") == nil)
-        #expect(radius.pruefe("12px") == nil)
-        #expect(radius.pruefe("rund") != nil)
-        let schrift = TokenSchema.token("font-body")!
-        #expect(schrift.pruefe("Inter, sans-serif") == nil)
-        #expect(schrift.pruefe("  ") != nil)
-        #expect(schrift.pruefe("x; color: red") != nil) // no CSS injection
+        #expect(radius.check("0px") == nil)
+        #expect(radius.check("12px") == nil)
+        #expect(radius.check("round") != nil)
+        let font = TokenSchema.token("font-body")!
+        #expect(font.check("Inter, sans-serif") == nil)
+        #expect(font.check("  ") != nil)
+        #expect(font.check("x; color: red") != nil) // no CSS injection
     }
 }
 
 @Suite("Theme")
 struct ThemeTests {
-    @Test func standardThemeErfuelltAlleKontrastpaare() {
+    @Test func standardThemeSatisfiesAllContrastPairs() {
         let theme = Theme.standard
-        for paar in TokenSchema.kontrastpaare {
-            let v = Farbe(css: theme.wert(paar.vordergrund))!
-            let h = Farbe(css: theme.wert(paar.hintergrund))!
-            #expect(v.kontrast(zu: h) >= paar.minimum, "\(paar.vordergrund) auf \(paar.hintergrund)")
+        for pair in TokenSchema.contrastPairs {
+            let v = Color(css: theme.value(pair.foreground))!
+            let h = Color(css: theme.value(pair.background))!
+            #expect(v.contrast(to: h) >= pair.minimum, "\(pair.foreground) auf \(pair.background)")
         }
     }
 
-    @Test func fehlenderTokenBekommtStandardwert() {
-        let theme = Theme(name: "Alt", werte: ["color-text": "#111111"])
-        #expect(theme.wert("color-text") == "#111111")
-        #expect(theme.wert("color-background") == TokenSchema.token("color-background")!.standardwert)
+    @Test func missingTokenGetsDefaultValue() {
+        let theme = Theme(name: "Alt", values: ["color-text": "#111111"])
+        #expect(theme.value("color-text") == "#111111")
+        #expect(theme.value("color-background") == TokenSchema.token("color-background")!.defaultValue)
     }
 
-    @Test func cssEnthaeltAlleTokensInSchemaReihenfolge() {
-        let css = Theme(name: "X", werte: ["color-text": "#111111"]).css
+    @Test func cssContainsAllTokensInSchemaOrder() {
+        let css = Theme(name: "X", values: ["color-text": "#111111"]).css
         #expect(css.hasPrefix(":root {"))
         #expect(css.contains("--color-text: #111111;"))
-        let positionen = TokenSchema.tokens.compactMap { css.range(of: "--\($0.name):")?.lowerBound }
-        #expect(positionen.count == TokenSchema.tokens.count)
-        #expect(positionen == positionen.sorted())
+        let positions = TokenSchema.tokens.compactMap { css.range(of: "--\($0.name):")?.lowerBound }
+        #expect(positions.count == TokenSchema.tokens.count)
+        #expect(positions == positions.sorted())
     }
 
-    @Test func ungueltigerWertGehtNichtInsCSS() {
-        let css = Theme(name: "X", werte: ["font-body": "x; } body { display:none"]).css
+    @Test func invalidValueWorksNotIntoCSS() {
+        let css = Theme(name: "X", values: ["font-body": "x; } body { display:none"]).css
         #expect(!css.contains("display:none"))
-        #expect(css.contains("--font-body: \(TokenSchema.token("font-body")!.standardwert);"))
+        #expect(css.contains("--font-body: \(TokenSchema.token("font-body")!.defaultValue);"))
     }
 
-    @Test func alterSpaceWertWirdUebernommen() throws {
+    @Test func oldSpaceValueIsAdopted() throws {
         let json = #"{"name":"Alt","schemaVersion":1,"werte":{"space":"64px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
-        #expect(theme.wert("space-slide") == "64px")
-        #expect(theme.werte["space"] == nil)
+        #expect(theme.value("space-slide") == "64px")
+        #expect(theme.values["space"] == nil)
     }
 
-    @Test func eigenerNeuerWertHatVorrang() throws {
+    @Test func ownNewValueHasPrecedence() throws {
         let json = #"{"name":"Alt","schemaVersion":1,"werte":{"space":"64px","space-slide":"80px"}}"#
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
-        #expect(theme.wert("space-slide") == "80px")
+        #expect(theme.value("space-slide") == "80px")
     }
 
-    @Test func unbekannteTokensWerdenIgnoriert() {
-        let theme = Theme(name: "X", werte: ["color-zukunft": "#123456"])
+    @Test func unknownTokensAreIgnored() {
+        let theme = Theme(name: "X", values: ["color-zukunft": "#123456"])
         #expect(!theme.css.contains("color-zukunft"))
     }
 }
 
 @Suite("Theme im Deck-Package")
 struct ThemePackageTests {
-    @Test func themeWirdGespeichertUndGelesen() throws {
-        var deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
-        deck.theme = Theme(name: "Firma", werte: ["color-accent": "#004488"])
+    @Test func themeIsStoredAndRead() throws {
+        var deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
+        deck.theme = Theme(name: "Firma", values: ["color-accent": "#004488"])
         let package = try deck.package()
         #expect(package.fileWrappers?["theme.json"] != nil)
         #expect(try Deck(package: package) == deck)
     }
 
-    @Test func deckOhneThemeBekommtStandard() throws {
+    @Test func deckWithoutThemeGetsStandard() throws {
         let manifest = #"{"sprache":"de","slides":["a"]}"#
         let package = FileWrapper(directoryWithFileWrappers: [
             "manifest.json": FileWrapper(regularFileWithContents: Data(manifest.utf8)),
@@ -140,17 +140,17 @@ struct ThemePackageTests {
         #expect(try Deck(package: package).theme == .standard)
     }
 
-    @Test func neuesDeckHatStandardTheme() {
-        #expect(Deck.neu(sprache: "de").theme == .standard)
+    @Test func newDeckHasStandardTheme() {
+        #expect(Deck.new(language: "de").theme == .standard)
     }
 }
 
 @Suite("Hell oder dunkel")
-struct HellDunkelTests {
-    @Test func nachDemHintergrund() {
-        #expect(!Theme.standard.istDunkel)
-        #expect(ThemeBibliothek.mitgeliefert.first { $0.kennung == "editor" }?.istDunkel == true)
-        #expect(Theme(name: "T", werte: ["color-background": "#1c1c1e"]).istDunkel)
-        #expect(!Theme(name: "T", werte: ["color-background": "#f2f2f7"]).istDunkel)
+struct LightDarkTests {
+    @Test func byTheBackground() {
+        #expect(!Theme.standard.isDark)
+        #expect(ThemeLibrary.bundled.first { $0.identifier == "editor" }?.isDark == true)
+        #expect(Theme(name: "T", values: ["color-background": "#1c1c1e"]).isDark)
+        #expect(!Theme(name: "T", values: ["color-background": "#f2f2f7"]).isDark)
     }
 }

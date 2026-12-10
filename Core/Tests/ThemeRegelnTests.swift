@@ -2,97 +2,97 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Regel „Kontrast im Theme“ – Kontrast der Theme-Tokens")
-struct KontrastRegelTests {
-    private func befunde(_ werte: [String: String]) -> [Befund] {
-        Regelwerk.standard.pruefe(Deck(sprache: "de", slides: [], theme: Theme(name: "T", werte: werte)))
+struct ContrastRuleTests {
+    private func findings(_ values: [String: String]) -> [Finding] {
+        Rules.standard.check(Deck(language: "de", slides: [], theme: Theme(name: "T", values: values)))
     }
 
-    @Test func standardThemeHatKeinenBefund() {
-        #expect(befunde([:]).isEmpty)
+    @Test func standardThemeHasNoFinding() {
+        #expect(findings([:]).isEmpty)
     }
 
-    @Test func zuSchwacherTextIstDeckBefund() {
-        let b = befunde(["color-text": "#999999"])
-        #expect(b.map(\.regel) == [.kontrast, .kontrast])  // on background and on surface
-        #expect(b.allSatisfy { $0.betrifftDeck })
-        #expect(b.first?.meldung.hasPrefix("Theme: Text auf ") == true)
-        #expect(b.first?.meldung.contains("4.5") == true)
+    @Test func toWeakTextIsDeckFinding() {
+        let b = findings(["color-text": "#999999"])
+        #expect(b.map(\.rule) == [.contrast, .contrast])  // on background and on surface
+        #expect(b.allSatisfy { $0.concernsDeck })
+        #expect(b.first?.message.hasPrefix("Theme: Text auf ") == true)
+        #expect(b.first?.message.contains("4.5") == true)
     }
 
-    @Test func ueberschriftBrauchtNur3zu1() {
+    @Test func headingNeedsOnly3To1() {
         // #8a8a8a on white ≈ 3.5 : 1 and on the surface ≈ 3.2 : 1 – enough for headings, not for body text.
         // (Headings in callouts sit on the surface.)
-        #expect(befunde(["color-heading": "#8a8a8a"]).isEmpty)
-        #expect(!befunde(["color-heading": "#a0a0a0"]).isEmpty)
+        #expect(findings(["color-heading": "#8a8a8a"]).isEmpty)
+        #expect(!findings(["color-heading": "#a0a0a0"]).isEmpty)
     }
 
-    @Test func textAufAkzent() {
-        #expect(befunde(["color-accent": "#ffcc00", "color-on-accent": "#ffffff"]).map(\.regel) == [.kontrast])
+    @Test func textOnAccent() {
+        #expect(findings(["color-accent": "#ffcc00", "color-on-accent": "#ffffff"]).map(\.rule) == [.contrast])
     }
 }
 
 @Suite("Regel „Farben aus dem Theme“ – Slide-Farben nur aus Tokens")
-struct TokenFarbenRegelTests {
-    private func regeln(_ inhalt: String) -> [RegelID] {
-        Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>Titel</h2>\n" + inhalt)).map(\.regel).filter { $0 != .absaetze }
+struct TokenColorsRuleTests {
+    private func rules(_ content: String) -> [RuleID] {
+        Rules.standard.check(Slide(id: "s", html: "<h2>Titel</h2>\n" + content)).map(\.rule).filter { $0 != .paragraphs }
     }
 
-    private func stufen(_ inhalt: String) -> [Befund.Stufe] {
-        Regelwerk.standard.pruefe(Slide(id: "s", html: "<h2>Titel</h2>\n" + inhalt)).filter { $0.regel == .tokenFarben }.map(\.stufe)
+    private func steps(_ content: String) -> [Finding.Step] {
+        Rules.standard.check(Slide(id: "s", html: "<h2>Titel</h2>\n" + content)).filter { $0.rule == .tokenColors }.map(\.step)
     }
 
-    @Test func festeFarbenSindNurEinHinweis() {
+    @Test func fixedColorsAreOnlyAHint() {
         // ADR 0040: the contrast of fixed colors is not guaranteed, but not a Verstoß – wherever the color appears.
-        #expect(stufen(#"<p style="color: #333">x</p>"#) == [.zuPruefen])
-        #expect(stufen(#"<p style="background-color: rgb(200, 0, 0)">x</p>"#) == [.zuPruefen])
-        #expect(stufen("<style>p { color: #333; }</style>") == [.zuPruefen])
-        #expect(stufen(##"<svg><title>t</title><rect fill="#ff0000"/></svg>"##) == [.zuPruefen])
+        #expect(steps(#"<p style="color: #333">x</p>"#) == [.toCheck])
+        #expect(steps(#"<p style="background-color: rgb(200, 0, 0)">x</p>"#) == [.toCheck])
+        #expect(steps("<style>p { color: #333; }</style>") == [.toCheck])
+        #expect(steps(##"<svg><title>t</title><rect fill="#ff0000"/></svg>"##) == [.toCheck])
     }
 
-    @Test func mehrereOrteGebenEinenHinweis() {
-        #expect(stufen(#"<style>p { color: #333; }</style><p style="color: red">x</p>"#) == [.zuPruefen])
+    @Test func multiplePlacesGiveAHint() {
+        #expect(steps(#"<style>p { color: #333; }</style><p style="color: red">x</p>"#) == [.toCheck])
     }
 
-    @Test func tokenFarbenSindErlaubt() {
-        #expect(regeln("<style>p { color: var(--color-text-muted); background: var(--color-surface); }</style>").isEmpty)
-        #expect(regeln(#"<p style="color: var(--color-link)">x</p>"#).isEmpty)
+    @Test func tokenColorsAreAllowed() {
+        #expect(rules("<style>p { color: var(--color-text-muted); background: var(--color-surface); }</style>").isEmpty)
+        #expect(rules(#"<p style="color: var(--color-link)">x</p>"#).isEmpty)
     }
 
-    @Test func schluesselwoerterOhneEigeneFarbeSindErlaubt() {
-        #expect(regeln("<style>p { color: inherit; border-color: currentColor; background: transparent; }</style>").isEmpty)
+    @Test func keywordsWithoutOwnColorAreAllowed() {
+        #expect(rules("<style>p { color: inherit; border-color: currentColor; background: transparent; }</style>").isEmpty)
     }
 
-    @Test func festeFarbenSindBefund() {
-        #expect(regeln("<style>p { color: #333; }</style>") == [.tokenFarben])
-        #expect(regeln(#"<p style="background-color: rgb(200, 0, 0)">x</p>"#) == [.tokenFarben])
-        #expect(regeln("<style>.box { border: 2px solid red; }</style>") == [.tokenFarben])
-        #expect(regeln("<style>p { color: hsl(0 50% 50%); }</style>") == [.tokenFarben])
+    @Test func fixedColorsAreFinding() {
+        #expect(rules("<style>p { color: #333; }</style>") == [.tokenColors])
+        #expect(rules(#"<p style="background-color: rgb(200, 0, 0)">x</p>"#) == [.tokenColors])
+        #expect(rules("<style>.box { border: 2px solid red; }</style>") == [.tokenColors])
+        #expect(rules("<style>p { color: hsl(0 50% 50%); }</style>") == [.tokenColors])
     }
 
-    @Test func transparenzAusTokenIstBefund() {
-        #expect(regeln("<style>p { color: color-mix(in srgb, var(--color-text) 60%, transparent); }</style>") == [.tokenFarben])
+    @Test func transparencyFromTokenIsFinding() {
+        #expect(rules("<style>p { color: color-mix(in srgb, var(--color-text) 60%, transparent); }</style>") == [.tokenColors])
     }
 
-    @Test func eigeneVariableMitFesterFarbeIstBefund() {
-        #expect(regeln("<style>:root { --meine-farbe: #ff0000; }</style>") == [.tokenFarben])
+    @Test func ownVariableWithFixedColorIsFinding() {
+        #expect(rules("<style>:root { --meine-farbe: #ff0000; }</style>") == [.tokenColors])
     }
 
-    @Test func inlineSVGMitFesterFarbeIstBefund() {
-        #expect(regeln(##"<svg aria-hidden="true"><rect fill="#e33"/></svg>"##) == [.tokenFarben])
-        #expect(regeln(#"<svg aria-hidden="true"><rect fill="var(--color-accent)" stroke="currentColor"/><path fill="none"/></svg>"#).isEmpty)
+    @Test func inlineSVGWithFixedColorIsFinding() {
+        #expect(rules(##"<svg aria-hidden="true"><rect fill="#e33"/></svg>"##) == [.tokenColors])
+        #expect(rules(#"<svg aria-hidden="true"><rect fill="var(--color-accent)" stroke="currentColor"/><path fill="none"/></svg>"#).isEmpty)
     }
 
-    @Test func idSelektorenUndTexteSindKeineFarben() {
-        #expect(regeln("<style>#add { font-weight: bold; } p::before { content: \"#fff red\"; }</style>").isEmpty)
-        #expect(regeln("<p>Die Farbe #fff ist weiß und red ist rot.</p>").isEmpty)
-        #expect(regeln("<style>p { background: url(\"bild-#fff.png\"); }</style>").isEmpty)
+    @Test func idSelectorsAndTextsAreNoColors() {
+        #expect(rules("<style>#add { font-weight: bold; } p::before { content: \"#fff red\"; }</style>").isEmpty)
+        #expect(rules("<p>Die Farbe #fff ist weiß und red ist rot.</p>").isEmpty)
+        #expect(rules("<style>p { background: url(\"bild-#fff.png\"); }</style>").isEmpty)
     }
 
-    @Test func mehrereFarbenEinBefund() {
-        #expect(regeln("<style>p { color: #111; background: #eee; }</style>") == [.tokenFarben])
+    @Test func multipleColorsAFinding() {
+        #expect(rules("<style>p { color: #111; background: #eee; }</style>") == [.tokenColors])
     }
 
-    @Test func veraltetesFontColor() {
-        #expect(regeln(#"<font color="red">x</font>"#) == [.tokenFarben])
+    @Test func deprecatedFontColor() {
+        #expect(rules(#"<font color="red">x</font>"#) == [.tokenColors])
     }
 }

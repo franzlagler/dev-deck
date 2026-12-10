@@ -1,28 +1,28 @@
 import Foundation
 
 /// Result of a tool call: goes back to the agent as `tool_result`.
-public struct WerkzeugErgebnis: Equatable, Sendable {
-    public let inhalt: JSONWert
-    public let istFehler: Bool
+public struct ToolResult: Equatable, Sendable {
+    public let content: JSONValue
+    public let isError: Bool
     /// Short line for the chat history, e.g. „Folie 3 geändert“; `nil` for read-only access.
-    public let protokoll: String?
+    public let logger: String?
 
-    public init(inhalt: JSONWert, istFehler: Bool, protokoll: String?) {
-        self.inhalt = inhalt
-        self.istFehler = istFehler
-        self.protokoll = protokoll
+    public init(content: JSONValue, isError: Bool, logger: String?) {
+        self.content = content
+        self.isError = isError
+        self.logger = logger
     }
 
-    public static func ok(_ inhalt: JSONWert, protokoll: String? = nil) -> Self {
-        Self(inhalt: inhalt, istFehler: false, protokoll: protokoll)
+    public static func ok(_ content: JSONValue, logger: String? = nil) -> Self {
+        Self(content: content, isError: false, logger: logger)
     }
 
-    public static func fehler(_ art: String, _ meldung: String, extra: [String: JSONWert] = [:],
-                       protokoll: String? = nil) -> Self {
-        var objekt = extra
-        objekt["fehler"] = .text(art)
-        objekt["meldung"] = .text(meldung)
-        return Self(inhalt: .objekt(objekt), istFehler: true, protokoll: protokoll)
+    public static func error(_ kind: String, _ message: String, extra: [String: JSONValue] = [:],
+                       logger: String? = nil) -> Self {
+        var object = extra
+        object["error"] = .text(kind)
+        object["message"] = .text(message)
+        return Self(content: .object(object), isError: true, logger: logger)
     }
 }
 
@@ -31,504 +31,504 @@ public struct WerkzeugErgebnis: Equatable, Sendable {
 /// - Every change must be free of Befunde and reference errors, otherwise it is rejected.
 /// - Write conflicts: the agent may only write a slide completely if it is unchanged since its
 ///   last read; text replacements must find the passage unambiguously.
-public struct AgentWerkzeuge: Sendable {
+public struct AgentTools: Sendable {
     /// State of each slide as the agent last read or wrote it itself.
-    private var gelesen: [Slide.ID: String] = [:]
-    private let regelwerk: Regelwerk
+    private var read: [Slide.ID: String] = [:]
+    private let rules: Rules
 
-    public init(regelwerk: Regelwerk = .standard) {
-        self.regelwerk = regelwerk
+    public init(rules: Rules = .standard) {
+        self.rules = rules
     }
 
     /// - Parameter rechte: what the user has allowed the agent (Einstellungen ▸ Agent); by default everything is allowed.
-    public mutating func fuehreAus(name: String, eingabe: JSONWert, deck: inout Deck,
-                                   ausgewaehlteSlide: Slide.ID? = nil, rechte: AgentRechte = .loeschen) -> WerkzeugErgebnis {
-        if let noetig = AgentRechte.benoetigt(werkzeug: name), rechte < noetig {
-            return .fehler("nicht_erlaubt", rechte.meldung(fuer: name, benoetigt: noetig))
+    public mutating func runFrom(name: String, input: JSONValue, deck: inout Deck,
+                                   selectedSlide: Slide.ID? = nil, permissions: AgentPermissions = .delete) -> ToolResult {
+        if let necessary = AgentPermissions.needed(tool: name), permissions < necessary {
+            return .error("not_allowed", permissions.message(for: name, needed: necessary))
         }
         do {
             switch name {
-            case "kontext_lesen":
-                let kontext = (try? JSONWert.lies(AgentKontext.nachricht(fuer: deck, ausgewaehlteSlide: ausgewaehlteSlide))) ?? [:]
-                if let id = ausgewaehlteSlide, let slide = deck.slides.first(where: { $0.id == id }) {
-                    gelesen[id] = slide.html  // the selected slide counts as read
+            case "context_read":
+                let context = (try? JSONValue.read(AgentContext.message(for: deck, selectedSlide: selectedSlide))) ?? [:]
+                if let id = selectedSlide, let slide = deck.slides.first(where: { $0.id == id }) {
+                    read[id] = slide.html  // the selected slide counts as read
                 }
-                return .ok(kontext)
-            case "deck_ueberblick": return Self.ueberblick(deck, regelwerk: regelwerk)
-            case "slide_lesen": return try lies(eingabe, deck)
-            case "slide_anlegen": return try lege(eingabe, &deck)
-            case "slide_ersetzen": return try ersetze(eingabe, &deck)
-            case "slide_schreiben": return try schreibe(eingabe, &deck)
-            case "slides_anordnen": return try ordne(eingabe, &deck)
-            case "slide_loeschen": return try loesche(eingabe, &deck)
-            case "sprache_setzen": return try setzeSprache(eingabe, &deck)
-            case "medien_auflisten": return Self.medien(deck)
-            case "theme_lesen": return Self.theme(deck)
-            case "regeln_lesen": return Self.regeln()
-            case "hintergrund_setzen": return try setzeHintergrund(eingabe, &deck)
-            case "folienart_setzen": return try setzeFolienart(eingabe, &deck)
-            case "notizen_lesen":
-                let id = try eingabe.pflichtText("slide_id")
-                guard let (index, slide) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-                return .ok(["slide_id": .text(id), "nummer": .zahl(Double(index + 1)), "notizen": .text(slide.notizen)])
-            case "notizen_schreiben":
-                let id = try eingabe.pflichtText("slide_id")
-                let notizen = try eingabe.pflichtText("notizen")
-                guard let (index, _) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-                deck.slides[index].notizen = notizen
-                return .ok(["slide_id": .text(id)], protokoll: "Notizen zu Folie \(index + 1) geändert")
-            default: return .fehler("unbekanntes_werkzeug", "Das Werkzeug „\(name)“ gibt es nicht.")
+                return .ok(context)
+            case "deck_overview": return Self.overview(deck, rules: rules)
+            case "slide_read": return try read(input, deck)
+            case "slide_create": return try create(input, &deck)
+            case "slide_replace": return try replace(input, &deck)
+            case "slide_write": return try write(input, &deck)
+            case "slides_arrange": return try arrange(input, &deck)
+            case "slide_delete": return try delete(input, &deck)
+            case "language_set": return try setLanguage(input, &deck)
+            case "media_list": return Self.media(deck)
+            case "theme_read": return Self.theme(deck)
+            case "rules_read": return Self.rules()
+            case "background_set": return try setBackground(input, &deck)
+            case "slide_type_set": return try setSlideType(input, &deck)
+            case "notes_read":
+                let id = try input.mandatoryText("slide_id")
+                guard let (index, slide) = Self.find(id, in: deck) else { return Self.unknown(id) }
+                return .ok(["slide_id": .text(id), "number": .number(Double(index + 1)), "notes": .text(slide.notes)])
+            case "notes_write":
+                let id = try input.mandatoryText("slide_id")
+                let notes = try input.mandatoryText("notes")
+                guard let (index, _) = Self.find(id, in: deck) else { return Self.unknown(id) }
+                deck.slides[index].notes = notes
+                return .ok(["slide_id": .text(id)], logger: "Notizen zu Folie \(index + 1) geändert")
+            default: return .error("unknown_tool", "Das Werkzeug „\(name)“ gibt es nicht.")
             }
-        } catch let fehler as Eingabefehler {
-            return .fehler("ungueltige_eingabe", fehler.meldung)
+        } catch let error as InputError {
+            return .error("invalid_input", error.message)
         } catch {
-            return .fehler("intern", "\(error)")
+            return .error("internal", "\(error)")
         }
     }
 
     // MARK: - Tools
 
-    private mutating func lies(_ e: JSONWert, _ deck: Deck) throws -> WerkzeugErgebnis {
-        let id = try e.pflichtText("slide_id")
-        guard let (index, slide) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-        gelesen[id] = slide.html
-        let befunde = regelwerk.pruefe(deck).filter { $0.slideID == id }
+    private mutating func read(_ e: JSONValue, _ deck: Deck) throws -> ToolResult {
+        let id = try e.mandatoryText("slide_id")
+        guard let (index, slide) = Self.find(id, in: deck) else { return Self.unknown(id) }
+        read[id] = slide.html
+        let findings = rules.check(deck).filter { $0.slideID == id }
         return .ok([
             "slide_id": .text(id),
-            "nummer": .zahl(Double(index + 1)),
+            "number": .number(Double(index + 1)),
             "html": .text(slide.html),
-            "folienart": .text(slide.folienart.rawValue),
-            "hintergrund": slide.hintergrund.map { $0.json(theme: deck.theme) } ?? .null,
-            "befunde": .liste(befunde.map(\.json)),
-            "verstoesse": .zahl(Double(befunde.verstoesse.count)),
-            "zu_pruefen": .zahl(Double(befunde.zuPruefen.count)),
-            "verweisfehler": .liste(Verweispruefung.pruefe(slide, in: deck).map(\.json)),
+            "slideType": .text(slide.slideType.rawValue),
+            "background": slide.background.map { $0.json(theme: deck.theme) } ?? .null,
+            "findings": .list(findings.map(\.json)),
+            "violations": .number(Double(findings.violations.count)),
+            "to_check": .number(Double(findings.toCheck.count)),
+            "referenceErrors": .list(ReferenceCheck.check(slide, in: deck).map(\.json)),
         ])
     }
 
-    private mutating func lege(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        let html = try e.pflichtText("html")
-        let bezug = try e.optionalText("nach_slide_id")
-        if let bezug, Self.finde(bezug, in: deck) == nil { return Self.unbekannt(bezug) }
+    private mutating func create(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        let html = try e.mandatoryText("html")
+        let reference = try e.optionalText("by_slide_id")
+        if let reference, Self.find(reference, in: deck) == nil { return Self.unknown(reference) }
 
-        var neu = deck
-        let id = neu.neueSlide(nach: bezug)
-        neu.setzeHTML(html, fuer: id)
-        if let abgelehnt = pruefe(id, in: neu, aktion: "angelegt") { return abgelehnt }
+        var new = deck
+        let id = new.newSlide(by: reference)
+        new.setHTML(html, for: id)
+        if let rejected = check(id, in: new, action: "created") { return rejected }
 
-        deck = neu
-        gelesen[id] = html
-        let nummer = deck.slides.firstIndex { $0.id == id }! + 1
-        return .ok(["slide_id": .text(id), "nummer": .zahl(Double(nummer))], protokoll: "Folie \(nummer) angelegt")
+        deck = new
+        read[id] = html
+        let number = deck.slides.firstIndex { $0.id == id }! + 1
+        return .ok(["slide_id": .text(id), "number": .number(Double(number))], logger: "Folie \(number) angelegt")
     }
 
-    private mutating func ersetze(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        let id = try e.pflichtText("slide_id")
-        let alt = try e.pflichtText("alt")
-        let neuText = try e.pflichtText("neu")
-        guard let (index, slide) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-        guard gelesen[id] != nil else {
-            return .fehler("nicht_gelesen", "Lies die Slide mit slide_lesen, bevor du sie änderst.")
+    private mutating func replace(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        let id = try e.mandatoryText("slide_id")
+        let alt = try e.mandatoryText("alt")
+        let newText = try e.mandatoryText("new")
+        guard let (index, slide) = Self.find(id, in: deck) else { return Self.unknown(id) }
+        guard read[id] != nil else {
+            return .error("not_read", "Lies die Slide mit slide_lesen, bevor du sie änderst.")
         }
-        guard !alt.isEmpty else { throw Eingabefehler(meldung: "„alt“ darf nicht leer sein.") }
+        guard !alt.isEmpty else { throw InputError(message: "„alt“ darf nicht leer sein.") }
 
-        let treffer = slide.html.components(separatedBy: alt).count - 1
-        if treffer == 0 {
-            return .fehler("schreibkonflikt",
+        let hits = slide.html.components(separatedBy: alt).count - 1
+        if hits == 0 {
+            return .error("writeConflict",
                            "Die Textstelle steht so nicht (mehr) in der Slide – sie wurde vermutlich gerade vom Nutzer geändert. Lies die Slide neu und versuche es erneut.",
-                           protokoll: "Schreibkonflikt bei Folie \(index + 1), lese neu")
+                           logger: "Schreibkonflikt bei Folie \(index + 1), lese neu")
         }
-        if treffer > 1 {
-            return .fehler("mehrdeutig",
-                           "Die Textstelle kommt \(treffer)-mal vor. Nimm mehr umgebenden Text in „alt“ auf, damit sie eindeutig ist.")
+        if hits > 1 {
+            return .error("mehrdeutig",
+                           "Die Textstelle kommt \(hits)-mal vor. Nimm mehr umgebenden Text in „alt“ auf, damit sie eindeutig ist.")
         }
 
-        var neu = deck
-        neu.setzeHTML(slide.html.replacingOccurrences(of: alt, with: neuText), fuer: id)
-        if let abgelehnt = pruefe(id, in: neu, aktion: "geändert") { return abgelehnt }
+        var new = deck
+        new.setHTML(slide.html.replacingOccurrences(of: alt, with: newText), for: id)
+        if let rejected = check(id, in: new, action: "geändert") { return rejected }
 
-        deck = neu
-        gelesen[id] = neu.slides[index].html
-        return .ok(["slide_id": .text(id), "html": .text(neu.slides[index].html)],
-                   protokoll: "Folie \(index + 1) geändert")
+        deck = new
+        read[id] = new.slides[index].html
+        return .ok(["slide_id": .text(id), "html": .text(new.slides[index].html)],
+                   logger: "Folie \(index + 1) geändert")
     }
 
-    private mutating func schreibe(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        let id = try e.pflichtText("slide_id")
-        let html = try e.pflichtText("html")
-        guard let (index, slide) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-        guard let stand = gelesen[id] else {
-            return .fehler("nicht_gelesen", "Lies die Slide mit slide_lesen, bevor du sie überschreibst.")
+    private mutating func write(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        let id = try e.mandatoryText("slide_id")
+        let html = try e.mandatoryText("html")
+        guard let (index, slide) = Self.find(id, in: deck) else { return Self.unknown(id) }
+        guard let state = read[id] else {
+            return .error("not_read", "Lies die Slide mit slide_lesen, bevor du sie überschreibst.")
         }
-        guard stand == slide.html else {
-            return .fehler("schreibkonflikt",
+        guard state == slide.html else {
+            return .error("writeConflict",
                            "Die Slide wurde seit deinem letzten Lesen geändert, vermutlich vom Nutzer. Lies sie neu und baue seine Änderung ein.",
-                           protokoll: "Schreibkonflikt bei Folie \(index + 1), lese neu")
+                           logger: "Schreibkonflikt bei Folie \(index + 1), lese neu")
         }
 
-        var neu = deck
-        neu.setzeHTML(html, fuer: id)
-        if let abgelehnt = pruefe(id, in: neu, aktion: "geändert") { return abgelehnt }
+        var new = deck
+        new.setHTML(html, for: id)
+        if let rejected = check(id, in: new, action: "geändert") { return rejected }
 
-        deck = neu
-        gelesen[id] = html
-        return .ok(["slide_id": .text(id)], protokoll: "Folie \(index + 1) geändert")
+        deck = new
+        read[id] = html
+        return .ok(["slide_id": .text(id)], logger: "Folie \(index + 1) geändert")
     }
 
-    private func ordne(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        guard let ids = e["slide_ids"]?.liste?.compactMap(\.text) else {
-            throw Eingabefehler(meldung: "„slide_ids“ muss eine Liste von Slide-IDs sein.")
+    private func arrange(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        guard let ids = e["slide_ids"]?.list?.compactMap(\.text) else {
+            throw InputError(message: "„slide_ids“ muss eine Liste von Slide-IDs sein.")
         }
-        let vorhanden = deck.slides.map(\.id)
-        guard ids.count == vorhanden.count, Set(ids) == Set(vorhanden) else {
-            return .fehler("ungueltige_eingabe",
-                           "„slide_ids“ muss jede Slide des Decks genau einmal enthalten: \(vorhanden.joined(separator: ", ")).")
+        let present = deck.slides.map(\.id)
+        guard ids.count == present.count, Set(ids) == Set(present) else {
+            return .error("invalid_input",
+                           "„slide_ids“ muss jede Slide des Decks genau einmal enthalten: \(present.joined(separator: ", ")).")
         }
-        let nachID = Dictionary(uniqueKeysWithValues: deck.slides.map { ($0.id, $0) })
-        deck.slides = ids.map { nachID[$0]! }
-        return .ok(["reihenfolge": .liste(ids.map { .text($0) })], protokoll: "Folien umsortiert")
+        let byID = Dictionary(uniqueKeysWithValues: deck.slides.map { ($0.id, $0) })
+        deck.slides = ids.map { byID[$0]! }
+        return .ok(["order": .list(ids.map { .text($0) })], logger: "Folien umsortiert")
     }
 
-    private mutating func loesche(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        let id = try e.pflichtText("slide_id")
-        guard let (index, slide) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-        deck.loescheSlide(id)
-        gelesen[id] = nil
-        let titel = slide.folientitel.map { " „\($0)“" } ?? ""
-        return .ok(["geloescht": .text(id)], protokoll: "Folie \(index + 1)\(titel) gelöscht")
+    private mutating func delete(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        let id = try e.mandatoryText("slide_id")
+        guard let (index, slide) = Self.find(id, in: deck) else { return Self.unknown(id) }
+        deck.deleteSlide(id)
+        read[id] = nil
+        let title = slide.slideTitle.map { " „\($0)“" } ?? ""
+        return .ok(["geloescht": .text(id)], logger: "Folie \(index + 1)\(title) gelöscht")
     }
 
-    private func setzeSprache(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        let sprache = try e.pflichtText("sprache")
-        guard SpracheRegel.istGueltig(sprache) else {
-            return .fehler("befund", "„\(sprache)“ ist keine gültige Sprachangabe. Verwende z. B. „de“, „en“ oder „de-AT“.")
+    private func setLanguage(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        let language = try e.mandatoryText("language")
+        guard LanguageRule.isValid(language) else {
+            return .error("finding", "„\(language)“ ist keine gültige Sprachangabe. Verwende z. B. „de“, „en“ oder „de-AT“.")
         }
-        deck.sprache = sprache
-        return .ok(["sprache": .text(sprache)], protokoll: "Sprache auf „\(sprache)“ gesetzt")
+        deck.language = language
+        return .ok(["language": .text(language)], logger: "Sprache auf „\(language)“ gesetzt")
     }
 
-    private func setzeFolienart(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        let id = try e.pflichtText("slide_id")
-        let wert = try e.pflichtText("folienart")
-        guard let art = Folienart(rawValue: wert) else {
-            throw Eingabefehler(meldung: "„folienart“ ist eine von: \(Folienart.allCases.map(\.rawValue).joined(separator: ", ")).")
+    private func setSlideType(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        let id = try e.mandatoryText("slide_id")
+        let value = try e.mandatoryText("slideType")
+        guard let kind = SlideType(rawValue: value) else {
+            throw InputError(message: "„folienart“ ist eine von: \(SlideType.allCases.map(\.rawValue).joined(separator: ", ")).")
         }
-        guard let (index, _) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-        deck.setzeFolienart(art, fuer: id)
-        return .ok(["slide_id": .text(id), "folienart": .text(art.rawValue)],
-                   protokoll: "Folienart von Folie \(index + 1) auf „\(art.name)“ gesetzt")
+        guard let (index, _) = Self.find(id, in: deck) else { return Self.unknown(id) }
+        deck.setSlideType(kind, for: id)
+        return .ok(["slide_id": .text(id), "slideType": .text(kind.rawValue)],
+                   logger: "Folienart von Folie \(index + 1) auf „\(kind.name)“ gesetzt")
     }
 
-    private func setzeHintergrund(_ e: JSONWert, _ deck: inout Deck) throws -> WerkzeugErgebnis {
-        let id = try e.pflichtText("slide_id")
-        let art = try e.pflichtText("art")
-        guard let (index, slide) = Self.finde(id, in: deck) else { return Self.unbekannt(id) }
-        let farben = (e["farben"]?.liste ?? []).compactMap(\.text)
-        func pruefeFarben(_ anzahl: Int) throws {
-            guard farben.count == anzahl, farben.allSatisfy(Hintergrund.istGueltig) else {
-                throw Eingabefehler(meldung: "„farben“ braucht \(anzahl == 1 ? "eine Farbe" : "zwei Farben"): eigene als #rrggbb oder eine Theme-Farbe als var(--color-…).")
+    private func setBackground(_ e: JSONValue, _ deck: inout Deck) throws -> ToolResult {
+        let id = try e.mandatoryText("slide_id")
+        let kind = try e.mandatoryText("kind")
+        guard let (index, slide) = Self.find(id, in: deck) else { return Self.unknown(id) }
+        let colors = (e["colors"]?.list ?? []).compactMap(\.text)
+        func checkColors(_ count: Int) throws {
+            guard colors.count == count, colors.allSatisfy(Background.isValid) else {
+                throw InputError(message: "„farben“ braucht \(count == 1 ? "a Color" : "two Colors"): eigene als #rrggbb oder eine Theme-Farbe als var(--color-…).")
             }
         }
-        let hintergrund: Hintergrund?
-        switch art {
-        case "keiner": hintergrund = nil
-        case "farbe":
-            try pruefeFarben(1)
-            hintergrund = .farbe(farben[0])
-        case "verlauf":
-            try pruefeFarben(2)
-            let wert = try e.optionalText("richtung") ?? Hintergrund.Richtung.nachUnten.rawValue
-            guard let richtung = Hintergrund.Richtung(rawValue: wert) else {
-                throw Eingabefehler(meldung: "„richtung“ ist eine von: \(Hintergrund.Richtung.allCases.map(\.rawValue).joined(separator: ", ")).")
+        let background: Background?
+        switch kind {
+        case "keiner": background = nil
+        case "color":
+            try checkColors(1)
+            background = .color(colors[0])
+        case "gradient":
+            try checkColors(2)
+            let value = try e.optionalText("direction") ?? Background.Direction.byBottom.rawValue
+            guard let direction = Background.Direction(rawValue: value) else {
+                throw InputError(message: "„richtung“ ist eine von: \(Background.Direction.allCases.map(\.rawValue).joined(separator: ", ")).")
             }
-            hintergrund = .verlauf(farben[0], farben[1], richtung: richtung)
-        case "bild":
-            let medium = try e.pflichtText("medium")
-            let wert = try e.optionalText("darstellung") ?? Hintergrund.Darstellung.fuellen.rawValue
-            guard let darstellung = Hintergrund.Darstellung(rawValue: wert) else {
-                throw Eingabefehler(meldung: "„darstellung“ ist „cover“ (Füllen) oder „contain“ (Einpassen).")
+            background = .gradient(colors[0], colors[1], direction: direction)
+        case "image":
+            let medium = try e.mandatoryText("medium")
+            let value = try e.optionalText("display") ?? Background.Display.fill.rawValue
+            guard let display = Background.Display(rawValue: value) else {
+                throw InputError(message: "„darstellung“ ist „cover“ (Füllen) oder „contain“ (Einpassen).")
             }
-            guard deck.medien[medium] != nil else {
-                return .fehler("unbekanntes_medium", "Ein Medium „\(medium)“ gibt es nicht. Hole dir die Namen mit medien_auflisten.")
+            guard deck.media[medium] != nil else {
+                return .error("unknown_medium", "Ein Medium „\(medium)“ gibt es nicht. Hole dir die Namen mit medien_auflisten.")
             }
-            hintergrund = .bild(medium, darstellung: darstellung)
+            background = .image(medium, display: display)
         default:
-            throw Eingabefehler(meldung: "„art“ ist eine von: keiner, farbe, verlauf, bild.")
+            throw InputError(message: "„art“ ist eine von: keiner, farbe, verlauf, bild.")
         }
 
-        var neu = deck
-        neu.setzeHintergrund(hintergrund, fuer: id)
-        let geaendert = neu.slides[index]
-        let befunde = regelwerk.pruefe(geaendert)
-            + HintergrundRegel().pruefeDeck(Deck(sprache: neu.sprache, slides: [geaendert], theme: neu.theme))
-        let neueBefunde = befunde.filter { $0.regel == .hintergrund && !regelwerk.pruefe(slide).contains($0) }
-        guard neueBefunde.isEmpty else {
-            return .fehler("befund", "Der Hintergrund wurde nicht gesetzt, weil die Slide damit Befunde hätte.",
-                           extra: ["befunde": .liste(neueBefunde.map(\.json))])
+        var new = deck
+        new.setBackground(background, for: id)
+        let changed = new.slides[index]
+        let findings = rules.check(changed)
+            + BackgroundRule().checkDeck(Deck(language: new.language, slides: [changed], theme: new.theme))
+        let newFindings = findings.filter { $0.rule == .background && !rules.check(slide).contains($0) }
+        guard newFindings.isEmpty else {
+            return .error("finding", "Der Hintergrund wurde nicht gesetzt, weil die Slide damit Befunde hätte.",
+                           extra: ["findings": .list(newFindings.map(\.json))])
         }
-        deck = neu
-        var antwort: [String: JSONWert] = ["slide_id": .text(id),
-                                           "hintergrund": hintergrund.map { $0.json(theme: deck.theme) } ?? .null]
-        if let schrift = hintergrund?.schriftfarben(fuer: deck.theme) { antwort["schriftfarben"] = .text(schrift.rawValue) }
-        return .ok(.objekt(antwort), protokoll: "Hintergrund von Folie \(index + 1) geändert")
+        deck = new
+        var response: [String: JSONValue] = ["slide_id": .text(id),
+                                           "background": background.map { $0.json(theme: deck.theme) } ?? .null]
+        if let font = background?.fontColors(for: deck.theme) { response["fontColors"] = .text(font.rawValue) }
+        return .ok(.object(response), logger: "Hintergrund von Folie \(index + 1) geändert")
     }
 
     // MARK: - Helpers
 
     /// Checks a changed slide; returns a rejection if it has Befunde or reference errors.
-    private func pruefe(_ id: Slide.ID, in deck: Deck, aktion: String) -> WerkzeugErgebnis? {
+    private func check(_ id: Slide.ID, in deck: Deck, action: String) -> ToolResult? {
         guard let slide = deck.slides.first(where: { $0.id == id }) else { return nil }
         // Only proven violations block; what the app cannot judge reliably remains the user's responsibility.
-        let befunde = regelwerk.pruefe(slide).verstoesse
-        let verweise = Verweispruefung.pruefe(slide, in: deck)
-        let schritte = CodeSchritte.fehler(in: slide)
-        guard !befunde.isEmpty || !verweise.isEmpty || !schritte.isEmpty else { return nil }
-        return .fehler("befund",
+        let findings = rules.check(slide).violations
+        let references = ReferenceCheck.check(slide, in: deck)
+        let steps = CodeSteps.error(in: slide)
+        guard !findings.isEmpty || !references.isEmpty || !steps.isEmpty else { return nil }
+        return .error("finding",
                        "Die Änderung wurde nicht übernommen, weil die Slide danach Befunde, Verweisfehler oder Schrittfehler hätte. Behebe sie und versuche es erneut.",
-                       extra: ["befunde": .liste(befunde.map(\.json)),
-                               "verweisfehler": .liste(verweise.map(\.json)),
-                               "schrittfehler": .liste(schritte.map { .text($0.meldung) })])
+                       extra: ["findings": .list(findings.map(\.json)),
+                               "referenceErrors": .list(references.map(\.json)),
+                               "stepError": .list(steps.map { .text($0.message) })])
     }
 
-    static func finde(_ id: Slide.ID, in deck: Deck) -> (Int, Slide)? {
+    static func find(_ id: Slide.ID, in deck: Deck) -> (Int, Slide)? {
         deck.slides.firstIndex { $0.id == id }.map { ($0, deck.slides[$0]) }
     }
 
-    static func unbekannt(_ id: String) -> WerkzeugErgebnis {
-        .fehler("unbekannte_slide", "Eine Slide mit der ID „\(id)“ gibt es nicht. Hole dir die IDs mit deck_ueberblick.")
+    static func unknown(_ id: String) -> ToolResult {
+        .error("unknown_slide", "Eine Slide mit der ID „\(id)“ gibt es nicht. Hole dir die IDs mit deck_ueberblick.")
     }
 
-    static func ueberblick(_ deck: Deck, regelwerk: Regelwerk) -> WerkzeugErgebnis {
-        let befunde = regelwerk.pruefe(deck)
-        let verweise = Verweispruefung.pruefe(deck)
+    static func overview(_ deck: Deck, rules: Rules) -> ToolResult {
+        let findings = rules.check(deck)
+        let references = ReferenceCheck.check(deck)
         return .ok([
-            "sprache": .text(deck.sprache),
-            "slides": .liste(deck.slides.enumerated().map { index, slide in
+            "language": .text(deck.language),
+            "slides": .list(deck.slides.enumerated().map { index, slide in
                 [
                     "slide_id": .text(slide.id),
-                    "nummer": .zahl(Double(index + 1)),
-                    "folientitel": slide.folientitel.map { .text($0) } ?? .null,
-                    "verstoesse": .zahl(Double(befunde.verstoesse.filter { $0.slideID == slide.id }.count)),
-                    "zu_pruefen": .zahl(Double(befunde.zuPruefen.filter { $0.slideID == slide.id }.count)),
-                    "verweisfehler": .zahl(Double(verweise.filter { $0.slideID == slide.id }.count)),
+                    "number": .number(Double(index + 1)),
+                    "slideTitle": slide.slideTitle.map { .text($0) } ?? .null,
+                    "violations": .number(Double(findings.violations.filter { $0.slideID == slide.id }.count)),
+                    "to_check": .number(Double(findings.toCheck.filter { $0.slideID == slide.id }.count)),
+                    "referenceErrors": .number(Double(references.filter { $0.slideID == slide.id }.count)),
                 ]
             }),
-            "deck_befunde": .liste(befunde.filter(\.betrifftDeck).map(\.json)),
+            "deck_findings": .list(findings.filter(\.concernsDeck).map(\.json)),
         ])
     }
 
     /// All rules with number, check type and WCAG criteria, plus the writing aids for the agent only (ADR 0033, 0034).
-    static func regeln() -> WerkzeugErgebnis {
+    static func rules() -> ToolResult {
         .ok([
-            "pruefregeln": .liste(Regelkatalog.alle.map { info in
+            "checkRules": .list(RuleCatalog.all.map { info in
                 [
-                    "kennung": .text(info.kennung),
-                    "gruppe": .text(info.gruppe.rawValue), "pruefart": .text(info.pruefart.rawValue),
-                    "titel": .text(info.titel), "pruefung": .text(info.pruefung), "behebung": .text(info.behebung),
-                    "stufen": .liste(info.stufen.map { .text($0.rawValue) }),
-                    "wcag": .liste(info.kriterien.map {
-                        ["nummer": .text($0.nummer), "name": .text($0.name), "stufe": .text($0.stufe)]
+                    "identifier": .text(info.identifier),
+                    "group": .text(info.group.rawValue), "checkType": .text(info.checkType.rawValue),
+                    "title": .text(info.title), "check": .text(info.check), "fix": .text(info.fix),
+                    "steps": .list(info.steps.map { .text($0.rawValue) }),
+                    "wcag": .list(info.criteria.map {
+                        ["number": .text($0.number), "name": .text($0.name), "step": .text($0.step)]
                     }),
                 ]
             }),
-            "schreibhilfen": .liste(AgentSchreibhilfen.alle.map { ["titel": .text($0.titel), "text": .text($0.text)] }),
+            "writingAids": .list(AgentWritingAids.all.map { ["title": .text($0.title), "text": .text($0.text)] }),
         ])
     }
 
-    static func theme(_ deck: Deck) -> WerkzeugErgebnis {
+    static func theme(_ deck: Deck) -> ToolResult {
         let theme = deck.theme
         return .ok([
             "name": .text(theme.name),
-            "tokens": .liste(TokenSchema.tokens.map { token in
+            "tokens": .list(TokenSchema.tokens.map { token in
                 [
                     "name": .text("--\(token.name)"),
-                    "wert": .text(theme.wert(token.name)),
-                    "beschreibung": .text(token.beschreibung),
+                    "value": .text(theme.value(token.name)),
+                    "description": .text(token.description),
                 ]
             }),
             // Slides are styled via classes (ADR 0019): size classes with their size in slide pixels.
-            "groessenklassen": .objekt(Dictionary(uniqueKeysWithValues: Groessenstufe.allCases.map {
-                ($0.klasse, JSONWert.text(TypoSkala.px(theme.groesse($0))))
+            "sizeClasses": .object(Dictionary(uniqueKeysWithValues: SizeStep.allCases.map {
+                ($0.className, JSONValue.text(TypoScale.px(theme.size($0))))
             })),
-            "gestaltung": .objekt(Dictionary(uniqueKeysWithValues: GestaltungsSchema.optionen.map { ($0.name, JSONWert.text(theme.gestaltung($0.name))) })),
-            "kontrastpaare": .liste(theme.kontrastpaare.map { paar in
-                let ist = Farbe(css: theme.wert(paar.vordergrund))
-                    .flatMap { v in Farbe(css: theme.wert(paar.hintergrund)).map { v.kontrast(zu: $0) } } ?? 0
+            "design": .object(Dictionary(uniqueKeysWithValues: DesignSchema.options.map { ($0.name, JSONValue.text(theme.design($0.name))) })),
+            "contrastPairs": .list(theme.contrastPairs.map { pair in
+                let `is` = Color(css: theme.value(pair.foreground))
+                    .flatMap { v in Color(css: theme.value(pair.background)).map { v.contrast(to: $0) } } ?? 0
                 return [
-                    "vordergrund": .text("--\(paar.vordergrund)"),
-                    "hintergrund": .text("--\(paar.hintergrund)"),
-                    "minimum": .zahl(paar.minimum),
-                    "kontrast": .zahl((ist * 100).rounded() / 100),
-                    "erfuellt": .bool(ist >= paar.minimum),
+                    "foreground": .text("--\(pair.foreground)"),
+                    "background": .text("--\(pair.background)"),
+                    "minimum": .number(pair.minimum),
+                    "contrast": .number((`is` * 100).rounded() / 100),
+                    "satisfies": .bool(`is` >= pair.minimum),
                 ]
             }),
         ])
     }
 
     /// Main media; the still image and subtitles of a video belong to it (ADR 0014).
-    static func medien(_ deck: Deck) -> WerkzeugErgebnis {
-        .ok(["medien": .liste(deck.hauptmedien.map { name in
-            var eintrag: [String: JSONWert] = [
+    static func media(_ deck: Deck) -> ToolResult {
+        .ok(["media": .list(deck.mainMedia.map { name in
+            var entry: [String: JSONValue] = [
                 "name": .text(name),
-                "verweis": .text(Deck.verweis(aufMedium: name)),
-                "verwendet_in": .liste(deck.verwendungen(vonMedium: name).map { .text($0) }),
+                "reference": .text(Deck.reference(onMedium: name)),
+                "verwendet_in": .list(deck.usages(ofMedium: name).map { .text($0) }),
             ]
-            switch Deck.art(vonMedium: name) {
+            switch Deck.kind(ofMedium: name) {
             case .video:
-                let zubehoer = deck.zubehoer(vonVideo: name)
-                eintrag["art"] = "video"
-                eintrag["standbild"] = zubehoer.standbild.map { .text(Deck.verweis(aufMedium: $0)) } ?? .null
-                eintrag["untertitel"] = .liste(zubehoer.untertitel.map { .text(Deck.verweis(aufMedium: $0)) })
-            case .bild, .untertitel:
-                eintrag["art"] = "bild"
-                eintrag["textalternative"] = .text(deck.textalternative(vonMedium: name).text)
-                eintrag["dekorativ"] = .bool(deck.textalternative(vonMedium: name).dekorativ)
-                eintrag["img"] = .text(deck.bildHTML(fuerMedium: name))
+                let accessories = deck.accessories(ofVideo: name)
+                entry["kind"] = "video"
+                entry["stillImage"] = accessories.stillImage.map { .text(Deck.reference(onMedium: $0)) } ?? .null
+                entry["subtitle"] = .list(accessories.subtitle.map { .text(Deck.reference(onMedium: $0)) })
+            case .image, .subtitle:
+                entry["kind"] = "image"
+                entry["textAlternative"] = .text(deck.textAlternative(ofMedium: name).text)
+                entry["decorative"] = .bool(deck.textAlternative(ofMedium: name).decorative)
+                entry["img"] = .text(deck.imageHTML(forMedium: name))
             }
-            return .objekt(eintrag)
+            return .object(entry)
         })])
     }
 }
 
-struct Eingabefehler: Error {
-    let meldung: String
+struct InputError: Error {
+    let message: String
 }
 
-private extension JSONWert {
-    func pflichtText(_ schluessel: String) throws -> String {
-        guard let wert = self[schluessel]?.text else {
-            throw Eingabefehler(meldung: "Pflichtfeld „\(schluessel)“ fehlt oder ist kein Text.")
+private extension JSONValue {
+    func mandatoryText(_ key: String) throws -> String {
+        guard let value = self[key]?.text else {
+            throw InputError(message: "Pflichtfeld „\(key)“ fehlt oder ist kein Text.")
         }
-        return wert
+        return value
     }
 
-    func optionalText(_ schluessel: String) throws -> String? {
-        switch self[schluessel] {
+    func optionalText(_ key: String) throws -> String? {
+        switch self[key] {
         case nil, .null?: return nil
         case .text(let t)?: return t
-        default: throw Eingabefehler(meldung: "„\(schluessel)“ muss Text sein.")
+        default: throw InputError(message: "„\(key)“ muss Text sein.")
         }
     }
 }
 
-extension Befund {
-    var json: JSONWert {
-        ["regel": .text(regel.rawValue), "stufe": .text(stufe.rawValue),
-         "slide_id": slideID.map { .text($0) } ?? .null, "meldung": .text(meldung)]
+extension Finding {
+    var json: JSONValue {
+        ["rule": .text(rule.rawValue), "step": .text(step.rawValue),
+         "slide_id": slideID.map { .text($0) } ?? .null, "message": .text(message)]
     }
 }
 
-extension Verweisfehler {
-    var json: JSONWert {
-        ["slide_id": .text(slideID), "verweis": .text(verweis), "meldung": .text(meldung)]
+extension ReferenceErrors {
+    var json: JSONValue {
+        ["slide_id": .text(slideID), "reference": .text(reference), "message": .text(message)]
     }
 }
 
 // MARK: - Definitions for the API
 
-extension AgentWerkzeuge {
-    private static func werkzeug(_ name: String, _ beschreibung: String,
-                                 _ eigenschaften: [String: JSONWert] = [:], pflicht: [String] = []) -> JSONWert {
+extension AgentTools {
+    private static func tool(_ name: String, _ description: String,
+                                 _ properties: [String: JSONValue] = [:], mandatory: [String] = []) -> JSONValue {
         [
             "name": .text(name),
-            "description": .text(beschreibung),
+            "description": .text(description),
             "eager_input_streaming": true,
             "input_schema": [
                 "type": "object",
-                "properties": .objekt(eigenschaften),
-                "required": .liste(pflicht.map { .text($0) }),
+                "properties": .object(properties),
+                "required": .list(mandatory.map { .text($0) }),
                 "additionalProperties": false,
             ],
         ]
     }
 
-    private static func text(_ beschreibung: String) -> JSONWert {
-        ["type": "string", "description": .text(beschreibung)]
+    private static func text(_ description: String) -> JSONValue {
+        ["type": "string", "description": .text(description)]
     }
 
-    public static let definitionen: [JSONWert] = [
-        werkzeug("kontext_lesen",
+    public static let definitions: [JSONValue] = [
+        tool("context_read",
                  "Liefert den aktuellen Arbeitskontext in Dev Deck: die vom Nutzer ausgewählte Slide samt HTML, die Folienliste, Sprache, Medien sowie alle Befunde und Verweisfehler. Rufe es zu Beginn jedes Auftrags auf und immer, wenn sich der Nutzer auf „diese Slide“ oder „hier“ bezieht."),
-        werkzeug("deck_ueberblick",
+        tool("deck_overview",
                  "Liefert Sprache, alle Slides (ID, Nummer, Folientitel, Anzahl Befunde) und Deck-Befunde. Rufe es auf, wenn du den aktuellen Aufbau des Decks brauchst, etwa nach eigenen Änderungen."),
-        werkzeug("slide_lesen",
+        tool("slide_read",
                  "Liest das HTML einer Slide samt Befunden und Verweisfehlern. Pflicht, bevor du eine Slide mit slide_ersetzen oder slide_schreiben änderst – und erneut nach einem Schreibkonflikt.",
-                 ["slide_id": text("ID der Slide")], pflicht: ["slide_id"]),
-        werkzeug("slide_anlegen",
+                 ["slide_id": text("ID der Slide")], mandatory: ["slide_id"]),
+        tool("slide_create",
                  "Legt eine neue Slide an. Das HTML ist ein Fragment (kein <html>/<body>) mit genau einer <h2> als Folientitel. Wird abgelehnt, wenn die Slide Befunde oder Verweisfehler hätte.",
                  ["html": text("HTML-Fragment der Slide"),
-                  "nach_slide_id": text("Slide, nach der die neue eingefügt wird; weglassen für das Ende")],
-                 pflicht: ["html"]),
-        werkzeug("slide_ersetzen",
+                  "by_slide_id": text("Slide, nach der die neue eingefügt wird; weglassen für das Ende")],
+                 mandatory: ["html"]),
+        tool("slide_replace",
                  "Ersetzt eine exakte, eindeutige Textstelle im HTML einer Slide. Bevorzugtes Werkzeug für Änderungen: Gleichzeitige Änderungen des Nutzers an anderen Stellen bleiben erhalten. Wird abgelehnt bei Befunden, Verweisfehlern oder wenn die Stelle nicht (mehr) eindeutig vorkommt.",
                  ["slide_id": text("ID der Slide"),
                   "alt": text("Exakter bisheriger Text, mit genug Umgebung, um eindeutig zu sein"),
-                  "neu": text("Ersatztext")],
-                 pflicht: ["slide_id", "alt", "neu"]),
-        werkzeug("slide_schreiben",
+                  "new": text("Ersatztext")],
+                 mandatory: ["slide_id", "alt", "new"]),
+        tool("slide_write",
                  "Überschreibt das gesamte HTML einer Slide. Nur für große Umbauten; nur erlaubt, wenn die Slide seit deinem letzten slide_lesen unverändert ist (sonst Schreibkonflikt).",
                  ["slide_id": text("ID der Slide"), "html": text("Vollständiges neues HTML-Fragment")],
-                 pflicht: ["slide_id", "html"]),
-        werkzeug("slides_anordnen",
+                 mandatory: ["slide_id", "html"]),
+        tool("slides_arrange",
                  "Legt die Reihenfolge aller Slides fest. Die Liste muss jede Slide-ID des Decks genau einmal enthalten.",
                  ["slide_ids": ["type": "array", "items": ["type": "string"],
                                 "description": "Alle Slide-IDs in der neuen Reihenfolge"]],
-                 pflicht: ["slide_ids"]),
-        werkzeug("slide_loeschen",
+                 mandatory: ["slide_ids"]),
+        tool("slide_delete",
                  "Löscht eine Slide. Nur, wenn der Nutzer das Entfernen ausdrücklich verlangt oder es zum Auftrag gehört.",
-                 ["slide_id": text("ID der Slide")], pflicht: ["slide_id"]),
-        werkzeug("sprache_setzen",
+                 ["slide_id": text("ID der Slide")], mandatory: ["slide_id"]),
+        tool("language_set",
                  "Setzt die Sprache des Decks als BCP-47-Angabe, z. B. „de“, „en“ oder „de-AT“.",
-                 ["sprache": text("Sprachangabe")], pflicht: ["sprache"]),
-        werkzeug("theme_lesen",
+                 ["language": text("Sprachangabe")], mandatory: ["language"]),
+        tool("theme_read",
                  "Liefert das Theme des Decks: die Größenklassen (size-sm bis size-4xl) mit ihren Pixelwerten, die Gestaltungsoptionen, die Kontrastpaare und die Tokens mit ihren Werten (Theme-Farben für hintergrund_setzen). Gestalte Slides über Klassen, nicht über Tokens. Das Theme selbst kannst du nicht ändern."),
-        werkzeug("regeln_lesen",
+        tool("rules_read",
                  "Liefert alle Prüfregeln mit Nummer, Prüfung, Behebung, Stufe (verstoss oder zu_pruefen) und WCAG-Kriterien, dazu Schreibhilfen, die nur für dich gelten (Code, Farben, Bausteine, Eigenschaften der Folie). Nutze es, wenn du unsicher bist, wie eine Slide richtig aussieht, oder um einen Befund zu verstehen."),
-        werkzeug("hintergrund_setzen",
+        tool("background_set",
                  "Setzt den Hintergrund einer Slide – eine Eigenschaft außerhalb des HTML. Farben sind Theme-Farben (var(--color-…)) oder eigene (#rrggbb); die Schriftfarben wählt die App automatisch und lehnt ab, wenn keine an jeder Stelle genug Kontrast hat. Ein Bild auf jeder Folie, immer dekorativ; den Kontrast sichert die App. Schreibe nie ein <img class=\"background\"> oder eigene Hintergrundfarben ins HTML.",
                  ["slide_id": text("ID der Slide"),
-                  "art": ["type": "string", "enum": ["keiner", "farbe", "verlauf", "bild"],
+                  "kind": ["type": "string", "enum": ["keiner", "color", "gradient", "image"],
                           "description": "keiner = wie im Theme"],
-                  "farben": ["type": "array", "items": ["type": "string"],
+                  "colors": ["type": "array", "items": ["type": "string"],
                              "description": "Bei farbe eine, bei verlauf zwei Farben: Theme-Farbe als var(--color-…) (zieht mit dem Theme mit) oder eigene als #rrggbb"],
-                  "richtung": ["type": "string", "enum": ["to-bottom", "to-right", "to-bottom-right", "radial"],
+                  "direction": ["type": "string", "enum": ["to-bottom", "to-right", "to-bottom-right", "radial"],
                                "description": "Richtung des Verlaufs; Standard to-bottom"],
                   "medium": text("Bei bild: Name des Mediums aus medien_auflisten"),
-                  "darstellung": ["type": "string", "enum": ["cover", "contain"],
+                  "display": ["type": "string", "enum": ["cover", "contain"],
                                   "description": "Bei bild: cover füllt die Folie (Standard), contain passt das Bild ein"]],
-                 pflicht: ["slide_id", "art"]),
-        werkzeug("folienart_setzen",
+                 mandatory: ["slide_id", "kind"]),
+        tool("slide_type_set",
                  "Setzt die Folienart einer Slide – eine Eigenschaft außerhalb des HTML. Die App legt die passende Hülle um den Inhalt: titelfolie (<h2> mit Untertitel), section (Kapiteltrenner mit <p>Teil n</p> und <h2>), statement (Aussage oder Frage als <h2>, groß und mittig), agenda (<h2>Agenda</h2> mit einer gewöhnlichen <ol>, jeder Punkt mit optionaler Unterzeile als <p>), vollbild (ein Bild über die ganze Folie: <h2 class=\"visually-hidden\">, <figure> mit <img> und optional <figcaption>), standard (freie Folie: Das HTML gestaltet mit Klassen). Schreibe die Hülle nie selbst ins HTML.",
                  ["slide_id": text("ID der Slide"),
-                  "folienart": ["type": "string", "enum": ["standard", "titelfolie", "agenda", "section", "statement", "vollbild"],
+                  "slideType": ["type": "string", "enum": ["standard", "titleSlide", "agenda", "section", "statement", "fullscreen"],
                                 "description": "Die neue Folienart"]],
-                 pflicht: ["slide_id", "folienart"]),
-        werkzeug("notizen_lesen",
+                 mandatory: ["slide_id", "slideType"]),
+        tool("notes_read",
                  "Liest die Speaker Notes einer Slide: Text nur für den Vortragenden, kein Folieninhalt.",
-                 ["slide_id": text("ID der Slide")], pflicht: ["slide_id"]),
-        werkzeug("notizen_schreiben",
+                 ["slide_id": text("ID der Slide")], mandatory: ["slide_id"]),
+        tool("notes_write",
                  "Ersetzt die Speaker Notes einer Slide. Reiner Text mit einfachem Markdown (Absätze, Listen, **fett**). Nutze es, wenn der Nutzer Notizen, Sprechtext oder Hinweise für den Vortrag möchte.",
-                 ["slide_id": text("ID der Slide"), "notizen": text("Vollständiger neuer Notiztext")],
-                 pflicht: ["slide_id", "notizen"]),
-        werkzeug("medien_auflisten",
+                 ["slide_id": text("ID der Slide"), "notes": text("Vollständiger neuer Notiztext")],
+                 mandatory: ["slide_id", "notes"]),
+        tool("media_list",
                  "Listet die Medien (Bilder) des Decks mit ihrem Verweis für src-Attribute, der vom Nutzer hinterlegten Textalternative, einem fertigen <img>-Tag zum Einfügen und den Slides, die sie verwenden. Übernimm die hinterlegte Textalternative, wenn sie zum Zusammenhang passt; ist sie leer, formuliere eine. Andere Bilder als diese gibt es nicht; du kannst keine hinzufügen oder entfernen."),
     ]
 }
 
-extension Hintergrund {
+extension Background {
     /// The background for the agent, including the font colors the app chose for it.
-    func json(theme: Theme) -> JSONWert {
-        var objekt: [String: JSONWert] = ["art": .text(art.rawValue)]
-        switch art {
-        case .farbe: objekt["farben"] = .liste(farben.map { .text($0) })
-        case .verlauf:
-            objekt["farben"] = .liste(farben.map { .text($0) })
-            objekt["richtung"] = .text(richtung.rawValue)
-        case .bild:
-            objekt["medium"] = medium.map { .text($0) } ?? .null
-            objekt["darstellung"] = .text(darstellung.rawValue)
+    func json(theme: Theme) -> JSONValue {
+        var object: [String: JSONValue] = ["kind": .text(kind.rawValue)]
+        switch kind {
+        case .color: object["colors"] = .list(colors.map { .text($0) })
+        case .gradient:
+            object["colors"] = .list(colors.map { .text($0) })
+            object["direction"] = .text(direction.rawValue)
+        case .image:
+            object["medium"] = medium.map { .text($0) } ?? .null
+            object["display"] = .text(display.rawValue)
         }
-        if let schrift = schriftfarben(fuer: theme) { objekt["schriftfarben"] = .text(schrift.rawValue) }
-        return .objekt(objekt)
+        if let font = fontColors(for: theme) { object["fontColors"] = .text(font.rawValue) }
+        return .object(object)
     }
 }

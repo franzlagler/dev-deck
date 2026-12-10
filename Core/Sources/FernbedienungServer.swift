@@ -3,159 +3,159 @@ import Network
 
 /// Serves the Fernbedienung on the local network (ADR 0020): plain HTTP/1.1 over Network.framework.
 /// Only listens, never connects on its own. Runs only during a talk; `beende()` closes everything.
-public final class FernbedienungServer: @unchecked Sendable {
-    public typealias BefehlAusfuehren = @Sendable (Fernbedienung.Befehl) -> Void
+public final class RemoteControlServer: @unchecked Sendable {
+    public typealias CommandExecute = @Sendable (RemoteControl.Command) -> Void
 
-    private let warteschlange = DispatchQueue(label: "com.example.devdeck.fernbedienung")
+    private let queue = DispatchQueue(label: "com.example.devdeck.fernbedienung")
     private let listener: NWListener
-    private let befehl: BefehlAusfuehren
+    private let command: CommandExecute
     // Everything below only on `warteschlange`.
-    private var kopplung: Fernbedienung.Kopplung
-    private var zustand: Fernbedienung.Zustand?
-    private var stroeme: [ObjectIdentifier: NWConnection] = [:]
-    private var lebenszeichen: DispatchSourceTimer?
-    private var gestartet: CheckedContinuation<UInt16?, Never>?
+    private var pairing: RemoteControl.Pairing
+    private var state: RemoteControl.State?
+    private var streams: [ObjectIdentifier: NWConnection] = [:]
+    private var heartbeat: DispatchSourceTimer?
+    private var started: CheckedContinuation<UInt16?, Never>?
     /// Reports the number of connected devices (on any thread).
-    public var geraeteGeaendert: (@Sendable (Int) -> Void)?
+    public var devicesChanged: (@Sendable (Int) -> Void)?
 
-    public init(kopplung: Fernbedienung.Kopplung, befehl: @escaping BefehlAusfuehren) throws {
+    public init(pairing: RemoteControl.Pairing, command: @escaping CommandExecute) throws {
         let parameter = NWParameters.tcp
         parameter.allowLocalEndpointReuse = true
         listener = try NWListener(using: parameter)
-        self.kopplung = kopplung
-        self.befehl = befehl
+        self.pairing = pairing
+        self.command = command
     }
 
     /// Starts the server; returns the port, or `nil` if listening fails.
-    public func starte() async -> UInt16? {
-        await withCheckedContinuation { (fortsetzung: CheckedContinuation<UInt16?, Never>) in
-            gestartet = fortsetzung
+    public func start() async -> UInt16? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<UInt16?, Never>) in
+            started = continuation
             listener.stateUpdateHandler = { [weak self] status in
-                guard let self, let fortsetzung = self.gestartet else { return }
+                guard let self, let continuation = self.started else { return }
                 switch status {
-                case .ready: self.gestartet = nil; fortsetzung.resume(returning: self.listener.port?.rawValue)
-                case .failed, .cancelled: self.gestartet = nil; fortsetzung.resume(returning: nil)
+                case .ready: self.started = nil; continuation.resume(returning: self.listener.port?.rawValue)
+                case .failed, .cancelled: self.started = nil; continuation.resume(returning: nil)
                 default: break
                 }
             }
-            listener.newConnectionHandler = { [weak self] verbindung in self?.nimmAn(verbindung) }
-            listener.start(queue: warteschlange)
-            let timer = DispatchSource.makeTimerSource(queue: warteschlange)
+            listener.newConnectionHandler = { [weak self] connection in self?.takeAn(connection) }
+            listener.start(queue: queue)
+            let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .now() + 15, repeating: 15)
-            timer.setEventHandler { [weak self] in self?.sendeAnAlle(Fernbedienung.lebenszeichen) }
+            timer.setEventHandler { [weak self] in self?.sendAnAll(RemoteControl.heartbeat) }
             timer.resume()
-            lebenszeichen = timer
+            heartbeat = timer
         }
     }
 
     /// New state of the talk: goes immediately to all connected devices.
-    public func melde(_ neu: Fernbedienung.Zustand) {
-        warteschlange.async {
-            guard neu != self.zustand else { return }
-            self.zustand = neu
-            self.sendeAnAlle(Fernbedienung.ereignis(neu))
+    public func report(_ new: RemoteControl.State) {
+        queue.async {
+            guard new != self.state else { return }
+            self.state = new
+            self.sendAnAll(RemoteControl.event(new))
         }
     }
 
-    public var geraete: Int { warteschlange.sync { stroeme.count } }
+    public var devices: Int { queue.sync { streams.count } }
 
-    public func beende() {
-        warteschlange.async {
-            self.lebenszeichen?.cancel()
-            self.lebenszeichen = nil
+    public func end() {
+        queue.async {
+            self.heartbeat?.cancel()
+            self.heartbeat = nil
             self.listener.cancel()
-            self.stroeme.values.forEach { $0.cancel() }
-            self.stroeme = [:]
-            self.geraeteGeaendert?(0)
+            self.streams.values.forEach { $0.cancel() }
+            self.streams = [:]
+            self.devicesChanged?(0)
         }
     }
 
     // MARK: Connections
 
-    private func nimmAn(_ verbindung: NWConnection) {
-        verbindung.start(queue: warteschlange)
-        empfange(verbindung, puffer: Data())
+    private func takeAn(_ connection: NWConnection) {
+        connection.start(queue: queue)
+        receive(connection, buffer: Data())
     }
 
-    private func empfange(_ verbindung: NWConnection, puffer: Data) {
-        verbindung.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { [weak self] daten, _, ende, fehler in
+    private func receive(_ connection: NWConnection, buffer: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { [weak self] data, _, end, error in
             guard let self else { return }
-            var puffer = puffer
-            if let daten { puffer.append(daten) }
-            switch HTTPAnfrage.lies(puffer) {
-            case .fertig(let anfrage, _): self.bearbeite(anfrage, verbindung)
-            case .ungueltig: self.antworte(HTTPAntwort(status: 400), verbindung)
-            case .unvollstaendig:
-                if ende || fehler != nil { verbindung.cancel() } else { self.empfange(verbindung, puffer: puffer) }
+            var buffer = buffer
+            if let data { buffer.append(data) }
+            switch HTTPRequest.read(buffer) {
+            case .done(let request, _): self.edit(request, connection)
+            case .invalid: self.reply(HTTPResponse(status: 400), connection)
+            case .incomplete:
+                if end || error != nil { connection.cancel() } else { self.receive(connection, buffer: buffer) }
             }
         }
     }
 
-    private func bearbeite(_ anfrage: HTTPAnfrage, _ verbindung: NWConnection) {
-        let text = { (s: String, typ: String) in HTTPAntwort(status: 200, typ: typ, inhalt: Data(s.utf8)) }
-        switch Fernbedienung.route(anfrage, kopplung: &kopplung) {
-        case .seite: antworte(text(Fernbedienung.seite, "text/html; charset=utf-8"), verbindung)
-        case .skript: antworte(text(Fernbedienung.skript, "text/javascript; charset=utf-8"), verbindung)
-        case .stil: antworte(text(Fernbedienung.stil, "text/css; charset=utf-8"), verbindung)
-        case .koppeln(let token):
+    private func edit(_ request: HTTPRequest, _ connection: NWConnection) {
+        let text = { (s: String, type: String) in HTTPResponse(status: 200, type: type, content: Data(s.utf8)) }
+        switch RemoteControl.route(request, pairing: &pairing) {
+        case .page: reply(text(RemoteControl.page, "text/html; charset=utf-8"), connection)
+        case .script: reply(text(RemoteControl.script, "text/javascript; charset=utf-8"), connection)
+        case .style: reply(text(RemoteControl.style, "text/css; charset=utf-8"), connection)
+        case .pair(let token):
             if let token {
                 let json = (try? JSONSerialization.data(withJSONObject: ["token": token])) ?? Data()
-                antworte(HTTPAntwort(status: 200, typ: "application/json", inhalt: json), verbindung)
+                reply(HTTPResponse(status: 200, type: "application/json", content: json), connection)
             } else {
-                antworte(HTTPAntwort(status: 403), verbindung)
+                reply(HTTPResponse(status: 403), connection)
             }
-        case .gesperrt: antworte(HTTPAntwort(status: 429), verbindung)
-        case .zustand:
-            if let zustand {
-                antworte(HTTPAntwort(status: 200, typ: "application/json", inhalt: Fernbedienung.json(zustand)), verbindung)
+        case .locked: reply(HTTPResponse(status: 429), connection)
+        case .state:
+            if let state {
+                reply(HTTPResponse(status: 200, type: "application/json", content: RemoteControl.json(state)), connection)
             } else {
-                antworte(HTTPAntwort(status: 503), verbindung)
+                reply(HTTPResponse(status: 503), connection)
             }
-        case .ereignisse: oeffneStrom(verbindung)
-        case .befehl(.beenden):
+        case .events: openStream(connection)
+        case .command(.end):
             // Respond first, then end: when ending, the server closes all connections, including this one.
-            antworte(HTTPAntwort(status: 204), verbindung, danach: { [befehl] in befehl(.beenden) })
-        case .befehl(let b):
-            befehl(b)
-            antworte(HTTPAntwort(status: 204), verbindung)
-        case .verboten: antworte(HTTPAntwort(status: 403), verbindung)
-        case .nichtGefunden: antworte(HTTPAntwort(status: 404), verbindung)
-        case .falscheMethode: antworte(HTTPAntwort(status: 405), verbindung)
+            reply(HTTPResponse(status: 204), connection, after: { [command] in command(.end) })
+        case .command(let b):
+            command(b)
+            reply(HTTPResponse(status: 204), connection)
+        case .forbidden: reply(HTTPResponse(status: 403), connection)
+        case .notFound: reply(HTTPResponse(status: 404), connection)
+        case .wrongMethod: reply(HTTPResponse(status: 405), connection)
         }
     }
 
-    private func antworte(_ antwort: HTTPAntwort, _ verbindung: NWConnection, danach: (@Sendable () -> Void)? = nil) {
-        verbindung.send(content: antwort.daten, contentContext: .finalMessage, isComplete: true,
+    private func reply(_ response: HTTPResponse, _ connection: NWConnection, after: (@Sendable () -> Void)? = nil) {
+        connection.send(content: response.data, contentContext: .finalMessage, isComplete: true,
                         completion: .contentProcessed { _ in
-                            verbindung.cancel()
-                            danach?()
+                            connection.cancel()
+                            after?()
                         })
     }
 
     /// Server-Sent Events: head, then the current state immediately, then every change.
-    private func oeffneStrom(_ verbindung: NWConnection) {
-        let id = ObjectIdentifier(verbindung)
-        stroeme[id] = verbindung
-        geraeteGeaendert?(stroeme.count)
-        verbindung.stateUpdateHandler = { [weak self] status in
+    private func openStream(_ connection: NWConnection) {
+        let id = ObjectIdentifier(connection)
+        streams[id] = connection
+        devicesChanged?(streams.count)
+        connection.stateUpdateHandler = { [weak self] status in
             switch status {
             case .failed, .cancelled:
-                guard let self, self.stroeme.removeValue(forKey: id) != nil else { return }
-                self.geraeteGeaendert?(self.stroeme.count)
+                guard let self, self.streams.removeValue(forKey: id) != nil else { return }
+                self.devicesChanged?(self.streams.count)
             default: break
             }
         }
-        var start = HTTPAntwort.ereignisstromKopf
-        if let zustand { start += Fernbedienung.ereignis(zustand) }
-        verbindung.send(content: start, completion: .contentProcessed { _ in })
+        var start = HTTPResponse.eventStreamHeader
+        if let state { start += RemoteControl.event(state) }
+        connection.send(content: start, completion: .contentProcessed { _ in })
         // If the page disconnects, receiving ends; then the connection is closed.
-        verbindung.receive(minimumIncompleteLength: 1, maximumLength: 1024) { _, _, _, _ in verbindung.cancel() }
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1024) { _, _, _, _ in connection.cancel() }
     }
 
-    private func sendeAnAlle(_ daten: Data) {
-        for verbindung in stroeme.values {
-            verbindung.send(content: daten, completion: .contentProcessed { fehler in
-                if fehler != nil { verbindung.cancel() }
+    private func sendAnAll(_ data: Data) {
+        for connection in streams.values {
+            connection.send(content: data, completion: .contentProcessed { error in
+                if error != nil { connection.cancel() }
             })
         }
     }

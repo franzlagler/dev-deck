@@ -1,54 +1,54 @@
 import Foundation
 
 /// Where the agent setup stands – the status header in Einstellungen ▸ Agent (ADR 0059).
-public enum AgentEinrichtung {
+public enum AgentSetup {
     /// State of the helper program copy, as the app knows it.
-    public enum Helfer: Sendable { case fehlt, veraltet, gesperrt, bereit }
+    public enum Helper: Sendable { case missing, outdated, locked, ready }
 
     public enum Status: Equatable, Sendable {
-        case hilfsprogrammFehlt, gesperrt, anbindungLaeuftNicht, bereitZumVerbinden, verbunden
+        case helperToolMissing, locked, integrationRunsNot, readyToTheConnect, connected
 
         /// How many steps the setup has: with the lock, „Freigeben“ is added.
-        public var schritte: Int { self == .gesperrt ? 3 : 2 }
+        public var steps: Int { self == .locked ? 3 : 2 }
 
-        public var titel: String {
+        public var title: String {
             switch self {
-            case .hilfsprogrammFehlt: Lokalisierung.anzeige("Noch nicht eingerichtet")
-            case .gesperrt: Lokalisierung.anzeige("Noch ein Schritt nötig")
-            case .anbindungLaeuftNicht: Lokalisierung.anzeige("Die Verbindung startet nicht")
-            case .bereitZumVerbinden: Lokalisierung.anzeige("Bereit für Claude")
-            case .verbunden: Lokalisierung.anzeige("Claude ist verbunden")
+            case .helperToolMissing: Localization.display("Noch nicht eingerichtet")
+            case .locked: Localization.display("Noch ein Schritt nötig")
+            case .integrationRunsNot: Localization.display("Die Verbindung startet nicht")
+            case .readyToTheConnect: Localization.display("Bereit für Claude")
+            case .connected: Localization.display("Claude ist verbunden")
             }
         }
 
-        public var erklaerung: String {
+        public var explanation: String {
             switch self {
-            case .hilfsprogrammFehlt: Lokalisierung.anzeige("Installiere die Verbindung, damit Claude Dev Deck erreicht.")
-            case .gesperrt: Lokalisierung.anzeige("macOS hält die Verbindung zurück.")
-            case .anbindungLaeuftNicht: Lokalisierung.anzeige("Schalte „Agent verwenden“ aus und wieder ein.")
-            case .bereitZumVerbinden: Lokalisierung.anzeige("Verbinde jetzt Claude Code oder Claude Desktop.")
-            case .verbunden: Lokalisierung.anzeige("Claude kann dein vorderstes Deck lesen und bearbeiten.")
+            case .helperToolMissing: Localization.display("Installiere die Verbindung, damit Claude Dev Deck erreicht.")
+            case .locked: Localization.display("macOS hält die Verbindung zurück.")
+            case .integrationRunsNot: Localization.display("Schalte „Agent verwenden“ aus und wieder ein.")
+            case .readyToTheConnect: Localization.display("Verbinde jetzt Claude Code oder Claude Desktop.")
+            case .connected: Localization.display("Claude kann dein vorderstes Deck lesen und bearbeiten.")
             }
         }
     }
 
-    public static func status(helfer: Helfer, anbindungLaeuft: Bool, verbunden: Bool) -> Status {
-        switch helfer {
-        case .fehlt, .veraltet: .hilfsprogrammFehlt
-        case .gesperrt: .gesperrt
-        case .bereit:
-            if !anbindungLaeuft { .anbindungLaeuftNicht } else { verbunden ? .verbunden : .bereitZumVerbinden }
+    public static func status(helper: Helper, integrationRuns: Bool, connected: Bool) -> Status {
+        switch helper {
+        case .missing, .outdated: .helperToolMissing
+        case .locked: .locked
+        case .ready:
+            if !integrationRuns { .integrationRunsNot } else { connected ? .connected : .readyToTheConnect }
         }
     }
 }
 
-extension AgentRechte {
+extension AgentPermissions {
     /// A short clause on what Claude can do with this level.
-    public var erklaerung: String {
+    public var explanation: String {
         switch self {
-        case .lesen: Lokalisierung.anzeige("Folien ansehen")
-        case .bearbeiten: Lokalisierung.anzeige("Folien ändern und anlegen")
-        case .loeschen: Lokalisierung.anzeige("Folien ändern, anlegen und löschen")
+        case .read: Localization.display("Folien ansehen")
+        case .edit: Localization.display("Folien ändern und anlegen")
+        case .delete: Localization.display("Folien ändern, anlegen und löschen")
         }
     }
 }

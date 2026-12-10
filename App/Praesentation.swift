@@ -7,159 +7,159 @@ import SwiftUI
 /// Two screens: slide external, presenter view on the Mac. One screen: P switches the view.
 @MainActor
 @Observable
-final class Praesentation {
-    private(set) static var aktiv: Praesentation?
+final class Presentation {
+    private(set) static var active: Presentation?
 
-    private(set) var vortrag: Vortrag
-    var schwarz = false
+    private(set) var talk: Talk
+    var black = false
     /// Key V: start or pause the video of the current slide in the audience view (ADR 0014).
-    var videoBefehl = VideoBefehl()
+    var videoCommand = VideoCommand()
     /// Only with one screen: does the window show the presenter view instead of the slide?
-    var zeigtPresenter = false
-    let beginn = Date()
+    var showsPresenter = false
+    let start = Date()
     /// Typed digits for "number + Enter".
-    var sprungEingabe = ""
+    var jumpInput = ""
     /// iPhone as remote control (ADR 0020); only if switched on in the settings and a PIN is set.
-    private(set) var fernbedienung: FernbedienungAnbindung?
+    private(set) var remoteControl: RemoteControlIntegration?
 
-    @ObservationIgnored private let deckLesen: () -> Deck
-    @ObservationIgnored private var fenster: [VortragsFenster] = []
-    @ObservationIgnored private var tastenBeobachter: Any?
-    @ObservationIgnored private var getauscht = false
+    @ObservationIgnored private let deckRead: () -> Deck
+    @ObservationIgnored private var window: [PresentationWindow] = []
+    @ObservationIgnored private var keysObserver: Any?
+    @ObservationIgnored private var swapped = false
 
-    var zweiBildschirme: Bool { NSScreen.screens.count > 1 }
+    var twoScreens: Bool { NSScreen.screens.count > 1 }
 
-    private init(deck: @escaping () -> Deck, abFolie: Int) {
-        deckLesen = deck
-        vortrag = Vortrag(deck: deck())
-        vortrag.springe(zuFolie: abFolie)
+    private init(deck: @escaping () -> Deck, fromSlide: Int) {
+        deckRead = deck
+        talk = Talk(deck: deck())
+        talk.jump(toSlide: fromSlide)
     }
 
-    static func starte(deck: @escaping () -> Deck, abFolie: Int) {
-        aktiv?.beende()
-        let p = Praesentation(deck: deck, abFolie: abFolie)
-        aktiv = p
+    static func start(deck: @escaping () -> Deck, fromSlide: Int) {
+        active?.end()
+        let p = Presentation(deck: deck, fromSlide: fromSlide)
+        active = p
         // Audience explicitly requested on the main screen: swap roles from the start (S keeps swapping).
-        if let gewuenscht = gewuenschterBildschirm, gewuenscht == (NSScreen.main ?? NSScreen.screens[0]) {
-            p.getauscht = true
+        if let requested = desiredScreen, requested == (NSScreen.main ?? NSScreen.screens[0]) {
+            p.swapped = true
         }
-        p.oeffneFenster()
-        p.tastenBeobachter = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak p] ereignis in
-            guard let p, p.verarbeite(ereignis) else { return ereignis }
+        p.openWindow()
+        p.keysObserver = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak p] event in
+            guard let p, p.process(event) else { return event }
             return nil
         }
         NSApp.presentationOptions = [.hideDock, .hideMenuBar]
-        p.starteFernbedienung()
-        p.sage()
+        p.startRemoteControl()
+        p.announce()
     }
 
-    func beende() {
-        fernbedienung?.beende()
-        fernbedienung = nil
-        if let tastenBeobachter { NSEvent.removeMonitor(tastenBeobachter) }
-        tastenBeobachter = nil
-        fenster.forEach { $0.orderOut(nil); $0.close() }
-        fenster = []
+    func end() {
+        remoteControl?.end()
+        remoteControl = nil
+        if let keysObserver { NSEvent.removeMonitor(keysObserver) }
+        keysObserver = nil
+        window.forEach { $0.orderOut(nil); $0.close() }
+        window = []
         NSApp.presentationOptions = []
-        if Self.aktiv === self { Self.aktiv = nil }
+        if Self.active === self { Self.active = nil }
         AccessibilityNotification.Announcement(String(localized: "Vortrag beendet")).post()
     }
 
     // MARK: Window
 
     /// Screen from the setting "Folie fürs Publikum auf", if connected.
-    private static var gewuenschterBildschirm: NSScreen? {
-        let name = UserDefaults.standard.string(forKey: Einstellung.publikumBildschirm) ?? ""
+    private static var desiredScreen: NSScreen? {
+        let name = UserDefaults.standard.string(forKey: Setting.audienceScreen) ?? ""
         return name.isEmpty ? nil : NSScreen.screens.first { $0.localizedName == name }
     }
 
-    private func oeffneFenster() {
-        fenster.forEach { $0.close() }
-        fenster = []
-        let haupt = NSScreen.main ?? NSScreen.screens[0]
-        if zweiBildschirme {
+    private func openWindow() {
+        window.forEach { $0.close() }
+        window = []
+        let main = NSScreen.main ?? NSScreen.screens[0]
+        if twoScreens {
             // Setting "Folie fürs Publikum auf" (an external screen); otherwise the first external one.
-            let extern = Self.gewuenschterBildschirm.flatMap { $0 == haupt ? nil : $0 }
-                ?? NSScreen.screens.first { $0 != haupt } ?? haupt
-            let (publikumSchirm, presenterSchirm) = getauscht ? (haupt, extern) : (extern, haupt)
-            fenster.append(VortragsFenster(bildschirm: publikumSchirm, inhalt: PublikumAnsicht(praesentation: self)))
-            fenster.append(VortragsFenster(bildschirm: presenterSchirm, inhalt: PresenterAnsicht(praesentation: self)))
+            let external = Self.desiredScreen.flatMap { $0 == main ? nil : $0 }
+                ?? NSScreen.screens.first { $0 != main } ?? main
+            let (audienceScreen, presenterScreen) = swapped ? (main, external) : (external, main)
+            window.append(PresentationWindow(screen: audienceScreen, content: AudienceView(presentation: self)))
+            window.append(PresentationWindow(screen: presenterScreen, content: PresenterView(presentation: self)))
         } else {
-            fenster.append(VortragsFenster(bildschirm: haupt, inhalt: EinzelAnsicht(praesentation: self)))
+            window.append(PresentationWindow(screen: main, content: SingleView(presentation: self)))
         }
-        fenster.forEach { $0.orderFrontRegardless() }
-        fenster.last?.makeKey()
+        window.forEach { $0.orderFrontRegardless() }
+        window.last?.makeKey()
         NSApp.activate()
     }
 
     // MARK: Control
 
     /// Picks up possible changes to the deck (e.g. by the agent) before every navigation.
-    private func navigiere(_ aktion: (inout Vortrag) -> Void) {
-        vortrag.aktualisiere(deckLesen())
-        aktion(&vortrag)
-        schwarz = false
-        videoBefehl = VideoBefehl()
-        sage()
-        meldeFernbedienung()
+    private func navigate(_ action: (inout Talk) -> Void) {
+        talk.update(deckRead())
+        action(&talk)
+        black = false
+        videoCommand = VideoCommand()
+        announce()
+        reportRemoteControl()
     }
 
-    private func schalteSchwarz() {
-        schwarz.toggle()
-        AccessibilityNotification.Announcement(schwarz ? String(localized: "Bildschirm schwarz") : String(localized: "Folie wieder sichtbar")).post()
+    private func toggleBlack() {
+        black.toggle()
+        AccessibilityNotification.Announcement(black ? String(localized: "Bildschirm schwarz") : String(localized: "Folie wieder sichtbar")).post()
     }
 
     // MARK: Remote control (ADR 0020)
 
-    private func starteFernbedienung() {
-        guard UserDefaults.standard.bool(forKey: Einstellung.fernbedienungErlaubt) else { return }
-        let anbindung = FernbedienungAnbindung { [weak self] befehl in
-            guard let self, Self.aktiv === self else { return }
-            switch befehl {
-            case .weiter: self.navigiere { $0.weiter() }
-            case .zurueck: self.navigiere { $0.zurueck() }
-            case .beenden: self.beende()
+    private func startRemoteControl() {
+        guard UserDefaults.standard.bool(forKey: Setting.remoteControlAllowed) else { return }
+        let integration = RemoteControlIntegration { [weak self] command in
+            guard let self, Self.active === self else { return }
+            switch command {
+            case .next: self.navigate { $0.next() }
+            case .back: self.navigate { $0.back() }
+            case .end: self.end()
             }
         }
-        fernbedienung = anbindung
-        anbindung.starte(pin: FernbedienungsPIN.aktuell)
-        meldeFernbedienung()
+        remoteControl = integration
+        integration.start(pin: RemoteControlPIN.current)
+        reportRemoteControl()
     }
 
-    private func meldeFernbedienung() {
-        fernbedienung?.melde(Fernbedienung.Zustand(vortrag: vortrag, beginn: beginn,
-                                                   zielzeitMinuten: UserDefaults.standard.integer(forKey: Einstellung.zielzeitMinuten)))
+    private func reportRemoteControl() {
+        remoteControl?.report(RemoteControl.State(talk: talk, start: start,
+                                                   targetTimeMinutes: UserDefaults.standard.integer(forKey: Setting.targetTimeMinutes)))
     }
 
-    private func sage() {
-        AccessibilityNotification.Announcement(vortrag.ansage).post()
+    private func announce() {
+        AccessibilityNotification.Announcement(talk.announcement).post()
     }
 
     /// Handles a key; `true` if it belongs to the talk.
-    private func verarbeite(_ ereignis: NSEvent) -> Bool {
-        let zeichen = ereignis.charactersIgnoringModifiers?.lowercased() ?? ""
-        switch ereignis.keyCode {
-        case 124, 121, 49: navigiere { $0.weiter() }               // →, Page Down, Space
-        case 123, 116: navigiere { $0.zurueck() }                  // ←, Page Up
-        case 115: navigiere { $0.erste() }                          // Home
-        case 119: navigiere { $0.letzte() }                         // End
-        case 53: beende()                                           // Esc
+    private func process(_ event: NSEvent) -> Bool {
+        let character = event.charactersIgnoringModifiers?.lowercased() ?? ""
+        switch event.keyCode {
+        case 124, 121, 49: navigate { $0.next() }               // →, Page Down, Space
+        case 123, 116: navigate { $0.back() }                  // ←, Page Up
+        case 115: navigate { $0.first() }                          // Home
+        case 119: navigate { $0.last() }                         // End
+        case 53: end()                                           // Esc
         case 36, 76:                                                // Enter
-            if let nummer = Int(sprungEingabe) { navigiere { $0.springe(zuFolie: nummer) } }
-            sprungEingabe = ""
+            if let number = Int(jumpInput) { navigate { $0.jump(toSlide: number) } }
+            jumpInput = ""
         default:
-            if let ziffer = zeichen.first, ziffer.isNumber {
-                sprungEingabe.append(ziffer)
-            } else if zeichen == "b" {
-                schalteSchwarz()
-            } else if zeichen == "v" {
-                videoBefehl = VideoBefehl(nummer: videoBefehl.nummer + 1, abspielen: !videoBefehl.abspielen)
-                AccessibilityNotification.Announcement(videoBefehl.abspielen ? String(localized: "Video läuft") : String(localized: "Video angehalten")).post()
-            } else if zeichen == "p", !zweiBildschirme {
-                zeigtPresenter.toggle()
-            } else if zeichen == "s", zweiBildschirme {
-                getauscht.toggle()
-                oeffneFenster()
+            if let digit = character.first, digit.isNumber {
+                jumpInput.append(digit)
+            } else if character == "b" {
+                toggleBlack()
+            } else if character == "v" {
+                videoCommand = VideoCommand(number: videoCommand.number + 1, play: !videoCommand.play)
+                AccessibilityNotification.Announcement(videoCommand.play ? String(localized: "Video läuft") : String(localized: "Video angehalten")).post()
+            } else if character == "p", !twoScreens {
+                showsPresenter.toggle()
+            } else if character == "s", twoScreens {
+                swapped.toggle()
+                openWindow()
             } else {
                 return false
             }
@@ -170,29 +170,29 @@ final class Praesentation {
     // MARK: Presentation
 
     /// The step of the code highlighting of a slide; `nil` without a step.
-    func hervorhebung(fuer index: Int, schritt: Int?) -> CodeSchritte.Schritt? {
-        let deck = vortrag.deck
-        guard let schritt, schritt >= 1, deck.slides.indices.contains(index) else { return nil }
-        let alle = CodeSchritte.schritte(in: deck.slides[index])
-        return schritt <= alle.count ? alle[schritt - 1] : nil
+    func highlighting(`for` index: Int, step: Int?) -> CodeSteps.Step? {
+        let deck = talk.deck
+        guard let step, step >= 1, deck.slides.indices.contains(index) else { return nil }
+        let all = CodeSteps.steps(in: deck.slides[index])
+        return step <= all.count ? all[step - 1] : nil
     }
 
-    func dokument(fuer index: Int, schritt: Int?) -> String? {
-        let deck = vortrag.deck
+    func document(`for` index: Int, step: Int?) -> String? {
+        let deck = talk.deck
         guard deck.slides.indices.contains(index) else { return nil }
-        return FolienGeruest.dokument(fuer: deck.slides[index], in: deck, schritt: schritt)
+        return SlidesScaffold.document(for: deck.slides[index], in: deck, step: step)
     }
 }
 
 /// Borderless window over a whole screen that can accept keys.
-final class VortragsFenster: NSWindow {
-    init<Inhalt: View>(bildschirm: NSScreen, inhalt: Inhalt) {
-        super.init(contentRect: bildschirm.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        setFrame(bildschirm.frame, display: true)
+final class PresentationWindow: NSWindow {
+    init<Content: View>(screen: NSScreen, content: Content) {
+        super.init(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        setFrame(screen.frame, display: true)
         backgroundColor = .black
         isReleasedWhenClosed = false
         collectionBehavior = [.fullScreenAuxiliary, .canJoinAllSpaces]
-        contentView = NSHostingView(rootView: inhalt)
+        contentView = NSHostingView(rootView: content)
     }
 
     override var canBecomeKey: Bool { true }
@@ -202,63 +202,63 @@ final class VortragsFenster: NSWindow {
 // MARK: - Views
 
 /// The slide for the audience: black-bordered, mouse cursor hidden.
-struct PublikumAnsicht: View {
-    let praesentation: Praesentation
+struct AudienceView: View {
+    let presentation: Presentation
 
     var body: some View {
         ZStack {
             Color.black
-            if let html = praesentation.dokument(fuer: praesentation.vortrag.folie, schritt: nil) {
-                SlideVorschau(html: html, medien: praesentation.vortrag.deck.medienFuerAnzeige, videoBefehl: praesentation.videoBefehl,
-                              hervorhebung: praesentation.hervorhebung(fuer: praesentation.vortrag.folie, schritt: schrittOderNil))
-                    .aspectRatio(CGFloat(FolienGeruest.breite) / CGFloat(FolienGeruest.hoehe), contentMode: .fit)
+            if let html = presentation.document(for: presentation.talk.slide, step: nil) {
+                SlidePreview(html: html, media: presentation.talk.deck.mediaForDisplay, videoCommand: presentation.videoCommand,
+                              highlighting: presentation.highlighting(for: presentation.talk.slide, step: stepOrNil))
+                    .aspectRatio(CGFloat(SlidesScaffold.width) / CGFloat(SlidesScaffold.height), contentMode: .fit)
             }
-            if praesentation.schwarz { Color.black }
+            if presentation.black { Color.black }
         }
         .ignoresSafeArea()
         .onAppear { NSCursor.setHiddenUntilMouseMoves(true) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(praesentation.schwarz ? String(localized: "Bildschirm schwarz") : praesentation.vortrag.ansage)
+        .accessibilityLabel(presentation.black ? String(localized: "Bildschirm schwarz") : presentation.talk.announcement)
     }
 
-    private var schrittOderNil: Int? { praesentation.vortrag.schritt == 0 ? nil : praesentation.vortrag.schritt }
+    private var stepOrNil: Int? { presentation.talk.step == 0 ? nil : presentation.talk.step }
 }
 
 /// One screen: slide or presenter view, switchable with P.
-struct EinzelAnsicht: View {
-    let praesentation: Praesentation
+struct SingleView: View {
+    let presentation: Presentation
 
     var body: some View {
-        if praesentation.zeigtPresenter {
-            PresenterAnsicht(praesentation: praesentation)
+        if presentation.showsPresenter {
+            PresenterView(presentation: presentation)
         } else {
-            PublikumAnsicht(praesentation: praesentation)
+            AudienceView(presentation: presentation)
         }
     }
 }
 
 /// For the speaker: current and next slide, notes, time and position.
-struct PresenterAnsicht: View {
-    let praesentation: Praesentation
-    @AppStorage(Einstellung.zielzeitMinuten) private var zielzeit = 0
-    @AppStorage(Einstellung.praesentierenUhr) private var uhr = true
-    @AppStorage(Einstellung.notizenSchriftgroesse) private var notizenGroesse = 28.0
+struct PresenterView: View {
+    let presentation: Presentation
+    @AppStorage(Setting.targetTimeMinutes) private var targetTime = 0
+    @AppStorage(Setting.presentClock) private var clock = true
+    @AppStorage(Setting.notesFontSize) private var notesSize = 28.0
 
-    private var vortrag: Vortrag { praesentation.vortrag }
+    private var talk: Talk { presentation.talk }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Aktuell").font(.headline).foregroundStyle(.secondary)
-                    folie(vortrag.folie, schritt: vortrag.schritt == 0 ? nil : vortrag.schritt)
+                    slide(talk.slide, step: talk.step == 0 ? nil : talk.step)
                 }
                 .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Als Nächstes").font(.headline).foregroundStyle(.secondary)
-                    if let naechste = vortrag.naechsteFolie {
-                        folie(naechste, schritt: nil, klein: true)
+                    if let next = talk.nextSlide {
+                        slide(next, step: nil, lowercase: true)
                     } else {
                         Text("Ende des Vortrags").font(.title2).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, minHeight: 120)
@@ -274,19 +274,19 @@ struct PresenterAnsicht: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Notizen").font(.headline).foregroundStyle(.secondary)
                     ScrollView {
-                        Text(notizen)
-                            .font(.system(size: notizenGroesse))
+                        Text(notes)
+                            .font(.system(size: notesSize))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .textSelection(.enabled)
                     }
                     .accessibilityLabel("Speaker Notes")
                 }
-                if let fernbedienung = praesentation.fernbedienung {
-                    FernbedienungHinweis(anbindung: fernbedienung)
+                if let remoteControl = presentation.remoteControl {
+                    RemoteControlHint(integration: remoteControl)
                 }
             }
 
-            Text(praesentation.zweiBildschirme
+            Text(presentation.twoScreens
                  ? "→ Leertaste weiter · ← zurück · Zahl + Enter springen · B schwarz · V Video · S Bildschirme tauschen · Esc beenden"
                  : "→ Leertaste weiter · ← zurück · Zahl + Enter springen · B schwarz · V Video · P Folie zeigen · Esc beenden")
                 .font(.callout).foregroundStyle(.secondary)
@@ -297,16 +297,16 @@ struct PresenterAnsicht: View {
         .environment(\.colorScheme, .dark)
     }
 
-    private func folie(_ index: Int, schritt: Int?, klein: Bool = false) -> some View {
+    private func slide(_ index: Int, step: Int?, lowercase: Bool = false) -> some View {
         Group {
-            if let html = praesentation.dokument(fuer: index, schritt: klein ? schritt : nil) {
+            if let html = presentation.document(for: index, step: lowercase ? step : nil) {
                 Group {
-                    if klein {
-                        FolienBild(html: html, medien: vortrag.deck.medienFuerAnzeige)
+                    if lowercase {
+                        SlidesImage(html: html, media: talk.deck.mediaForDisplay)
                     } else {
-                        SlideVorschau(html: html, medien: vortrag.deck.medienFuerAnzeige,
-                                      hervorhebung: praesentation.hervorhebung(fuer: index, schritt: schritt))
-                            .aspectRatio(CGFloat(FolienGeruest.breite) / CGFloat(FolienGeruest.hoehe), contentMode: .fit)
+                        SlidePreview(html: html, media: talk.deck.mediaForDisplay,
+                                      highlighting: presentation.highlighting(for: index, step: step))
+                            .aspectRatio(CGFloat(SlidesScaffold.width) / CGFloat(SlidesScaffold.height), contentMode: .fit)
                     }
                 }
                 // Like the preview in the editor: rounded corners, even edge, soft shadow. On the dark background
@@ -321,17 +321,17 @@ struct PresenterAnsicht: View {
 
     private var info: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Folie \(vortrag.folie + 1) von \(vortrag.deck.slides.count)").font(.title2.monospacedDigit())
-            if vortrag.anzahlSchritte(vortrag.folie) > 0 {
-                Text("Schritt \(vortrag.schritt) von \(vortrag.anzahlSchritte(vortrag.folie))")
+            Text("Folie \(talk.slide + 1) von \(talk.deck.slides.count)").font(.title2.monospacedDigit())
+            if talk.countSteps(talk.slide) > 0 {
+                Text("Schritt \(talk.step) von \(talk.countSteps(talk.slide))")
                     .font(.title3.monospacedDigit())
             }
-            TimelineView(.periodic(from: .now, by: 1)) { kontext in
-                let sekunden = Int(kontext.date.timeIntervalSince(praesentation.beginn))
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let seconds = Int(context.date.timeIntervalSince(presentation.start))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(String(format: "Vergangen %d:%02d", sekunden / 60, sekunden % 60)).font(.title3.monospacedDigit())
-                    if zielzeit > 0 {
-                        let rest = zielzeit * 60 - sekunden
+                    Text(String(format: "Vergangen %d:%02d", seconds / 60, seconds % 60)).font(.title3.monospacedDigit())
+                    if targetTime > 0 {
+                        let rest = targetTime * 60 - seconds
                         if rest >= 0 {
                             Text(String(format: "Noch %d:%02d", rest / 60, rest % 60)).font(.title3.monospacedDigit())
                         } else {
@@ -340,35 +340,35 @@ struct PresenterAnsicht: View {
                                 .foregroundStyle(.orange)
                         }
                     }
-                    if uhr {
-                        Text("Uhrzeit \(kontext.date.formatted(date: .omitted, time: .shortened))").font(.title3.monospacedDigit())
+                    if clock {
+                        Text("Uhrzeit \(context.date.formatted(date: .omitted, time: .shortened))").font(.title3.monospacedDigit())
                     }
                 }
             }
-            if praesentation.schwarz {
+            if presentation.black {
                 Label("Bildschirm schwarz", systemImage: "rectangle.fill").foregroundStyle(.orange)
             }
-            if !praesentation.sprungEingabe.isEmpty {
-                Text("Springe zu Folie \(praesentation.sprungEingabe) …").foregroundStyle(.secondary)
+            if !presentation.jumpInput.isEmpty {
+                Text("Springe zu Folie \(presentation.jumpInput) …").foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var notizen: AttributedString {
-        let text = vortrag.aktuelleSlide?.notizen ?? ""
+    private var notes: AttributedString {
+        let text = talk.currentSlide?.notes ?? ""
         guard !text.isEmpty else { return AttributedString("Keine Notizen zu dieser Folie.") }
-        var ergebnis = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+        var result = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(text)
         // Stage directions like [Pause] as a marker: tinted background, semibold – at a glance while presenting.
-        let klartext = String(ergebnis.characters)
-        for regie in NotizenMarkdown.regieanweisungen(in: klartext) {
-            guard let bereich = Range(regie.bereich, in: klartext) else { continue }
-            let von = ergebnis.characters.index(ergebnis.startIndex, offsetBy: klartext.distance(from: klartext.startIndex, to: bereich.lowerBound))
-            let bis = ergebnis.characters.index(von, offsetBy: klartext.distance(from: bereich.lowerBound, to: bereich.upperBound))
-            ergebnis[von..<bis].backgroundColor = Color.accentColor.opacity(0.3)
-            ergebnis[von..<bis].font = .system(size: 28, weight: .semibold)
+        let plainText = String(result.characters)
+        for direction in NotesMarkdown.stageDirections(in: plainText) {
+            guard let range = Range(direction.range, in: plainText) else { continue }
+            let of = result.characters.index(result.startIndex, offsetBy: plainText.distance(from: plainText.startIndex, to: range.lowerBound))
+            let to = result.characters.index(of, offsetBy: plainText.distance(from: range.lowerBound, to: range.upperBound))
+            result[of..<to].backgroundColor = Color.accentColor.opacity(0.3)
+            result[of..<to].font = .system(size: 28, weight: .semibold)
         }
-        return ergebnis
+        return result
     }
 }

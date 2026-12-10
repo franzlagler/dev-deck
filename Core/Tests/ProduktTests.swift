@@ -4,26 +4,26 @@ import Testing
 
 /// Name and subtitle of the app (ADR 0017).
 @Suite("Produktname")
-struct ProduktTests {
-    @Test func nameUndUntertitel() {
-        #expect(Produkt.name == "Dev Deck")
-        #expect(Produkt.untertitel == "HTML slides. Accessibility first.")
+struct ProductTests {
+    @Test func nameAndSubtitle() {
+        #expect(Product.name == "Dev Deck")
+        #expect(Product.subtitle == "HTML slides. Accessibility first.")
     }
 
-    @Test func mcpServerHeisstDevDeck() async throws {
-        let server = MCPServer(ausfuehrer: TestAusfuehrer())
-        let a = try await server.verarbeite(zeile: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#).map { try JSONWert.lies($0) }
+    @Test func mcpServerIsCalledDevDeck() async throws {
+        let server = MCPServer(runner: TestRunner())
+        let a = try await server.process(line: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#).map { try JSONValue.read($0) }
         #expect(a?["result"]?["serverInfo"]?["name"]?.text == "dev-deck")
         #expect(a?["result"]?["serverInfo"]?["title"]?.text == "Dev Deck")
     }
 
-    @Test func verbindungImOrdnerDevDeck() {
-        #expect(Verbindungsprotokoll.ordnerName == ".devdeck")
+    @Test func connectionInFolderDevDeck() {
+        #expect(ConnectionLog.folderName == ".devdeck")
     }
 
-    @Test func agentKenntDenNeuenNamen() {
-        #expect(AgentKontext.systemPrompt.contains("Dev Deck"))
-        #expect(!AgentKontext.systemPrompt.lowercased().contains("access deck") && !AgentKontext.systemPrompt.lowercased().contains("access-deck"))
-        #expect(!AgentWerkzeuge.definitionen.description.contains("Access Deck"))
+    @Test func agentKnowsTheNewNames() {
+        #expect(AgentContext.systemPrompt.contains("Dev Deck"))
+        #expect(!AgentContext.systemPrompt.lowercased().contains("access deck") && !AgentContext.systemPrompt.lowercased().contains("access-deck"))
+        #expect(!AgentTools.definitions.description.contains("Access Deck"))
     }
 }

@@ -3,108 +3,108 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Medien")
-struct MedienTests {
+struct MediaTests {
     private let png = Data([0x89, 0x50, 0x4E, 0x47])
 
-    @Test func mediumHinzufuegenLiefertVerweis() {
-        var deck = Deck(sprache: "de", slides: [])
-        let name = deck.fuegeMediumHinzu(dateiname: "Architektur.png", daten: png)
+    @Test func mediumAddReturnsReference() {
+        var deck = Deck(language: "de", slides: [])
+        let name = deck.addMediumAdd(fileName: "Architektur.png", data: png)
         #expect(name == "architektur.png")
-        #expect(deck.medien[name] == png)
-        #expect(Deck.verweis(aufMedium: name) == "medien/architektur.png")
+        #expect(deck.media[name] == png)
+        #expect(Deck.reference(onMedium: name) == "medien/architektur.png")
     }
 
-    @Test func dateinamenWerdenVereinheitlicht() {
-        var deck = Deck(sprache: "de", slides: [])
-        #expect(deck.fuegeMediumHinzu(dateiname: "Mein Bild (final).PNG", daten: png) == "mein-bild-final.png")
-        #expect(deck.fuegeMediumHinzu(dateiname: "Übersicht.svg", daten: png) == "uebersicht.svg")
+    @Test func fileNamesAreUnified() {
+        var deck = Deck(language: "de", slides: [])
+        #expect(deck.addMediumAdd(fileName: "Mein Bild (final).PNG", data: png) == "mein-bild-final.png")
+        #expect(deck.addMediumAdd(fileName: "Übersicht.svg", data: png) == "uebersicht.svg")
     }
 
-    @Test func gleicherNameBekommtZaehler() {
-        var deck = Deck(sprache: "de", slides: [])
-        let a = deck.fuegeMediumHinzu(dateiname: "logo.png", daten: png)
-        let b = deck.fuegeMediumHinzu(dateiname: "logo.png", daten: Data([1]))
+    @Test func sameNameGetsCounter() {
+        var deck = Deck(language: "de", slides: [])
+        let a = deck.addMediumAdd(fileName: "logo.png", data: png)
+        let b = deck.addMediumAdd(fileName: "logo.png", data: Data([1]))
         #expect(a == "logo.png")
         #expect(b == "logo-2.png")
-        #expect(deck.medien.count == 2)
+        #expect(deck.media.count == 2)
     }
 
-    @Test func mediumLoeschen() {
-        var deck = Deck(sprache: "de", slides: [])
-        let name = deck.fuegeMediumHinzu(dateiname: "a.png", daten: png)
-        deck.loescheMedium(name)
-        #expect(deck.medien.isEmpty)
+    @Test func mediumDelete() {
+        var deck = Deck(language: "de", slides: [])
+        let name = deck.addMediumAdd(fileName: "a.png", data: png)
+        deck.deleteMedium(name)
+        #expect(deck.media.isEmpty)
     }
 
-    @Test func medienWerdenImPackageGespeichert() throws {
-        var deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
-        deck.fuegeMediumHinzu(dateiname: "a.png", daten: png)
+    @Test func mediaAreInPackageStored() throws {
+        var deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
+        deck.addMediumAdd(fileName: "a.png", data: png)
         let package = try deck.package()
-        #expect(package.fileWrappers?["medien"]?.fileWrappers?["a.png"]?.regularFileContents == png)
+        #expect(package.fileWrappers?["media"]?.fileWrappers?["a.png"]?.regularFileContents == png)
         #expect(try Deck(package: package) == deck)
     }
 
-    @Test func packageOhneMedienordnerIstGueltig() throws {
-        let deck = Deck(sprache: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
-        #expect(try Deck(package: deck.package()).medien.isEmpty)
+    @Test func packageWithoutMediaFolderIsValid() throws {
+        let deck = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
+        #expect(try Deck(package: deck.package()).media.isEmpty)
     }
 
-    @Test func verwendungenEinesMediums() {
-        var deck = Deck(sprache: "de", slides: [
+    @Test func usagesAMedium() {
+        var deck = Deck(language: "de", slides: [
             Slide(id: "a", html: #"<img src="medien/logo.png" alt="Logo">"#),
             Slide(id: "b", html: "<p>ohne Bild</p>"),
             Slide(id: "c", html: #"<img src="medien/logo.png" alt="Logo"><img src="medien/logo.png" alt="">"#),
         ])
-        let name = deck.fuegeMediumHinzu(dateiname: "logo.png", daten: png)
-        #expect(deck.verwendungen(vonMedium: name) == ["a", "c"])
-        #expect(deck.verwendungen(vonMedium: "unbenutzt.png").isEmpty)
+        let name = deck.addMediumAdd(fileName: "logo.png", data: png)
+        #expect(deck.usages(ofMedium: name) == ["a", "c"])
+        #expect(deck.usages(ofMedium: "unbenutzt.png").isEmpty)
     }
 
-    @Test func nurBildformateSindErlaubt() {
-        #expect(Deck.istUnterstuetztesMedium("foto.JPG"))
-        #expect(Deck.istUnterstuetztesMedium("grafik.svg"))
-        #expect(!Deck.istUnterstuetztesMedium("skript.js"))
-        #expect(!Deck.istUnterstuetztesMedium("ohne-endung"))
+    @Test func onlyImageFormatsAreAllowed() {
+        #expect(Deck.isSupportedMedium("foto.JPG"))
+        #expect(Deck.isSupportedMedium("grafik.svg"))
+        #expect(!Deck.isSupportedMedium("skript.js"))
+        #expect(!Deck.isSupportedMedium("without-ending"))
     }
 }
 
-@Suite("Verweisfehler")
-struct VerweisfehlerTests {
-    private func deck(_ html: String, medien: [String] = []) -> Deck {
-        var d = Deck(sprache: "de", slides: [Slide(id: "s", html: html)])
-        for name in medien { d.fuegeMediumHinzu(dateiname: name, daten: Data([0])) }
+@Suite("ReferenceErrors")
+struct ReferenceErrorsTests {
+    private func deck(_ html: String, media: [String] = []) -> Deck {
+        var d = Deck(language: "de", slides: [Slide(id: "s", html: html)])
+        for name in media { d.addMediumAdd(fileName: name, data: Data([0])) }
         return d
     }
 
-    @Test func vorhandenesMediumIstOk() {
-        #expect(Verweispruefung.pruefe(deck(#"<img src="medien/a.png" alt="A">"#, medien: ["a.png"])).isEmpty)
+    @Test func existingMediumIsOk() {
+        #expect(ReferenceCheck.check(deck(#"<img src="medien/a.png" alt="A">"#, media: ["a.png"])).isEmpty)
     }
 
-    @Test func fehlendesMediumIstVerweisfehler() {
-        let fehler = Verweispruefung.pruefe(deck(#"<img src="medien/fehlt.png" alt="A">"#))
-        #expect(fehler == [Verweisfehler(slideID: "s", verweis: "medien/fehlt.png")])
+    @Test func missingMediumIsReferenceErrors() {
+        let error = ReferenceCheck.check(deck(#"<img src="medien/fehlt.png" alt="A">"#))
+        #expect(error == [ReferenceErrors(slideID: "s", reference: "medien/fehlt.png")])
     }
 
-    @Test func relativerVerweisAusserhalbDerMedienIstVerweisfehler() {
-        #expect(Verweispruefung.pruefe(deck(#"<img src="architektur.png" alt="A">"#)).count == 1)
-        #expect(Verweispruefung.pruefe(deck(#"<img src="../geheim.png" alt="A">"#)).count == 1)
+    @Test func relativeReferenceOutsideTheMediaIsReferenceErrors() {
+        #expect(ReferenceCheck.check(deck(#"<img src="architektur.png" alt="A">"#)).count == 1)
+        #expect(ReferenceCheck.check(deck(#"<img src="../geheim.png" alt="A">"#)).count == 1)
     }
 
-    @Test func externeUndEingebetteteQuellenWerdenNichtGeprueft() {
-        #expect(Verweispruefung.pruefe(deck(#"<img src="https://example.com/a.png" alt="A">"#)).isEmpty)
-        #expect(Verweispruefung.pruefe(deck(#"<img src="data:image/png;base64,AAAA" alt="A">"#)).isEmpty)
+    @Test func externalAndEmbeddedSourcesAreNotChecked() {
+        #expect(ReferenceCheck.check(deck(#"<img src="https://example.com/a.png" alt="A">"#)).isEmpty)
+        #expect(ReferenceCheck.check(deck(#"<img src="data:image/png;base64,AAAA" alt="A">"#)).isEmpty)
     }
 
-    @Test func prozentkodierteVerweiseWerdenAufgeloest() {
-        var d = Deck(sprache: "de", slides: [])
-        d.medien["a b.png"] = Data([0]) // e.g. placed into the package from outside
+    @Test func percentEncodedReferencesAreResolved() {
+        var d = Deck(language: "de", slides: [])
+        d.media["a b.png"] = Data([0]) // e.g. placed into the package from outside
         d.slides = [Slide(id: "s", html: #"<img src="medien/a%20b.png" alt="A">"#)]
-        #expect(Verweispruefung.pruefe(d).isEmpty)
+        #expect(ReferenceCheck.check(d).isEmpty)
     }
 
-    @Test func verweisfehlerSindKeineBefunde() {
+    @Test func referenceErrorsAreNoFindings() {
         let d = deck(#"<h2>Titel</h2><img src="medien/fehlt.png" alt="A">"#)
-        #expect(Verweispruefung.pruefe(d).count == 1)
-        #expect(Regelwerk.standard.pruefe(d).isEmpty)
+        #expect(ReferenceCheck.check(d).count == 1)
+        #expect(Rules.standard.check(d).isEmpty)
     }
 }

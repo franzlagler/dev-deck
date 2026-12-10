@@ -4,36 +4,36 @@ import Foundation
 /// A finished Theme is registered here; its identifier stays the same permanently, and whoever changes it
 /// increments `version`, so decks are offered the update. Each must pass without a contrast Befund
 /// (test „Mitgelieferte Themes“).
-extension ThemeBibliothek {
+extension ThemeLibrary {
     /// Fixed Themes alongside „Hell“, which carries the identifier of the former „Standard“.
-    public static let mitgeliefert: [Theme] = [dunkel, usecase, terminal, studio, weich, signal]
+    public static let bundled: [Theme] = [dark, usecase, terminal, studio, soft, signal]
 
     /// „Hell“, then the bundled ones, exactly as in the source code.
-    public static var festeOriginale: [Theme] { [hell] + mitgeliefert }
+    public static var fixedOriginals: [Theme] { [light] + bundled }
 
     /// All fixed Themes: „Hell“, then the bundled ones, with the changes of developer mode (ADR 0060).
-    public static var fest: [Theme] {
-        let aenderungen = ThemeUeberschreibungen.aktuell
-        return festeOriginale.map { aenderungen.angewandt(auf: $0) }
+    public static var fixed: [Theme] {
+        let changes = ThemeOverrides.current
+        return fixedOriginals.map { changes.applied(on: $0) }
     }
 
     /// The fixed Themes can be neither changed nor deleted.
-    public static func istFest(_ kennung: String) -> Bool {
-        kennung == standardKennung || mitgeliefert.contains { $0.kennung == kennung }
+    public static func isFixed(_ identifier: String) -> Bool {
+        identifier == standardIdentifier || bundled.contains { $0.identifier == identifier }
     }
 }
 
 extension Theme {
     /// Name in the interface: fixed Themes are translated („Hell“ → „Light“), custom ones are called what they are named.
-    public var anzeigename: String {
-        ThemeBibliothek.istFest(kennung) ? Lokalisierung.anzeige(name) : name
+    public var displayName: String {
+        ThemeLibrary.isFixed(identifier) ? Localization.display(name) : name
     }
 }
 
-extension ThemeBibliothek {
+extension ThemeLibrary {
     /// Shared structure of Hell and Dunkel in the style of a code editor: Inter and JetBrains Mono, title at bottom left,
     /// Section and Statement in 2xl, Statement centered, Agenda with numbers 1. 2. in accent color, boxes, callouts and code blocks without border (the surface delimits), callouts with stripe, lines 2 px.
-    private static let editorStil: [String: String] = [
+    private static let editorStyle: [String: String] = [
         "font-heading": inter,
         "font-body": inter,
         "font-code": mono,
@@ -42,11 +42,11 @@ extension ThemeBibliothek {
         "size-base": "40px", "size-scale": "1.25", "size-code": "0.8",
         "space-slide": "96px", "space-block": "32px", "space-gap": "48px",
         "radius": "12px", "radius-small": "6px", "border-width": "0px", "line-width": "2px", "code-border-width": "0px",
-        "callout-style": CalloutStil.streifen.wert,
-        "table-lines-weight": TabellenLinienstaerke.kopf.wert,
+        "callout-style": CalloutStyle.stripe.value,
+        "table-lines-weight": TablesLineWidth.header.value,
     ]
 
-    private static let editorGestaltung: [String: String] = [
+    private static let editorDesign: [String: String] = [
         "title-background": "color", "title-align": "start", "title-valign": "bottom", "title-size": "3xl",
         "section-background": "color", "section-align": "start", "section-valign": "bottom", "section-size": "2xl",
         "section-kicker-color": "muted", "section-kicker-font": "text",
@@ -58,20 +58,20 @@ extension ThemeBibliothek {
         "split-gap": "normal",
     ]
 
-    private static func editorTheme(_ name: String, kennung: String, version: Int, gestaltung: [String: String] = [:], farben: [String: String]) -> Theme {
-        var t = Theme(name: name, werte: editorStil.merging(farben) { $1 }, gestaltung: editorGestaltung.merging(gestaltung) { $1 },
-                      kennung: kennung, version: version)
-        t.hintergruende = [
-            "title-background": .farbe("var(--color-background)"),
-            "section-background": .farbe("var(--color-background)"),
-            "statement-background": .farbe("var(--color-background)"),
+    private static func editorTheme(_ name: String, identifier: String, version: Int, design: [String: String] = [:], colors: [String: String]) -> Theme {
+        var t = Theme(name: name, values: editorStyle.merging(colors) { $1 }, design: editorDesign.merging(design) { $1 },
+                      identifier: identifier, version: version)
+        t.backgrounds = [
+            "title-background": .color("var(--color-background)"),
+            "section-background": .color("var(--color-background)"),
+            "statement-background": .color("var(--color-background)"),
         ]
         return t
     }
 
     /// Hell: white, almost black text, system blue (a touch darker for white text), syntax colors of a light
     /// editor. Carries the identifier of the former „Standard“.
-    public static let hell = editorTheme("Hell", kennung: standardKennung, version: 1, gestaltung: ["chart-grid": "dots", "agenda-number-size": "md"], farben: [
+    public static let light = editorTheme("Hell", identifier: standardIdentifier, version: 1, design: ["chart-grid": "dots", "agenda-number-size": "md"], colors: [
         "shadow-offset": "0px",
         "space-box-x": "32px", "space-box-y": "16px",
         "color-background": "#ffffff", "color-surface": "#f5f5f7", "color-text": "#1d1d1f",
@@ -91,11 +91,11 @@ extension ThemeBibliothek {
 
     /// Dunkel: anthracite, system blue as a surface with white text, lighter links, syntax colors of a dark
     /// editor (slightly lightened for 4.5 : 1). Carries the identifier of the former „Editor“.
-    public static let dunkel = editorTheme("Dunkel", kennung: "editor", version: 1, gestaltung: [
+    public static let dark = editorTheme("Dunkel", identifier: "editor", version: 1, design: [
         "title-size": "2xl", "chart-grid": "dots", "agenda-number-size": "md",
         // The accent blue carries white text (surface) and reaches only 3.5 : 1 on anthracite; numbers are text and need 4.5 : 1.
         "agenda-number-color": "heading",
-    ], farben: [
+    ], colors: [
         "color-background": "#1f1f24", "color-surface": "#2c2c31", "color-text": "#dfdfe0",
         "color-text-muted": "#a8a8ad", "color-heading": "#ffffff", "color-link": "#5aa9ff",
         "color-accent": "#0071e3", "color-on-accent": "#ffffff", "color-border": "#8e8e93",
@@ -112,7 +112,7 @@ extension ThemeBibliothek {
     ])
 }
 
-extension ThemeBibliothek {
+extension ThemeLibrary {
     /// Bundled fonts (ADR 0078, `Schriften`): Inter for headings and text, JetBrains Mono for code.
     private static let inter = "\"Inter\", system-ui, -apple-system, sans-serif"
     private static let mono = "\"JetBrains Mono\", ui-monospace, Menlo, monospace"
@@ -121,7 +121,7 @@ extension ThemeBibliothek {
     /// by thick borders (6 px) and a hard shadow (ADR 0074) instead of colors. For case studies, architecture reviews and talks
     /// that walk through cases.
     public static let usecase: Theme = {
-        var t = Theme(name: "Use Case", werte: [
+        var t = Theme(name: "Use Case", values: [
             "font-heading": inter,
             "font-body": inter, "font-code": mono,
             "font-weight-heading": "800", "letter-spacing-heading": "-0.04em",
@@ -131,8 +131,8 @@ extension ThemeBibliothek {
             "space-box-x": "40px", "space-box-y": "34px",
             "radius": "0px", "radius-small": "0px", "border-width": "6px", "line-width": "6px", "code-border-width": "6px",
             "shadow-offset": "12px",
-            "callout-style": CalloutStil.rahmen.wert,
-            "table-lines-weight": TabellenLinienstaerke.alle.wert, "color-chart-border": "#4a4a55",
+            "callout-style": CalloutStyle.frame.value,
+            "table-lines-weight": TablesLineWidth.all.value, "color-chart-border": "#4a4a55",
             "color-background": "#fbf4d6", "color-surface": "#fbf4d6", "color-text": "#1b1b17",
             "color-text-muted": "#55534a", "color-heading": "#11110e", "color-link": "#11110e",
             "color-accent": "#11110e", "color-on-accent": "#fbf4d6", "color-border": "#11110e",
@@ -146,7 +146,7 @@ extension ThemeBibliothek {
             "color-error": "#8f2217", "color-error-surface": "#fbf4d6",
             // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#16537e", "color-chart-3": "#0d4a2b", "color-chart-4": "#9421ba", "color-chart-5": "#52410f", "color-chart-6": "#157565",
-        ], gestaltung: [
+        ], design: [
             "title-background": "color", "title-align": "start", "title-valign": "bottom", "title-size": "3xl",
             "section-background": "color", "section-align": "start", "section-valign": "bottom", "section-size": "3xl",
             "section-kicker-color": "muted", "section-kicker-font": "text",
@@ -155,11 +155,11 @@ extension ThemeBibliothek {
             "nested-lists": "smaller", "chart-grid": "solid",
             "agenda-numbers": "leading-zero", "agenda-number-color": "accent", "agenda-number-font": "heading", "agenda-number-size": "lg",
             "split-gap": "wide",
-        ], kennung: "usecase", version: 1)
-        t.hintergruende = [
-            "title-background": .farbe("var(--color-background)"),
-            "section-background": .farbe("var(--color-background)"),
-            "statement-background": .farbe("var(--color-background)"),
+        ], identifier: "usecase", version: 1)
+        t.backgrounds = [
+            "title-background": .color("var(--color-background)"),
+            "section-background": .color("var(--color-background)"),
+            "statement-background": .color("var(--color-background)"),
         ]
         return t
     }()
@@ -167,15 +167,15 @@ extension ThemeBibliothek {
     /// Terminal: neutral black, green only as accent, titles in SF Mono, body text in SF Pro for readability.
     /// Agenda with „❯“ like a prompt. For live coding and a playful tone.
     public static let terminal: Theme = {
-        var t = Theme(name: "Terminal", werte: [
+        var t = Theme(name: "Terminal", values: [
             "font-heading": mono, "font-body": inter, "font-code": mono,
             "font-weight-heading": "700", "letter-spacing-heading": "0em",
             "line-height-text": "1.45", "line-height-heading": "1.15",
             "size-base": "40px", "size-scale": "1.25", "size-code": "0.8",
             "space-slide": "96px", "space-block": "32px", "space-gap": "48px",
             "radius": "0px", "radius-small": "0px", "border-width": "0px", "line-width": "2px", "code-border-width": "0px",
-            "callout-style": CalloutStil.streifen.wert,
-            "table-lines-weight": TabellenLinienstaerke.kopf.wert,
+            "callout-style": CalloutStyle.stripe.value,
+            "table-lines-weight": TablesLineWidth.header.value,
             "color-background": "#0d1110", "color-surface": "#161c19", "color-text": "#d5dfd8",
             "color-text-muted": "#93a39a", "color-heading": "#f2fff6", "color-link": "#5fd38a",
             "color-accent": "#5fd38a", "color-on-accent": "#0d1110", "color-border": "#6f8579",
@@ -189,7 +189,7 @@ extension ThemeBibliothek {
             "color-error": "#ff6b6b", "color-error-surface": "#2a1416",
             // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#3c7fdd", "color-chart-3": "#d47725", "color-chart-4": "#efa4d6", "color-chart-5": "#987f1b", "color-chart-6": "#d693ec",
-        ], gestaltung: [
+        ], design: [
             "title-background": "color", "title-align": "start", "title-valign": "bottom", "title-size": "3xl",
             "section-background": "color", "section-align": "start", "section-valign": "bottom", "section-size": "3xl",
             "section-kicker-color": "accent", "section-kicker-font": "code",
@@ -198,31 +198,31 @@ extension ThemeBibliothek {
             "nested-lists": "smaller",
             "agenda-numbers": "custom", "agenda-marker": "❯", "agenda-number-color": "accent", "agenda-number-font": "code",
             "split-gap": "normal",
-        ], kennung: "terminal", version: 1)
-        t.hintergruende = [
-            "statement-background": .farbe("var(--color-background)"),
+        ], identifier: "terminal", version: 1)
+        t.backgrounds = [
+            "statement-background": .color("var(--color-background)"),
         ]
         // Titelfolie and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
-        t.gestaltungswerte["title-background"] = "image"; t.gestaltungswerte["section-background"] = "image"
-        t.gestaltungswerte["title-image-soften"] = "off"; t.gestaltungswerte["section-image-soften"] = "off"
-        let bild = mitgeliefertesBild("terminal-titel")
-        t.bilder = ["title-background": bild, "section-background": bild]
+        t.designValues["title-background"] = "image"; t.designValues["section-background"] = "image"
+        t.designValues["title-image-soften"] = "off"; t.designValues["section-image-soften"] = "off"
+        let image = bundledImage("terminal-title")
+        t.images = ["title-background": image, "section-background": image]
         return t
     }()
 }
 
-extension ThemeBibliothek {
+extension ThemeLibrary {
     /// A background image that belongs to the app (JPEG in `Resources/theme-bilder`).
-    static func mitgeliefertesBild(_ name: String) -> Data {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "jpg", subdirectory: "theme-bilder"),
-              let daten = try? Data(contentsOf: url) else { preconditionFailure("Hintergrundbild \(name) fehlt im Paket") }
-        return daten
+    static func bundledImage(_ name: String) -> Data {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "jpg", subdirectory: "theme-images"),
+              let data = try? Data(contentsOf: url) else { preconditionFailure("Hintergrundbild \(name) fehlt im Paket") }
+        return data
     }
 
     /// Studio: light warm gray, lots of white space, very large, tightly set titles in SF Pro Display, a strong blue
     /// as accent; boxes only as surface, without border. For case studies, portfolios and design systems.
     public static let studio: Theme = {
-        var t = Theme(name: "Studio", werte: [
+        var t = Theme(name: "Studio", values: [
             "font-heading": inter,
             "font-body": inter, "font-code": mono,
             "font-weight-heading": "800", "letter-spacing-heading": "-0.03em",
@@ -230,8 +230,8 @@ extension ThemeBibliothek {
             "size-base": "40px", "size-scale": "1.333", "size-code": "0.8",
             "space-slide": "128px", "space-block": "36px", "space-gap": "64px",
             "radius": "16px", "radius-small": "8px", "border-width": "0px", "line-width": "2px", "code-border-width": "0px",
-            "callout-style": CalloutStil.rahmen.wert,
-            "table-lines-weight": TabellenLinienstaerke.kopf.wert,
+            "callout-style": CalloutStyle.frame.value,
+            "table-lines-weight": TablesLineWidth.header.value,
             "color-background": "#f6f5f2", "color-surface": "#ecebe6", "color-text": "#111111",
             "color-text-muted": "#5c5c5c", "color-heading": "#111111", "color-link": "#2449e0",
             "color-accent": "#2449e0", "color-on-accent": "#ffffff", "color-border": "#8a8a8a",
@@ -245,7 +245,7 @@ extension ThemeBibliothek {
             "color-error": "#c0262d", "color-error-surface": "#fbecec",
             // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#a05a1c", "color-chart-3": "#0d4a30", "color-chart-4": "#a01c74", "color-chart-5": "#4a3e0d", "color-chart-6": "#155d75",
-        ], gestaltung: [
+        ], design: [
             "title-background": "color", "title-align": "start", "title-valign": "bottom", "title-size": "4xl",
             "section-background": "color", "section-align": "start", "section-valign": "bottom", "section-size": "4xl",
             "section-kicker-color": "text", "section-kicker-font": "text",
@@ -254,22 +254,22 @@ extension ThemeBibliothek {
             "nested-lists": "smaller",
             "agenda-numbers": "custom", "agenda-number-color": "accent", "agenda-number-font": "text",
             "split-gap": "wide",
-        ], kennung: "studio", version: 1)
-        t.hintergruende = [
-            "statement-background": .farbe("var(--color-background)"),
+        ], identifier: "studio", version: 1)
+        t.backgrounds = [
+            "statement-background": .color("var(--color-background)"),
         ]
         // Titelfolie and Section show the same image, unchanged; the app checks the text on it (ADR 0029, 0053).
-        t.gestaltungswerte["title-background"] = "image"; t.gestaltungswerte["section-background"] = "image"
-        t.gestaltungswerte["title-image-soften"] = "off"; t.gestaltungswerte["section-image-soften"] = "off"
-        let bild = mitgeliefertesBild("studio-titel")
-        t.bilder = ["title-background": bild, "section-background": bild]
+        t.designValues["title-background"] = "image"; t.designValues["section-background"] = "image"
+        t.designValues["title-image-soften"] = "off"; t.designValues["section-image-soften"] = "off"
+        let image = bundledImage("studio-title")
+        t.images = ["title-background": image, "section-background": image]
         return t
     }()
 
     /// Weich: delicate lavender, titles in SF Pro Rounded, large radii, boxes as pastel surfaces without border.
     /// Friendly and modern, for product and UX presentations.
-    public static let weich: Theme = {
-        var t = Theme(name: "Weich", werte: [
+    public static let soft: Theme = {
+        var t = Theme(name: "Weich", values: [
             "font-heading": inter,
             "font-body": inter, "font-code": mono,
             "font-weight-heading": "800", "letter-spacing-heading": "-0.01em",
@@ -277,8 +277,8 @@ extension ThemeBibliothek {
             "size-base": "40px", "size-scale": "1.25", "size-code": "0.8",
             "space-slide": "112px", "space-block": "32px", "space-gap": "48px",
             "radius": "24px", "radius-small": "12px", "border-width": "0px", "line-width": "2px", "code-border-width": "0px",
-            "callout-style": CalloutStil.streifen.wert,
-            "table-lines-weight": TabellenLinienstaerke.kopf.wert,
+            "callout-style": CalloutStyle.stripe.value,
+            "table-lines-weight": TablesLineWidth.header.value,
             "color-background": "#fbf7ff", "color-surface": "#efe6ff", "color-text": "#2a2340",
             "color-text-muted": "#5f5675", "color-heading": "#2a2340", "color-link": "#6b3fd4",
             "color-accent": "#6b3fd4", "color-on-accent": "#ffffff", "color-border": "#8c80a6",
@@ -292,7 +292,7 @@ extension ThemeBibliothek {
             "color-error": "#c22f4f", "color-error-surface": "#ffe9ee",
             // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#7e4616", "color-chart-3": "#0d4a35", "color-chart-4": "#cc246a", "color-chart-5": "#4a3e0d", "color-chart-6": "#13476c",
-        ], gestaltung: [
+        ], design: [
             "title-background": "gradient", "title-align": "center", "title-valign": "middle", "title-size": "3xl",
             "section-background": "gradient", "section-align": "center", "section-valign": "middle", "section-size": "3xl",
             "section-kicker-color": "text", "section-kicker-font": "text",
@@ -301,13 +301,13 @@ extension ThemeBibliothek {
             "nested-lists": "smaller",
             "agenda-numbers": "decimal", "agenda-number-color": "accent", "agenda-number-font": "text",
             "split-gap": "normal",
-        ], kennung: "weich", version: 1)
+        ], identifier: "soft", version: 1)
         // Vivid in the colors of the Theme: accent to info, diagonal. The app chooses the text on it (ADR 0012).
-        let kraeftigerVerlauf = Hintergrund.verlauf("var(--color-accent)", "var(--color-info)", richtung: .diagonal)
-        t.hintergruende = [
-            "title-background": kraeftigerVerlauf,
-            "section-background": kraeftigerVerlauf,
-            "statement-background": .farbe("var(--color-background)"),
+        let strongerGradient = Background.gradient("var(--color-accent)", "var(--color-info)", direction: .diagonal)
+        t.backgrounds = [
+            "title-background": strongerGradient,
+            "section-background": strongerGradient,
+            "statement-background": .color("var(--color-background)"),
         ]
         return t
     }()
@@ -316,7 +316,7 @@ extension ThemeBibliothek {
     /// for headings and JetBrains Mono for code. Derived from a custom Theme (ADR 0079). Titelfolie and Section
     /// start at the top left.
     public static let signal: Theme = {
-        var t = Theme(name: "Signal", werte: [
+        var t = Theme(name: "Signal", values: [
             "font-heading": "\"Inter Tight\", \"Inter\", system-ui, -apple-system, sans-serif",
             "font-body": inter, "font-code": mono,
             "font-weight-heading": "700", "letter-spacing-heading": "0em",
@@ -325,8 +325,8 @@ extension ThemeBibliothek {
             "space-slide": "112px", "space-block": "32px", "space-gap": "48px",
             "space-box-x": "32px", "space-box-y": "16px",
             "radius": "16px", "radius-small": "8px", "border-width": "10px", "line-width": "10px", "code-border-width": "8px",
-            "callout-style": CalloutStil.streifen.wert,
-            "table-lines-weight": TabellenLinienstaerke.alle.wert,
+            "callout-style": CalloutStyle.stripe.value,
+            "table-lines-weight": TablesLineWidth.all.value,
             "color-background": "#f6f8fe", "color-surface": "#ffffff", "color-text": "#111111",
             "color-text-muted": "#4b4e5a", "color-heading": "#111111", "color-link": "#2624f9",
             "color-accent": "#2624f9", "color-on-accent": "#ffffff", "color-border": "#111111",
@@ -336,7 +336,7 @@ extension ThemeBibliothek {
             "syntax-function": "#6b21c8", "syntax-comment": "#5b6070",
             // Chart series 2 to 6 (series 1 is the accent): distinguishable even with red-green color blindness (ADR 0069).
             "color-chart-2": "#a95f1e", "color-chart-3": "#0f5236", "color-chart-4": "#b21f81", "color-chart-5": "#52450f", "color-chart-6": "#16647e",
-        ], gestaltung: [
+        ], design: [
             "title-background": "color", "title-align": "start", "title-valign": "top", "title-size": "2xl",
             "section-background": "color", "section-align": "start", "section-valign": "top", "section-size": "2xl",
             "section-kicker-color": "text", "section-kicker-font": "code",
@@ -346,17 +346,17 @@ extension ThemeBibliothek {
             "agenda-direction": "vertical", "agenda-numbers": "leading-zero", "agenda-number-color": "accent",
             "agenda-number-font": "code", "agenda-number-size": "lg",
             "split-gap": "narrow",
-        ], kennung: "signal", version: 1)
-        t.hintergruende = [
-            "section-background": .farbe("var(--color-background)"),
-            "statement-background": .farbe("var(--color-background)"),
+        ], identifier: "signal", version: 1)
+        t.backgrounds = [
+            "section-background": .color("var(--color-background)"),
+            "statement-background": .color("var(--color-background)"),
         ]
         // Titelfolie and Section show the same wave image, unchanged and with light text; the app checks the text on it (ADR 0029, 0053).
-        t.gestaltungswerte["title-background"] = "image"; t.gestaltungswerte["section-background"] = "image"
-        t.gestaltungswerte["title-image-soften"] = "off"; t.gestaltungswerte["section-image-soften"] = "off"
-        t.gestaltungswerte["title-image-color"] = "light"; t.gestaltungswerte["section-image-color"] = "light"
-        let bild = mitgeliefertesBild("signal-titel")
-        t.bilder = ["title-background": bild, "section-background": bild]
+        t.designValues["title-background"] = "image"; t.designValues["section-background"] = "image"
+        t.designValues["title-image-soften"] = "off"; t.designValues["section-image-soften"] = "off"
+        t.designValues["title-image-color"] = "light"; t.designValues["section-image-color"] = "light"
+        let image = bundledImage("signal-title")
+        t.images = ["title-background": image, "section-background": image]
         return t
     }()
 }

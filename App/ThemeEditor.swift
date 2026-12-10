@@ -8,33 +8,33 @@ import SwiftUI
 struct ThemeEditor: View {
     @Binding var theme: Theme
     /// "Standard" is fixed and only displayed.
-    let bearbeitbar: Bool
+    let editable: Bool
 
-    enum Teil: Hashable { case gruppe(TokenGruppe), vorlagen }
-    @State private var teil = Teil.gruppe(.farben)
+    enum Part: Hashable { case group(TokenGroup), layouts }
+    @State private var part = Part.group(.colors)
     /// Page of the sample slides when a group has several.
-    @State private var seite = 0
-    @State private var bereich = GestaltungsSchema.bereiche[0]
+    @State private var page = 0
+    @State private var range = DesignSchema.ranges[0]
     /// Only the preview of the agenda: sample items with or without a subline. Not part of the Theme.
-    @State private var agendaMitUntertitel = true
+    @State private var agendaWithSubtitle = true
 
-    private func folien(fuer teil: Teil) -> [Slide] {
-        switch teil {
-        case .gruppe(let gruppe): gruppe.musterfolien(fuer: theme)
-        case .vorlagen: [GestaltungsSchema.musterfolie(fuer: bereich, agendaGleichBreit: theme.gestaltung("agenda-horizontal-width") == "equal", agendaMitUntertitel: agendaMitUntertitel)]
+    private func slides(`for` part: Part) -> [Slide] {
+        switch part {
+        case .group(let group): group.masterSlides(for: theme)
+        case .layouts: [DesignSchema.sampleSlide(for: range, agendaEqualWide: theme.design("agenda-horizontal-width") == "equal", agendaWithSubtitle: agendaWithSubtitle)]
         }
     }
 
-    private var folien: [Slide] { folien(fuer: teil) }
+    private var slides: [Slide] { slides(for: part) }
 
     /// Values that concern callouts – if one changes, the preview shows the callout slide.
-    private var calloutWerte: [String] {
-        TokenGruppe.kaesten.abschnitte.last?.tokens.map { theme.wert($0.name) } ?? []
+    private var calloutValues: [String] {
+        TokenGroup.boxes.sections.last?.tokens.map { theme.value($0.name) } ?? []
     }
 
     /// Values that concern tables – if one changes, the preview shows the table slide.
-    private var tabellenWerte: [String] {
-        TokenGruppe.diagramme.abschnitte.last?.tokens.map { theme.wert($0.name) } ?? []
+    private var tablesValues: [String] {
+        TokenGroup.charts.sections.last?.tokens.map { theme.value($0.name) } ?? []
     }
 
     var body: some View {
@@ -42,29 +42,29 @@ struct ThemeEditor: View {
         VStack(spacing: 0) {
             // Page and group change in one step: An `onChange` would tear the preview first with the old page
             // of the new group and then with page 1 – a visible twitch.
-            GruppenLeiste(teil: Binding(get: { teil }, set: { neu in
-                                            guard neu != teil else { return }
-                                            seite = 0
-                                            teil = neu
+            GroupsBar(part: Binding(get: { part }, set: { new in
+                                            guard new != part else { return }
+                                            page = 0
+                                            part = new
                                         }), theme: theme)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 // Whoever changes the color or style of a callout wants to see it: the preview jumps to the callout slide.
-                .onChange(of: calloutWerte) { if teil == .gruppe(.kaesten) { seite = 1 } }
-                .onChange(of: tabellenWerte) { if teil == .gruppe(.diagramme) { seite = 2 } }
+                .onChange(of: calloutValues) { if part == .group(.boxes) { page = 1 } }
+                .onChange(of: tablesValues) { if part == .group(.charts) { page = 2 } }
             Divider()
             // The sample slide framed on a calm surface; with several slides, arrows below.
             VStack(spacing: 10) {
-                let schemas = TokenGruppe.abstaende.abstandsSchemas(fuer: theme)
-                if teil == .gruppe(.abstaende), !schemas.isEmpty {
+                let schemes = TokenGroup.spacing.spacingSchemes(for: theme)
+                if part == .group(.spacing), !schemes.isEmpty {
                     // The spacings as a scheme as in the class reference, in the true proportion to the slide.
-                    AbstandsSchemaVorschau(schema: schemas[min(seite, schemas.count - 1)], theme: theme)
-                    SeitenPfeile(anzahl: schemas.count, seite: $seite)
+                    SpacingSchemaPreview(schema: schemes[min(page, schemes.count - 1)], theme: theme)
+                    PagesArrows(count: schemes.count, page: $page)
                 } else {
-                    let folie = folien[min(seite, folien.count - 1)]
-                    ThemeVorschau(theme: theme, slide: folie, medien: [:], rand: 0, gerahmt: true)
-                    if folien.count > 1 {
-                        SeitenPfeile(anzahl: folien.count, seite: $seite)
+                    let slide = slides[min(page, slides.count - 1)]
+                    ThemePreview(theme: theme, slide: slide, media: [:], margin: 0, framed: true)
+                    if slides.count > 1 {
+                        PagesArrows(count: slides.count, page: $page)
                     }
                 }
             }
@@ -74,44 +74,44 @@ struct ThemeEditor: View {
             .background(Color.primary.opacity(0.04))
             // Still images in the background so that a change immediately shows the new slide: first the sample slides of the open group, then those
             // of all others. The pause keeps typing free, every new input aborts the work.
-            .task(id: folien.map { ThemeVorschau.dokument(theme: theme, slide: $0, medien: [:]).html }) {
+            .task(id: slides.map { ThemePreview.document(theme: theme, slide: $0, media: [:]).html }) {
                 try? await Task.sleep(for: .milliseconds(250))
-                let andere = TokenGruppe.allCases.filter { $0 != .abstaende && teil != .gruppe($0) }.flatMap { folien(fuer: .gruppe($0)) }
-                for folie in folien + andere {
+                let other = TokenGroup.allCases.filter { $0 != .spacing && part != .group($0) }.flatMap { slides(for: .group($0)) }
+                for slide in slides + other {
                     if Task.isCancelled { return }
-                    let (html, anzeige) = ThemeVorschau.dokument(theme: theme, slide: folie, medien: [:])
-                    _ = await FolienBilder.shared.bild(html: html, medien: anzeige)
+                    let (html, display) = ThemePreview.document(theme: theme, slide: slide, media: [:])
+                    _ = await SlidesImages.shared.image(html: html, media: display)
                 }
             }
             Divider()
-            switch teil {
-            case .vorlagen:
+            switch part {
+            case .layouts:
                 // Only values are locked, not the form: Scrolling and area selection also work with "Standard".
-                GestaltungsFormular(theme: $theme, bereich: $bereich, agendaMitUntertitel: $agendaMitUntertitel, bearbeitbar: bearbeitbar)
+                DesignForm(theme: $theme, range: $range, agendaWithSubtitle: $agendaWithSubtitle, editable: editable)
                     .frame(maxHeight: .infinity)
-            case .gruppe(let gruppe):
+            case .group(let group):
                 Form {
-                    if !bearbeitbar {
+                    if !editable {
                         Section {
-                            Label("„\(theme.anzeigename)“ gehört fest zur App. Dupliziere es, um ein eigenes Theme daraus zu machen.",
+                            Label("„\(theme.displayName)“ gehört fest zur App. Dupliziere es, um ein eigenes Theme daraus zu machen.",
                                   systemImage: "lock")
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    KontrastUebersicht(theme: theme)
-                    ForEach(Array(gruppe.abschnitte.enumerated()), id: \.offset) { nummer, abschnitt in
+                    ContrastOverview(theme: theme)
+                    ForEach(Array(group.sections.enumerated()), id: \.offset) { number, section in
                         // Charts: The shape of the guide lines is a choice, not a value, and sits after the chart Tokens, before the tables.
-                        if gruppe == .diagramme, nummer == 1 { hilfslinienForm }
+                        if group == .charts, number == 1 { guidesForm }
                         Section {
-                            ForEach(abschnitt.tokens, id: \.name) { token in
-                                TokenZeile(token: token, theme: $theme)
-                                    .disabled(!bearbeitbar)
+                            ForEach(section.tokens, id: \.name) { token in
+                                TokenLine(token: token, theme: $theme)
+                                    .disabled(!editable)
                             }
                         } header: {
-                            Text(abschnitt.titel ?? gruppe.name)
+                            Text(section.title ?? group.name)
                         } footer: {
-                            if let fussnote = abschnitt.fussnote {
-                                Text(fussnote).font(.caption).foregroundStyle(.secondary)
+                            if let footnote = section.footnote {
+                                Text(footnote).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -123,16 +123,16 @@ struct ThemeEditor: View {
     }
 
     /// The shape of the guide lines in charts (choice, not a value).
-    @ViewBuilder private var hilfslinienForm: some View {
-        if let hilfslinien = GestaltungsSchema.option("chart-grid") {
+    @ViewBuilder private var guidesForm: some View {
+        if let guides = DesignSchema.option("chart-grid") {
             Section {
-                Picker("Form der Hilfslinien", selection: Binding(get: { theme.gestaltung(hilfslinien.name) },
-                                                                  set: { theme.gestaltungswerte[hilfslinien.name] = $0 })) {
-                    ForEach(hilfslinien.auswahl, id: \.wert) { Text($0.titel).tag($0.wert) }
+                Picker("Form der Hilfslinien", selection: Binding(get: { theme.design(guides.name) },
+                                                                  set: { theme.designValues[guides.name] = $0 })) {
+                    ForEach(guides.selection, id: \.value) { Text($0.title).tag($0.value) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .disabled(!bearbeitbar)
+                .disabled(!editable)
             } header: {
                 Text("Form der Hilfslinien")
             } footer: {
@@ -142,105 +142,105 @@ struct ThemeEditor: View {
         }
     }
 
-    static func symbol(_ gruppe: TokenGruppe) -> String {
-        switch gruppe {
-        case .farben: "paintpalette"
-        case .schrift: "textformat"
-        case .groessen: "textformat.size"
-        case .abstaende: "arrow.left.and.right"
-        case .kaesten: "square.on.circle"
-        case .diagramme: "chart.bar"
+    static func symbol(_ group: TokenGroup) -> String {
+        switch group {
+        case .colors: "paintpalette"
+        case .font: "textformat"
+        case .sizes: "textformat.size"
+        case .spacing: "arrow.left.and.right"
+        case .boxes: "square.on.circle"
+        case .charts: "chart.bar"
         case .code: "chevron.left.forwardslash.chevron.right"
         }
     }
 }
 
 /// Bar of the groups: one symbol per group, plus "Vorlagen". A dot marks contrast problems.
-private struct GruppenLeiste: View {
-    @Binding var teil: ThemeEditor.Teil
+private struct GroupsBar: View {
+    @Binding var part: ThemeEditor.Part
     let theme: Theme
 
     var body: some View {
         // Symbols only; the name is in the tooltip, for VoiceOver and as the heading above the values.
-        leiste(mitNamen: false)
+        bar(withNames: false)
             .frame(maxWidth: .infinity)
     }
 
-    private func leiste(mitNamen: Bool) -> some View {
+    private func bar(withNames: Bool) -> some View {
         HStack(spacing: 2) {
-            ForEach(TokenGruppe.allCases, id: \.self) { gruppe in
-                let probleme = gruppe.tokens.contains { !KontrastUebersicht.probleme(von: $0.name, in: theme).isEmpty }
-                knopf(.gruppe(gruppe), name: gruppe.name, symbol: ThemeEditor.symbol(gruppe), warnung: probleme, mitNamen: mitNamen)
+            ForEach(TokenGroup.allCases, id: \.self) { group in
+                let problems = group.tokens.contains { !ContrastOverview.problems(of: $0.name, in: theme).isEmpty }
+                button(.group(group), name: group.name, symbol: ThemeEditor.symbol(group), warning: problems, withNames: withNames)
             }
-            knopf(.vorlagen, name: String(localized: "Vorlagen"), symbol: "widget.extralarge",
-                  warnung: !theme.hintergrundProbleme.isEmpty, mitNamen: mitNamen)
+            button(.layouts, name: String(localized: "Vorlagen"), symbol: "widget.extralarge",
+                  warning: !theme.backgroundProblems.isEmpty, withNames: withNames)
         }
     }
 
-    private func knopf(_ ziel: ThemeEditor.Teil, name: String, symbol: String, warnung: Bool, mitNamen: Bool) -> some View {
-        let aktiv = teil == ziel
-        return Button { teil = ziel } label: {
+    private func button(_ target: ThemeEditor.Part, name: String, symbol: String, warning: Bool, withNames: Bool) -> some View {
+        let active = part == target
+        return Button { part = target } label: {
             VStack(spacing: 3) {
                 Image(systemName: symbol)
                     .font(.system(size: 17))
                     .frame(height: 20)
                     .overlay(alignment: .topTrailing) {
-                        if warnung {
+                        if warning {
                             Circle().fill(.orange).frame(width: 7, height: 7).offset(x: 6, y: -3)
                         }
                     }
-                if mitNamen { Text(name).font(.caption).lineLimit(1).fixedSize() }
+                if withNames { Text(name).font(.caption).lineLimit(1).fixedSize() }
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .foregroundStyle(aktiv ? Color.accentColor : .secondary)
-            .background(aktiv ? Color.accentColor.opacity(0.15) : .clear, in: .rect(cornerRadius: 7))
+            .foregroundStyle(active ? Color.accentColor : .secondary)
+            .background(active ? Color.accentColor.opacity(0.15) : .clear, in: .rect(cornerRadius: 7))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .help(name)
         .accessibilityLabel(name)
-        .accessibilityValue(warnung ? String(localized: "Kontrastproblem") : "")
-        .accessibilityAddTraits(aktiv ? .isSelected : [])
+        .accessibilityValue(warning ? String(localized: "Kontrastproblem") : "")
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
 
 /// Shows a slide with a Theme.
-struct ThemeVorschau: View {
+struct ThemePreview: View {
     let theme: Theme
     let slide: Slide
-    let medien: [String: Data]
-    var rand: CGFloat = 16
+    let media: [String: Data]
+    var margin: CGFloat = 16
     /// Small preview (galleries): rendered as an image, see `FolienBild`.
-    var klein = false
+    var lowercase = false
     /// With rounded corners and hairline, e.g. in the Theme editor.
-    var gerahmt = false
+    var framed = false
 
     /// HTML and media of the slide in the Theme, as the preview renders them.
-    static func dokument(theme: Theme, slide: Slide, medien: [String: Data]) -> (html: String, medien: [String: Data]) {
+    static func document(theme: Theme, slide: Slide, media: [String: Data]) -> (html: String, media: [String: Data]) {
         // Previews belong to the interface: language of the app (for lang and texts of the scaffold).
-        let deck = Deck(sprache: String(Lokalisierung.sprache.prefix(2)), slides: [slide], medien: medien, theme: theme)
-        return (FolienGeruest.dokument(fuer: slide, in: deck, platzhalter: true), deck.medienFuerAnzeige)
+        let deck = Deck(language: String(Localization.language.prefix(2)), slides: [slide], media: media, theme: theme)
+        return (SlidesScaffold.document(for: slide, in: deck, placeholder: true), deck.mediaForDisplay)
     }
 
     var body: some View {
-        let (html, anzeige) = Self.dokument(theme: theme, slide: slide, medien: medien)
+        let (html, display) = Self.document(theme: theme, slide: slide, media: media)
         Group {
             // The preview is static: It shows an image of the slide (no swapping of two WebViews, which flickers on a change). The
             // images are created in advance in the background, see `ThemeEditor`; if one is still missing, the previous one stays briefly.
-            if klein {
-                FolienBild(html: html, medien: anzeige)
+            if lowercase {
+                SlidesImage(html: html, media: display)
             } else {
-                FolienBild(html: html, medien: anzeige)
-                    .clipShape(.rect(cornerRadius: gerahmt ? 6 : 0))
+                SlidesImage(html: html, media: display)
+                    .clipShape(.rect(cornerRadius: framed ? 6 : 0))
                     .overlay {
-                        if gerahmt { RoundedRectangle(cornerRadius: 6).strokeBorder(.separator) }
+                        if framed { RoundedRectangle(cornerRadius: 6).strokeBorder(.separator) }
                     }
             }
         }
-            .padding(rand)
+            .padding(margin)
             .frame(maxWidth: .infinity)
-            .accessibilityLabel("Vorschau mit dem Theme \(theme.anzeigename)")
+            .accessibilityLabel("Vorschau mit dem Theme \(theme.displayName)")
     }
 }
 
@@ -248,7 +248,7 @@ extension View {
     /// Frame of small slide previews (Vorlagen gallery, class reference): rounded corners and a hairline on a
     /// ring of its own around the image. The hairline is semi-transparent and would otherwise look
     /// different over light and dark areas of the image.
-    func folienRahmen() -> some View {
+    func slidesFrame() -> some View {
         self.clipShape(.rect(cornerRadius: 5))
             .padding(1)
             .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .controlBackgroundColor)))
@@ -257,20 +257,20 @@ extension View {
 }
 
 /// Arrows for the sample slides of a group, between them "1 / 2"; VoiceOver says "Musterfolie 1 von 2".
-private struct SeitenPfeile: View {
-    let anzahl: Int
-    @Binding var seite: Int
+private struct PagesArrows: View {
+    let count: Int
+    @Binding var page: Int
 
     var body: some View {
         HStack(spacing: 12) {
-            Button("Vorige Musterfolie", systemImage: "chevron.left") { seite -= 1 }
-                .disabled(seite == 0)
-            Text(verbatim: "\(seite + 1) / \(anzahl)")
+            Button("Vorige Musterfolie", systemImage: "chevron.left") { page -= 1 }
+                .disabled(page == 0)
+            Text(verbatim: "\(page + 1) / \(count)")
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
-                .accessibilityLabel("Musterfolie \(seite + 1) von \(anzahl)")
-            Button("Nächste Musterfolie", systemImage: "chevron.right") { seite += 1 }
-                .disabled(seite >= anzahl - 1)
+                .accessibilityLabel("Musterfolie \(page + 1) von \(count)")
+            Button("Nächste Musterfolie", systemImage: "chevron.right") { page += 1 }
+                .disabled(page >= count - 1)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
@@ -278,17 +278,17 @@ private struct SeitenPfeile: View {
 }
 
 /// One row per Token: edit value, show check, reset to default value.
-private struct TokenZeile: View {
+private struct TokenLine: View {
     let token: TokenDefinition
     @Binding var theme: Theme
 
-    private var eingabe: Binding<String> {
-        Binding(get: { theme.werte[token.name] ?? token.standardwert },
-                set: { theme.werte[token.name] = $0 })
+    private var input: Binding<String> {
+        Binding(get: { theme.values[token.name] ?? token.defaultValue },
+                set: { theme.values[token.name] = $0 })
     }
 
-    private var meldung: String? {
-        theme.werte[token.name].flatMap { token.pruefe($0) }
+    private var message: String? {
+        theme.values[token.name].flatMap { token.check($0) }
     }
 
     var body: some View {
@@ -296,109 +296,109 @@ private struct TokenZeile: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     // Tokens are internal (ADR 0019): title and description instead of name.
-                    Text(token.editorTitel)
-                    if !token.beschreibungText.isEmpty {
-                        Text(token.beschreibungText).font(.caption).foregroundStyle(.secondary)
+                    Text(token.editorTitle)
+                    if !token.descriptionText.isEmpty {
+                        Text(token.descriptionText).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
-                let probleme = KontrastUebersicht.probleme(von: token.name, in: theme)
-                if !probleme.isEmpty {
+                let problems = ContrastOverview.problems(of: token.name, in: theme)
+                if !problems.isEmpty {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                        .help(probleme.joined(separator: "\n"))
+                        .help(problems.joined(separator: "\n"))
                         .accessibilityLabel(String(localized: "Kontrastproblem"))
-                        .accessibilityValue(probleme.joined(separator: ", "))
+                        .accessibilityValue(problems.joined(separator: ", "))
                 }
-                if token.art == .farbe {
-                    ColorPicker("Farbe wählen", selection: farbe, supportsOpacity: false)
+                if token.kind == .color {
+                    ColorPicker("Farbe wählen", selection: color, supportsOpacity: false)
                         .labelsHidden()
-                        .accessibilityLabel(token.titelText)
+                        .accessibilityLabel(token.titleText)
                 }
-                if token.art == .schriftstaerke {
-                    Picker(token.titelText, selection: Binding(get: { theme.wert(token.name) },
-                                                          set: { theme.werte[token.name] = $0 })) {
-                        ForEach(Self.schriftstaerken, id: \.0) { wert, name in Text("\(wert) – \(name)").tag(wert) }
+                if token.kind == .fontWeight {
+                    Picker(token.titleText, selection: Binding(get: { theme.value(token.name) },
+                                                          set: { theme.values[token.name] = $0 })) {
+                        ForEach(Self.fontWeights, id: \.0) { value, name in Text("\(value) – \(name)").tag(value) }
                     }
                     .labelsHidden()
                     .fixedSize()
                     .accessibilityLabel("Schriftstärke der Überschriften")
-                } else if token.art == .calloutstil {
-                    BreiteSegmente(titel: token.editorTitel,
-                                   segmente: CalloutStil.allCases.map { .init(wert: $0.wert, name: $0.name) },
-                                   auswahl: Binding(get: { theme.wert(token.name) }, set: { theme.werte[token.name] = $0 }))
+                } else if token.kind == .calloutStyle {
+                    WidthSegments(title: token.editorTitle,
+                                   segments: CalloutStyle.allCases.map { .init(value: $0.value, name: $0.name) },
+                                   selection: Binding(get: { theme.value(token.name) }, set: { theme.values[token.name] = $0 }))
                         .frame(width: 240)
-                } else if token.art == .auswahl {
-                    Picker(token.editorTitel, selection: Binding(get: { theme.wert(token.name) }, set: { theme.werte[token.name] = $0 })) {
-                        ForEach(TokenSchema.auswahl[token.name] ?? [], id: \.wert) { Text($0.name).tag($0.wert) }
+                } else if token.kind == .selection {
+                    Picker(token.editorTitle, selection: Binding(get: { theme.value(token.name) }, set: { theme.values[token.name] = $0 })) {
+                        ForEach(TokenSchema.selection[token.name] ?? [], id: \.value) { Text($0.name).tag($0.value) }
                     }
                     .labelsHidden()
                     .fixedSize()
-                    .accessibilityLabel(token.titelText)
-                } else if token.art == .verhaeltnis {
-                    Picker(token.titelText, selection: Binding(get: { theme.wert(token.name) },
-                                                          set: { theme.werte[token.name] = $0 })) {
-                        ForEach(TypoSkala.verhaeltnisse, id: \.wert) { v in
-                            Text(v.name).tag(v.wert)
+                    .accessibilityLabel(token.titleText)
+                } else if token.kind == .ratio {
+                    Picker(token.titleText, selection: Binding(get: { theme.value(token.name) },
+                                                          set: { theme.values[token.name] = $0 })) {
+                        ForEach(TypoScale.ratios, id: \.value) { v in
+                            Text(v.name).tag(v.value)
                         }
                     }
                     .labelsHidden()
                     .fixedSize()
                     .accessibilityLabel("Verhältnis der Typo-Skala")
-                } else if token.mitStepper {
+                } else if token.withStepper {
                     // Only the number is changeable, the unit is fixed behind it; empty means default again.
-                    ZahlFeld(token: token,
-                             wert: Binding(get: { theme.werte[token.name] ?? theme.wert(token.name) },
-                                           set: { theme.werte[token.name] = $0.isEmpty ? nil : $0 }))
+                    NumberField(token: token,
+                             value: Binding(get: { theme.values[token.name] ?? theme.value(token.name) },
+                                           set: { theme.values[token.name] = $0.isEmpty ? nil : $0 }))
                 } else {
-                    TextField(token.titelText, text: eingabe)
+                    TextField(token.titleText, text: input)
                         .labelsHidden()
                         .font(.body.monospaced())
-                        .frame(width: token.art == .schrift ? 260 : 110)
-                        .accessibilityLabel(token.titelText)
+                        .frame(width: token.kind == .font ? 260 : 110)
+                        .accessibilityLabel(token.titleText)
                 }
-                Button("Standard", systemImage: "arrow.uturn.backward") { theme.werte[token.name] = nil }
+                Button("Standard", systemImage: "arrow.uturn.backward") { theme.values[token.name] = nil }
                     .labelStyle(.iconOnly)
-                    .disabled(theme.werte[token.name] == nil)
-                    .help(token.erbtVon.map { "Wieder wie „\(TokenSchema.titelText($0))“" } ?? "Auf den Standardwert \(token.standardwert) zurücksetzen")
+                    .disabled(theme.values[token.name] == nil)
+                    .help(token.inheritsOf.map { "Wieder wie „\(TokenSchema.titleText($0))“" } ?? "Auf den Standardwert \(token.defaultValue) zurücksetzen")
             }
-            if token.name == "space-slide", theme.folienrandZuSchmal {
+            if token.name == "space-slide", theme.slideMarginToNarrow {
                 // No lock, a notice: Projectors often crop the edge.
-                Label("Unter \(Int(Theme.mindestrand)) px: Beamer können den Rand abschneiden.", systemImage: "exclamationmark.triangle.fill")
+                Label("Unter \(Int(Theme.minimumMargin)) px: Beamer können den Rand abschneiden.", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
             if token.name == "size-code" {
                 // What the number yields in the body text; the lower limit of 24 px is named by the row when it applies.
-                let code = theme.codegroesse
-                Text(code.amMinimum ? "Untergrenze: \(Int(code.px)) px im Fließtext" : "Ergibt \(Int(code.px.rounded())) px im Fließtext")
+                let code = theme.codeSize
+                Text(code.atMinimum ? "Untergrenze: \(Int(code.px)) px im Fließtext" : "Ergibt \(Int(code.px.rounded())) px im Fließtext")
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(code.amMinimum ? Color.orange : Color.secondary)
+                    .foregroundStyle(code.atMinimum ? Color.orange : Color.secondary)
             }
-            if let meldung {
-                Label("\(meldung) Es gilt der Standardwert.", systemImage: "exclamationmark.triangle.fill")
+            if let message {
+                Label("\(message) Es gilt der Standardwert.", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
         }
     }
 
-    private static let schriftstaerken = [("100", "Thin"), ("200", "Extra Light"), ("300", "Light"), ("400", "Regular"),
+    private static let fontWeights = [("100", "Thin"), ("200", "Extra Light"), ("300", "Light"), ("400", "Regular"),
                                           ("500", "Medium"), ("600", "Semibold"), ("700", "Bold"), ("800", "Extra Bold"), ("900", "Black")]
 
     /// Color picker ↔ hex value of the Token (sRGB, opaque).
-    private var farbe: Binding<Color> {
+    private var color: Binding<Color> {
         Binding(
             get: {
-                let f = Farbe(css: theme.wert(token.name)) ?? Farbe(rot: 0, gruen: 0, blau: 0)
-                return Color(.sRGB, red: Double(f.rot) / 255, green: Double(f.gruen) / 255, blue: Double(f.blau) / 255)
+                let f = Color(css: theme.value(token.name)) ?? Color(red: 0, green: 0, blue: 0)
+                return Color(.sRGB, red: Double(f.red) / 255, green: Double(f.green) / 255, blue: Double(f.blue) / 255)
             },
-            set: { neu in
-                guard let ns = NSColor(neu).usingColorSpace(.sRGB) else { return }
-                let f = Farbe(rot: Int((ns.redComponent * 255).rounded()),
-                              gruen: Int((ns.greenComponent * 255).rounded()),
-                              blau: Int((ns.blueComponent * 255).rounded()))
-                theme.werte[token.name] = f.hex
+            set: { new in
+                guard let ns = NSColor(new).usingColorSpace(.sRGB) else { return }
+                let f = Color(red: Int((ns.redComponent * 255).rounded()),
+                              green: Int((ns.greenComponent * 255).rounded()),
+                              blue: Int((ns.blueComponent * 255).rounded()))
+                theme.values[token.name] = f.hex
             })
     }
 }
@@ -406,147 +406,147 @@ private struct TokenZeile: View {
 /// Number field with stepper: You only type the number, the unit (px, em) is fixed behind it; the stepper goes in
 /// the Token's steps and stays within its range. Comma works like a period. While typing, only
 /// complete numbers are accepted so that "1," stays put on the way to "1,5".
-private struct ZahlFeld: View {
+private struct NumberField: View {
     let token: TokenDefinition
-    @Binding var wert: String
+    @Binding var value: String
     @State private var text = ""
-    @FocusState private var fokus: Bool
+    @FocusState private var focus: Bool
 
-    private var zahl: Binding<Double> {
-        Binding(get: { token.zahl(aus: wert) ?? token.zahl(aus: token.standardwert) ?? 0 },
-                set: { neu in
-                    wert = token.formatiert(neu)
-                    text = anzeige(wert)
+    private var number: Binding<Double> {
+        Binding(get: { token.number(from: value) ?? token.number(from: token.defaultValue) ?? 0 },
+                set: { new in
+                    value = token.formatted(new)
+                    text = display(value)
                 })
     }
 
     var body: some View {
         HStack(spacing: 4) {
-            TextField(token.editorTitel, text: $text)
+            TextField(token.editorTitle, text: $text)
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
                 .font(.body.monospacedDigit())
-                .focused($fokus)
-                .onSubmit(uebernehmen)
-                .onChange(of: text) { _, neu in
-                    let neuerWert = token.wert(ausEingabe: neu)
-                    if !neuerWert.isEmpty, !neu.hasSuffix(","), !neu.hasSuffix("."), neu != "-" { wert = neuerWert }
+                .focused($focus)
+                .onSubmit(adopt)
+                .onChange(of: text) { _, new in
+                    let newValue = token.value(fromInput: new)
+                    if !newValue.isEmpty, !new.hasSuffix(","), !new.hasSuffix("."), new != "-" { value = newValue }
                 }
-                .onChange(of: fokus) { _, aktiv in if !aktiv { uebernehmen() } }
-                .accessibilityLabel(token.einheit == "px" ? String(localized: "\(token.editorTitel) in Pixeln") : token.editorTitel)
-            if !token.einheit.isEmpty {
-                Text(verbatim: token.einheit)
+                .onChange(of: focus) { _, active in if !active { adopt() } }
+                .accessibilityLabel(token.unit == "px" ? String(localized: "\(token.editorTitle) in Pixeln") : token.editorTitle)
+            if !token.unit.isEmpty {
+                Text(verbatim: token.unit)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
-            if let bereich = token.bereich, let schritt = token.schritt {
-                Stepper(token.editorTitel, value: zahl, in: bereich, step: schritt)
+            if let range = token.range, let step = token.step {
+                Stepper(token.editorTitle, value: number, in: range, step: step)
                     .labelsHidden()
             }
         }
         .frame(width: 130)
-        .onAppear { text = anzeige(wert) }
-        .onChange(of: wert) { _, neu in if !fokus { text = anzeige(neu) } }
+        .onAppear { text = display(value) }
+        .onChange(of: value) { _, new in if !focus { text = display(new) } }
     }
 
     /// The number without unit for the field.
-    private func anzeige(_ wert: String) -> String {
-        token.zahl(aus: wert).map { token.formatiert($0) }.map { $0.hasSuffix(token.einheit) ? String($0.dropLast(token.einheit.count)) : $0 } ?? wert
+    private func display(_ value: String) -> String {
+        token.number(from: value).map { token.formatted($0) }.map { $0.hasSuffix(token.unit) ? String($0.dropLast(token.unit.count)) : $0 } ?? value
     }
 
-    private func uebernehmen() {
-        wert = token.wert(ausEingabe: text)
-        text = anzeige(wert)
+    private func adopt() {
+        value = token.value(fromInput: text)
+        text = display(value)
     }
 }
 
 /// Contrast (rule "Kontrast im Theme") in the Token form: only if something is insufficient, a short line at the top;
 /// the affected Tokens themselves carry a warning sign with tooltip (see `TokenZeile`).
-struct KontrastUebersicht: View {
+struct ContrastOverview: View {
     let theme: Theme
 
-    private var anzahl: Int {
-        theme.kontrastpaare.filter { Self.kontrast($0, theme) < $0.minimum }.count + theme.hintergrundProbleme.count
+    private var count: Int {
+        theme.contrastPairs.filter { Self.contrast($0, theme) < $0.minimum }.count + theme.backgroundProblems.count
     }
 
     var body: some View {
-        if anzahl > 0 {
+        if count > 0 {
             Section {
-                Label(anzahl == 1 ? String(localized: "1 Kontrastproblem – das betroffene Token ist markiert.")
-                                  : String(localized: "\(anzahl) Kontrastprobleme – die betroffenen Tokens sind markiert."),
+                Label(count == 1 ? String(localized: "1 Kontrastproblem – das betroffene Token ist markiert.")
+                                  : String(localized: "\(count) Kontrastprobleme – die betroffenen Tokens sind markiert."),
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                 // Custom colors and gradients of the Vorlagen: checked at every spot (ADR 0012).
-                ForEach(Array(theme.hintergrundProbleme.enumerated()), id: \.offset) { _, problem in
-                    Text("\(GestaltungsSchema.bereichName(problem.bereich)): \(problem.meldung)")
+                ForEach(Array(theme.backgroundProblems.enumerated()), id: \.offset) { _, problem in
+                    Text("\(DesignSchema.rangeName(problem.range)): \(problem.message)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
     }
 
-    static func kontrast(_ paar: Kontrastpaar, _ theme: Theme) -> Double {
-        guard let v = Farbe(css: theme.wert(paar.vordergrund)), let h = Farbe(css: theme.wert(paar.hintergrund)) else { return 0 }
-        return v.kontrast(zu: h)
+    static func contrast(_ pair: ContrastPair, _ theme: Theme) -> Double {
+        guard let v = Color(css: theme.value(pair.foreground)), let h = Color(css: theme.value(pair.background)) else { return 0 }
+        return v.contrast(to: h)
     }
 
     /// Pairs that are too weak and in which the Token is involved – as text for the tooltip.
-    static func probleme(von token: String, in theme: Theme) -> [String] {
-        theme.kontrastpaare.compactMap { paar in
-            guard paar.vordergrund == token || paar.hintergrund == token else { return nil }
-            let ist = kontrast(paar, theme)
-            guard ist < paar.minimum else { return nil }
-            let partner = paar.vordergrund == token ? paar.hintergrund : paar.vordergrund
-            let text = String(localized: "Mit „\(TokenSchema.titelText(partner))“: \(String(format: "%.2f", ist)) : 1, nötig \(paar.minimum == 3 ? "3" : "4.5") : 1")
-            return text + (paar.grundText.map { " (\($0))" } ?? "")
+    static func problems(of token: String, in theme: Theme) -> [String] {
+        theme.contrastPairs.compactMap { pair in
+            guard pair.foreground == token || pair.background == token else { return nil }
+            let `is` = contrast(pair, theme)
+            guard `is` < pair.minimum else { return nil }
+            let partner = pair.foreground == token ? pair.background : pair.foreground
+            let text = String(localized: "Mit „\(TokenSchema.titleText(partner))“: \(String(format: "%.2f", `is`)) : 1, nötig \(pair.minimum == 3 ? "3" : "4.5") : 1")
+            return text + (pair.reasonText.map { " (\($0))" } ?? "")
         }
     }
 }
 
 /// Gestaltungsoptionen of an area (ADR 0009): selection only, plus the contrast pairs they produce.
-private struct GestaltungsFormular: View {
+private struct DesignForm: View {
     @Binding var theme: Theme
-    @Binding var bereich: String
-    @Binding var agendaMitUntertitel: Bool
-    let bearbeitbar: Bool
+    @Binding var range: String
+    @Binding var agendaWithSubtitle: Bool
+    let editable: Bool
 
     var body: some View {
         Form {
             // The pop-up menu "Bereich" sits alone at the top; the options follow in groups (Layout, Text, Hintergrund …).
             Section {
-                Picker("Bereich", selection: $bereich) {
-                    ForEach(GestaltungsSchema.bereicheInVorlagen, id: \.self) { Text(GestaltungsSchema.bereichName($0)).tag($0) }
+                Picker("Bereich", selection: $range) {
+                    ForEach(DesignSchema.rangesInLayouts, id: \.self) { Text(DesignSchema.rangeName($0)).tag($0) }
                 }
             }
-            ForEach(GestaltungsSchema.gruppen(im: bereich), id: \.kennung) { gruppe in
-                Section(gruppe.titel) {
-                    ForEach(gruppe.optionen, id: \.name) { option in
+            ForEach(DesignSchema.groups(in: range), id: \.identifier) { group in
+                Section(group.title) {
+                    ForEach(group.options, id: \.name) { option in
                         if option.name.hasSuffix("-background") {
-                            hintergrund(option)
-                                .disabled(!bearbeitbar)
-                        } else if option.istBildEinstellung {
+                            background(option)
+                                .disabled(!editable)
+                        } else if option.isImageSetting {
                             // Sits next to the area's image (ThemeBildWahl, ADR 0029).
                             EmptyView()
                         } else {
                             // Note in the same row as its toggle: no divider in between.
                             VStack(alignment: .leading, spacing: 4) {
-                                zeile(option)
-                                    .disabled(!bearbeitbar)
+                                line(option)
+                                    .disabled(!editable)
                                 if option.name == "agenda-horizontal-width" {
                                     Text("„Gleich breit“ passt nur, wenn die Einträge ungefähr gleich lang sind. Sonst wähle „Nach Inhalt“.")
                                         .font(.caption).foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
-                            if option.name.hasSuffix("-background-image"), theme.gestaltung(option.name) == "image" {
-                                ThemeBildWahl(theme: $theme, option: option.name, bereich: bereich)
-                                    .disabled(!bearbeitbar)
+                            if option.name.hasSuffix("-background-image"), theme.design(option.name) == "image" {
+                                ThemeImageChoice(theme: $theme, option: option.name, range: range)
+                                    .disabled(!editable)
                             }
                         }
                     }
-                    if gruppe.kennung == "anordnung" {
+                    if group.identifier == "arrangement" {
                         // Only for the preview above: The sizes adapt depending on whether the items have a subline.
-                        Picker("Beispiel", selection: $agendaMitUntertitel) {
+                        Picker("Beispiel", selection: $agendaWithSubtitle) {
                             Text("Mit Unterzeile").tag(true)
                             Text("Ohne Unterzeile").tag(false)
                         }
@@ -555,51 +555,51 @@ private struct GestaltungsFormular: View {
                     }
                 }
             }
-            let probleme = theme.kontrastpaare.filter { ($0.grund ?? "").hasPrefix(bereich) && !erfuellt($0) }
-            let hintergrundProbleme = theme.hintergrundProbleme.filter { $0.bereich == bereich }
-            if !probleme.isEmpty || !hintergrundProbleme.isEmpty {
+            let problems = theme.contrastPairs.filter { ($0.reason ?? "").hasPrefix(range) && !satisfies($0) }
+            let backgroundProblems = theme.backgroundProblems.filter { $0.range == range }
+            if !problems.isEmpty || !backgroundProblems.isEmpty {
                 Section("Kontrast") {
-                    ForEach(Array(probleme.enumerated()), id: \.offset) { _, paar in
-                        Label("\(TokenSchema.titelText(paar.vordergrund)) auf \(TokenSchema.titelText(paar.hintergrund)): \(String(format: "%.2f", kontrast(paar))) : 1, nötig \(paar.minimum == 3 ? "3" : "4.5") : 1",
+                    ForEach(Array(problems.enumerated()), id: \.offset) { _, pair in
+                        Label("\(TokenSchema.titleText(pair.foreground)) auf \(TokenSchema.titleText(pair.background)): \(String(format: "%.2f", contrast(pair))) : 1, nötig \(pair.minimum == 3 ? "3" : "4.5") : 1",
                               systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                     }
-                    ForEach(Array(hintergrundProbleme.enumerated()), id: \.offset) { _, problem in
-                        Label(problem.meldung, systemImage: "exclamationmark.triangle.fill")
+                    ForEach(Array(backgroundProblems.enumerated()), id: \.offset) { _, problem in
+                        Label(problem.message, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                     }
                 }
             }
         }
         .formStyle(.grouped)
-        .environment(\.imFormular, true)
+        .environment(\.inForm, true)
     }
 
     @ViewBuilder
-    private func zeile(_ option: GestaltungsOption) -> some View {
-        if let maxZeichen = option.maxZeichen {
-            let aktiv = theme.gestaltung("agenda-numbers") == "custom"
-            TextField(option.titel, text: Binding(
-                get: { theme.gestaltungswerte[option.name] ?? option.standardwert },
-                set: { theme.gestaltungswerte[option.name] = $0 }))
-                .disabled(!aktiv)
-                .help(aktiv ? "Bis zu \(maxZeichen) Zeichen. {n} steht für die Zahl, z. B. No. {n} oder // {n}; ohne {n} ein festes Zeichen wie → ▸ ●. Wird nicht vorgelesen."
+    private func line(_ option: DesignOption) -> some View {
+        if let maxCharacter = option.maxCharacter {
+            let active = theme.design("agenda-numbers") == "custom"
+            TextField(option.title, text: Binding(
+                get: { theme.designValues[option.name] ?? option.defaultValue },
+                set: { theme.designValues[option.name] = $0 }))
+                .disabled(!active)
+                .help(active ? "Bis zu \(maxCharacter) Zeichen. {n} steht für die Zahl, z. B. No. {n} oder // {n}; ohne {n} ein festes Zeichen wie → ▸ ●. Wird nicht vorgelesen."
                             : "Wähle bei „Zählweise“ „Eigenes Format“.")
         } else {
-            let auswahl = Binding(get: { theme.gestaltung(option.name) },
-                                  set: { theme.gestaltungswerte[option.name] = $0 })
-            if option.auswahl.count <= 3 {
+            let selection = Binding(get: { theme.design(option.name) },
+                                  set: { theme.designValues[option.name] = $0 })
+            if option.selection.count <= 3 {
                 // Structure and width of the agenda apply only for the direction "Waagerecht".
-                let gesperrt = ["agenda-horizontal-layout", "agenda-horizontal-width"].contains(option.name) && theme.gestaltung("agenda-direction") != "horizontal"
-                Picker(option.titel, selection: auswahl) {
-                    ForEach(option.auswahl, id: \.wert) { Text($0.titel).tag($0.wert) }
+                let locked = ["agenda-horizontal-layout", "agenda-horizontal-width"].contains(option.name) && theme.design("agenda-direction") != "horizontal"
+                Picker(option.title, selection: selection) {
+                    ForEach(option.selection, id: \.value) { Text($0.title).tag($0.value) }
                 }
                 .pickerStyle(.segmented)
-                .disabled(gesperrt)
-                .help(gesperrt ? String(localized: "Wähle bei „Richtung“ „Waagerecht“.") : "")
+                .disabled(locked)
+                .help(locked ? String(localized: "Wähle bei „Richtung“ „Waagerecht“.") : "")
             } else {
-                Picker(option.titel, selection: auswahl) {
-                    ForEach(option.auswahl, id: \.wert) { Text($0.titel).tag($0.wert) }
+                Picker(option.title, selection: selection) {
+                    ForEach(option.selection, id: \.value) { Text($0.title).tag($0.value) }
                 }
             }
         }
@@ -608,132 +608,132 @@ private struct GestaltungsFormular: View {
     /// Background of a Vorlage: at the top the fill as horizontal radio buttons,
     /// below it the rows of the chosen fill (ADR 0012).
     @ViewBuilder
-    private func hintergrund(_ option: GestaltungsOption) -> some View {
+    private func background(_ option: DesignOption) -> some View {
         // The values are on the right, flush with the values of the other rows.
         HStack {
-            Text(option.titel)
+            Text(option.title)
             Spacer()
-            Picker(option.titel, selection: hintergrundWahl(option.name)) {
-                ForEach(option.auswahl, id: \.wert) { Text($0.titel).tag($0.wert) }
+            Picker(option.title, selection: backgroundChoice(option.name)) {
+                ForEach(option.selection, id: \.value) { Text($0.title).tag($0.value) }
             }
             .labelsHidden()
             .pickerStyle(.radioGroup)
             .horizontalRadioGroupLayout()
             .fixedSize()
         }
-        if theme.hintergrundWahl(option.name) == "image" {
-            ThemeBildWahl(theme: $theme, option: option.name, bereich: bereich)
-                .disabled(!bearbeitbar)
+        if theme.backgroundChoice(option.name) == "image" {
+            ThemeImageChoice(theme: $theme, option: option.name, range: range)
+                .disabled(!editable)
         } else {
-            HintergrundFarben(hintergrund: eigenerHintergrund(option.name), theme: theme)
+            BackgroundColors(background: ownBackground(option.name), theme: theme)
         }
     }
 
-    private func hintergrundWahl(_ option: String) -> Binding<String> {
-        Binding { theme.hintergrundWahl(option) } set: { neu in
+    private func backgroundChoice(_ option: String) -> Binding<String> {
+        Binding { theme.backgroundChoice(option) } set: { new in
             // An earlier selection (e.g. accent) is kept as a Theme color.
-            if neu == "color", let bisher = theme.eigenerHintergrund(option), bisher.art == .farbe {
-                theme.hintergruende[option] = bisher
+            if new == "color", let before = theme.ownBackground(option), before.kind == .color {
+                theme.backgrounds[option] = before
             }
-            theme.gestaltungswerte[option] = neu
+            theme.designValues[option] = new
         }
     }
 
     /// Color or gradient of a Vorlage; saved only on a change.
-    private func eigenerHintergrund(_ option: String) -> Binding<Hintergrund> {
+    private func ownBackground(_ option: String) -> Binding<Background> {
         Binding {
-            theme.eigenerHintergrund(option) ?? .farbe("var(--color-background)")
-        } set: { theme.hintergruende[option] = $0 }
+            theme.ownBackground(option) ?? .color("var(--color-background)")
+        } set: { theme.backgrounds[option] = $0 }
     }
 
-    private func kontrast(_ paar: Kontrastpaar) -> Double {
-        guard let v = Farbe(css: theme.wert(paar.vordergrund)), let h = Farbe(css: theme.wert(paar.hintergrund)) else { return 0 }
-        return v.kontrast(zu: h)
+    private func contrast(_ pair: ContrastPair) -> Double {
+        guard let v = Color(css: theme.value(pair.foreground)), let h = Color(css: theme.value(pair.background)) else { return 0 }
+        return v.contrast(to: h)
     }
 
-    private func erfuellt(_ paar: Kontrastpaar) -> Bool { kontrast(paar) >= paar.minimum }
+    private func satisfies(_ pair: ContrastPair) -> Bool { contrast(pair) >= pair.minimum }
 }
 
 
 /// A scheme of the spacings in the style of the class reference, but in the Theme's colors: slide, heading, text, box and the spacing
 /// in the accent color. The dimensions are shown as numbers above, the title below.
-struct AbstandsSchemaVorschau: View {
-    let schema: AbstandsSchema
+struct SpacingSchemaPreview: View {
+    let schema: SpacingSchema
     let theme: Theme
 
-    private func farbe(_ token: String) -> Color { Color(hex: theme.wert(token)) }
+    private func color(_ token: String) -> Color { Color(hex: theme.value(token)) }
     /// Spacings are a light surface with a border in the accent color: the accent color, mixed 80 % with the slide's background.
-    private var abstandsFlaeche: Color {
-        let akzent = NSColor(farbe("color-accent")), grund = NSColor(farbe("color-background"))
-        return Color(nsColor: akzent.blended(withFraction: 0.8, of: grund) ?? akzent)
+    private var spacingArea: Color {
+        let accent = NSColor(color("color-accent")), reason = NSColor(color("color-background"))
+        return Color(nsColor: accent.blended(withFraction: 0.8, of: reason) ?? accent)
     }
 
     var body: some View {
         VStack(spacing: 6) {
-            Canvas { kontext, groesse in
+            Canvas { context, size in
                 // Corners as in the Theme, at the scale of the slide (1920 px wide); the slide edge stays square.
-                let massstab = groesse.width / CGFloat(FolienGeruest.breite)
-                func ecke(_ token: String, eckig: Bool = false) -> CGFloat {
+                let scale = size.width / CGFloat(SlidesScaffold.width)
+                func corner(_ token: String, angular: Bool = false) -> CGFloat {
                     // At the slide's scale the corners would be tiny: They are drawn more clearly here, zero stays zero.
-                    let wert = Double(theme.wert(token).dropLast(2)) ?? 0
-                    return eckig || wert <= 0 ? 0 : max(3, wert * massstab * 2)
+                    let value = Double(theme.value(token).dropLast(2)) ?? 0
+                    return angular || value <= 0 ? 0 : max(3, value * scale * 2)
                 }
-                let klein = ecke("radius-small"), gross = ecke("radius"), streifen = ecke("radius-small", eckig: schema.eckig)
-                for f in schema.schema.flaechen {
-                    let r = CGRect(x: f.x * groesse.width, y: f.y * groesse.height, width: f.breite * groesse.width, height: f.hoehe * groesse.height)
-                    switch f.art {
+                let lowercase = corner("radius-small"), upper = corner("radius"), stripe = corner("radius-small", angular: schema.angular)
+                for f in schema.schema.areas {
+                    let r = CGRect(x: f.x * size.width, y: f.y * size.height, width: f.width * size.width, height: f.height * size.height)
+                    switch f.kind {
                     case .strich:
-                        var weg = Path()
-                        weg.move(to: r.origin)
-                        weg.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-                        kontext.stroke(weg, with: .color(farbe("color-accent")), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
-                    case .ziel:
-                        kontext.stroke(Path(r), with: .color(farbe("color-text-muted")), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
-                    case .betont where schema.eckig:
+                        var out = Path()
+                        out.move(to: r.origin)
+                        out.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+                        context.stroke(out, with: .color(color("color-accent")), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                    case .target:
+                        context.stroke(Path(r), with: .color(color("color-text-muted")), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+                    case .emphasized where schema.angular:
                         break   // The slide edge is drawn as one frame below.
-                    case .betont:
-                        let form = Path(roundedRect: r.insetBy(dx: 0.6, dy: 0.6), cornerRadius: min(streifen, r.width / 2, r.height / 2))
-                        kontext.fill(form, with: .color(abstandsFlaeche))
-                        kontext.stroke(form, with: .color(farbe("color-accent")), lineWidth: 1.2)
-                    case .kasten:
-                        let form = Path(roundedRect: r, cornerRadius: gross)
-                        let (flaeche, rahmen) = ("color-surface", "color-box-border")
-                        kontext.fill(form, with: .color(farbe(flaeche)))
-                        kontext.stroke(form, with: .color(farbe(rahmen)), lineWidth: 1.2)
-                    case .inhalt:
-                        kontext.fill(Path(roundedRect: r, cornerRadius: klein), with: .color(farbe("color-text-muted")))
+                    case .emphasized:
+                        let form = Path(roundedRect: r.insetBy(dx: 0.6, dy: 0.6), cornerRadius: min(stripe, r.width / 2, r.height / 2))
+                        context.fill(form, with: .color(spacingArea))
+                        context.stroke(form, with: .color(color("color-accent")), lineWidth: 1.2)
+                    case .box:
+                        let form = Path(roundedRect: r, cornerRadius: upper)
+                        let (area, frame) = ("color-surface", "color-box-border")
+                        context.fill(form, with: .color(color(area)))
+                        context.stroke(form, with: .color(color(frame)), lineWidth: 1.2)
+                    case .content:
+                        context.fill(Path(roundedRect: r, cornerRadius: lowercase), with: .color(color("color-text-muted")))
                     default:
-                        kontext.fill(Path(roundedRect: r, cornerRadius: klein), with: .color(farbe("color-text-muted")))
+                        context.fill(Path(roundedRect: r, cornerRadius: lowercase), with: .color(color("color-text-muted")))
                     }
                 }
-                if schema.eckig, let kante = schema.schema.flaechen.first(where: { $0.art == .betont && $0.breite < 1 }), let oben = schema.schema.flaechen.first(where: { $0.art == .betont && $0.breite == 1 }) {
+                if schema.angular, let edge = schema.schema.areas.first(where: { $0.kind == .emphasized && $0.width < 1 }), let up = schema.schema.areas.first(where: { $0.kind == .emphasized && $0.width == 1 }) {
                     // The slide edge as one frame: a surface with a border inside and outside, without seams between the four sides.
-                    let aussen = CGRect(origin: .zero, size: groesse).insetBy(dx: 0.6, dy: 0.6)
-                    let innen = CGRect(x: kante.breite * groesse.width, y: oben.hoehe * groesse.height,
-                                       width: groesse.width * (1 - 2 * kante.breite), height: groesse.height * (1 - 2 * oben.hoehe))
-                    var rahmen = Path(aussen)
-                    rahmen.addRect(innen)
-                    kontext.fill(rahmen, with: .color(abstandsFlaeche), style: FillStyle(eoFill: true))
-                    kontext.stroke(Path(aussen), with: .color(farbe("color-accent")), lineWidth: 1.2)
-                    kontext.stroke(Path(innen), with: .color(farbe("color-accent")), lineWidth: 1.2)
+                    let outer = CGRect(origin: .zero, size: size).insetBy(dx: 0.6, dy: 0.6)
+                    let inside = CGRect(x: edge.width * size.width, y: up.height * size.height,
+                                       width: size.width * (1 - 2 * edge.width), height: size.height * (1 - 2 * up.height))
+                    var frame = Path(outer)
+                    frame.addRect(inside)
+                    context.fill(frame, with: .color(spacingArea), style: FillStyle(eoFill: true))
+                    context.stroke(Path(outer), with: .color(color("color-accent")), lineWidth: 1.2)
+                    context.stroke(Path(inside), with: .color(color("color-accent")), lineWidth: 1.2)
                 }
             }
-            .aspectRatio(CGFloat(FolienGeruest.breite) / CGFloat(FolienGeruest.hoehe), contentMode: .fit)
-            .background(farbe("color-background"))
+            .aspectRatio(CGFloat(SlidesScaffold.width) / CGFloat(SlidesScaffold.height), contentMode: .fit)
+            .background(color("color-background"))
             .overlay {
                 GeometryReader { geo in
-                    ForEach(Array(schema.masse.enumerated()), id: \.offset) { _, m in
+                    ForEach(Array(schema.dimensions.enumerated()), id: \.offset) { _, m in
                         Text(m.text)
                             .font(.system(size: 11, weight: .bold).monospacedDigit())
-                            .foregroundStyle(farbe("color-accent"))
+                            .foregroundStyle(color("color-accent"))
                             .position(x: m.x * geo.size.width, y: m.y * geo.size.height)
                     }
                 }
             }
-            .folienRahmen()
-            Text(schema.titel).font(.callout).foregroundStyle(.secondary)
+            .slidesFrame()
+            Text(schema.title).font(.callout).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(schema.titel)
+        .accessibilityLabel(schema.title)
     }
 }

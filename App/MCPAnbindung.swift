@@ -3,24 +3,24 @@ import Foundation
 import Observation
 import OSLog
 
-private let protokoll = Logger(subsystem: "com.example.devdeck", category: "MCP")
+private let logger = Logger(subsystem: "com.example.devdeck", category: "MCP")
 
 /// An open deck window that the agent can access.
 @MainActor
-final class DeckFenster {
+final class DeckWindow {
     let id = UUID()
-    var lesen: () -> Deck
-    var schreiben: (Deck) -> Void
-    var auswahl: () -> Slide.ID?
+    var read: () -> Deck
+    var write: (Deck) -> Void
+    var selection: () -> Slide.ID?
     /// What the agent last read in this deck (basis for write conflicts).
-    var werkzeuge = AgentWerkzeuge()
+    var tools = AgentTools()
     /// Reports every tool call to the window: description and whether the deck was changed.
-    var aktivitaet: (_ text: String, _ veraendert: Bool) -> Void = { _, _ in }
+    var activity: (_ text: String, _ changed: Bool) -> Void = { _, _ in }
 
-    init(lesen: @escaping () -> Deck, schreiben: @escaping (Deck) -> Void, auswahl: @escaping () -> Slide.ID?) {
-        self.lesen = lesen
-        self.schreiben = schreiben
-        self.auswahl = auswahl
+    init(read: @escaping () -> Deck, write: @escaping (Deck) -> Void, selection: @escaping () -> Slide.ID?) {
+        self.read = read
+        self.write = write
+        self.selection = selection
     }
 }
 
@@ -28,90 +28,90 @@ final class DeckFenster {
 /// Runs only if agent access is allowed in the settings.
 @MainActor
 @Observable
-final class MCPAnbindung {
-    static let shared = MCPAnbindung()
+final class MCPIntegration {
+    static let shared = MCPIntegration()
 
-    @ObservationIgnored private var fenster: [UUID: DeckFenster] = [:]
+    @ObservationIgnored private var window: [UUID: DeckWindow] = [:]
     /// Most recently active deck window – the active deck for the agent.
-    @ObservationIgnored private var aktivesFenster: UUID?
+    @ObservationIgnored private var activeWindow: UUID?
     @ObservationIgnored private var server: SocketServer?
     /// Port of the running connection; `nil` when off.
     private(set) var port: UInt16?
 
-    func starte() {
+    func start() {
         guard server == nil else { return }
-        let heim = Self.heimverzeichnis()
-        let ordner = "\(heim)/\(Verbindungsprotokoll.ordnerName)"
+        let home = Self.homeDirectory()
+        let folder = "\(home)/\(ConnectionLog.folderName)"
         do {
-            try FileManager.default.createDirectory(atPath: ordner, withIntermediateDirectories: true,
+            try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true,
                                                     attributes: [.posixPermissions: 0o700])
-            let geheimnis = Verbindungsdaten.neuesGeheimnis()
-            let neuerServer = try SocketServer(geheimnis: geheimnis) { zeile in
-                await MCPAnbindung.bearbeite(zeile)
+            let secret = ConnectionData.newSecret()
+            let newServer = try SocketServer(secret: secret) { line in
+                await MCPIntegration.edit(line)
             }
-            try Verbindungsdaten(port: neuerServer.port, geheimnis: geheimnis)
-                .schreibe(nach: Verbindungsprotokoll.verbindungsdatei(heim: heim))
-            server = neuerServer
-            port = neuerServer.port
-            protokoll.notice("MCP-Anbindung lauscht auf 127.0.0.1:\(neuerServer.port)")
+            try ConnectionData(port: newServer.port, secret: secret)
+                .write(by: ConnectionLog.connectionFile(home: home))
+            server = newServer
+            port = newServer.port
+            logger.notice("MCP-Anbindung lauscht auf 127.0.0.1:\(newServer.port)")
         } catch {
-            protokoll.error("MCP-Anbindung konnte nicht starten: \(String(describing: error), privacy: .public)")
+            logger.error("MCP-Anbindung konnte nicht starten: \(String(describing: error), privacy: .public)")
         }
     }
 
     /// Ends the connection and deletes the connection data – without permission no agent gets through.
-    func stoppe() {
-        server?.beende()
+    func stop() {
+        server?.end()
         server = nil
         port = nil
-        try? FileManager.default.removeItem(atPath: Verbindungsprotokoll.verbindungsdatei(heim: Self.heimverzeichnis()))
-        protokoll.notice("MCP-Anbindung beendet")
+        try? FileManager.default.removeItem(atPath: ConnectionLog.connectionFile(home: Self.homeDirectory()))
+        logger.notice("MCP-Anbindung beendet")
     }
 
-    func melde(_ deck: DeckFenster) {
-        fenster[deck.id] = deck
-        if aktivesFenster == nil { aktivesFenster = deck.id }
+    func report(_ deck: DeckWindow) {
+        window[deck.id] = deck
+        if activeWindow == nil { activeWindow = deck.id }
     }
 
-    func entferne(_ id: UUID) {
-        fenster[id] = nil
-        if aktivesFenster == id { aktivesFenster = fenster.keys.first }
+    func remove(_ id: UUID) {
+        window[id] = nil
+        if activeWindow == id { activeWindow = window.keys.first }
     }
 
-    func aktiviere(_ id: UUID) {
-        if fenster[id] != nil { aktivesFenster = id }
+    func activate(_ id: UUID) {
+        if window[id] != nil { activeWindow = id }
     }
 
-    private static func bearbeite(_ zeile: String) async -> String {
-        guard let (werkzeug, eingabe, client) = try? Verbindungsprotokoll.leseAnfrage(zeile) else {
-            return Verbindungsprotokoll.antwort(.fehler("ungueltige_anfrage", "Anfrage nicht lesbar."))
+    private static func edit(_ line: String) async -> String {
+        guard let (tool, input, client) = try? ConnectionLog.readRequest(line) else {
+            return ConnectionLog.response(.error("invalid_request", "Anfrage nicht lesbar."))
         }
         return await MainActor.run {
-            Verbindungsprotokoll.antwort(shared.fuehreAus(werkzeug, eingabe, client: client))
+            ConnectionLog.response(shared.runFrom(tool, input, client: client))
         }
     }
 
-    private func fuehreAus(_ werkzeug: String, _ eingabe: JSONWert, client: String?) -> WerkzeugErgebnis {
-        Einstellung.merkeProgramm(AgentProgramm(clientName: client))
-        guard let id = aktivesFenster, let deck = fenster[id] else {
-            return .fehler("kein_deck", "In Dev Deck ist kein Deck geöffnet. Bitte den Nutzer, ein Deck zu öffnen oder anzulegen.")
+    private func runFrom(_ tool: String, _ input: JSONValue, client: String?) -> ToolResult {
+        Setting.rememberProgram(AgentProgram(clientName: client))
+        guard let id = activeWindow, let deck = window[id] else {
+            return .error("no_deck", "In Dev Deck ist kein Deck geöffnet. Bitte den Nutzer, ein Deck zu öffnen oder anzulegen.")
         }
-        var kopie = deck.lesen()
-        let ergebnis = deck.werkzeuge.fuehreAus(name: werkzeug, eingabe: eingabe, deck: &kopie,
-                                                ausgewaehlteSlide: deck.auswahl(), rechte: Einstellung.agentRechtestufe)
-        let veraendert = kopie != deck.lesen()
-        if veraendert { deck.schreiben(kopie) }
-        deck.aktivitaet(ergebnis.protokoll ?? "liest das Deck", veraendert)
-        if let zeile = ergebnis.protokoll {
-            protokoll.notice("Agent: \(zeile, privacy: .public)")
+        var copy = deck.read()
+        let result = deck.tools.runFrom(name: tool, input: input, deck: &copy,
+                                                selectedSlide: deck.selection(), permissions: Setting.agentPermissionLevel)
+        let changed = copy != deck.read()
+        if changed { deck.write(copy) }
+        deck.activity(result.logger ?? "liest das Deck", changed)
+        if let line = result.logger {
+            logger.notice("Agent: \(line, privacy: .public)")
         }
-        return ergebnis
+        return result
     }
 
     /// Real user directory; in the sandbox `NSHomeDirectory()` returns the container.
-    static func heimverzeichnis() -> String {
-        if let eintrag = getpwuid(getuid()), let pfad = eintrag.pointee.pw_dir {
-            return String(cString: pfad)
+    static func homeDirectory() -> String {
+        if let entry = getpwuid(getuid()), let path = entry.pointee.pw_dir {
+            return String(cString: path)
         }
         return NSHomeDirectory()
     }

@@ -6,10 +6,10 @@ extension Deck {
     /// Creates a new slide with a Folientitel, directly after `bezug` or at the end.
     /// - Returns: the ID of the new slide.
     @discardableResult
-    public mutating func neueSlide(nach bezug: Slide.ID?) -> Slide.ID {
-        let id = freieSlideID()
+    public mutating func newSlide(by reference: Slide.ID?) -> Slide.ID {
+        let id = freeSlideID()
         let slide = Slide(id: id, html: "<h2>Neue Slide</h2>")
-        if let bezug, let index = slides.firstIndex(where: { $0.id == bezug }) {
+        if let reference, let index = slides.firstIndex(where: { $0.id == reference }) {
             slides.insert(slide, at: index + 1)
         } else {
             slides.append(slide)
@@ -17,40 +17,40 @@ extension Deck {
         return id
     }
 
-    public mutating func loescheSlide(_ id: Slide.ID) {
+    public mutating func deleteSlide(_ id: Slide.ID) {
         slides.removeAll { $0.id == id }
     }
 
     /// Moves the slides at the positions `quellen` before the position `ziel`
     /// (same semantics as drag and drop in a list).
-    public mutating func verschiebeSlides(von quellen: IndexSet, nach ziel: Int) {
-        let bewegt = quellen.map { slides[$0] }
-        let zielNachEntfernen = ziel - quellen.count { $0 < ziel }
-        for index in quellen.reversed() {
+    public mutating func moveSlides(of sources: IndexSet, by target: Int) {
+        let moved = sources.map { slides[$0] }
+        let targetByRemove = target - sources.count { $0 < target }
+        for index in sources.reversed() {
             slides.remove(at: index)
         }
-        slides.insert(contentsOf: bewegt, at: zielNachEntfernen)
+        slides.insert(contentsOf: moved, at: targetByRemove)
     }
 
     /// Moves a slide by `schritte` positions; beyond the edge nothing happens.
-    public mutating func rueckeSlide(_ id: Slide.ID, um schritte: Int) {
+    public mutating func advanceSlide(_ id: Slide.ID, `for` steps: Int) {
         guard let index = slides.firstIndex(where: { $0.id == id }) else { return }
-        let ziel = index + schritte
-        guard slides.indices.contains(ziel) else { return }
-        slides.swapAt(index, ziel)
+        let target = index + steps
+        guard slides.indices.contains(target) else { return }
+        slides.swapAt(index, target)
     }
 
-    public mutating func setzeHTML(_ html: String, fuer id: Slide.ID) {
+    public mutating func setHTML(_ html: String, `for` id: Slide.ID) {
         guard let index = slides.firstIndex(where: { $0.id == id }) else { return }
         slides[index].html = html
     }
 
-    private func freieSlideID() -> Slide.ID {
-        let vergeben = Set(slides.map(\.id))
-        var nummer = slides.count + 1
-        while vergeben.contains("slide-\(nummer)") {
-            nummer += 1
+    private func freeSlideID() -> Slide.ID {
+        let assigned = Set(slides.map(\.id))
+        var number = slides.count + 1
+        while assigned.contains("slide-\(number)") {
+            number += 1
         }
-        return "slide-\(nummer)"
+        return "slide-\(number)"
     }
 }

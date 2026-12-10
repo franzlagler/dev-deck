@@ -4,72 +4,72 @@ import Testing
 
 /// Texts in the deck follow the deck's language, not the app's (ADR 0013).
 @Suite("Texts in the deck's language")
-struct DecktexteTests {
-    private func deck(_ sprache: String, notizen: String = "") -> Deck {
-        Deck(sprache: sprache, slides: [
-            Slide(id: "a", html: #"<h2>Hello</h2><img src="medien/x.png" alt="Logo"><pre><code class="language-swift" data-steps="1 | 2-3">a&#10;b&#10;c</code></pre>"#, notizen: notizen),
+struct DeckTextsTests {
+    private func deck(_ language: String, notes: String = "") -> Deck {
+        Deck(language: language, slides: [
+            Slide(id: "a", html: #"<h2>Hello</h2><img src="medien/x.png" alt="Logo"><pre><code class="language-swift" data-steps="1 | 2-3">a&#10;b&#10;c</code></pre>"#, notes: notes),
             Slide(id: "b", html: "<h2>Second</h2>"),
         ])
     }
 
-    @Test func deutschFuerDeUndRegionen() {
-        #expect(Decktexte(sprache: "de").folie == "Folie")
-        #expect(Decktexte(sprache: "de-AT").folie == "Folie")
-        #expect(Decktexte(sprache: "DE-ch").folie == "Folie")
+    @Test func germanForDeAndRegions() {
+        #expect(DeckTexts(language: "de").slide == "Folie")
+        #expect(DeckTexts(language: "de-at").slide == "Folie")
+        #expect(DeckTexts(language: "de-ch").slide == "Folie")
     }
 
-    @Test func exportBietetNurDeutschUndEnglischAn() {
+    @Test func exportOffersOnlyGermanAndEnglishAn() {
         // Only these two languages does the app have for the texts in the deck (Folie, Weiter, Notizen …).
-        #expect(Decktexte.sprachenZurWahl(aktuell: "de") == ["de", "en"])
-        #expect(Decktexte.sprachenZurWahl(aktuell: "en") == ["de", "en"])
+        #expect(DeckTexts.languagesForChoice(current: "de") == ["de", "en"])
+        #expect(DeckTexts.languagesForChoice(current: "en") == ["de", "en"])
         // Regions belong to the language: „de-AT“ is listed under German, without a third row.
-        #expect(Decktexte.sprachenZurWahl(aktuell: "de-AT") == ["de", "en", "de-AT"])
+        #expect(DeckTexts.languagesForChoice(current: "de-at") == ["de", "en", "de-at"])
         // Another language that a deck already has (e.g. set by the agent) stays selectable so the selection is not empty.
-        #expect(Decktexte.sprachenZurWahl(aktuell: "fr") == ["de", "en", "fr"])
+        #expect(DeckTexts.languagesForChoice(current: "fr") == ["de", "en", "fr"])
     }
 
-    @Test func englischFuerAlleAnderen() {
-        #expect(Decktexte(sprache: "en").folie == "Slide")
-        #expect(Decktexte(sprache: "en-GB").folie == "Slide")
-        #expect(Decktexte(sprache: "fr").folie == "Slide")
+    @Test func englishForAllOthers() {
+        #expect(DeckTexts(language: "en").slide == "Slide")
+        #expect(DeckTexts(language: "en-gb").slide == "Slide")
+        #expect(DeckTexts(language: "fr").slide == "Slide")
     }
 
-    @Test func geruestAufEnglisch() {
+    @Test func scaffoldOnEnglish() {
         let d = deck("en")
-        let html = FolienGeruest.dokument(fuer: d.slides[0], in: d)
+        let html = SlidesScaffold.document(for: d.slides[0], in: d)
         #expect(html.contains(#"<section aria-roledescription="Slide" aria-label="Slide 1 of 2: Hello">"#))
         // Only CSS comments in the scaffold are German; none of it reaches screen readers.
         #expect(!html.contains(#""Folie"#) && !html.contains(" von 2"))
     }
 
-    @Test func geruestBleibtDeutsch() {
+    @Test func scaffoldStaysGerman() {
         let d = deck("de")
-        #expect(FolienGeruest.dokument(fuer: d.slides[1], in: d).contains(#"aria-roledescription="Folie" aria-label="Folie 2 von 2: Second""#))
+        #expect(SlidesScaffold.document(for: d.slides[1], in: d).contains(#"aria-roledescription="Folie" aria-label="Folie 2 von 2: Second""#))
     }
 
-    @Test func htmlExportAufEnglisch() throws {
-        let dateien = HTMLExport.dateien(fuer: deck("en", notizen: "Say hello"))
-        let index = String(decoding: try #require(dateien["index.html"]), as: UTF8.self)
-        let skript = String(decoding: try #require(dateien["steuerung.js"]), as: UTF8.self)
+    @Test func htmlExportOnEnglish() throws {
+        let files = HTMLExport.files(for: deck("en", notes: "Say hello"))
+        let index = String(decoding: try #require(files["index.html"]), as: UTF8.self)
+        let script = String(decoding: try #require(files["steuerung.js"]), as: UTF8.self)
         for text in [#"aria-label="Presentation""#, ">Back<", ">Next<", ">Notes<", ">Start presentation<",
                      #"aria-roledescription="Slide" aria-label="Slide 1 of 2: Hello""#, "Lines 2 to 3", #"aria-label="Notes for slide"#] {
             #expect(index.contains(text), "\(text)")
         }
         for text in ["Reading mode", "Presentation mode", "Notes shown", "Notes hidden", "Step ${", " of ${"] {
-            #expect(skript.contains(text), "\(text)")
+            #expect(script.contains(text), "\(text)")
         }
         #expect(!index.contains("Folie") && !index.contains("Zurück"))
-        #expect(!skript.contains("Lesemodus") && !skript.contains("Schritt ${"))
+        #expect(!script.contains("ReadingMode") && !script.contains("Schritt ${"))
     }
 
-    @Test func htmlExportBleibtDeutsch() throws {
-        let dateien = HTMLExport.dateien(fuer: deck("de"))
-        let skript = String(decoding: try #require(dateien["steuerung.js"]), as: UTF8.self)
-        #expect(skript.contains("Lesemodus") && skript.contains("Schritt ${"))
+    @Test func htmlExportStaysGerman() throws {
+        let files = HTMLExport.files(for: deck("de"))
+        let script = String(decoding: try #require(files["steuerung.js"]), as: UTF8.self)
+        #expect(script.contains("ReadingMode") && script.contains("Schritt ${"))
     }
 
-    @Test func textfassungAufEnglisch() {
-        let html = Textfassung.html(fuer: deck("en", notizen: "Say hello"), mitNotizen: true)
+    @Test func textVersionOnEnglish() {
+        let html = TextVersion.html(for: deck("en", notes: "Say hello"), withNotes: true)
         #expect(html.contains("<title>Hello – Text version</title>"))
         #expect(html.contains("<p>Text version of the presentation with 2 slides.</p>"))
         #expect(html.contains("<h2>Slide 1: Hello</h2>"))
@@ -78,23 +78,23 @@ struct DecktexteTests {
         #expect(!html.contains("Folie") && !html.contains("Bild:"))
     }
 
-    @Test func zeilenBeschreibung() {
-        #expect(CodeSchritte.beschreibung([2, 3, 4, 7], sprache: "en") == "Lines 2 to 4 and 7")
-        #expect(CodeSchritte.beschreibung([5], sprache: "en") == "Line 5")
-        #expect(CodeSchritte.beschreibung([1, 3, 5], sprache: "en") == "Lines 1, 3 and 5")
-        #expect(CodeSchritte.beschreibung([], sprache: "en") == "no lines")
-        #expect(CodeSchritte.beschreibung([2, 3], sprache: "de") == "Zeilen 2 bis 3")
+    @Test func linesDescription() {
+        #expect(CodeSteps.description([2, 3, 4, 7], language: "en") == "Lines 2 to 4 and 7")
+        #expect(CodeSteps.description([5], language: "en") == "Line 5")
+        #expect(CodeSteps.description([1, 3, 5], language: "en") == "Lines 1, 3 and 5")
+        #expect(CodeSteps.description([], language: "en") == "no lines")
+        #expect(CodeSteps.description([2, 3], language: "de") == "Zeilen 2 bis 3")
     }
 
-    @Test func neuesDeckInSeinerSprache() {
-        #expect(Deck.neu(sprache: "en").slides[0].html.contains("<p>Subtitle</p>\n</hgroup>"))
-        #expect(Deck.neu(sprache: "de").slides[0].html.contains("<p>Untertitel</p>\n</hgroup>"))
+    @Test func newDeckInItsLanguage() {
+        #expect(Deck.new(language: "en").slides[0].html.contains("<p>Subtitle</p>\n</hgroup>"))
+        #expect(Deck.new(language: "de").slides[0].html.contains("<p>Untertitel</p>\n</hgroup>"))
     }
 
-    @Test func notizenseiteImPDF() {
-        let en = Decktexte(sprache: "en")
-        #expect(en.folieVon(3, 12) == "Slide 3 of 12")
-        #expect(en.keineNotizen == "No notes for this slide.")
-        #expect(Decktexte(sprache: "de").keineNotizen == "Keine Notizen zu dieser Folie.")
+    @Test func notesPageInPDF() {
+        let en = DeckTexts(language: "en")
+        #expect(en.slideOf(3, 12) == "Slide 3 of 12")
+        #expect(en.noNotes == "No notes for this slide.")
+        #expect(DeckTexts(language: "de").noNotes == "Keine Notizen zu dieser Folie.")
     }
 }

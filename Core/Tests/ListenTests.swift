@@ -3,31 +3,31 @@ import Testing
 
 @Suite("Aufzählungen")
 struct ListenTests {
-    private let stil = FolienGeruest.folienStil
+    private let style = SlidesScaffold.slidesStyle
 
-    @Test func zeichenBuendigMitDemTitelUndHaengenderEinzug() {
-        #expect(stil.contains("list-style: none; padding-left: 0;"))
-        #expect(stil.contains("position: relative; padding-left: 1.1em;"))
-        #expect(stil.contains(#"content: "•" / ""; position: absolute; left: 0;"#))
+    @Test func characterFlushWithTheTitleAndHangingIndent() {
+        #expect(style.contains("list-style: none; padding-left: 0;"))
+        #expect(style.contains("position: relative; padding-left: 1.1em;"))
+        #expect(style.contains(#"content: "•" / ""; position: absolute; left: 0;"#))
     }
 
-    @Test func nummernZaehlenSelbst() {
-        #expect(stil.contains("counter-reset: liste;"))
-        #expect(stil.contains(#"content: counter(liste) "." / ""; position: absolute; left: 0;"#))
+    @Test func numbersCountThemselves() {
+        #expect(style.contains("counter-reset: liste;"))
+        #expect(style.contains(#"content: counter(liste) "." / ""; position: absolute; left: 0;"#))
     }
 
-    @Test func verschachtelteEbenenHabenEigeneZeichen() {
-        #expect(stil.contains(#"content: "◦" / """#))
-        #expect(stil.contains(#"content: "▪" / """#))
+    @Test func nestedLevelsHaveOwnCharacter() {
+        #expect(style.contains(#"content: "◦" / """#))
+        #expect(style.contains(#"content: "▪" / """#))
     }
 
-    @Test func bausteineUndAgendaBehaltenIhrAussehen() {
-        #expect(stil.contains(":not(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid, .hierarchy, .agenda, .columns, .columns-2-1, .columns-1-2, .hierarchy *)"))
+    @Test func buildingBlocksAndAgendaKeepTheirAppearance() {
+        #expect(style.contains(":not(.flow-horizontal, .flow-vertical, .group-horizontal, .group-vertical, .cycle, .pyramid, .hierarchy, .agenda, .columns, .columns-2-1, .columns-1-2, .hierarchy *)"))
     }
 
-    @Test func zeichenWerdenNichtVorgelesen() {
-        for treffer in stil.matches(of: /content: [^;]*;/) where treffer.0.contains("•") || treffer.0.contains("counter(liste)") {
-            #expect(treffer.0.contains(#"/ """#), "\(treffer.0)")
+    @Test func characterAreNotReadAloud() {
+        for hits in style.matches(of: /content: [^;]*;/) where hits.0.contains("•") || hits.0.contains("counter(liste)") {
+            #expect(hits.0.contains(#"/ """#), "\(hits.0)")
         }
     }
 }

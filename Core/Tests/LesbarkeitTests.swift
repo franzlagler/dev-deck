@@ -5,108 +5,108 @@ import Testing
 /// „Lesbarkeit“ of a background image as a single choice: toned down, light or dark text color, or title in a box.
 /// It combines toning down the image, text color on the image and box (ADR 0029, ADR 0030).
 @Suite("Lesbarkeit")
-struct LesbarkeitTests {
-    private func titelfolie(_ hintergrund: Hintergrund? = .bild("foto.png")) -> Slide {
-        Slide(id: "t", html: "<hgroup><h2>Titel</h2><p>Untertitel</p></hgroup>", hintergrund: hintergrund, folienart: .titelfolie)
+struct LegibilityTests {
+    private func titleSlide(_ background: Background? = .image("foto.png")) -> Slide {
+        Slide(id: "t", html: "<hgroup><h2>Titel</h2><p>Untertitel</p></hgroup>", background: background, slideType: .titleSlide)
     }
 
-    private func inhaltsfolie() -> Slide {
-        Slide(id: "i", html: "<h2>Titel</h2><p>Text</p>", hintergrund: .bild("foto.png"))
+    private func contentSlide() -> Slide {
+        Slide(id: "i", html: "<h2>Titel</h2><p>Text</p>", background: .image("foto.png"))
     }
 
-    private func deck(_ slide: Slide, bild: Data = BildUndTextTests.bild(links: 0.05, rechts: 0.05),
-                      theme: Theme = ThemeBibliothek.hell) -> Deck {
-        Deck(sprache: "de", slides: [slide], medien: ["foto.png": bild], theme: theme)
+    private func deck(_ slide: Slide, image: Data = ImageAndTextTests.image(links: 0.05, right: 0.05),
+                      theme: Theme = ThemeLibrary.light) -> Deck {
+        Deck(language: "de", slides: [slide], media: ["foto.png": image], theme: theme)
     }
 
     // MARK: Lesen
 
-    @Test func ausDenEinstellungenDerFolie() {
-        let theme = ThemeBibliothek.hell
+    @Test func fromTheSettingsTheSlide() {
+        let theme = ThemeLibrary.light
         // As in the Theme: the Theme tones it down.
-        #expect(deck(titelfolie()).lesbarkeit(fuer: titelfolie()) == .abgeschwaecht)
-        var s = titelfolie(); s.bildAbschwaechen = false; s.bildTextfarbe = .hell
-        #expect(deck(s, theme: theme).lesbarkeit(fuer: s) == .hell)
-        s.bildTextfarbe = .dunkel
-        #expect(deck(s, theme: theme).lesbarkeit(fuer: s) == .dunkel)
+        #expect(deck(titleSlide()).legibility(for: titleSlide()) == .faded)
+        var s = titleSlide(); s.imageFade = false; s.imageTextColor = .light
+        #expect(deck(s, theme: theme).legibility(for: s) == .light)
+        s.imageTextColor = .dark
+        #expect(deck(s, theme: theme).legibility(for: s) == .dark)
     }
 
-    @Test func automatischWirdAufDieErrechneteFarbeAbgebildet() {
-        var s = titelfolie(); s.bildAbschwaechen = false
+    @Test func automaticallyIsOnTheComputedColorMapped() {
+        var s = titleSlide(); s.imageFade = false
         // Dark image: Automatisch gives light text, a light image dark text.
-        #expect(deck(s).lesbarkeit(fuer: s) == .hell)
-        #expect(deck(s, bild: BildUndTextTests.bild(links: 0.97, rechts: 0.97)).lesbarkeit(fuer: s) == .dunkel)
+        #expect(deck(s).legibility(for: s) == .light)
+        #expect(deck(s, image: ImageAndTextTests.image(links: 0.97, right: 0.97)).legibility(for: s) == .dark)
     }
 
-    @Test func kastenGibtEsNurAufFolienMitTitelImKasten() {
-        let kasten = titelfolie().mitTitelImKasten(true)
-        #expect(deck(kasten).lesbarkeit(fuer: kasten) == .kasten)
+    @Test func boxExistsEsOnlyOnSlidesWithTitleInBox() {
+        let box = titleSlide().withTitleInBox(true)
+        #expect(deck(box).legibility(for: box) == .box)
         // A content slide has no box as a choice.
-        #expect(inhaltsfolie().angebot == [.abgeschwaecht, .hell, .dunkel])
-        #expect(titelfolie().angebot == [.abgeschwaecht, .hell, .dunkel, .kasten])
+        #expect(contentSlide().offer == [.faded, .light, .dark])
+        #expect(titleSlide().offer == [.faded, .light, .dark, .box])
     }
 
-    @Test func ohneBildKeineLesbarkeit() {
-        let s = titelfolie(nil)
-        #expect(deck(s).lesbarkeit(fuer: s) == nil)
+    @Test func withoutImageNoLegibility() {
+        let s = titleSlide(nil)
+        #expect(deck(s).legibility(for: s) == nil)
     }
 
     // MARK: Setzen
 
-    @Test func helleSchriftSchaltetDenSchleierAus() {
-        let s = titelfolie().mitLesbarkeit(.hell, in: ThemeBibliothek.hell)
-        #expect(s.bildAbschwaechen == false)
-        #expect(s.bildTextfarbe == .hell)
-        #expect(!s.titelImKasten)
+    @Test func lightFontSwitchesTheVeilFrom() {
+        let s = titleSlide().withLegibility(.light, in: ThemeLibrary.light)
+        #expect(s.imageFade == false)
+        #expect(s.imageTextColor == .light)
+        #expect(!s.titleInBox)
     }
 
-    @Test func wasDemThemeEntsprichtBleibtLeer() {
+    @Test func whatTheThemeMatchesStaysEmpty() {
         // Light tones down: „Abgeschwächt“ is the Theme, so not a value of its own.
-        var s = titelfolie(); s.bildAbschwaechen = false; s.bildTextfarbe = .dunkel
-        let zurueck = s.mitLesbarkeit(.abgeschwaecht, in: ThemeBibliothek.hell)
-        #expect(zurueck.bildAbschwaechen == nil)
-        #expect(zurueck.bildTextfarbe == nil)
-        #expect(!zurueck.weichtVomThemeAb)
+        var s = titleSlide(); s.imageFade = false; s.imageTextColor = .dark
+        let back = s.withLegibility(.faded, in: ThemeLibrary.light)
+        #expect(back.imageFade == nil)
+        #expect(back.imageTextColor == nil)
+        #expect(!back.deviatesFromTheThemeFrom)
     }
 
-    @Test func themeOhneSchleierUndMitAutomatisch() {
-        var theme = ThemeBibliothek.hell
-        theme.gestaltungswerte["title-image-soften"] = "off"
-        let s = titelfolie().mitLesbarkeit(.hell, in: theme)
+    @Test func themeWithoutVeilAndWithAutomatically() {
+        var theme = ThemeLibrary.light
+        theme.designValues["title-image-soften"] = "off"
+        let s = titleSlide().withLegibility(.light, in: theme)
         // The veil is already off in the Theme; only the color differs (the Theme takes Automatisch).
-        #expect(s.bildAbschwaechen == nil)
-        #expect(s.bildTextfarbe == .hell)
-        #expect(s.weichtVomThemeAb)
+        #expect(s.imageFade == nil)
+        #expect(s.imageTextColor == .light)
+        #expect(s.deviatesFromTheThemeFrom)
     }
 
-    @Test func kastenSchaltetSchleierAusUndSetztDieKlasse() {
-        let s = titelfolie().mitLesbarkeit(.kasten, in: ThemeBibliothek.hell)
-        #expect(s.titelImKasten)
-        #expect(s.bildAbschwaechen == false)
-        #expect(s.bildTextfarbe == nil)
+    @Test func boxSwitchesVeilFromAndSetsTheClassName() {
+        let s = titleSlide().withLegibility(.box, in: ThemeLibrary.light)
+        #expect(s.titleInBox)
+        #expect(s.imageFade == false)
+        #expect(s.imageTextColor == nil)
         // A different choice removes the box again.
-        let hell = s.mitLesbarkeit(.hell, in: ThemeBibliothek.hell)
-        #expect(!hell.titelImKasten)
-        #expect(hell.html == titelfolie().html)
+        let light = s.withLegibility(.light, in: ThemeLibrary.light)
+        #expect(!light.titleInBox)
+        #expect(light.html == titleSlide().html)
     }
 
     // MARK: Deviation and reset
 
-    @Test func abweichungUndZuruecksetzen() {
-        let original = titelfolie()
-        #expect(!original.weichtVomThemeAb)
-        for wahl in [Lesbarkeit.hell, .dunkel, .kasten] {
-            let geaendert = original.mitLesbarkeit(wahl, in: ThemeBibliothek.hell)
-            #expect(geaendert.weichtVomThemeAb, "\(wahl)")
-            #expect(geaendert.mitLesbarkeitDesThemes() == original, "\(wahl)")
+    @Test func deviationAndReset() {
+        let original = titleSlide()
+        #expect(!original.deviatesFromTheThemeFrom)
+        for choice in [Legibility.light, .dark, .box] {
+            let changed = original.withLegibility(choice, in: ThemeLibrary.light)
+            #expect(changed.deviatesFromTheThemeFrom, "\(choice)")
+            #expect(changed.withLegibilityOfTheThemes() == original, "\(choice)")
         }
     }
 
     // MARK: Namen
 
-    @Test func namenUebersetzt() {
-        #expect(Lesbarkeit.allCases.map(\.name) == ["Abgeschwächt", "Hell auf Bild", "Dunkel auf Bild", "Im Kasten"])
-        let en = Lokalisierung.$ueberschrieben.withValue("en") { Lesbarkeit.allCases.map(\.name) }
+    @Test func namesTranslated() {
+        #expect(Legibility.allCases.map(\.name) == ["Abgeschwächt", "Hell auf Bild", "Dunkel auf Bild", "Im Kasten"])
+        let en = Localization.$overwritten.withValue("en") { Legibility.allCases.map(\.name) }
         #expect(en == ["Softened", "Light on image", "Dark on image", "In a box"])
     }
 }

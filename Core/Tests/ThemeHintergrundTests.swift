@@ -3,154 +3,154 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Hintergrund im Theme")
-struct ThemeHintergrundTests {
-    private func theme(_ wahl: String, _ hintergrund: Hintergrund? = nil, bereich: String = "title") -> Theme {
-        var t = Theme(name: "T", gestaltung: ["\(bereich)-background": wahl])
-        if let hintergrund { t.hintergruende["\(bereich)-background"] = hintergrund }
+struct ThemeBackgroundTests {
+    private func theme(_ choice: String, _ background: Background? = nil, range: String = "title") -> Theme {
+        var t = Theme(name: "T", design: ["\(range)-background": choice])
+        if let background { t.backgrounds["\(range)-background"] = background }
         return t
     }
 
-    private func probleme(_ t: Theme) -> [Befund] {
-        Regelwerk.standard.pruefe(Deck(sprache: "de", slides: [], theme: t)).filter { $0.regel == .kontrast }
+    private func problems(_ t: Theme) -> [Finding] {
+        Rules.standard.check(Deck(language: "de", slides: [], theme: t)).filter { $0.rule == .contrast }
     }
 
-    private let titel = Slide(id: "t", html: "<h2>T</h2>", folienart: .titelfolie)
+    private let title = Slide(id: "t", html: "<h2>T</h2>", slideType: .titleSlide)
 
-    @Test func farbeVerlaufUndBild() {
-        #expect(GestaltungsSchema.option("title-background")?.auswahl.map(\.wert) == ["color", "gradient", "image"])
-        #expect(GestaltungsSchema.option("section-background")?.auswahl.map(\.wert) == ["color", "gradient", "image"])
+    @Test func colorGradientAndImage() {
+        #expect(DesignSchema.option("title-background")?.selection.map(\.value) == ["color", "gradient", "image"])
+        #expect(DesignSchema.option("section-background")?.selection.map(\.value) == ["color", "gradient", "image"])
         // Statement and Agenda only have color and gradient.
-        #expect(GestaltungsSchema.option("statement-background")?.auswahl.map(\.wert) == ["color", "gradient"])
-        #expect(GestaltungsSchema.option("agenda-background")?.auswahl.map(\.wert) == ["color", "gradient"])
+        #expect(DesignSchema.option("statement-background")?.selection.map(\.value) == ["color", "gradient"])
+        #expect(DesignSchema.option("agenda-background")?.selection.map(\.value) == ["color", "gradient"])
     }
 
-    @Test func standardsSindThemeFarben() {
-        #expect(Theme.standard.eigenerHintergrund("title-background") == .farbe("var(--color-background)"))
-        #expect(Theme.standard.eigenerHintergrund("section-background") == .farbe("var(--color-accent)"))
-        #expect(Theme.standard.eigenerHintergrund("statement-background") == .farbe("var(--color-background)"))
+    @Test func defaultsAreThemeColors() {
+        #expect(Theme.standard.ownBackground("title-background") == .color("var(--color-background)"))
+        #expect(Theme.standard.ownBackground("section-background") == .color("var(--color-accent)"))
+        #expect(Theme.standard.ownBackground("statement-background") == .color("var(--color-background)"))
     }
 
-    @Test func fruehereAuswahlGiltAlsThemeFarbe() {
-        #expect(theme("accent").hintergrundWahl("title-background") == "color")
-        #expect(theme("accent").eigenerHintergrund("title-background") == .farbe("var(--color-accent)"))
-        #expect(theme("surface", bereich: "section").eigenerHintergrund("section-background") == .farbe("var(--color-surface)"))
-        #expect(Gestaltung.css(fuer: theme("accent")).contains(".title-slide { background: var(--color-accent); color: var(--color-on-accent);"))
+    @Test func earlierSelectionAppliesAsThemeColor() {
+        #expect(theme("accent").backgroundChoice("title-background") == "color")
+        #expect(theme("accent").ownBackground("title-background") == .color("var(--color-accent)"))
+        #expect(theme("surface", range: "section").ownBackground("section-background") == .color("var(--color-surface)"))
+        #expect(Design.css(for: theme("accent")).contains(".title-slide { background: var(--color-accent); color: var(--color-on-accent);"))
     }
 
-    @Test func vorgabeFuerVerlaufAusThemeFarben() {
-        #expect(theme("gradient").eigenerHintergrund("title-background") == .verlauf("var(--color-heading)", "var(--color-accent)"))
+    @Test func presetForGradientFromThemeColors() {
+        #expect(theme("gradient").ownBackground("title-background") == .gradient("var(--color-heading)", "var(--color-accent)"))
     }
 
-    @Test func wirdGespeichertUndGelesen() throws {
-        let t = theme("gradient", .verlauf("#0b2e59", "var(--color-accent)", richtung: .diagonal))
-        let gelesen = try JSONDecoder().decode(Theme.self, from: JSONEncoder().encode(t))
-        #expect(gelesen == t)
-        #expect(gelesen.eigenerHintergrund("title-background") == .verlauf("#0b2e59", "var(--color-accent)", richtung: .diagonal))
+    @Test func isStoredAndRead() throws {
+        let t = theme("gradient", .gradient("#0b2e59", "var(--color-accent)", direction: .diagonal))
+        let read = try JSONDecoder().decode(Theme.self, from: JSONEncoder().encode(t))
+        #expect(read == t)
+        #expect(read.ownBackground("title-background") == .gradient("#0b2e59", "var(--color-accent)", direction: .diagonal))
     }
 
-    @Test func verlaufMitSchriftAufAkzent() {
-        let css = Gestaltung.css(fuer: theme("gradient", .verlauf("#0b2e59", "var(--color-accent)")))
+    @Test func gradientWithFontOnAccent() {
+        let css = Design.css(for: theme("gradient", .gradient("#0b2e59", "var(--color-accent)")))
         #expect(css.contains(".title-slide { background: linear-gradient(to bottom, #0b2e59, var(--color-accent)); color: var(--color-on-accent);"))
         #expect(css.contains(".title-slide h2 { color: var(--color-on-accent);"))
     }
 
-    @Test func helleEigeneFarbeMitThemeSchrift() {
-        let t = theme("color", .farbe("#fff8e1"), bereich: "section")
-        #expect(Gestaltung.css(fuer: t).contains(".section { background: #fff8e1; color: var(--color-text);"))
-        #expect(probleme(t).isEmpty)
+    @Test func lightOwnColorWithThemeFont() {
+        let t = theme("color", .color("#fff8e1"), range: "section")
+        #expect(Design.css(for: t).contains(".section { background: #fff8e1; color: var(--color-text);"))
+        #expect(problems(t).isEmpty)
     }
 
-    @Test func zuWenigKontrastIstEinBefundDesThemes() {
-        let t = theme("color", .farbe("#777777"), bereich: "statement")
-        let gefunden = probleme(t)
-        #expect(gefunden.count == 1)
-        #expect(gefunden.first?.betrifftDeck == true)
-        #expect(gefunden.first?.meldung.contains("Statement") == true)
-        #expect(t.hintergrundProbleme.map(\.bereich) == ["Statement"])
+    @Test func toLittleContrastIsAFindingOfTheThemes() {
+        let t = theme("color", .color("#777777"), range: "statement")
+        let found = problems(t)
+        #expect(found.count == 1)
+        #expect(found.first?.concernsDeck == true)
+        #expect(found.first?.message.contains("Statement") == true)
+        #expect(t.backgroundProblems.map(\.range) == ["Statement"])
     }
 
-    @Test func akzentDachzeileMussReichen() {
-        var t = theme("color", .farbe("#0b5cad"), bereich: "section")
-        t.gestaltungswerte["section-kicker-color"] = "accent"
-        #expect(probleme(t).contains { $0.meldung.contains("Dachzeile") })
+    @Test func accentEyebrowMustSuffice() {
+        var t = theme("color", .color("#0b5cad"), range: "section")
+        t.designValues["section-kicker-color"] = "accent"
+        #expect(problems(t).contains { $0.message.contains("Dachzeile") })
     }
 
-    @Test func schleierAufEigenemVerlauf() {
-        var t = theme("gradient", .verlauf("#0b2e59", "#0b5cad"), bereich: "section")
-        #expect(Gestaltung.css(fuer: t).contains("> .section::before { content: \"\"; position: absolute; inset: 0; background: linear-gradient(to bottom, #0b2e59, #0b5cad); opacity: "))
+    @Test func veilOnOwnGradient() {
+        var t = theme("gradient", .gradient("#0b2e59", "#0b5cad"), range: "section")
+        #expect(Design.css(for: t).contains("> .section::before { content: \"\"; position: absolute; inset: 0; background: linear-gradient(to bottom, #0b2e59, #0b5cad); opacity: "))
     }
 
-    @Test func keineTokenPaareFuerEigeneHintergruende() {
-        #expect(!theme("color", .farbe("#fff8e1")).kontrastpaare.contains { $0.grund == "Titelfolie: Hintergrund" })
+    @Test func noTokenPairsForOwnBackgrounds() {
+        #expect(!theme("color", .color("#fff8e1")).contrastPairs.contains { $0.reason == "Titelfolie: Hintergrund" })
         // Theme colors like the surface keep their fixed pairs.
-        #expect(theme("color", .farbe("var(--color-surface)")).kontrastpaare.contains { $0.grund == "Titelfolie: Hintergrund" })
+        #expect(theme("color", .color("var(--color-surface)")).contrastPairs.contains { $0.reason == "Titelfolie: Hintergrund" })
     }
 
     // MARK: Bild
 
-    @Test func bildImThemeOhneBildDerFolie() {
+    @Test func imageInThemeWithoutImageTheSlide() {
         let t = theme("image")
-        let deck = Deck(sprache: "de", slides: [titel], theme: t)
-        let bearbeiten = FolienGeruest.dokument(fuer: titel, in: deck, platzhalter: true)
-        #expect(bearbeiten.contains(#"<img class="background placeholder" src="data:image/svg+xml"#))
+        let deck = Deck(language: "de", slides: [title], theme: t)
+        let edit = SlidesScaffold.document(for: title, in: deck, placeholder: true)
+        #expect(edit.contains(#"<img class="background placeholder" src="data:image/svg+xml"#))
         // Presentation and export: no placeholder, the Vorlage sits on the background color.
-        #expect(!FolienGeruest.dokument(fuer: titel, in: deck).contains("placeholder"))
-        #expect(Gestaltung.css(fuer: t).contains(".title-slide { background: var(--color-background); color: var(--color-text);"))
-        #expect(Regelwerk.standard.pruefe(deck).isEmpty)
+        #expect(!SlidesScaffold.document(for: title, in: deck).contains("placeholder"))
+        #expect(Design.css(for: t).contains(".title-slide { background: var(--color-background); color: var(--color-text);"))
+        #expect(Rules.standard.check(deck).isEmpty)
     }
 
-    @Test func bildDerFolieErsetztDenPlatzhalter() {
-        var slide = titel
-        slide.hintergrund = .bild("welle.png")
-        let deck = Deck(sprache: "de", slides: [slide], theme: theme("image"))
-        let html = FolienGeruest.dokument(fuer: slide, in: deck, platzhalter: true)
+    @Test func imageTheSlideReplacesThePlaceholder() {
+        var slide = title
+        slide.background = .image("welle.png")
+        let deck = Deck(language: "de", slides: [slide], theme: theme("image"))
+        let html = SlidesScaffold.document(for: slide, in: deck, placeholder: true)
         #expect(html.contains(#"<img class="background" src="medien/welle.png" alt="">"#))
         #expect(!html.contains("placeholder"))
     }
 
-    @Test func platzhalterNurWoDasThemeEinBildVorsieht() {
+    @Test func placeholderOnlyWoTheThemeAImageProvides() {
         let normal = Slide(id: "s", html: "<h2>S</h2>")
-        let deck = Deck(sprache: "de", slides: [normal, titel], theme: theme("image"))
-        #expect(!FolienGeruest.dokument(fuer: normal, in: deck, platzhalter: true).contains("placeholder"))
-        #expect(!FolienGeruest.dokument(fuer: titel, in: Deck(sprache: "de", slides: [titel]), platzhalter: true).contains("placeholder"))
+        let deck = Deck(language: "de", slides: [normal, title], theme: theme("image"))
+        #expect(!SlidesScaffold.document(for: normal, in: deck, placeholder: true).contains("placeholder"))
+        #expect(!SlidesScaffold.document(for: title, in: Deck(language: "de", slides: [title]), placeholder: true).contains("placeholder"))
     }
 
-    @Test func themeSiehtEinBildVor() {
-        #expect(theme("image").siehtBildVor(fuer: titel))
-        #expect(!Theme.standard.siehtBildVor(fuer: titel))
+    @Test func themeProvidesAImageBefore() {
+        #expect(theme("image").providesImageBefore(for: title))
+        #expect(!Theme.standard.providesImageBefore(for: title))
     }
 
     // MARK: Name im Reiter
 
-    @Test func folieNenntDenHintergrundDesThemes() {
-        #expect(theme("gradient").hintergrundName(fuer: titel) == "Titelfolie: Verlauf")
-        #expect(theme("image").hintergrundName(fuer: titel) == "Titelfolie: Bild")
-        #expect(theme("color", .farbe("#fff8e1")).hintergrundName(fuer: titel) == "Titelfolie: Farbe #fff8e1")
-        #expect(Theme.standard.hintergrundName(fuer: titel) == "Titelfolie: Farbe Hintergrund")
-        #expect(Theme.standard.hintergrundName(fuer: Slide(id: "s", html: "<h2>S</h2>")) == "Farbe Hintergrund")
+    @Test func slideNamesTheBackgroundOfTheThemes() {
+        #expect(theme("gradient").backgroundName(for: title) == "Titelfolie: Verlauf")
+        #expect(theme("image").backgroundName(for: title) == "Titelfolie: Bild")
+        #expect(theme("color", .color("#fff8e1")).backgroundName(for: title) == "Titelfolie: Farbe #fff8e1")
+        #expect(Theme.standard.backgroundName(for: title) == "Titelfolie: Farbe Hintergrund")
+        #expect(Theme.standard.backgroundName(for: Slide(id: "s", html: "<h2>S</h2>")) == "Farbe Hintergrund")
     }
 }
 
 @Suite("Farbvorschläge")
-struct FarbvorschlaegeTests {
-    @Test func themeFarbenAlsVerweis() {
-        let vorschlaege = Hintergrund.vorschlaege(fuer: .standard)
-        #expect(vorschlaege.map(\.name) == ["Hintergrund", "Fläche", "Akzent", "Überschrift", "Text"])
-        #expect(vorschlaege[2].wert == "var(--color-accent)")
-        #expect(vorschlaege[2].hex == Farbe(css: Theme.standard.wert("color-accent"))!.hex)
+struct ColorSuggestionsTests {
+    @Test func themeColorsAsReference() {
+        let suggestions = Background.suggestions(for: .standard)
+        #expect(suggestions.map(\.name) == ["Hintergrund", "Fläche", "Akzent", "Überschrift", "Text"])
+        #expect(suggestions[2].value == "var(--color-accent)")
+        #expect(suggestions[2].hex == Color(css: Theme.standard.value("color-accent"))!.hex)
     }
 
-    @Test func gleicheFarbenNurEinmal() {
+    @Test func sameColorsOnlyOnce() {
         var t = Theme.standard
-        t.werte["color-heading"] = "#1B1B1F"
-        t.werte["color-text"] = "#1b1b1f"
-        let vorschlaege = Hintergrund.vorschlaege(fuer: t)
-        #expect(vorschlaege.count == 4)
-        #expect(vorschlaege.last == .init(name: "Überschrift, Text", wert: "var(--color-heading)", hex: "#1b1b1f"))
+        t.values["color-heading"] = "#1B1B1F"
+        t.values["color-text"] = "#1b1b1f"
+        let suggestions = Background.suggestions(for: t)
+        #expect(suggestions.count == 4)
+        #expect(suggestions.last == .init(name: "Überschrift, Text", value: "var(--color-heading)", hex: "#1b1b1f"))
     }
 
-    @Test func nameEinesWerts() {
-        #expect(Hintergrund.name(von: "var(--color-accent)", theme: .standard) == "Akzent")
-        #expect(Hintergrund.name(von: "#123456", theme: .standard) == "#123456")
+    @Test func nameAValue() {
+        #expect(Background.name(of: "var(--color-accent)", theme: .standard) == "Akzent")
+        #expect(Background.name(of: "#123456", theme: .standard) == "#123456")
     }
 }

@@ -2,38 +2,38 @@ import Testing
 @testable import DevDeckCore
 
 @Suite("Regel „Folientitel“ – genau ein Folientitel")
-struct FolientitelRegelTests {
-    let regelwerk = Regelwerk.standard
+struct SlideTitleRuleTests {
+    let rules = Rules.standard
 
-    @Test func slideMitEinemFolientitelHatKeinenBefund() {
+    @Test func slideWithASlideTitleHasNoFinding() {
         let slide = Slide(id: "s1", html: "<h2>Willkommen</h2><p>Text</p>")
-        #expect(regelwerk.pruefe(slide).isEmpty)
+        #expect(rules.check(slide).isEmpty)
     }
 
-    @Test func slideOhneFolientitelHatBefund() {
+    @Test func slideWithoutSlideTitleHasFinding() {
         let slide = Slide(id: "s1", html: "<p>Nur Text</p>")
-        let befunde = regelwerk.pruefe(slide)
-        #expect(befunde.count == 1)
-        #expect(befunde.first?.regel == .folientitel)
-        #expect(befunde.first?.slideID == "s1")
+        let findings = rules.check(slide)
+        #expect(findings.count == 1)
+        #expect(findings.first?.rule == .slideTitle)
+        #expect(findings.first?.slideID == "s1")
     }
 
-    @Test func slideMitZweiFolientitelnHatBefund() {
+    @Test func slideWithTwoSlideTitlesHasFinding() {
         let slide = Slide(id: "s1", html: "<h2>Eins</h2><h2>Zwei</h2>")
-        #expect(regelwerk.pruefe(slide).map(\.regel) == [.folientitel])
+        #expect(rules.check(slide).map(\.rule) == [.slideTitle])
     }
 
-    @Test func leererFolientitelZaehltNicht() {
+    @Test func emptySlideTitleCountsNot() {
         let slide = Slide(id: "s1", html: "<h2>   </h2>")
-        #expect(regelwerk.pruefe(slide).map(\.regel) == [.folientitel])
+        #expect(rules.check(slide).map(\.rule) == [.slideTitle])
     }
 
-    @Test func folientitelWirdAusgelesen() {
+    @Test func slideTitleIsReadOut() {
         let slide = Slide(id: "s1", html: "<h2>  Async <code>await</code> </h2>")
-        #expect(slide.folientitel == "Async await")
+        #expect(slide.slideTitle == "Async await")
     }
 
-    @Test func fehlenderFolientitelIstNil() {
-        #expect(Slide(id: "s1", html: "<p>x</p>").folientitel == nil)
+    @Test func missingSlideTitleIsNil() {
+        #expect(Slide(id: "s1", html: "<p>x</p>").slideTitle == nil)
     }
 }

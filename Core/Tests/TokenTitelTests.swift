@@ -4,28 +4,28 @@ import Testing
 
 /// Tokens are internal (ADR 0019): the UI names them with title and description, never with their name.
 @Suite("Titel der Tokens")
-struct TokenTitelTests {
-    @Test func jederTokenHatEinenTitel() {
+struct TokenTitleTests {
+    @Test func everyTokenHasATitle() {
         for token in TokenSchema.tokens {
-            #expect(TokenSchema.titel[token.name] != nil, "\(token.name)")
-            #expect(token.titelText != token.beschreibungText, "\(token.name)")
-            #expect(!token.titelText.contains("--"), "\(token.name)")
+            #expect(TokenSchema.title[token.name] != nil, "\(token.name)")
+            #expect(token.titleText != token.descriptionText, "\(token.name)")
+            #expect(!token.titleText.contains("--"), "\(token.name)")
         }
-        let titel = TokenSchema.tokens.map(\.titelText)
-        #expect(Set(titel).count == titel.count)
+        let title = TokenSchema.tokens.map(\.titleText)
+        #expect(Set(title).count == title.count)
     }
 
-    @Test func kontrastBefundNenntTitel() {
-        let theme = Theme(name: "T", werte: ["color-text": "#bbbbbb"])
-        let meldungen = Regelwerk.standard.pruefe(Deck(sprache: "de", slides: [], theme: theme)).map(\.meldung)
-        #expect(meldungen.contains { $0.hasPrefix("Theme: Text auf Hintergrund hat nur") })
-        #expect(!meldungen.contains { $0.contains("--") })
+    @Test func contrastFindingNamesTitle() {
+        let theme = Theme(name: "T", values: ["color-text": "#bbbbbb"])
+        let messages = Rules.standard.check(Deck(language: "de", slides: [], theme: theme)).map(\.message)
+        #expect(messages.contains { $0.hasPrefix("Theme: Text auf Hintergrund hat nur") })
+        #expect(!messages.contains { $0.contains("--") })
     }
 
-    @Test func festeFarbenVerweisenAufKlassen() {
-        let befund = Regelwerk.standard.pruefe(Slide(id: "a", html: #"<h2>T</h2><p style="color: #ff0000">x</p>"#))
-        #expect(befund.count == 1)
-        #expect(!befund[0].meldung.contains("var(--"))
-        #expect(befund[0].meldung.contains("muted"))
+    @Test func fixedColorsReferOnClasses() {
+        let finding = Rules.standard.check(Slide(id: "a", html: #"<h2>T</h2><p style="color: #ff0000">x</p>"#))
+        #expect(finding.count == 1)
+        #expect(!finding[0].message.contains("var(--"))
+        #expect(finding[0].message.contains("muted"))
     }
 }

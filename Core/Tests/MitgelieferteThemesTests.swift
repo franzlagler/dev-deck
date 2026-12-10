@@ -4,72 +4,72 @@ import Testing
 
 /// Checks every built-in Theme – as soon as any are registered.
 @Suite("Mitgelieferte Themes")
-struct MitgelieferteThemesTests {
-    @Test(arguments: ThemeBibliothek.fest)
-    func ohneKontrastBefunde(_ theme: Theme) {
-        var slides = GestaltungsSchema.bereiche.map { GestaltungsSchema.musterfolie(fuer: $0) }
-        slides += ["Titelfolie", "Section"].map { GestaltungsSchema.musterfolie(fuer: $0, mitHintergrundbild: true) }
+struct BundledThemesTests {
+    @Test(arguments: ThemeLibrary.fixed)
+    func withoutContrastFindings(_ theme: Theme) {
+        var slides = DesignSchema.ranges.map { DesignSchema.sampleSlide(for: $0) }
+        slides += ["Titelfolie", "Section"].map { DesignSchema.sampleSlide(for: $0, withBackgroundImage: true) }
         // The note „Prüfe selbst“ on an unchanged image (ADR 0029) belongs to the Theme's image: whether the text on it is
         // legible is checked by „Titelhintergründe der Themes“ against the image itself.
-        let befunde = Regelwerk.standard.pruefe(Deck(sprache: "de", slides: slides, theme: theme)).filter { $0.regel != .textAufBild }
-        #expect(befunde.isEmpty, "\(theme.name): \(befunde.map(\.meldung))")
+        let findings = Rules.standard.check(Deck(language: "de", slides: slides, theme: theme)).filter { $0.rule != .textOnImage }
+        #expect(findings.isEmpty, "\(theme.name): \(findings.map(\.message))")
     }
 
     /// Section has no background of its own: it sits on the same one as the Titelfolie.
-    @Test(arguments: ThemeBibliothek.fest)
-    func sectionHatDenHintergrundDerTitelfolie(_ theme: Theme) {
-        #expect(theme.eigenerHintergrund("section-background") == theme.eigenerHintergrund("title-background"), "\(theme.name)")
-        #expect(theme.gestaltung("section-background") == theme.gestaltung("title-background"), "\(theme.name)")
+    @Test(arguments: ThemeLibrary.fixed)
+    func sectionHasTheBackgroundTheTitleSlide(_ theme: Theme) {
+        #expect(theme.ownBackground("section-background") == theme.ownBackground("title-background"), "\(theme.name)")
+        #expect(theme.design("section-background") == theme.design("title-background"), "\(theme.name)")
     }
 
-    @Test(arguments: ThemeBibliothek.fest)
-    func nurGueltigeWerte(_ theme: Theme) {
-        for (token, wert) in theme.werte {
-            #expect(TokenSchema.token(token)?.pruefe(wert) == nil, "\(theme.name): \(token) = \(wert)")
+    @Test(arguments: ThemeLibrary.fixed)
+    func onlyValidValues(_ theme: Theme) {
+        for (token, value) in theme.values {
+            #expect(TokenSchema.token(token)?.check(value) == nil, "\(theme.name): \(token) = \(value)")
         }
     }
 
-    @Test(arguments: ThemeBibliothek.fest)
-    func schriftenFallenAufSystemschriftenZurueck(_ theme: Theme) {
+    @Test(arguments: ThemeLibrary.fixed)
+    func fontsFallOnSystemFontsBack(_ theme: Theme) {
         for token in ["font-heading", "font-body", "font-code"] {
-            let letzte = theme.wert(token).split(separator: ",").last?.trimmingCharacters(in: .whitespaces) ?? ""
-            #expect(["sans-serif", "serif", "monospace", "-apple-system"].contains(letzte) || letzte.hasSuffix("system-ui"), "\(theme.name): \(token)")
+            let last = theme.value(token).split(separator: ",").last?.trimmingCharacters(in: .whitespaces) ?? ""
+            #expect(["sans-serif", "serif", "monospace", "-apple-system"].contains(last) || last.hasSuffix("system-ui"), "\(theme.name): \(token)")
         }
     }
 
     /// The six series colors of the charts: each is clearly distinguishable from the background (3 : 1) and none equals another.
-    @Test(arguments: ThemeBibliothek.fest)
-    func diagrammfarbenSindEinzigartigUndKontrastreich(_ theme: Theme) throws {
-        let hintergrund = try #require(Farbe(css: theme.wert("color-background")))
-        let reihen = try (1...6).map { try #require(Farbe(css: theme.wert("color-chart-\($0)")), "\(theme.name): Reihe \($0)") }
-        for (nummer, farbe) in reihen.enumerated() {
-            #expect(farbe.kontrast(zu: hintergrund) >= 3, "\(theme.name): Reihe \(nummer + 1)")
+    @Test(arguments: ThemeLibrary.fixed)
+    func chartColorsAreUniqueAndHighContrast(_ theme: Theme) throws {
+        let background = try #require(Color(css: theme.value("color-background")))
+        let rows = try (1...6).map { try #require(Color(css: theme.value("color-chart-\($0)")), "\(theme.name): Reihe \($0)") }
+        for (number, color) in rows.enumerated() {
+            #expect(color.contrast(to: background) >= 3, "\(theme.name): Reihe \(number + 1)")
         }
-        #expect(Set(reihen.map(\.hex)).count == 6, "\(theme.name): doppelte Reihenfarbe")
+        #expect(Set(rows.map(\.hex)).count == 6, "\(theme.name): doppelte Reihenfarbe")
         // Series 2 to 6 are neither the text color nor a status color (success, warning, error).
-        let status = ["color-text", "color-success", "color-warning", "color-error"].compactMap { Farbe(css: theme.wert($0))?.hex }
+        let status = ["color-text", "color-success", "color-warning", "color-error"].compactMap { Color(css: theme.value($0))?.hex }
         // Series 1 is the accent and may equal a status color (Terminal: green).
-        for (nummer, farbe) in reihen.enumerated().dropFirst() {
-            #expect(!status.contains(farbe.hex), "\(theme.name): Reihe \(nummer + 1) gleicht Text- oder Statusfarbe")
+        for (number, color) in rows.enumerated().dropFirst() {
+            #expect(!status.contains(color.hex), "\(theme.name): Reihe \(number + 1) gleicht Text- oder Statusfarbe")
         }
     }
 
-    @Test func kennungenSindEindeutig() {
-        let kennungen = ThemeBibliothek.mitgeliefert.map(\.kennung) + [ThemeBibliothek.standardKennung]
-        #expect(Set(kennungen).count == kennungen.count)
+    @Test func idsAreUnique() {
+        let ids = ThemeLibrary.bundled.map(\.identifier) + [ThemeLibrary.standardIdentifier]
+        #expect(Set(ids).count == ids.count)
     }
 
-    @Test func festSindStandardUndMitgelieferte() throws {
-        var bibliothek = ThemeBibliothek()
-        #expect(ThemeBibliothek.istFest(ThemeBibliothek.standardKennung))
-        #expect(bibliothek.alle.map(\.kennung) == [ThemeBibliothek.standardKennung] + ThemeBibliothek.mitgeliefert.map(\.kennung))
-        let eigenes = bibliothek.neu(name: "Eigenes")
-        #expect(!ThemeBibliothek.istFest(eigenes.kennung))
+    @Test func fixedAreStandardAndBundled() throws {
+        var library = ThemeLibrary()
+        #expect(ThemeLibrary.isFixed(ThemeLibrary.standardIdentifier))
+        #expect(library.all.map(\.identifier) == [ThemeLibrary.standardIdentifier] + ThemeLibrary.bundled.map(\.identifier))
+        let own = library.new(name: "Own")
+        #expect(!ThemeLibrary.isFixed(own.identifier))
         // A duplicate also takes over the backgrounds of the Vorlagen.
-        var quelle = eigenes
-        quelle.hintergruende = ["title-background": .farbe("#0b2e59")]
-        quelle.gestaltungswerte["title-background"] = "color"
-        try bibliothek.speichere(quelle)
-        #expect(try bibliothek.dupliziere(quelle.kennung, name: "Kopie").hintergruende == quelle.hintergruende)
+        var source = own
+        source.backgrounds = ["title-background": .color("#0b2e59")]
+        source.designValues["title-background"] = "color"
+        try library.save(source)
+        #expect(try library.duplicate(source.identifier, name: "Copy").backgrounds == source.backgrounds)
     }
 }

@@ -4,36 +4,36 @@ import Testing
 
 /// Themes for designers: Studio (white space, large titles, one strong accent) and Weich (rounded, pastel).
 @Suite("Studio und Weich")
-struct StudioUndWeichTests {
-    @Test func inDerBibliothek() {
-        #expect(ThemeBibliothek.fest.map(\.kennung).suffix(3) == ["studio", "weich", "signal"])
-        for kennung in ["studio", "weich"] { #expect(ThemeBibliothek.istFest(kennung)) }
+struct StudioAndSoftTests {
+    @Test func inTheLibrary() {
+        #expect(ThemeLibrary.fixed.map(\.identifier).suffix(3) == ["studio", "soft", "signal"])
+        for identifier in ["studio", "soft"] { #expect(ThemeLibrary.isFixed(identifier)) }
     }
 
-    @Test func studioMitGrossenEngenTiteln() {
-        let s = ThemeBibliothek.studio
-        #expect(s.wert("font-heading").hasPrefix("\"Inter\""))
-        #expect(s.wert("font-weight-heading") == "800")
-        #expect(s.wert("letter-spacing-heading") == "-0.03em")
-        #expect(s.gestaltung("title-size") == "4xl" && s.gestaltung("title-valign") == "bottom")
+    @Test func studioWithLargeNarrowTitles() {
+        let s = ThemeLibrary.studio
+        #expect(s.value("font-heading").hasPrefix("\"Inter\""))
+        #expect(s.value("font-weight-heading") == "800")
+        #expect(s.value("letter-spacing-heading") == "-0.03em")
+        #expect(s.design("title-size") == "4xl" && s.design("title-valign") == "bottom")
         // Surfaces instead of borders: boxes are delimited only by their surface.
-        #expect(s.wert("border-width") == "0px")
-        #expect(!s.istDunkel)
+        #expect(s.value("border-width") == "0px")
+        #expect(!s.isDark)
     }
 
-    @Test func weichGerundet() {
-        let w = ThemeBibliothek.weich
-        #expect(w.wert("font-heading").hasPrefix("\"Inter\""))
-        #expect(w.wert("radius") == "24px")
-        #expect(w.wert("border-width") == "0px")
-        #expect(w.gestaltung("title-align") == "center")
-        #expect(!w.istDunkel)
+    @Test func softRounded() {
+        let w = ThemeLibrary.soft
+        #expect(w.value("font-heading").hasPrefix("\"Inter\""))
+        #expect(w.value("radius") == "24px")
+        #expect(w.value("border-width") == "0px")
+        #expect(w.design("title-align") == "center")
+        #expect(!w.isDark)
     }
 
-    @Test func namenUebersetzt() {
-        Lokalisierung.$ueberschrieben.withValue("en") {
-            #expect(ThemeBibliothek.studio.anzeigename == "Studio")
-            #expect(ThemeBibliothek.weich.anzeigename == "Soft")
+    @Test func namesTranslated() {
+        Localization.$overwritten.withValue("en") {
+            #expect(ThemeLibrary.studio.displayName == "Studio")
+            #expect(ThemeLibrary.soft.displayName == "Soft")
         }
     }
 }

@@ -1,71 +1,71 @@
 import Foundation
 
 /// Executes a tool call on the active deck – directly in the app, via the socket in the helper program.
-public protocol MCPWerkzeugAusfuehrer: Sendable {
-    func rufe(_ name: String, _ eingabe: JSONWert) async -> WerkzeugErgebnis
+public protocol MCPToolRunner: Sendable {
+    func call(_ name: String, _ input: JSONValue) async -> ToolResult
     /// The program that started the connection (`clientInfo.name` from `initialize`).
-    func meldeClient(_ name: String)
+    func reportClient(_ name: String)
 }
 
-extension MCPWerkzeugAusfuehrer {
-    public func meldeClient(_ name: String) {}
+extension MCPToolRunner {
+    public func reportClient(_ name: String) {}
 }
 
 /// MCP server (JSON-RPC 2.0, one message per line) for the agent tools (ADR 0005).
 public struct MCPServer: Sendable {
-    public static let bevorzugteVersion = "2025-06-18"
-    static let bekannteVersionen: Set<String> = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]
+    public static let preferredVersion = "2025-06-18"
+    static let knownVersions: Set<String> = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]
 
-    private let ausfuehrer: any MCPWerkzeugAusfuehrer
+    private let runner: any MCPToolRunner
     private let version: String
 
-    public init(ausfuehrer: any MCPWerkzeugAusfuehrer, version: String = "0.1.0") {
-        self.ausfuehrer = ausfuehrer
+    public init(runner: any MCPToolRunner, version: String = "0.1.0") {
+        self.runner = runner
         self.version = version
     }
 
     /// Processes an incoming line; returns the response line, or `nil` for notifications.
-    public func verarbeite(zeile: String) async -> String? {
-        guard let nachricht = try? JSONWert.lies(zeile), nachricht.objekt != nil else {
-            return Self.fehler(id: .null, code: -32700, meldung: "Parse error").zeichenkette()
+    public func process(line: String) async -> String? {
+        guard let message = try? JSONValue.read(line), message.object != nil else {
+            return Self.error(id: .null, code: -32700, message: "Parse error").string()
         }
-        guard let id = nachricht["id"] else { return nil } // notification
-        let methode = nachricht["method"]?.text ?? ""
-        let params = nachricht["params"] ?? [:]
+        guard let id = message["id"] else { return nil } // notification
+        let method = message["method"]?.text ?? ""
+        let params = message["params"] ?? [:]
 
-        let antwort: JSONWert
-        switch methode {
+        let response: JSONValue
+        switch method {
         case "initialize":
-            if let client = params["clientInfo"]?["name"]?.text { ausfuehrer.meldeClient(client) }
-            let gewuenscht = params["protocolVersion"]?.text ?? ""
-            antwort = Self.ergebnis(id: id, [
-                "protocolVersion": .text(Self.bekannteVersionen.contains(gewuenscht) ? gewuenscht : Self.bevorzugteVersion),
+            if let client = params["clientInfo"]?["name"]?.text { runner.reportClient(client) }
+            let requested = params["protocolVersion"]?.text ?? ""
+            response = Self.result(id: id, [
+                "protocolVersion": .text(Self.knownVersions.contains(requested) ? requested : Self.preferredVersion),
                 "capabilities": ["tools": ["listChanged": false]],
-                "serverInfo": ["name": "dev-deck", "title": .text(Produkt.name), "version": .text(version)],
-                "instructions": .text(AgentKontext.systemPrompt),
+                "serverInfo": ["name": "dev-deck", "title": .text(Product.name), "version": .text(version)],
+                "instructions": .text(AgentContext.systemPrompt),
             ])
         case "ping":
-            antwort = Self.ergebnis(id: id, [:])
+            response = Self.result(id: id, [:])
         case "tools/list":
-            antwort = Self.ergebnis(id: id, ["tools": .liste(AgentWerkzeuge.definitionen.map(Self.mcpWerkzeug))])
+            response = Self.result(id: id, ["tools": .list(AgentTools.definitions.map(Self.mcpTool))])
         case "tools/call":
             guard let name = params["name"]?.text else {
-                antwort = Self.fehler(id: id, code: -32602, meldung: "Invalid params: name fehlt")
+                response = Self.error(id: id, code: -32602, message: "Invalid params: name fehlt")
                 break
             }
-            let e = await ausfuehrer.rufe(name, params["arguments"] ?? [:])
-            antwort = Self.ergebnis(id: id, [
-                "content": [["type": "text", "text": .text(e.inhalt.zeichenkette())]],
-                "isError": .bool(e.istFehler),
+            let e = await runner.call(name, params["arguments"] ?? [:])
+            response = Self.result(id: id, [
+                "content": [["type": "text", "text": .text(e.content.string())]],
+                "isError": .bool(e.isError),
             ])
         default:
-            antwort = Self.fehler(id: id, code: -32601, meldung: "Method not found: \(methode)")
+            response = Self.error(id: id, code: -32601, message: "Method not found: \(method)")
         }
-        return antwort.zeichenkette()
+        return response.string()
     }
 
     /// Converts a tool definition from the API format to the MCP format.
-    static func mcpWerkzeug(_ definition: JSONWert) -> JSONWert {
+    static func mcpTool(_ definition: JSONValue) -> JSONValue {
         [
             "name": definition["name"] ?? "",
             "description": definition["description"] ?? "",
@@ -73,49 +73,49 @@ public struct MCPServer: Sendable {
         ]
     }
 
-    private static func ergebnis(id: JSONWert, _ result: JSONWert) -> JSONWert {
+    private static func result(id: JSONValue, _ result: JSONValue) -> JSONValue {
         ["jsonrpc": "2.0", "id": id, "result": result]
     }
 
-    private static func fehler(id: JSONWert, code: Int, meldung: String) -> JSONWert {
-        ["jsonrpc": "2.0", "id": id, "error": ["code": .zahl(Double(code)), "message": .text(meldung)]]
+    private static func error(id: JSONValue, code: Int, message: String) -> JSONValue {
+        ["jsonrpc": "2.0", "id": id, "error": ["code": .number(Double(code)), "message": .text(message)]]
     }
 }
 
 // MARK: - Connection app ↔ helper program
 
 /// Line protocol over the Unix socket between `devdeck-mcp` and the app.
-public enum Verbindungsprotokoll {
+public enum ConnectionLog {
     /// Folder for the connection file; the sandboxed app may write exactly here (ADR 0005).
-    public static let ordnerName = ".devdeck"
-    public static let dateiName = "verbindung.json"
+    public static let folderName = ".devdeck"
+    public static let fileName = "verbindung.json"
 
-    public static func verbindungsdatei(heim: String) -> String {
-        "\(heim)/\(ordnerName)/\(dateiName)"
+    public static func connectionFile(home: String) -> String {
+        "\(home)/\(folderName)/\(fileName)"
     }
 
-    public static func anfrage(werkzeug: String, eingabe: JSONWert, client: String? = nil) -> String {
-        (["werkzeug": .text(werkzeug), "eingabe": eingabe, "client": client.map { .text($0) } ?? .null] as JSONWert).zeichenkette()
+    public static func request(tool: String, input: JSONValue, client: String? = nil) -> String {
+        (["tool": .text(tool), "input": input, "client": client.map { .text($0) } ?? .null] as JSONValue).string()
     }
 
-    public static func leseAnfrage(_ zeile: String) throws -> (werkzeug: String, eingabe: JSONWert, client: String?) {
-        let json = try JSONWert.lies(zeile)
-        guard let werkzeug = json["werkzeug"]?.text else { throw Eingabefehler(meldung: "werkzeug fehlt") }
-        return (werkzeug, json["eingabe"] ?? [:], json["client"]?.text)
+    public static func readRequest(_ line: String) throws -> (tool: String, input: JSONValue, client: String?) {
+        let json = try JSONValue.read(line)
+        guard let tool = json["tool"]?.text else { throw InputError(message: "werkzeug fehlt") }
+        return (tool, json["input"] ?? [:], json["client"]?.text)
     }
 
-    public static func antwort(_ e: WerkzeugErgebnis) -> String {
+    public static func response(_ e: ToolResult) -> String {
         ([
-            "inhalt": e.inhalt,
-            "ist_fehler": .bool(e.istFehler),
-            "protokoll": e.protokoll.map { .text($0) } ?? .null,
-        ] as JSONWert).zeichenkette()
+            "content": e.content,
+            "is_error": .bool(e.isError),
+            "logger": e.logger.map { .text($0) } ?? .null,
+        ] as JSONValue).string()
     }
 
-    public static func leseAntwort(_ zeile: String) throws -> WerkzeugErgebnis {
-        let json = try JSONWert.lies(zeile)
-        return WerkzeugErgebnis(inhalt: json["inhalt"] ?? .null,
-                                istFehler: json["ist_fehler"]?.bool ?? true,
-                                protokoll: json["protokoll"]?.text)
+    public static func readResponse(_ line: String) throws -> ToolResult {
+        let json = try JSONValue.read(line)
+        return ToolResult(content: json["content"] ?? .null,
+                                isError: json["is_error"]?.bool ?? true,
+                                logger: json["logger"]?.text)
     }
 }
