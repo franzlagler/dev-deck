@@ -42,7 +42,7 @@ struct DesignInThemeTests {
     }
 
     @Test func oldThemeWithoutDesign() throws {
-        let json = ##"{"name":"Alt","kennung":"k","version":3,"werte":{"color-text":"#111111"}}"##
+        let json = ##"{"name":"Alt","identifier":"k","version":3,"values":{"color-text":"#111111"}}"##
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.designValues.isEmpty)
     }
@@ -106,7 +106,7 @@ struct DesignCSSTests {
 
     @Test func oldEyebrowsOptionIsAdopted() throws {
         for (alt, color, font) in [("accent", "accent", "text"), ("code", "text", "code"), ("text", "text", "text")] {
-            let json = #"{"name":"T","kennung":"k","werte":{},"gestaltung":{"section-kicker":"\#(alt)"}}"#
+            let json = #"{"name":"T","identifier":"k","values":{},"design":{"section-kicker":"\#(alt)"}}"#
             let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
             #expect(theme.design("section-kicker-color") == color, "\(alt)")
             #expect(theme.design("section-kicker-font") == font, "\(alt)")
@@ -147,7 +147,7 @@ struct DesignCSSTests {
         // The divider line between columns no longer exists; older Themes lose the setting on loading.
         #expect(DesignSchema.option("split-divider") == nil)
         #expect(!css(["split-divider": "on"]).contains("::before { content: \"\"; position: absolute; top: 0; bottom: 0; left: calc("))
-        let json = ##"{"name":"Alt","kennung":"k","gestaltung":{"split-divider":"on","split-gap":"wide"}}"##
+        let json = ##"{"name":"Alt","identifier":"k","design":{"split-divider":"on","split-gap":"wide"}}"##
         let theme = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(theme.designValues == ["split-gap": "wide"])
     }

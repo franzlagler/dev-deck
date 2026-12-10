@@ -20,7 +20,7 @@ public enum Charts {
     }
 
     /// Where the label sits: left (default), centered or right (class push-center or push-right on the `<caption>`).
-    enum TitlePosition: Equatable { case links, center, right }
+    enum TitlePosition: Equatable { case left, center, right }
 
     struct Total: Equatable {
         let label: String
@@ -31,7 +31,7 @@ public enum Charts {
         let title: String
         /// If the `<caption>` comes after the rows or has `push-bottom`, the label appears below the chart.
         var titleBottom = false
-        var titlePosition = TitlePosition.links
+        var titlePosition = TitlePosition.left
         let categories: [String]
         let rows: [Row]
         /// Total value of the donut from the `<tfoot>` row: label (row header) and value as text, freely chosen. `nil` without a footer row.
@@ -70,14 +70,14 @@ public enum Charts {
 
     /// Round axis ticks with about five steps; includes zero.
     static func scale(minimum: Double, maximum: Double) -> Scale {
-        let bottom = min(minimum, 0), up = max(maximum, 0)
-        let span = up - bottom
+        let bottom = min(minimum, 0), top = max(maximum, 0)
+        let span = top - bottom
         guard span > 0 else { return Scale(marks: [0, 1]) }
         let raw = span / 5
         let power = pow(10, floor(log10(raw)))
         let step = ([1, 2, 2.5, 5, 10].map { $0 * power }.first { $0 >= raw * 0.999_999 }) ?? 10 * power
         let start = floor(bottom / step) * step
-        let end = ceil(up / step) * step
+        let end = ceil(top / step) * step
         let count = Int((((end - start) / step)).rounded())
         return Scale(marks: (0...count).map { ((start + Double($0) * step) * 1_000_000).rounded() / 1_000_000 })
     }
@@ -118,7 +118,7 @@ public enum Charts {
         }
         let label = table.children("caption").first
         let classes = (label?.attribute("class") ?? "").split(separator: " ").map(String.init)
-        let position: TitlePosition = classes.contains("push-center") ? .center : classes.contains("push-right") ? .right : .links
+        let position: TitlePosition = classes.contains("push-center") ? .center : classes.contains("push-right") ? .right : .left
         let elements = table.childrenNode.compactMap { node -> HTMLElement? in
             if case .element(let e) = node { e } else { nil }
         }
@@ -206,20 +206,20 @@ private struct Drawer {
 
     /// How far the donut labels extend left and right of the center of the ring (position by angle, width estimated from the
     /// text length). This way the drawing starts on the left exactly with what is visible, and the donut sits flush left.
-    private var donutRange: (links: Double, right: Double) {
+    private var donutRange: (left: Double, right: Double) {
         let values = data.rows.first?.values ?? []
         let sum = values.reduce(0, +)
-        var links = donutOuter, right = donutOuter, angle = -Double.pi / 2
-        guard sum > 0 else { return (links, right) }
+        var left = donutOuter, right = donutOuter, angle = -Double.pi / 2
+        guard sum > 0 else { return (left, right) }
         for (i, value) in values.enumerated() where value > 0 {
             let end = angle + value / sum * 2 * .pi
             let center = (angle + end) / 2
             let text = Self.textWidth("\(data.categories[i]) \(Int((value / sum * 100).rounded())) %", bold: false)
             let x = (donutOuter + 30) * cos(center)
-            if x >= 0 { right = max(right, x + text) } else { links = max(links, -x + text) }
+            if x >= 0 { right = max(right, x + text) } else { left = max(left, -x + text) }
             angle = end
         }
-        return (links, right)
+        return (left, right)
     }
 
     /// Width of the drawing: bars fill the slide, the donut is as wide as ring and labels (at least as wide as the
@@ -227,7 +227,7 @@ private struct Drawer {
     private var svgWidth: Double {
         guard kind == .donut else { return width }
         let range = donutRange
-        return min(width, max(range.links + range.right + 4, Self.textWidth(data.title, bold: true)).rounded())
+        return min(width, max(range.left + range.right + 4, Self.textWidth(data.title, bold: true)).rounded())
     }
 
     /// Width of a text in drawing units (font 32 px, SF Pro Text), estimated per character. The donut sets its labels with
@@ -249,7 +249,7 @@ private struct Drawer {
     }
 
     /// Center of the ring: on the left there is only as much room as the labels on the left need.
-    private var donutCenterX: Double { donutRange.links + 2 }
+    private var donutCenterX: Double { donutRange.left + 2 }
 
     /// Where a centered label sits: for bars in the middle of the drawing, for the donut above the center of the ring
     /// (the segments left and right are labeled with different widths, the middle of the drawing would be off). A label
@@ -271,7 +271,7 @@ private struct Drawer {
     private var german: Bool { language.lowercased().hasPrefix("de") }
     private var formatter: NumberFormatter {
         let f = NumberFormatter()
-        f.locale = Locale(identifier: german ? "de_de" : "en_us")
+        f.locale = Locale(identifier: german ? "de_DE" : "en_US")
         f.maximumFractionDigits = 2
         f.minimumFractionDigits = 0
         f.usesGroupingSeparator = true
@@ -300,25 +300,25 @@ private struct Drawer {
         let titleY = data.titleBottom ? height + 40 : 40.0
         func y(_ value: Double) -> String { value == 40 ? "40" : number(value) }
         let position: String = switch data.titlePosition {
-        case .links: "x=\"0\" y=\"\(y(titleY))\""
+        case .left: "x=\"0\" y=\"\(y(titleY))\""
         case .center: "x=\"\(number(titleCenterX))\" y=\"\(y(titleY))\" text-anchor=\"middle\""
         case .right: "x=\"\(number(svgWidth))\" y=\"\(y(titleY))\" text-anchor=\"end\""
         }
-        let title = data.title.isEmpty ? "" : "<text class=\"titel\" \(position)>\(masked(data.title))</text>\n"
+        let title = data.title.isEmpty ? "" : "<text class=\"title\" \(position)>\(masked(data.title))</text>\n"
         // The donut gets its width as a style: the CSS stretches SVGs to the full width, and only with its own width can push-center
         // shift it.
         let style = kind == .donut ? " style=\"width: \(Int(svgWidth))px; max-width: 100%\"" : ""
         return "<svg viewBox=\"0 0 \(Int(svgWidth)) \(Int(height + addition))\"\(style) aria-hidden=\"true\" focusable=\"false\">\n\(title)\(content)</svg>"
     }
 
-    private var up: Double { data.title.isEmpty || data.titleBottom ? 50 : 120 }
+    private var top: Double { data.title.isEmpty || data.titleBottom ? 50 : 120 }
     private var multipleRows: Bool { data.rows.count > 1 }
     /// Bars with several series need a legend.
     private var legendNecessary: Bool { multipleRows }
 
     // MARK: Helpers
 
-    private enum Page { case up, bottom, right, links }
+    private enum Page { case top, bottom, right, left }
 
     /// Bar with rounded ends on one side; the radius never exceeds half the width or the length.
     private func bar(x: Double, y: Double, b: Double, h: Double, page: Page?, color i: Int, className: String = "bar") -> String {
@@ -326,19 +326,19 @@ private struct Drawer {
         guard let page, radius > 0 else {
             return "<rect class=\"\(className)\" x=\"\(number(x))\" y=\"\(number(y))\" width=\"\(number(b))\" height=\"\(number(h))\" \(style)/>\n"
         }
-        let landscape = (page == .up || page == .bottom) ? b : h
-        let length = (page == .up || page == .bottom) ? h : b
+        let landscape = (page == .top || page == .bottom) ? b : h
+        let length = (page == .top || page == .bottom) ? h : b
         let r = min(radius, landscape / 2, length)
         let rr = number(r)
         let d: String
         switch page {
-        case .up:
+        case .top:
             d = "M \(number(x)) \(number(y + h)) V \(number(y + r)) A \(rr) \(rr) 0 0 1 \(number(x + r)) \(number(y)) H \(number(x + b - r)) A \(rr) \(rr) 0 0 1 \(number(x + b)) \(number(y + r)) V \(number(y + h)) Z"
         case .bottom:
             d = "M \(number(x)) \(number(y)) V \(number(y + h - r)) A \(rr) \(rr) 0 0 0 \(number(x + r)) \(number(y + h)) H \(number(x + b - r)) A \(rr) \(rr) 0 0 0 \(number(x + b)) \(number(y + h - r)) V \(number(y)) Z"
         case .right:
             d = "M \(number(x)) \(number(y)) H \(number(x + b - r)) A \(rr) \(rr) 0 0 1 \(number(x + b)) \(number(y + r)) V \(number(y + h - r)) A \(rr) \(rr) 0 0 1 \(number(x + b - r)) \(number(y + h)) H \(number(x)) Z"
-        case .links:
+        case .left:
             d = "M \(number(x + b)) \(number(y)) H \(number(x + r)) A \(rr) \(rr) 0 0 0 \(number(x)) \(number(y + r)) V \(number(y + h - r)) A \(rr) \(rr) 0 0 0 \(number(x + r)) \(number(y + h)) H \(number(x + b)) Z"
         }
         return "<path class=\"\(className)\" d=\"\(d)\" \(style)/>\n"
@@ -349,7 +349,7 @@ private struct Drawer {
         var x = 0.0
         var s = ""
         for (i, row) in data.rows.enumerated() {
-            s += "<rect class=\"legende\" x=\"\(number(x))\" y=\"\(number(height - 40))\" width=\"28\" height=\"28\" rx=\"\(number(min(radius, 14)))\" style=\"fill: \(color(i).fill)\"/>\n"
+            s += "<rect class=\"legend\" x=\"\(number(x))\" y=\"\(number(height - 40))\" width=\"28\" height=\"28\" rx=\"\(number(min(radius, 14)))\" style=\"fill: \(color(i).fill)\"/>\n"
             s += "<text x=\"\(number(x + 42))\" y=\"\(number(height - 16))\">\(masked(row.name))</text>\n"
             x += 90 + Double(row.name.count) * 18
         }
@@ -368,53 +368,53 @@ private struct Drawer {
         let scale = Charts.scale(minimum: stack ? 0 : (data.allValues.min() ?? 0), maximum: highest)
         // Room on the left for the axis numbers: they start flush with the title, not with a fixed offset.
         let character = Double(scale.marks.map { text($0).count }.max() ?? 2)
-        let links = max(70.0, character * 16 + 24), right = 30.0
+        let left = max(70.0, character * 16 + 24), right = 30.0
         let bottom = legendNecessary ? 130.0 : 76.0
-        let plotWidth = width - links - right, plotHeight = height - up - bottom
-        func y(_ w: Double) -> Double { up + plotHeight - (w - scale.minimum) / (scale.maximum - scale.minimum) * plotHeight }
+        let plotWidth = width - left - right, plotHeight = height - top - bottom
+        func y(_ w: Double) -> Double { top + plotHeight - (w - scale.minimum) / (scale.maximum - scale.minimum) * plotHeight }
         let band = plotWidth / Double(n)
         var s = ""
         for mark in scale.marks {
-            if mark != 0 { s += "<line class=\"gitter\" x1=\"\(number(links))\" x2=\"\(number(links + plotWidth))\" y1=\"\(number(y(mark)))\" y2=\"\(number(y(mark)))\"/>\n" }
-            s += "<text class=\"achse\" x=\"\(number(links - 20))\" y=\"\(number(y(mark) + 9))\" text-anchor=\"end\">\(text(mark))</text>\n"
+            if mark != 0 { s += "<line class=\"grid\" x1=\"\(number(left))\" x2=\"\(number(left + plotWidth))\" y1=\"\(number(y(mark)))\" y2=\"\(number(y(mark)))\"/>\n" }
+            s += "<text class=\"axis\" x=\"\(number(left - 20))\" y=\"\(number(y(mark) + 9))\" text-anchor=\"end\">\(text(mark))</text>\n"
         }
-        let zeroLine = "<line class=\"nulllinie\" x1=\"\(number(links))\" x2=\"\(number(links + plotWidth))\" y1=\"\(number(y(0)))\" y2=\"\(number(y(0)))\"/>\n"
+        let zeroLine = "<line class=\"zero-line\" x1=\"\(number(left))\" x2=\"\(number(left + plotWidth))\" y1=\"\(number(y(0)))\" y2=\"\(number(y(0)))\"/>\n"
         for (i, name) in data.categories.enumerated() {
-            let center = links + band * (Double(i) + 0.5)
-            s += "<text class=\"achse\" x=\"\(number(center))\" y=\"\(number(up + plotHeight + 46))\" text-anchor=\"middle\">\(masked(name))</text>\n"
+            let center = left + band * (Double(i) + 0.5)
+            s += "<text class=\"axis\" x=\"\(number(center))\" y=\"\(number(top + plotHeight + 46))\" text-anchor=\"middle\">\(masked(name))</text>\n"
         }
         switch kind {
         case .barStacked:
             let widthBar = min(band * 0.5, 150)
             for i in 0..<n {
                 var bottomEdge = 0.0
-                let center = links + band * (Double(i) + 0.5)
+                let center = left + band * (Double(i) + 0.5)
                 let visible = data.rows.indices.filter { data.rows[$0].values[i] > 0 }
                 for (j, row) in data.rows.enumerated() where row.values[i] > 0 {
                     let value = row.values[i]
                     let header = y(bottomEdge + value), footer = y(bottomEdge)
                     let topmost = j == visible.last
-                    s += bar(x: center - widthBar / 2, y: header, b: widthBar, h: footer - header, page: topmost ? .up : nil, color: j)
+                    s += bar(x: center - widthBar / 2, y: header, b: widthBar, h: footer - header, page: topmost ? .top : nil, color: j)
                     if footer - header >= 44 {
-                        s += "<text class=\"wert\" x=\"\(number(center))\" y=\"\(number((header + footer) / 2 + 9))\" text-anchor=\"middle\" style=\"fill: \(color(j).onIt)\">\(text(value))</text>\n"
+                        s += "<text class=\"value\" x=\"\(number(center))\" y=\"\(number((header + footer) / 2 + 9))\" text-anchor=\"middle\" style=\"fill: \(color(j).onIt)\">\(text(value))</text>\n"
                     }
                     bottomEdge += value
                 }
-                s += "<text class=\"wert\" x=\"\(number(center))\" y=\"\(number(y(sums[i]) - 16))\" text-anchor=\"middle\">\(text(sums[i]))</text>\n"
+                s += "<text class=\"value\" x=\"\(number(center))\" y=\"\(number(y(sums[i]) - 16))\" text-anchor=\"middle\">\(text(sums[i]))</text>\n"
             }
         default:
             let group = min(band * 0.62, 180.0 * Double(data.rows.count))
             let single = group / Double(data.rows.count)
             for i in 0..<n {
-                let start = links + band * (Double(i) + 0.5) - group / 2
+                let start = left + band * (Double(i) + 0.5) - group / 2
                 for (j, row) in data.rows.enumerated() {
                     let value = row.values[i]
                     let x = start + Double(j) * single
                     let header = min(y(value), y(0)), heightBar = abs(y(value) - y(0))
-                    s += bar(x: x + 4, y: header, b: max(single - 8, 2), h: heightBar, page: value >= 0 ? .up : .bottom, color: j)
-                    let lowercase = single < 70 ? " klein" : ""
+                    s += bar(x: x + 4, y: header, b: max(single - 8, 2), h: heightBar, page: value >= 0 ? .top : .bottom, color: j)
+                    let smallClass = single < 70 ? " small" : ""
                     let labelY = value >= 0 ? header - 16 : header + heightBar + 38
-                    s += "<text class=\"wert\(lowercase)\" x=\"\(number(x + single / 2))\" y=\"\(number(labelY))\" text-anchor=\"middle\">\(text(value))</text>\n"
+                    s += "<text class=\"value\(smallClass)\" x=\"\(number(x + single / 2))\" y=\"\(number(labelY))\" text-anchor=\"middle\">\(text(value))</text>\n"
                 }
             }
         }
@@ -431,29 +431,29 @@ private struct Drawer {
         let scale = Charts.scale(minimum: data.allValues.min() ?? 0, maximum: data.allValues.max() ?? 0)
         // Room on the left for the names: they start flush with the title; long names may grow up to 420 wide.
         let namesWidth = Double(data.categories.map(\.count).max() ?? 4) * 15 + 24
-        let links = min(max(namesWidth, 90.0), 420.0), right = 130.0, bottom = legendNecessary ? 140.0 : 80.0
-        let plotWidth = width - links - right, plotHeight = height - up - bottom
-        func x(_ w: Double) -> Double { links + (w - scale.minimum) / (scale.maximum - scale.minimum) * plotWidth }
+        let left = min(max(namesWidth, 90.0), 420.0), right = 130.0, bottom = legendNecessary ? 140.0 : 80.0
+        let plotWidth = width - left - right, plotHeight = height - top - bottom
+        func x(_ w: Double) -> Double { left + (w - scale.minimum) / (scale.maximum - scale.minimum) * plotWidth }
         let band = plotHeight / Double(n)
         var s = ""
         for mark in scale.marks {
-            if mark != 0 { s += "<line class=\"gitter\" x1=\"\(number(x(mark)))\" x2=\"\(number(x(mark)))\" y1=\"\(number(up))\" y2=\"\(number(up + plotHeight))\"/>\n" }
-            s += "<text class=\"achse\" x=\"\(number(x(mark)))\" y=\"\(number(up + plotHeight + 44))\" text-anchor=\"middle\">\(text(mark))</text>\n"
+            if mark != 0 { s += "<line class=\"grid\" x1=\"\(number(x(mark)))\" x2=\"\(number(x(mark)))\" y1=\"\(number(top))\" y2=\"\(number(top + plotHeight))\"/>\n" }
+            s += "<text class=\"axis\" x=\"\(number(x(mark)))\" y=\"\(number(top + plotHeight + 44))\" text-anchor=\"middle\">\(text(mark))</text>\n"
         }
         let group = min(band * 0.64, 70.0 * Double(data.rows.count)), single = group / Double(data.rows.count)
         for (i, name) in data.categories.enumerated() {
-            let start = up + band * (Double(i) + 0.5) - group / 2
-            s += "<text class=\"achse\" x=\"\(number(links - 20))\" y=\"\(number(up + band * (Double(i) + 0.5) + 9))\" text-anchor=\"end\">\(masked(name))</text>\n"
+            let start = top + band * (Double(i) + 0.5) - group / 2
+            s += "<text class=\"axis\" x=\"\(number(left - 20))\" y=\"\(number(top + band * (Double(i) + 0.5) + 9))\" text-anchor=\"end\">\(masked(name))</text>\n"
             for (j, row) in data.rows.enumerated() {
                 let value = row.values[i]
                 let y = start + Double(j) * single
-                let links0 = min(x(value), x(0)), length = abs(x(value) - x(0))
-                s += bar(x: links0, y: y + 3, b: length, h: max(single - 6, 2), page: value >= 0 ? .right : .links, color: j)
+                let left0 = min(x(value), x(0)), length = abs(x(value) - x(0))
+                s += bar(x: left0, y: y + 3, b: length, h: max(single - 6, 2), page: value >= 0 ? .right : .left, color: j)
                 let positive = value >= 0
-                s += "<text class=\"wert\" x=\"\(number(positive ? links0 + length + 16 : links0 - 16))\" y=\"\(number(y + single / 2 + 9))\" text-anchor=\"\(positive ? "start" : "end")\">\(text(value))</text>\n"
+                s += "<text class=\"value\" x=\"\(number(positive ? left0 + length + 16 : left0 - 16))\" y=\"\(number(y + single / 2 + 9))\" text-anchor=\"\(positive ? "start" : "end")\">\(text(value))</text>\n"
             }
         }
-        s += "<line class=\"nulllinie\" x1=\"\(number(x(0)))\" x2=\"\(number(x(0)))\" y1=\"\(number(up))\" y2=\"\(number(up + plotHeight))\"/>\n"
+        s += "<line class=\"zero-line\" x1=\"\(number(x(0)))\" x2=\"\(number(x(0)))\" y1=\"\(number(top))\" y2=\"\(number(top + plotHeight))\"/>\n"
         return s + legend()
     }
 
@@ -495,8 +495,8 @@ private struct Drawer {
         let values = row.values
         let sum = values.reduce(0, +)
         guard sum > 0, !values.contains(where: { $0 < 0 }) else { return nil }
-        let mx = donutCenterX, my = (height + up) / 2
-        let outer = min(donutOuter, (height - up - 40) / 2), inside = outer * 0.72
+        let mx = donutCenterX, my = (height + top) / 2
+        let outer = min(donutOuter, (height - top - 40) / 2), inside = outer * 0.72
         let largest = values.firstIndex(of: values.max() ?? 0)
         var s = ""
         var angle = -Double.pi / 2
@@ -518,15 +518,15 @@ private struct Drawer {
             let percent = Int((share * 100).rounded())
             let right = cos(center) >= 0
             let label = masked("\(data.categories[i]) \(percent) %")
-            let strong = i == largest ? " stark" : ""
+            let strong = i == largest ? " strong" : ""
             let widthText = Self.textWidth("\(data.categories[i]) \(percent) %", bold: false)
-            s += "<text class=\"wert\(strong)\" x=\"\(number(mx + (outer + 30) * cos(center)))\" y=\"\(number(my + (outer + 30) * sin(center) + 9))\" text-anchor=\"\(right ? "start" : "end")\" textLength=\"\(number(widthText))\" lengthAdjust=\"spacing\">\(label)</text>\n"
+            s += "<text class=\"value\(strong)\" x=\"\(number(mx + (outer + 30) * cos(center)))\" y=\"\(number(my + (outer + 30) * sin(center) + 9))\" text-anchor=\"\(right ? "start" : "end")\" textLength=\"\(number(widthText))\" lengthAdjust=\"spacing\">\(label)</text>\n"
             angle = end
         }
         // The total value only appears if the table names it in a <tfoot> row: value large, label small below it.
         if let total = data.total {
-            s += "<text class=\"summe\" x=\"\(number(mx))\" y=\"\(number(my + 8))\" text-anchor=\"middle\">\(masked(total.value))</text>\n"
-            s += "<text class=\"achse\" x=\"\(number(mx))\" y=\"\(number(my + 52))\" text-anchor=\"middle\">\(masked(total.label))</text>\n"
+            s += "<text class=\"sum\" x=\"\(number(mx))\" y=\"\(number(my + 8))\" text-anchor=\"middle\">\(masked(total.value))</text>\n"
+            s += "<text class=\"axis\" x=\"\(number(mx))\" y=\"\(number(my + 52))\" text-anchor=\"middle\">\(masked(total.label))</text>\n"
         }
         return s
     }

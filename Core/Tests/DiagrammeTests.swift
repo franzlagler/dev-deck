@@ -17,7 +17,7 @@ struct ChartsTests {
     """
     private let twoRows = """
     <table class="chart-bar">
-      <caption>Nutzer</caption>
+      <caption>User</caption>
       <tr><td></td><th scope="col">Web</th><th scope="col">App</th></tr>
       <tr><th scope="row">Jan</th><td>10</td><td>5</td></tr>
       <tr><th scope="row">Feb</th><td>20</td><td>15</td></tr>
@@ -133,8 +133,8 @@ struct ChartsTests {
         // At 0 only the thicker zero line is drawn, and it is drawn after the bars.
         for kind in [bar, bar.replacingOccurrences(of: "chart-bar", with: "chart-bar-horizontal")] {
             let html = Charts.prepare(kind)
-            #expect(count("class=\"nulllinie\"", in: html) == 1)
-            let line = html.range(of: "class=\"nulllinie\"")!.lowerBound
+            #expect(count("class=\"zero-line\"", in: html) == 1)
+            let line = html.range(of: "class=\"zero-line\"")!.lowerBound
             let lastBar = html.range(of: "class=\"bar\"", options: .backwards)!.lowerBound
             #expect(line > lastBar)
         }
@@ -150,7 +150,7 @@ struct ChartsTests {
     @Test func labelIsMovable() {
         func title(_ html: String) -> String {
             let h = Charts.prepare(html)
-            return String(h[h.range(of: #"class="titel""#)!.lowerBound...].prefix(100))
+            return String(h[h.range(of: #"class="title""#)!.lowerBound...].prefix(100))
         }
         func with(_ className: String, in html: String) -> String { html.replacingOccurrences(of: "<caption>", with: #"<caption class="\#(className)">"#) }
         // The position depends on the width of the drawing: bars fill the slide, the donut is narrower.
@@ -191,8 +191,8 @@ struct ChartsTests {
             """
         }
         let html = Charts.prepare(source("Anteile"))
-        let ringCenter = try #require(number(html, by: #"class="summe" x=""#))
-        let titleX = try #require(number(html, by: #"class="titel" x=""#))
+        let ringCenter = try #require(number(html, by: #"class="sum" x=""#))
+        let titleX = try #require(number(html, by: #"class="title" x=""#))
         let width = try #require(number(html, by: #"viewBox="0 0 "#))
         let titleWidth = Charts.textWidth("Anteile", bold: true)
         #expect(abs(titleX - ringCenter) < 0.2, "mittig über dem Ring")
@@ -202,7 +202,7 @@ struct ChartsTests {
         // A label that is wider than the space left of the ring shifts to the right instead of being truncated.
         let long = "Anteile der Segmente am Gesamtvolumen im letzten Jahr"
         let wide = Charts.prepare(source(long))
-        let wideX = try #require(number(wide, by: #"class="titel" x=""#))
+        let wideX = try #require(number(wide, by: #"class="title" x=""#))
         let wideWidth = try #require(number(wide, by: #"viewBox="0 0 "#))
         let w = Charts.textWidth(long, bold: true)
         #expect(wideX - w / 2 >= -0.5 && wideX + w / 2 <= wideWidth + 0.5)
@@ -214,18 +214,18 @@ struct ChartsTests {
         let html = Charts.prepare(bottom)
         #expect(html.contains("Umsatz je Quartal</text>"))
         // Below the chart: outside the drawing area (y above 620), space remains at the top for the values.
-        let title = String(html[html.range(of: #"class="titel""#)!.lowerBound...].prefix(100))
+        let title = String(html[html.range(of: #"class="title""#)!.lowerBound...].prefix(100))
         let y = Double(title.components(separatedBy: #"y=""#)[1].prefix { $0 != "\"" })!
         #expect(y > 620)
         #expect(html.contains(#"viewBox="0 0 1728 680""#))
         // At the top the label stays at y 40.
         let up = Charts.prepare(bar)
-        #expect(up.contains(#"class="titel" x="0" y="40""#))
+        #expect(up.contains(#"class="title" x="0" y="40""#))
     }
 
     @Test func pushBottomAnTheLabelSetsItBelowTheChart() {
         let html = Charts.prepare(bar.replacingOccurrences(of: "<caption>", with: #"<caption class="push-bottom">"#))
-        let title = String(html[html.range(of: #"class="titel""#)!.lowerBound...].prefix(100))
+        let title = String(html[html.range(of: #"class="title""#)!.lowerBound...].prefix(100))
         #expect(Double(title.components(separatedBy: #"y=""#)[1].prefix { $0 != "\"" })! > 620)
         // Together with push-center: bottom and centered.
         let center = Charts.prepare(bar.replacingOccurrences(of: "<caption>", with: #"<caption class="push-bottom push-center">"#))
@@ -251,24 +251,24 @@ struct ChartsTests {
         }
         // Vertical bars: with short numbers the axis label moves close to the title, not to 150.
         let barHtml = Charts.prepare(bar)
-        let grid = String(barHtml[barHtml.range(of: #"class="gitter""#)!.lowerBound...])
+        let grid = String(barHtml[barHtml.range(of: #"class="grid""#)!.lowerBound...])
         #expect(numberAttribute("x1", in: grid) < 120)
         #expect(numberAttribute("x1", in: grid) >= 60)
         // Horizontal: the category names determine the width.
         let horizontal = Charts.prepare(bar.replacingOccurrences(of: "chart-bar", with: "chart-bar-horizontal"))
-        let zeroLine = String(horizontal[horizontal.range(of: #"class="nulllinie""#)!.lowerBound...])
+        let zeroLine = String(horizontal[horizontal.range(of: #"class="zero-line""#)!.lowerBound...])
         #expect(numberAttribute("x1", in: zeroLine) == 90)
         // For the donut too the label is on the left by default (movable, see below).
         let donutHtml = Charts.prepare(donut)
-        let title = String(donutHtml[donutHtml.range(of: #"class="titel""#)!.lowerBound...].prefix(120))
+        let title = String(donutHtml[donutHtml.range(of: #"class="title""#)!.lowerBound...].prefix(120))
         #expect(title.contains(#"x="0""#) && !title.contains("text-anchor"))
         // Bars: the title is on the left.
-        #expect(barHtml.contains(#"class="titel" x="0""#))
+        #expect(barHtml.contains(#"class="title" x="0""#))
     }
 
     @Test func barAndSegmentsHaveAStrongFrame() {
         let style = SlidesScaffold.slidesStyle
-        #expect(style.contains(".chart :is(.bar, .segment, .legende) { stroke: var(--color-chart-border); stroke-width: var(--border-width);"))
+        #expect(style.contains(".chart :is(.bar, .segment, .legend) { stroke: var(--color-chart-border); stroke-width: var(--border-width);"))
     }
 
     @Test func donutGapGrowsWithTheFrame() {
@@ -292,8 +292,8 @@ struct ChartsTests {
     @Test func zeroLineHasNoGuideLineBelow() {
         // At 0 only the thicker zero line is drawn, not additionally a guide line.
         let html = Charts.prepare(bar)
-        #expect(count("class=\"nulllinie\"", in: html) == 1)
-        #expect(!html.contains("class=\"gitter\" x1=\"") || !html.contains(">0</text>") || count("class=\"gitter\"", in: html) == count("class=\"achse\"", in: html) - 5)
+        #expect(count("class=\"zero-line\"", in: html) == 1)
+        #expect(!html.contains("class=\"grid\" x1=\"") || !html.contains(">0</text>") || count("class=\"grid\"", in: html) == count("class=\"axis\"", in: html) - 5)
     }
 
     private let donutWithSum = """
@@ -309,8 +309,8 @@ struct ChartsTests {
     /// The total is a value, not a style: it sits in the table's `<tfoot>` row (label and text freely chosen).
     @Test func donutShowsTheTotalValueFromTheFooter() {
         let html = Charts.prepare(donutWithSum)
-        #expect(html.contains(#"class="summe""#) && html.contains(">20 Mio. €</text>"))
-        #expect(html.contains(#"class="achse""#) && html.contains(">Gesamt</text>"))
+        #expect(html.contains(#"class="sum""#) && html.contains(">20 Mio. €</text>"))
+        #expect(html.contains(#"class="axis""#) && html.contains(">Gesamt</text>"))
         // The footer row is not a category: two segments, the sum of the shares remains 12 + 8.
         #expect(count(#"class="segment""#, in: html) == 2)
         #expect(html.contains("Nord 60 %") && html.contains("Süd 40 %"))
@@ -320,7 +320,7 @@ struct ChartsTests {
 
     @Test func donutWithoutFooterHasNothingInTheCenter() {
         let html = Charts.prepare(donut)
-        #expect(!html.contains(#"class="summe""#) && !html.contains(">Gesamt</text>") && !html.contains(">Total</text>"))
+        #expect(!html.contains(#"class="sum""#) && !html.contains(">Gesamt</text>") && !html.contains(">Total</text>"))
     }
 
     @Test func footerAtBarIsNoCategory() {
@@ -338,7 +338,7 @@ struct ChartsTests {
         let width = try #require(Int(rest.prefix { $0.isNumber }))
         #expect(width < 1728 && width >= 600)
         #expect(html.contains("width: \(width)px; max-width: 100%"))
-        #expect(html.contains(#"class="titel" x="0""#))
+        #expect(html.contains(#"class="title" x="0""#))
         let center = Charts.prepare(donut.replacingOccurrences(of: #"class="chart-donut""#, with: #"class="chart-donut push-center""#))
         #expect(center.contains(#"<div class="chart push-center">"#))
         // Bars still fill the width.
@@ -352,7 +352,7 @@ struct ChartsTests {
 
     @Test func multipleRowsAtBarHaveALegend() {
         let html = Charts.prepare(twoRows)
-        #expect(html.contains(#"class="legende""#))
+        #expect(html.contains(#"class="legend""#))
     }
 
     @Test func donutWithDirectLabel() {
@@ -387,7 +387,7 @@ struct ChartsTests {
 
     @Test func stylesheetKnowsTheCharts() {
         let style = SlidesScaffold.slidesStyle
-        for pattern in [".chart", ".chart svg", ".chart :is(.bar, .segment, .legende)", ".chart .nulllinie"] { #expect(style.contains(pattern), "\(pattern)") }
+        for pattern in [".chart", ".chart svg", ".chart :is(.bar, .segment, .legend)", ".chart .zero-line"] { #expect(style.contains(pattern), "\(pattern)") }
     }
 
     // MARK: Rule „Diagramme“
@@ -456,7 +456,7 @@ struct ChartsTests {
 
     /// All value labels of the donut: x, anchor side and the width the text is set to.
     private func donutLabels(_ html: String) -> [(x: Double, end: Bool, length: Double)] {
-        html.components(separatedBy: "<text class=\"wert").dropFirst().compactMap { part in
+        html.components(separatedBy: "<text class=\"value").dropFirst().compactMap { part in
             let header = String(part.prefix(while: { $0 != ">" }))
             guard let x = Double(header.components(separatedBy: "x=\"").dropFirst().first?.prefix(while: { $0 != "\"" }) ?? ""),
                   let length = Double(header.components(separatedBy: "textLength=\"").dropFirst().first?.prefix(while: { $0 != "\"" }) ?? "")
@@ -480,7 +480,7 @@ struct ChartsTests {
         #expect(!links.isEmpty)
         #expect(abs((links.min() ?? 99) - 2) < 0.6, "\(links)")
         // The title sits at x=0 and is at most a few pixels away.
-        #expect(html.contains(#"class="titel" x="0""#))
+        #expect(html.contains(#"class="title" x="0""#))
     }
 
     @Test func titleExistsNotMoreWidthAsNecessary() {

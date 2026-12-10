@@ -62,7 +62,7 @@ public enum TextVersion {
                                                    "main", "header", "footer", "blockquote", "li", "td", "th", "dd"]
     /// Attributes with meaning; everything else (class, style, data-*) is styling.
     private static let preservedAttribute: Set<String> = [
-        "href", "long", "dir", "id", "colspan", "rowspan", "scope", "headers", "abbr", "datetime", "cite",
+        "href", "lang", "dir", "id", "colspan", "rowspan", "scope", "headers", "abbr", "datetime", "cite",
         "start", "reversed", "aria-label", "aria-labelledby", "aria-describedby",
     ]
 

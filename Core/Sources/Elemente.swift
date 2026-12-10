@@ -9,7 +9,7 @@ public enum SlidesElement: String, CaseIterable, Sendable {
 
     public static let groups = ["Text", "Medien", "Daten", "Bausteine", "Anordnung"]
 
-    /// Name of a group in the app language; `gruppen` and `gruppe` remain German identifiers.
+    /// Name of a group in the app language; the group keys themselves are German source texts.
     public static func groupsName(_ group: String) -> String { Localization.display(group) }
 
     public var name: String { Localization.display(sourceName) }
@@ -157,7 +157,7 @@ public enum SlidesElement: String, CaseIterable, Sendable {
         case .group:
             return "<ul class=\"group-horizontal\">\n  <li>\(p.first)</li>\n  <li>\(p.second)</li>\n  <li>\(p.third)</li>\n</ul>"
         case .hierarchy:
-            return "<ul class=\"hierarchy\">\n  <li>\(p.up)\n    <ul>\n      <li>\(p.links)</li>\n      <li>\(p.right)</li>\n    </ul>\n  </li>\n</ul>"
+            return "<ul class=\"hierarchy\">\n  <li>\(p.up)\n    <ul>\n      <li>\(p.left)</li>\n      <li>\(p.right)</li>\n    </ul>\n  </li>\n</ul>"
         case .barChart:
             return chartTable("chart-bar", p.revenueTitle, rows: [p.year], lines: [("Q1", [30]), ("Q2", [50]), ("Q3", [38]), ("Q4", [62])])
         case .donutChart:
@@ -327,7 +327,7 @@ private struct Placeholder {
     var second: String { t("Zweites", "Second") }
     var third: String { t("Drittes", "Third") }
     var up: String { t("Oben", "Top") }
-    var peak: String { t("Peak", "Top") }
+    var peak: String { t("Spitze", "Top") }
     var center: String { t("Mitte", "Middle") }
     var basis: String { t("Basis", "Base") }
     var matrixTitle: String { t("Aufwand und Nutzen", "Effort and value") }
@@ -337,7 +337,7 @@ private struct Placeholder {
     var littleUse: String { t("Geringer Nutzen", "Low value") }
     var fieldImmediately: String { t("Sofort umsetzen", "Do now") }
     var fieldPlan: String { t("Planen", "Plan") }
-    var fieldAside: String { t("Nebenbei", "fill-in") }
+    var fieldAside: String { t("Nebenbei", "Fill-in") }
     var fieldAvoid: String { t("Vermeiden", "Avoid") }
     var comparisonTitle: String { t("Vergleich", "Comparison") }
     var optionA: String { t("Option A", "Option A") }
@@ -350,12 +350,12 @@ private struct Placeholder {
     var sharesTitle: String { t("Anteile", "Shares") }
     var share: String { t("Anteil", "Share") }
     var optionC: String { t("Option C", "Option C") }
-    var links: String { t("Links", "Left") }
+    var left: String { t("Links", "Left") }
     var right: String { t("Rechts", "Right") }
     var column1: String { t("Erste Spalte", "First column") }
     var column2: String { t("Zweite Spalte", "Second column") }
     var column: String { t("Spalte", "Column") }
-    var line: String { t("Line", "Row") }
+    var line: String { t("Zeile", "Row") }
     var caption: String { t("Bildunterschrift", "Caption") }
 }
 

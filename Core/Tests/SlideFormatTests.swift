@@ -97,7 +97,7 @@ struct SlideFormatTests {
         let deck = Deck(language: "de", slides: [a, Slide(id: "b", html: "<h2>Titel</h2>", slideType: .titleSlide)])
         let files = HTMLExport.files(for: deck)
         let index = String(decoding: try #require(files["index.html"]), as: UTF8.self)
-        let style = String(decoding: try #require(files["stil.css"]), as: UTF8.self)
+        let style = String(decoding: try #require(files["style.css"]), as: UTF8.self)
         #expect(index.contains(#"data-format="1""#) && !index.contains(#"data-format="2""#))
         #expect(style.contains(#"section[aria-roledescription][data-format="1"] .title-slide {"#))
     }

@@ -148,7 +148,7 @@ struct VideoElementTests {
 @Suite("Video im HTML-Export")
 struct VideoExportTests {
     private var script: String {
-        String(decoding: HTMLExport.files(for: Deck(language: "de", slides: []))["steuerung.js"]!, as: UTF8.self)
+        String(decoding: HTMLExport.files(for: Deck(language: "de", slides: []))["controls.js"]!, as: UTF8.self)
     }
 
     @Test func spaceBarInTheVideoControlsPagesNot() {

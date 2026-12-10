@@ -89,28 +89,28 @@ struct NewBuildingBlocksTests {
 
     @Test func allArrowsAreSameDrawnBlockArrow() {
         // One arrow for everything: traced after the bold system arrow (shaft 0.119 em, tip 0.62 em wide), as a shape with clip-path.
-        // Flow horizontal and vertical, the arrows in the cycle and its return path share stroke width (--strich) and tip (--halb).
+        // Flow horizontal and vertical, the arrows in the cycle and its return path share stroke width (--stroke) and tip (--half).
         let style = SlidesScaffold.slidesStyle
-        #expect(style.contains("--strich: 0.12em") && style.contains("--halb: 0.31em"))
+        #expect(style.contains("--stroke: 0.12em") && style.contains("--half: 0.31em"))
         #expect(!style.contains("--kopf") && !style.contains("--flanke") && !style.contains("--breite"))
         // Horizontal (flow and cycle), vertical (flow) and upward (return path): one polygon each made of shaft and open tip.
-        let v = "calc(var(--strich) * 1.4142)"
-        #expect(style.contains("clip-path: polygon(0 calc(var(--halb) - var(--strich) / 2), calc(100% - \(v) - var(--strich) / 2) calc(var(--halb) - var(--strich) / 2), calc(100% - \(v) - var(--halb)) 0, calc(100% - var(--halb)) 0, 100% var(--halb), calc(100% - var(--halb)) calc(2 * var(--halb)), calc(100% - \(v) - var(--halb)) calc(2 * var(--halb)), calc(100% - \(v) - var(--strich) / 2) calc(var(--halb) + var(--strich) / 2), 0 calc(var(--halb) + var(--strich) / 2));"))
-        #expect(style.contains("clip-path: polygon(calc(var(--halb) - var(--strich) / 2) 0, calc(var(--halb) - var(--strich) / 2) calc(100% - \(v) - var(--strich) / 2), 0 calc(100% - \(v) - var(--halb)), 0 calc(100% - var(--halb)), var(--halb) 100%, calc(2 * var(--halb)) calc(100% - var(--halb)), calc(2 * var(--halb)) calc(100% - \(v) - var(--halb)), calc(var(--halb) + var(--strich) / 2) calc(100% - \(v) - var(--strich) / 2), calc(var(--halb) + var(--strich) / 2) 0);"))
-        #expect(style.contains("clip-path: polygon(calc(var(--halb) - var(--strich) / 2) 100%, calc(var(--halb) - var(--strich) / 2) calc(\(v) + var(--strich) / 2), 0 calc(\(v) + var(--halb)), 0 var(--halb), var(--halb) 0, calc(2 * var(--halb)) var(--halb), calc(2 * var(--halb)) calc(\(v) + var(--halb)), calc(var(--halb) + var(--strich) / 2) calc(\(v) + var(--strich) / 2), calc(var(--halb) + var(--strich) / 2) 100%);"))
+        let v = "calc(var(--stroke) * 1.4142)"
+        #expect(style.contains("clip-path: polygon(0 calc(var(--half) - var(--stroke) / 2), calc(100% - \(v) - var(--stroke) / 2) calc(var(--half) - var(--stroke) / 2), calc(100% - \(v) - var(--half)) 0, calc(100% - var(--half)) 0, 100% var(--half), calc(100% - var(--half)) calc(2 * var(--half)), calc(100% - \(v) - var(--half)) calc(2 * var(--half)), calc(100% - \(v) - var(--stroke) / 2) calc(var(--half) + var(--stroke) / 2), 0 calc(var(--half) + var(--stroke) / 2));"))
+        #expect(style.contains("clip-path: polygon(calc(var(--half) - var(--stroke) / 2) 0, calc(var(--half) - var(--stroke) / 2) calc(100% - \(v) - var(--stroke) / 2), 0 calc(100% - \(v) - var(--half)), 0 calc(100% - var(--half)), var(--half) 100%, calc(2 * var(--half)) calc(100% - var(--half)), calc(2 * var(--half)) calc(100% - \(v) - var(--half)), calc(var(--half) + var(--stroke) / 2) calc(100% - \(v) - var(--stroke) / 2), calc(var(--half) + var(--stroke) / 2) 0);"))
+        #expect(style.contains("clip-path: polygon(calc(var(--half) - var(--stroke) / 2) 100%, calc(var(--half) - var(--stroke) / 2) calc(\(v) + var(--stroke) / 2), 0 calc(\(v) + var(--half)), 0 var(--half), var(--half) 0, calc(2 * var(--half)) var(--half), calc(2 * var(--half)) calc(\(v) + var(--half)), calc(var(--half) + var(--stroke) / 2) calc(\(v) + var(--stroke) / 2), calc(var(--half) + var(--stroke) / 2) 100%);"))
         #expect(!style.contains("content: \"▲\""))
     }
 
     @Test func cycleReturnPathLiesWithShaftOnTheLine() {
-        // The shaft of the return-path arrow and the line have the same center (--mitte) and width (--strich): they cannot drift
+        // The shaft of the return-path arrow and the line have the same center (--middle) and width (--stroke): they cannot drift
         // apart. The line is an inner shadow, not a border: WebKit rounds borders to whole pixels.
         let style = SlidesScaffold.slidesStyle
-        #expect(style.contains("left: calc(var(--mitte) - var(--halb)); width: calc(2 * var(--halb));"))
-        #expect(style.contains("box-shadow: inset 0 0 0 var(--strich) var(--color-border)"))
-        #expect(style.contains("clip-path: inset(var(--strich) 0 0 0)"))
+        #expect(style.contains("left: calc(var(--middle) - var(--half)); width: calc(2 * var(--half));"))
+        #expect(style.contains("box-shadow: inset 0 0 0 var(--stroke) var(--color-border)"))
+        #expect(style.contains("clip-path: inset(var(--stroke) 0 0 0)"))
         // Space below the boxes; the arrows between the boxes stay centered in the box, with the border as offset.
         #expect(style.contains("padding-bottom: calc(var(--space-block) * 1.6 + 1em)"))
-        #expect(style.contains("left: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand))"))
+        #expect(style.contains("left: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset))"))
     }
 
     @Test func cycleBoxesRemainEqualWide() {
@@ -124,8 +124,8 @@ struct NewBuildingBlocksTests {
         // The line of the return path is aligned with its center (not its edge) under the first and the last box. The center
         // of a box results from the number of boxes: (width − gaps) / n / 2.
         let style = SlidesScaffold.slidesStyle
-        #expect(style.contains("--mitte: calc((100% - (var(--n) - 1) * var(--space-gap)) / var(--n) / 2)"))
-        #expect(style.contains("left: calc(var(--mitte) - var(--strich) / 2); right: calc(var(--mitte) - var(--strich) / 2)"))
+        #expect(style.contains("--middle: calc((100% - (var(--n) - 1) * var(--space-gap)) / var(--n) / 2)"))
+        #expect(style.contains("left: calc(var(--middle) - var(--stroke) / 2); right: calc(var(--middle) - var(--stroke) / 2)"))
         #expect(!style.contains("left: 15%; right: 15%"))
         for n in 3...8 { #expect(style.contains(".cycle:has(> li:nth-child(\(n))) { --n: \(n); }"), "\(n)") }
     }
@@ -134,8 +134,8 @@ struct NewBuildingBlocksTests {
         // `left` and `top` of an absolutely positioned arrow shape refer to the inner edge of the box (behind the border), but the gap
         // starts at its outer edge: without the border as offset the arrow sits shifted when the border is thick.
         let style = SlidesScaffold.slidesStyle
-        #expect(style.contains("left: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand)); width: calc(var(--space-gap) - 2 * var(--abstand));"))
-        #expect(style.contains("top: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand) + var(--shadow-offset)); height: calc(var(--space-gap) - 2 * var(--abstand) - var(--shadow-offset));"))
+        #expect(style.contains("left: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset)); width: calc(var(--space-gap) - 2 * var(--inset));"))
+        #expect(style.contains("top: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset) + var(--shadow-offset)); height: calc(var(--space-gap) - 2 * var(--inset) - var(--shadow-offset));"))
     }
 
     @Test func cycleNeedsAOrderedList() {

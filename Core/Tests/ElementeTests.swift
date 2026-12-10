@@ -52,7 +52,7 @@ struct ElementsTests {
     @Test func search() {
         #expect(SlidesElement.search("tab") == [.table])
         #expect(SlidesElement.search("table") == [.table])
-        #expect(SlidesElement.search("Image") == [.image, .imageWithCaption])
+        #expect(SlidesElement.search("Bild") == [.image, .imageWithCaption])
         #expect(SlidesElement.search("code") == [.codeBlock])
         #expect(SlidesElement.search("") == SlidesElement.allCases)
         #expect(SlidesElement.search("  ") == SlidesElement.allCases)

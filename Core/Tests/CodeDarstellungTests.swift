@@ -28,7 +28,7 @@ struct CodeDisplayTests {
         let style = SlidesScaffold.slidesStyle
         #expect(style.contains("pre[data-file]::before"))
         #expect(style.contains("attr(data-file)"))
-        #expect(style.contains("counter-increment: zeile"))
+        #expect(style.contains("counter-increment: line"))
         #expect(style.contains(".line.diff-added"))
         #expect(style.contains(".line.diff-removed"))
     }

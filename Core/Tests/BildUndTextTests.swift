@@ -72,7 +72,7 @@ struct ImageAndTextTests {
     }
 
     @Test func oldOptionRemoved() throws {
-        let json = #"{"name":"T","werte":{},"gestaltung":{"title-image-text":"box"}}"#
+        let json = #"{"name":"T","values":{},"design":{"title-image-text":"box"}}"#
         let t = try JSONDecoder().decode(Theme.self, from: Data(json.utf8))
         #expect(t.designValues["title-image-text"] == nil)
         #expect(t.imageFaded(for: titleSlide()))
@@ -137,13 +137,13 @@ struct ImageAndTextTests {
         // Calm dark image, light text: enough contrast – still a notice, without a number.
         let calm = findings(deck(s, image: Self.image(links: 0.05, right: 0.05)))
         #expect(calm.count == 1 && calm.first?.step == .toCheck)
-        #expect(calm.first?.message.contains("themselves") == true)
+        #expect(calm.first?.message.contains("selbst") == true)
         #expect(calm.first?.message.contains("Bild abschwächen") == true)
         #expect(calm.first?.message.contains(" : 1") == false)
         // Mixed image: the same notice, here too without a value.
         let mixed = findings(deck(s, image: Self.image(links: 0.0, right: 1.0))).first?.message ?? ""
         #expect(!mixed.contains(" : 1"))
-        #expect(mixed.contains("themselves") && mixed.contains("Bild abschwächen"))
+        #expect(mixed.contains("selbst") && mixed.contains("Bild abschwächen"))
     }
 
     @Test func weakenedImageNeedsNoHint() {

@@ -15,7 +15,7 @@ struct TablesLabelTests {
     /// One caption for all: like the title of the charts (small, bold, heading color).
     @Test func equalLikeTheTitleTheCharts() {
         #expect(style.contains("font-size: var(--size-sm); font-weight: 700; color: var(--color-heading); }"))
-        #expect(style.contains(".chart .titel { font-weight: 700; fill: var(--color-heading); }"))
+        #expect(style.contains(".chart .title { font-weight: 700; fill: var(--color-heading); }"))
     }
 
     /// In the matrix the cell spacing reaches to the table edge: the table sticks out by it and the caption is indented,

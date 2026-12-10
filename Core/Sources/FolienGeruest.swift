@@ -7,7 +7,7 @@ public enum SlidesScaffold {
     public static let width = 1920
     public static let height = 1080
 
-    /// Zoom factor with which the rendering fits the slide completely into `flaeche`.
+    /// Zoom factor with which the rendering fits the slide completely into `area`.
     /// The scaffold does not scale itself; the rendering (e.g. WKWebView `pageZoom`) does.
     public static func zoom(`for` area: CGSize) -> CGFloat {
         let factor = min(area.width / CGFloat(width), area.height / CGFloat(height))
@@ -130,7 +130,7 @@ public enum SlidesScaffold {
           /* No overflow: hidden on the table: it would also cut off the caption at the rounded corner. The corners of the cells are rounded individually below. */
           /* Caption of tables (also Matrix and Vergleich): left, movable with push-left/-center/-right, at the end of the table below it. */
           /* Same side spacing as the cells (0.6 em of the text size) so that caption and row text line up. */
-          /* One caption for all: small, bold, heading color – like the title of the charts (.chart .titel). */
+          /* One caption for all: small, bold, heading color – like the title of the charts (.chart .title). */
           caption { text-align: left; padding: 0 calc(var(--size-md) * 0.6) 0.4em; font-size: var(--size-sm); font-weight: 700; color: var(--color-heading); }
           caption:last-child, caption.push-bottom { caption-side: bottom; padding: 0.4em calc(var(--size-md) * 0.6) 0; margin: 0; }
           caption.push-left { display: table-caption; width: auto; margin: 0; text-align: left; }
@@ -167,22 +167,22 @@ public enum SlidesScaffold {
           /* Arrows between the boxes: a block arrow, traced after the bold system arrow (shaft 0.119 em, tip 0.62 em wide), as
              a shape with clip-path. The same arrow applies to flow, cycle and the cycle's return path. It is not tied to the line weight of the Theme,
              has no text (screen readers hear nothing) and sits centered in the gap. */
-          :is(.flow-horizontal, .flow-vertical, .cycle) { --strich: 0.12em; --halb: 0.31em; --abstand: calc(var(--space-gap) * 0.15); }
+          :is(.flow-horizontal, .flow-vertical, .cycle) { --stroke: 0.12em; --half: 0.31em; --inset: calc(var(--space-gap) * 0.15); }
           :is(.flow-horizontal, .flow-vertical) > li + li::before, .cycle > li + li::before { content: ""; position: absolute; background: var(--color-border); }
           /* left and top count from the inner edge of the box: the gap starts at the outer edge, so the border is added. */
           :is(.flow-horizontal, .cycle) > li + li::before {
-            left: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand)); width: calc(var(--space-gap) - 2 * var(--abstand));
-            top: 50%; height: calc(2 * var(--halb)); margin-top: calc(-1 * var(--halb));
-            clip-path: polygon(0 calc(var(--halb) - var(--strich) / 2), calc(100% - calc(var(--strich) * 1.4142) - var(--strich) / 2) calc(var(--halb) - var(--strich) / 2), calc(100% - calc(var(--strich) * 1.4142) - var(--halb)) 0, calc(100% - var(--halb)) 0, 100% var(--halb), calc(100% - var(--halb)) calc(2 * var(--halb)), calc(100% - calc(var(--strich) * 1.4142) - var(--halb)) calc(2 * var(--halb)), calc(100% - calc(var(--strich) * 1.4142) - var(--strich) / 2) calc(var(--halb) + var(--strich) / 2), 0 calc(var(--halb) + var(--strich) / 2));
+            left: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset)); width: calc(var(--space-gap) - 2 * var(--inset));
+            top: 50%; height: calc(2 * var(--half)); margin-top: calc(-1 * var(--half));
+            clip-path: polygon(0 calc(var(--half) - var(--stroke) / 2), calc(100% - calc(var(--stroke) * 1.4142) - var(--stroke) / 2) calc(var(--half) - var(--stroke) / 2), calc(100% - calc(var(--stroke) * 1.4142) - var(--half)) 0, calc(100% - var(--half)) 0, 100% var(--half), calc(100% - var(--half)) calc(2 * var(--half)), calc(100% - calc(var(--stroke) * 1.4142) - var(--half)) calc(2 * var(--half)), calc(100% - calc(var(--stroke) * 1.4142) - var(--stroke) / 2) calc(var(--half) + var(--stroke) / 2), 0 calc(var(--half) + var(--stroke) / 2));
           }
           /* The shadow of the boxes (ADR 0074) falls into the gap: the arrow starts behind it. */
-          :is(.flow-horizontal, .cycle) > li + li::before { left: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand) + var(--shadow-offset)); width: calc(var(--space-gap) - 2 * var(--abstand) - var(--shadow-offset)); }
+          :is(.flow-horizontal, .cycle) > li + li::before { left: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset) + var(--shadow-offset)); width: calc(var(--space-gap) - 2 * var(--inset) - var(--shadow-offset)); }
           .flow-vertical { flex-direction: column; align-items: center; }
           .flow-vertical > li { min-width: 50%; }
           .flow-vertical > li + li::before {
-            top: calc(-1 * var(--space-gap) - var(--border-width) + var(--abstand) + var(--shadow-offset)); height: calc(var(--space-gap) - 2 * var(--abstand) - var(--shadow-offset));
-            left: 50%; width: calc(2 * var(--halb)); margin-left: calc(-1 * var(--halb));
-            clip-path: polygon(calc(var(--halb) - var(--strich) / 2) 0, calc(var(--halb) - var(--strich) / 2) calc(100% - calc(var(--strich) * 1.4142) - var(--strich) / 2), 0 calc(100% - calc(var(--strich) * 1.4142) - var(--halb)), 0 calc(100% - var(--halb)), var(--halb) 100%, calc(2 * var(--halb)) calc(100% - var(--halb)), calc(2 * var(--halb)) calc(100% - calc(var(--strich) * 1.4142) - var(--halb)), calc(var(--halb) + var(--strich) / 2) calc(100% - calc(var(--strich) * 1.4142) - var(--strich) / 2), calc(var(--halb) + var(--strich) / 2) 0);
+            top: calc(-1 * var(--space-gap) - var(--border-width) + var(--inset) + var(--shadow-offset)); height: calc(var(--space-gap) - 2 * var(--inset) - var(--shadow-offset));
+            left: 50%; width: calc(2 * var(--half)); margin-left: calc(-1 * var(--half));
+            clip-path: polygon(calc(var(--half) - var(--stroke) / 2) 0, calc(var(--half) - var(--stroke) / 2) calc(100% - calc(var(--stroke) * 1.4142) - var(--stroke) / 2), 0 calc(100% - calc(var(--stroke) * 1.4142) - var(--half)), 0 calc(100% - var(--half)), var(--half) 100%, calc(2 * var(--half)) calc(100% - var(--half)), calc(2 * var(--half)) calc(100% - calc(var(--stroke) * 1.4142) - var(--half)), calc(var(--half) + var(--stroke) / 2) calc(100% - calc(var(--stroke) * 1.4142) - var(--stroke) / 2), calc(var(--half) + var(--stroke) / 2) 0);
           }
           :is(.group-horizontal, .group-vertical) { display: grid; gap: var(--space-gap); }
           .group-horizontal { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
@@ -199,7 +199,7 @@ public enum SlidesScaffold {
           :is(.cycle, .pyramid) > li[data-highlight] mark { background: none; color: inherit; padding: 0; }
           :is(.cycle, .pyramid) > li > :last-child { margin-bottom: 0; }
           /* Cycle: arrows between the boxes, below them a return path from the last to the first. */
-          .cycle { --n: 2; --mitte: calc((100% - (var(--n) - 1) * var(--space-gap)) / var(--n) / 2); display: flex; align-items: stretch; gap: var(--space-gap); position: relative; padding-bottom: calc(var(--space-block) * 1.6 + 1em); }
+          .cycle { --n: 2; --middle: calc((100% - (var(--n) - 1) * var(--space-gap)) / var(--n) / 2); display: flex; align-items: stretch; gap: var(--space-gap); position: relative; padding-bottom: calc(var(--space-block) * 1.6 + 1em); }
           .cycle:has(> li:nth-child(3)) { --n: 3; }
           .cycle:has(> li:nth-child(4)) { --n: 4; }
           .cycle:has(> li:nth-child(5)) { --n: 5; }
@@ -208,17 +208,17 @@ public enum SlidesScaffold {
           .cycle:has(> li:nth-child(8)) { --n: 8; }
           .cycle > li { flex: 1; min-width: 0; overflow-wrap: anywhere; position: relative; }
           .cycle::after {
-            content: ""; position: absolute; left: calc(var(--mitte) - var(--strich) / 2); right: calc(var(--mitte) - var(--strich) / 2); bottom: 0;
-            height: calc(var(--space-block) * 1.1 + var(--strich)); border-radius: 0 0 var(--radius) var(--radius);
-            box-shadow: inset 0 0 0 var(--strich) var(--color-border); clip-path: inset(var(--strich) 0 0 0);
+            content: ""; position: absolute; left: calc(var(--middle) - var(--stroke) / 2); right: calc(var(--middle) - var(--stroke) / 2); bottom: 0;
+            height: calc(var(--space-block) * 1.1 + var(--stroke)); border-radius: 0 0 var(--radius) var(--radius);
+            box-shadow: inset 0 0 0 var(--stroke) var(--color-border); clip-path: inset(var(--stroke) 0 0 0);
           }
           /* Return path: line and arrow are drawn to the same measure. The line's center lies under the center of the first and the last
-             box (--mitte, from the number of boxes); the arrow sits on its left end, its shaft lies on the line. */
+             box (--middle, from the number of boxes); the arrow sits on its left end, its shaft lies on the line. */
           .cycle::before {
             content: ""; position: absolute; background: var(--color-border);
-            left: calc(var(--mitte) - var(--halb)); width: calc(2 * var(--halb));
-            bottom: calc(var(--space-block) * 1.1 - 0.1em); height: calc(2 * var(--halb) + 0.4em);
-            clip-path: polygon(calc(var(--halb) - var(--strich) / 2) 100%, calc(var(--halb) - var(--strich) / 2) calc(calc(var(--strich) * 1.4142) + var(--strich) / 2), 0 calc(calc(var(--strich) * 1.4142) + var(--halb)), 0 var(--halb), var(--halb) 0, calc(2 * var(--halb)) var(--halb), calc(2 * var(--halb)) calc(calc(var(--strich) * 1.4142) + var(--halb)), calc(var(--halb) + var(--strich) / 2) calc(calc(var(--strich) * 1.4142) + var(--strich) / 2), calc(var(--halb) + var(--strich) / 2) 100%);
+            left: calc(var(--middle) - var(--half)); width: calc(2 * var(--half));
+            bottom: calc(var(--space-block) * 1.1 - 0.1em); height: calc(2 * var(--half) + 0.4em);
+            clip-path: polygon(calc(var(--half) - var(--stroke) / 2) 100%, calc(var(--half) - var(--stroke) / 2) calc(calc(var(--stroke) * 1.4142) + var(--stroke) / 2), 0 calc(calc(var(--stroke) * 1.4142) + var(--half)), 0 var(--half), var(--half) 0, calc(2 * var(--half)) var(--half), calc(2 * var(--half)) calc(calc(var(--stroke) * 1.4142) + var(--half)), calc(var(--half) + var(--stroke) / 2) calc(calc(var(--stroke) * 1.4142) + var(--stroke) / 2), calc(var(--half) + var(--stroke) / 2) 100%);
           }
           /* Pyramid: the first entry is the top; counted from the bottom each level gets narrower. */
           .pyramid { display: flex; flex-direction: column; align-items: center; gap: calc(var(--space-gap) / 2); }
@@ -233,15 +233,15 @@ public enum SlidesScaffold {
           .chart { margin-bottom: var(--space-block); }
           .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
           .chart text { font-family: var(--font-body); font-size: var(--size-sm); font-variant-numeric: tabular-nums; fill: var(--color-text); }
-          .chart .titel { font-weight: 700; fill: var(--color-heading); }
-          .chart .wert { font-weight: 600; }
-          .chart .stark { font-weight: 700; }
-          .chart .summe { font-size: calc(var(--size-sm) * 1.7); font-weight: 700; }
-          .chart .achse { fill: var(--color-text-muted); font-size: calc(var(--size-sm) * 0.85); }
-          .chart .klein { font-size: calc(var(--size-sm) * 0.8); }
-          .chart .gitter { stroke: var(--color-chart-grid); stroke-width: min(var(--line-width), 2px); }
-          .chart .nulllinie { stroke: var(--color-chart-border); stroke-width: var(--line-width); }
-          .chart :is(.bar, .segment, .legende) { stroke: var(--color-chart-border); stroke-width: var(--border-width); stroke-linejoin: round; }
+          .chart .title { font-weight: 700; fill: var(--color-heading); }
+          .chart .value { font-weight: 600; }
+          .chart .strong { font-weight: 700; }
+          .chart .sum { font-size: calc(var(--size-sm) * 1.7); font-weight: 700; }
+          .chart .axis { fill: var(--color-text-muted); font-size: calc(var(--size-sm) * 0.85); }
+          .chart .small { font-size: calc(var(--size-sm) * 0.8); }
+          .chart .grid { stroke: var(--color-chart-grid); stroke-width: min(var(--line-width), 2px); }
+          .chart .zero-line { stroke: var(--color-chart-border); stroke-width: var(--line-width); }
+          .chart :is(.bar, .segment, .legend) { stroke: var(--color-chart-border); stroke-width: var(--border-width); stroke-linejoin: round; }
           /* If a table cannot be drawn, it stays visible as an ordinary table. */
           :is(.chart-bar, .chart-bar-horizontal, .chart-bar-stacked, .chart-donut):not(.visually-hidden) { margin: 0 0 var(--space-block); }
           /* Matrix and Vergleich: tables with header cells (ADR 0041). */
@@ -290,9 +290,9 @@ public enum SlidesScaffold {
           .line.highlighted + .line.highlighted::before { top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
           /* File name as a header above the block; line numbers as counters that are neither copied nor read aloud (empty alternative text). */
           pre[data-file]::before { content: attr(data-file); display: block; font-weight: 700; margin: -0.6em -0.8em 0.6em; padding: 0.4em 0.8em; border-bottom: var(--code-border-width) solid var(--color-code-border); }
-          code[data-line-numbers] { counter-reset: zeile; }
-          code[data-line-numbers] .line { counter-increment: zeile; padding-left: 3em; }
-          code[data-line-numbers] .line::after { content: counter(zeile) / ""; position: absolute; left: 0.8em; width: 1.6em; text-align: right; color: var(--color-text-muted); }
+          code[data-line-numbers] { counter-reset: line; }
+          code[data-line-numbers] .line { counter-increment: line; padding-left: 3em; }
+          code[data-line-numbers] .line::after { content: counter(line) / ""; position: absolute; left: 0.8em; width: 1.6em; text-align: right; color: var(--color-text-muted); }
           /* Diff: background only supports, „+“ and „-“ appear as characters in the text. */
           .line.diff-added { background: color-mix(in srgb, var(--syntax-string) 18%, transparent); }
           .line.diff-removed { background: color-mix(in srgb, var(--color-error) 18%, transparent); }

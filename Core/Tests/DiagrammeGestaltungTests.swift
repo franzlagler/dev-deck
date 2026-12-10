@@ -12,8 +12,8 @@ struct ChartsDesignTests {
     }
 
     @Test func zeroLineFollowsTheRadius() {
-        #expect(css().contains(".chart .nulllinie { stroke-linecap: round; }"))
-        #expect(css(radius: "0px").contains(".chart .nulllinie { stroke-linecap: butt; }"))
+        #expect(css().contains(".chart .zero-line { stroke-linecap: round; }"))
+        #expect(css(radius: "0px").contains(".chart .zero-line { stroke-linecap: butt; }"))
     }
 
     @Test func optionInSchema() {
@@ -26,21 +26,21 @@ struct ChartsDesignTests {
     }
 
     @Test func pointsAreRoundAtRadius() {
-        #expect(css().contains(".chart .gitter { stroke-dasharray: 0 calc(min(var(--line-width), 2px) * 4); stroke-linecap: round; }"))
+        #expect(css().contains(".chart .grid { stroke-dasharray: 0 calc(min(var(--line-width), 2px) * 4); stroke-linecap: round; }"))
     }
 
     @Test func pointsAreAngularWithoutRadius() {
-        #expect(css(radius: "0px").contains(".chart .gitter { stroke-dasharray: min(var(--line-width), 2px) calc(min(var(--line-width), 2px) * 3); stroke-linecap: butt; }"))
+        #expect(css(radius: "0px").contains(".chart .grid { stroke-dasharray: min(var(--line-width), 2px) calc(min(var(--line-width), 2px) * 3); stroke-linecap: butt; }"))
     }
 
     @Test func strokes() {
-        #expect(css(["chart-grid": "dashes"]).contains(".chart .gitter { stroke-dasharray: calc(min(var(--line-width), 2px) * 3) calc(min(var(--line-width), 2px) * 4); stroke-linecap: round; }"))
+        #expect(css(["chart-grid": "dashes"]).contains(".chart .grid { stroke-dasharray: calc(min(var(--line-width), 2px) * 3) calc(min(var(--line-width), 2px) * 4); stroke-linecap: round; }"))
         #expect(css(["chart-grid": "dashes"], radius: "0px").contains("stroke-linecap: butt; }"))
     }
 
     @Test func solidAndNo() {
-        #expect(css(["chart-grid": "solid"]).contains(".chart .gitter { stroke-dasharray: none; }"))
-        #expect(css(["chart-grid": "none"]).contains(".chart .gitter { display: none; }"))
+        #expect(css(["chart-grid": "solid"]).contains(".chart .grid { stroke-dasharray: none; }"))
+        #expect(css(["chart-grid": "none"]).contains(".chart .grid { display: none; }"))
     }
 
     @Test func sampleSlideShowsAChart() {
