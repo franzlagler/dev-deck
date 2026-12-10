@@ -43,7 +43,7 @@ public struct Background: Codable, Equatable, Hashable, Sendable {
     public init(kind: Kind, colors: [String] = [], direction: Direction = .byBottom, medium: String? = nil,
                 display: Display = .fill) {
         self.kind = kind
-        self.colors = colors.map { Color(css: $0)?.hex ?? $0.trimmingCharacters(in: .whitespaces) }
+        self.colors = colors.map { RGBColor(css: $0)?.hex ?? $0.trimmingCharacters(in: .whitespaces) }
         self.direction = direction
         self.medium = medium
         self.display = display
@@ -85,19 +85,19 @@ extension Background {
 
     /// Is the value an opaque color or a reference to a color token?
     static func isValid(_ value: String) -> Bool {
-        token(in: value) != nil || Color(css: value) != nil
+        token(in: value) != nil || RGBColor(css: value) != nil
     }
 
     /// The color value, with references resolved in the Theme.
-    public static func color(_ value: String, theme: Theme) -> Color? {
-        token(in: value).map { Color(css: theme.value($0)) } ?? Color(css: value)
+    public static func color(_ value: String, theme: Theme) -> RGBColor? {
+        token(in: value).map { RGBColor(css: theme.value($0)) } ?? RGBColor(css: value)
     }
 
     private var countOk: Bool { colors.count == (kind == .gradient ? 2 : 1) }
 
     /// Colors at densely distributed spots of the surface, blended in sRGB as in the browser.
     /// Empty for image or invalid colors.
-    public func samples(`for` theme: Theme) -> [Color] {
+    public func samples(`for` theme: Theme) -> [RGBColor] {
         guard kind != .image, countOk else { return [] }
         let colors = colors.compactMap { Self.color($0, theme: theme) }
         guard colors.count == self.colors.count else { return [] }
@@ -106,7 +106,7 @@ extension Background {
         return (0..<Self.samplesPerGradient).map { i in
             let t = Double(i) / Double(Self.samplesPerGradient - 1)
             func k(_ x: Int, _ y: Int) -> Int { Int((Double(x) + (Double(y) - Double(x)) * t).rounded()) }
-            return Color(red: k(a.red, b.red), green: k(a.green, b.green), blue: k(a.blue, b.blue))
+            return RGBColor(red: k(a.red, b.red), green: k(a.green, b.green), blue: k(a.blue, b.blue))
         }
     }
 
@@ -128,7 +128,7 @@ extension Background {
         var fulfillment = Double.infinity
         var contrast = Double.infinity
         for (token, minimum) in Self.requirements(font) {
-            guard let color = Color(css: theme.value(token)) else { return nil }
+            guard let color = RGBColor(css: theme.value(token)) else { return nil }
             let worst = samples.map { color.contrast(to: $0) }.min()!
             fulfillment = min(fulfillment, worst / minimum)
             if minimum >= 4.5 { contrast = min(contrast, worst) }
@@ -160,7 +160,7 @@ extension Background {
 
     /// Does the accent color suffice as a text color everywhere on the background?
     func accentSuffices(_ theme: Theme) -> Bool {
-        guard let accent = Color(css: theme.value("color-accent")) else { return false }
+        guard let accent = RGBColor(css: theme.value("color-accent")) else { return false }
         return samples(for: theme).allSatisfy { accent.contrast(to: $0) >= 4.5 }
     }
 }
@@ -333,7 +333,7 @@ extension Background {
     public static func suggestions(`for` theme: Theme) -> [ColorSuggestion] {
         var result: [(names: [String], token: String, hex: String)] = []
         for (name, token) in suggestionTokens {
-            guard let hex = Color(css: theme.value(token))?.hex else { continue }
+            guard let hex = RGBColor(css: theme.value(token))?.hex else { continue }
             if let i = result.firstIndex(where: { $0.hex == hex }) {
                 result[i].names.append(name)
             } else {
@@ -466,7 +466,7 @@ extension Theme {
     /// The lighter and the darker of text and background color.
     public var lightAndDark: (light: String, dark: String) {
         let (a, b) = (value("color-text"), value("color-background"))
-        let la = Color(css: a)?.luminance ?? 0, lb = Color(css: b)?.luminance ?? 1
+        let la = RGBColor(css: a)?.luminance ?? 0, lb = RGBColor(css: b)?.luminance ?? 1
         return la >= lb ? (a, b) : (b, a)
     }
 
@@ -544,13 +544,13 @@ extension Deck {
 
     /// Worst contrast of a color against the image in the text area; `nil` without a readable image.
     public func contrastOnImage(`for` slide: Slide, color: String) -> Double? {
-        guard let f = Color(css: color), let a = imageInTextArea(for: slide) else { return nil }
+        guard let f = RGBColor(css: color), let a = imageInTextArea(for: slide) else { return nil }
         return a.grid.worstContrast(f, x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1)
     }
 
     /// Fraction of the text area on which a color reaches at least 4.5 : 1; `nil` without a readable image.
     func readableShareOnImage(`for` slide: Slide, color: String) -> Double? {
-        guard let f = Color(css: color), let a = imageInTextArea(for: slide) else { return nil }
+        guard let f = RGBColor(css: color), let a = imageInTextArea(for: slide) else { return nil }
         return a.grid.readableShare(f, x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1)
     }
 

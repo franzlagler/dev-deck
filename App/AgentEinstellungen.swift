@@ -11,7 +11,7 @@ struct AgentSettings: View {
     @State private var integration = MCPIntegration.shared
     @State private var copied: String?
     @State private var message: String?
-    @State private var check: [String] = []
+    @State private var checkLines: [String] = []
     @State private var helper = HelperInstallation.state
     @State private var confirmReset = false
     @AppStorage(Setting.agentPrograms) private var stateData = Data()
@@ -367,7 +367,7 @@ struct AgentSettings: View {
                 }
             }
             Button("Check") { check() }
-            ForEach(check, id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary) }
+            ForEach(checkLines, id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary) }
         }
     }
 
@@ -378,6 +378,6 @@ struct AgentSettings: View {
         lines.append(helper == .current ? String(localized: "Helper: present and up to date") : helper == .locked ? String(localized: "Helper: blocked by macOS – run the command under “Allow”") : String(localized: "Helper: \(helperText) – install it above"))
         lines.append(integration.port != nil ? String(localized: "Connection: running") : String(localized: "Connection: not running – turn “Use the agent” off and on again"))
         lines.append(String(localized: "Restart Claude afterwards; it loads the tools when it starts."))
-        check = lines
+        checkLines = lines
     }
 }

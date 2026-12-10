@@ -13,14 +13,14 @@ struct ContrastRule: Rule {
 
     private func pairFindings(_ deck: Deck) -> [Finding] {
         deck.theme.contrastPairs.compactMap { pair in
-            guard let front = Color(css: deck.theme.value(pair.foreground)),
-                  let back = Color(css: deck.theme.value(pair.background)) else { return nil }
+            guard let front = RGBColor(css: deck.theme.value(pair.foreground)),
+                  let back = RGBColor(css: deck.theme.value(pair.background)) else { return nil }
             let contrast = front.contrast(to: back)
             guard contrast < pair.minimum else { return nil }
-            let `is` = String(format: "%.2f", contrast)
+            let actual = String(format: "%.2f", contrast)
             let expected = pair.minimum == pair.minimum.rounded() ? String(Int(pair.minimum)) : String(pair.minimum)
             return Finding(rule: id, slideID: nil,
-                          message: L("Theme: \(TokenSchema.titleText(pair.foreground)) on \(TokenSchema.titleText(pair.background)) has only \(`is`) : 1 contrast, \(expected) : 1 is required.")
+                          message: L("Theme: \(TokenSchema.titleText(pair.foreground)) on \(TokenSchema.titleText(pair.background)) has only \(actual) : 1 contrast, \(expected) : 1 is required.")
                             + (pair.reasonText.map { L(" (design option: \($0))") } ?? ""))
         }
     }

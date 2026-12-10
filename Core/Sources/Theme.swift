@@ -127,7 +127,7 @@ public struct TokenDefinition: Equatable, Sendable {
         let w = value.trimmingCharacters(in: .whitespaces)
         switch kind {
         case .color:
-            return Color(css: w) == nil ? L("“\(value)” is not a valid color. Allowed are #rgb, #rrggbb and rgb(r, g, b).") : nil
+            return RGBColor(css: w) == nil ? L("“\(value)” is not a valid color. Allowed are #rgb, #rrggbb and rgb(r, g, b).") : nil
         case .font:
             if w.isEmpty { return L("The font value must not be empty.") }
             if w.contains(where: { ";{}<>\n\r\\".contains($0) }) { return L("The font value contains invalid characters.") }
@@ -546,8 +546,8 @@ public struct Theme: Equatable, Hashable, Sendable, Codable {
 
     /// Dark Theme: light text on a dark background – background closer to black than to white.
     public var isDark: Bool {
-        guard let reason = Color(css: value("color-background")) else { return false }
-        return reason.contrast(to: Color(red: 0, green: 0, blue: 0)) < reason.contrast(to: Color(red: 255, green: 255, blue: 255))
+        guard let reason = RGBColor(css: value("color-background")) else { return false }
+        return reason.contrast(to: RGBColor(red: 0, green: 0, blue: 0)) < reason.contrast(to: RGBColor(red: 255, green: 255, blue: 255))
     }
 
     /// Below this margin (in pixels) the content sits so close to the edge that projectors can crop it.

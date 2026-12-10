@@ -81,8 +81,8 @@ struct BackgroundTests {
         let h = Background.gradient("#ffffff", "#000000")
         let samples = h.samples(for: .standard)
         #expect(samples.count > 20)
-        #expect(samples.first == Color(red: 255, green: 255, blue: 255))
-        #expect(samples.last == Color(red: 0, green: 0, blue: 0))
+        #expect(samples.first == RGBColor(red: 255, green: 255, blue: 255))
+        #expect(samples.last == RGBColor(red: 0, green: 0, blue: 0))
         #expect(h.fontColors(for: .standard) == nil)
         #expect(findings(deck(h)).count == 1)
     }
@@ -122,7 +122,7 @@ struct BackgroundTests {
         var light = Theme.standard
         light.values["color-accent"] = "#fff8e1"
         let h = Background.color("var(--color-accent)")
-        #expect(h.samples(for: light) == [Color(red: 0xff, green: 0xf8, blue: 0xe1)])
+        #expect(h.samples(for: light) == [RGBColor(red: 0xff, green: 0xf8, blue: 0xe1)])
         #expect(h.fontColors(for: light) == .theme)
     }
 

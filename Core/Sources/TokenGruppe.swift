@@ -174,7 +174,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         func w(_ text: String) -> String { Localization.display(text) }
         let available = Double(SlidesScaffold.height) - 2 * px(theme, "space-slide")
         let textWidth = Double(SlidesScaffold.width) - 2 * px(theme, "space-slide") - labelWidth - 40
-        let header = #"<h2 class="visually-hidden">\#(w("Größsteps"))</h2>"# + "\n"
+        let header = #"<h2 class="visually-hidden">\#(w("Size levels"))</h2>"# + "\n"
         let headingStyle = "font-family: var(--font-heading); font-weight: var(--font-weight-heading); letter-spacing: var(--letter-spacing-heading); line-height: var(--line-height-heading)"
 
         func line(_ z: (step: SizeStep, role: String, heading: Bool, texts: [String])) -> String {
@@ -216,13 +216,13 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         switch self {
         case .colors:
             // All colors in one real slide: title and subtitle, text with link and source, below it surface and accent.
-            let link = #"<a href="https://www.swift.org/documentation/">\#(w("the Swift-Documentation"))</a>"#
+            let link = #"<a href="https://www.swift.org/documentation/">\#(w("the Swift documentation"))</a>"#
             return [slide("colors", title: "Colors", visible: true, """
             <hgroup>
-              <h2>\(w("Async/Await in the Practice"))</h2>
-              <p>\(w("Swift Concurrency without Callback-Chaos"))</p>
+              <h2>\(w("Async/await in practice"))</h2>
+              <p>\(w("Swift concurrency without callback chaos"))</p>
             </hgroup>
-            <p>\(L("Structured Concurrencyäfrequency makes asynchronous Code readable – more toIt in \(link)."))</p>
+            <p>\(L("Structured concurrency makes asynchronous code readable – more in \(link)."))</p>
             <p class="muted">\(w("Source: Swift Evolution, SE-0296"))</p>
             <ul class="group-horizontal">
               <li>\(w("Callbacks"))</li>
@@ -233,18 +233,18 @@ public enum TokenGroup: String, CaseIterable, Sendable {
             // A single slide as from a talk: title with subtitle (the title wraps so you can see the line height),
             // a paragraph with a bold word, inline code and link, a list, a code block with the characters by which you tell fonts
             // apart (0 O, 1 l I), and the source as secondary text. All three fonts are thus in use.
-            let bold = "<strong>\(w("clear Lifecycle"))</strong>"
-            let link = #"<a href="https://www.swift.org/documentation/">\#(w("the Swift-Documentation"))</a>"#
+            let bold = "<strong>\(w("clear lifecycle"))</strong>"
+            let link = #"<a href="https://www.swift.org/documentation/">\#(w("the Swift documentation"))</a>"#
             let group = "<code>withTaskGroup</code>"
             return [slide("font", title: "Font", visible: true, """
             <hgroup>
-              <h2>\(w("Why structured Concurrencyäfrequency Failure früher visible makes"))</h2>
-              <p>\(w("Swift Concurrency without Callback-Chaos"))</p>
+              <h2>\(w("Why structured concurrency makes errors visible earlier in a project"))</h2>
+              <p>\(w("Swift concurrency without callback chaos"))</p>
             </hgroup>
-            <p>\(L("Tasks have a \(bold): Is the üparent Task cancelled, ends also all Children – see \(link)."))</p>
+            <p>\(L("Tasks have a \(bold): if the parent task is cancelled, all children end too – see \(link)."))</p>
             <ul>
-              <li>\(L("\(group) waits on all Children"))</li>
-              <li>\(w("Abort `is` automatically passedOn"))</li>
+              <li>\(L("\(group) waits for all children"))</li>
+              <li>\(w("Cancellation is passed on automatically"))</li>
             </ul>
             <pre><code class="language-swift">try await group.next()   // 0 O · 1 l I → { }</code></pre>
             <p class="muted size-sm">\(w("Source: Swift Evolution, SE-0296"))</p>
@@ -264,7 +264,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
               <li>Deploy</li>
             </ol>
             <div class="columns">
-              <div class="box" style="align-content: center"><p>\(L("UI-Code läuft on the \(actor)"))</p></div>
+              <div class="box" style="align-content: center"><p>\(L("UI code runs on the \(actor)"))</p></div>
               <pre><code>try await api.fetch()</code></pre>
             </div>
             """), slide("callouts", title: "Callouts", CalloutVariant.allCases.map {
@@ -274,20 +274,20 @@ public enum TokenGroup: String, CaseIterable, Sendable {
             func line(_ name: String, _ values: [Int]) -> String {
                 "  <tr>\n    <th scope=\"row\">\(name)</th>\n" + values.map { "    <td>\($0)</td>\n" }.joined() + "  </tr>\n"
             }
-            let rows = (1...3).map { "    <th scope=\"col\">\(w("Row \($0)"))</th>\n" }.joined()
-            let bar = "<table class=\"chart-bar\">\n  <caption>\(w("Revenue je Quarter"))</caption>\n  <tr>\n    <td></td>\n\(rows)  </tr>\n"
+            let rows = (1...3).map { "    <th scope=\"col\">\(w("Series \($0)"))</th>\n" }.joined()
+            let bar = "<table class=\"chart-bar\">\n  <caption>\(w("Revenue per quarter"))</caption>\n  <tr>\n    <td></td>\n\(rows)  </tr>\n"
                 + line("Q1", [30, 22, 14]) + line("Q2", [50, 31, 20]) + line("Q3", [38, 40, 26]) + "</table>"
-            let parts = (1...6).map { line(w("Reihe \($0)"), [[30, 22, 18, 14, 10, 6][$0 - 1]]) }.joined()
+            let parts = (1...6).map { line(w("Series \($0)"), [[30, 22, 18, 14, 10, 6][$0 - 1]]) }.joined()
             let donut = "<table class=\"chart-donut push-center\">\n  <caption class=\"push-center\">\(w("Shares"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Share"))</th>\n  </tr>\n" + parts + "  <tfoot>\n    <tr>\n      <th scope=\"row\">\(w("Total"))</th>\n      <td>100 %</td>\n    </tr>\n  </tfoot>\n</table>"
-            let header = "  <tr>\n    <th scope=\"col\">\(w("Quarter"))</th>\n    <th scope=\"col\">\(w("Row 1"))</th>\n    <th scope=\"col\">\(w("Row 2"))</th>\n  </tr>\n"
+            let header = "  <tr>\n    <th scope=\"col\">\(w("Quarter"))</th>\n    <th scope=\"col\">\(w("Series 1"))</th>\n    <th scope=\"col\">\(w("Series 2"))</th>\n  </tr>\n"
             func row(_ q: String, _ a: Int, _ b: Int) -> String {
                 "  <tr>\n    <th scope=\"row\">\(q)</th>\n    <td>\(a)</td>\n    <td>\(b)</td>\n  </tr>\n"
             }
-            let table = "<table>\n  <caption>\(w("Revenue je Quarter"))</caption>\n" + header + row("Q1", 30, 22) + row("Q2", 50, 31) + row("Q3", 38, 40) + "</table>"
+            let table = "<table>\n  <caption>\(w("Revenue per quarter"))</caption>\n" + header + row("Q1", 30, 22) + row("Q2", 50, 31) + row("Q3", 38, 40) + "</table>"
             return [slide("charts-bar", title: "Charts", bar), slide("charts-donut", title: "Donut chart", donut), slide("charts-table", title: "Table", table)]
         case .code:
             return [slide("code", title: "Code", """
-            <pre><code class="language-swift">// \(w("Lädt all Presentäge parallel"))
+            <pre><code class="language-swift">// \(w("Loads all talks in parallel"))
             func loadTalks(_ ids: [Talk.ID]) async throws -&gt; [Talk] {
                 try await withThrowingTaskGroup(of: Talk.self) { group in
                     for id in ids { group.addTask { try await api.talk(id) } }

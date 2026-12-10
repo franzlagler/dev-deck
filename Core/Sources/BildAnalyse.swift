@@ -12,7 +12,7 @@ public struct ImageGrid: Sendable {
 
     /// Share of the area in the region (fractions 0…1, y from the top) on which a color has at least this contrast.
     /// For images with light and dark zones this says more than the worst point.
-    public func readableShare(_ color: Color, from contrast: Double = 4.5, x0: Double, y0: Double, x1: Double, y1: Double) -> Double {
+    public func readableShare(_ color: RGBColor, from contrast: Double = 4.5, x0: Double, y0: Double, x1: Double, y1: Double) -> Double {
         let l = color.luminance
         let xs = max(0, Int((x0 * Double(width)).rounded(.down)))..<min(width, Int((x1 * Double(width)).rounded(.up)))
         let ys = max(0, Int((y0 * Double(height)).rounded(.down)))..<min(height, Int((y1 * Double(height)).rounded(.up)))
@@ -29,7 +29,7 @@ public struct ImageGrid: Sendable {
 
     /// Worst contrast of a color against the image in the region (fractions 0…1, y from the top), excluding the worst
     /// 2 % of pixels (noise, isolated highlights).
-    public func worstContrast(_ color: Color, x0: Double, y0: Double, x1: Double, y1: Double) -> Double {
+    public func worstContrast(_ color: RGBColor, x0: Double, y0: Double, x1: Double, y1: Double) -> Double {
         let l = color.luminance
         let xs = max(0, Int((x0 * Double(width)).rounded(.down)))..<min(width, Int((x1 * Double(width)).rounded(.up)))
         let ys = max(0, Int((y0 * Double(height)).rounded(.down)))..<min(height, Int((y1 * Double(height)).rounded(.up)))
@@ -83,7 +83,7 @@ public enum ImageAnalysis {
         var values: [Double] = []
         values.reserveCapacity(b * h)
         for i in 0..<(b * h) {
-            values.append(Color(red: Int(pixel[i * 4]), green: Int(pixel[i * 4 + 1]), blue: Int(pixel[i * 4 + 2])).luminance)
+            values.append(RGBColor(red: Int(pixel[i * 4]), green: Int(pixel[i * 4 + 1]), blue: Int(pixel[i * 4 + 2])).luminance)
         }
         let grid = ImageGrid(width: b, height: h, luminances: values)
         lock.lock()

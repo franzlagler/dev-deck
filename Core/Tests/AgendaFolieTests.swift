@@ -18,12 +18,12 @@ struct AgendaSlideTests {
     }
 
     @Test func layoutPutsAAgendaSlideAn() {
-        #expect(Layout.agenda.slideType == .agenda)
+        #expect(SlideLayout.agenda.slideType == .agenda)
         var d = deck
         let id = d.newSlide(by: nil, layout: .agenda)
         #expect(d.slides.first { $0.id == id }?.slideType == .agenda)
         // The HTML is content only: title and a simple list, without a class.
-        let html = Layout.agenda.html(in: deck)
+        let html = SlideLayout.agenda.html(in: deck)
         #expect(html.contains("<ol>") && !html.contains(#"class="agenda""#))
     }
 

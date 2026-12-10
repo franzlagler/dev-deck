@@ -131,7 +131,7 @@ struct FindingsPanel: View {
 }
 
 /// Overall overview in the "Befunde" tab: counter, slides with Befunde and Befunde of the whole deck.
-struct FindingsOverview: View {
+struct FindingsOverviewView: View {
     let overview: FindingsOverview
     let currentSlide: Slide.ID?
     let select: (Slide.ID) -> Void

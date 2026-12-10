@@ -75,8 +75,8 @@ struct ThemeTests {
     @Test func standardThemeSatisfiesAllContrastPairs() {
         let theme = Theme.standard
         for pair in TokenSchema.contrastPairs {
-            let v = Color(css: theme.value(pair.foreground))!
-            let h = Color(css: theme.value(pair.background))!
+            let v = RGBColor(css: theme.value(pair.foreground))!
+            let h = RGBColor(css: theme.value(pair.background))!
             #expect(v.contrast(to: h) >= pair.minimum, "\(pair.foreground) auf \(pair.background)")
         }
     }

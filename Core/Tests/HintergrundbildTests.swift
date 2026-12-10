@@ -70,9 +70,9 @@ struct TextOnBackgroundImageTests {
     }
 
     /// Blends the area color with opacity over white or black – like the browser in sRGB.
-    private func mix(_ area: Color, _ opacity: Double, over image: Int) -> Color {
+    private func mix(_ area: RGBColor, _ opacity: Double, over image: Int) -> RGBColor {
         func k(_ f: Int) -> Int { Int((opacity * Double(f) + (1 - opacity) * Double(image)).rounded()) }
-        return Color(red: k(area.red), green: k(area.green), blue: k(area.blue))
+        return RGBColor(red: k(area.red), green: k(area.green), blue: k(area.blue))
     }
 
     @Test(arguments: ["accent", "background", "surface"])
@@ -81,12 +81,12 @@ struct TextOnBackgroundImageTests {
         let opacity = Design.veilOpacity(for: theme, area: area)
         #expect(Double(opacity)! > 0 && Double(opacity)! <= 1)
         let f = Design.Area(area)
-        let reason = Color(css: theme.value(f.background))!
+        let reason = RGBColor(css: theme.value(f.background))!
         for image in [0, 255] {
             let bottom = mix(reason, Double(opacity)!, over: image)
-            #expect(Color(css: theme.value(f.text))!.contrast(to: bottom) >= 4.5, "\(area) Text over \(image)")
-            #expect(Color(css: theme.value(f.secondaryText))!.contrast(to: bottom) >= 4.5, "\(area) Secondary text over \(image)")
-            #expect(Color(css: theme.value(f.heading))!.contrast(to: bottom) >= 3, "\(area) Heading over \(image)")
+            #expect(RGBColor(css: theme.value(f.text))!.contrast(to: bottom) >= 4.5, "\(area) Text over \(image)")
+            #expect(RGBColor(css: theme.value(f.secondaryText))!.contrast(to: bottom) >= 4.5, "\(area) Secondary text over \(image)")
+            #expect(RGBColor(css: theme.value(f.heading))!.contrast(to: bottom) >= 3, "\(area) Heading over \(image)")
         }
     }
 
@@ -98,9 +98,9 @@ struct TextOnBackgroundImageTests {
     @Test func eyebrowInAccentOnVeilIsChecked() {
         let theme = Theme(name: "T", design: ["section-background": "background", "section-kicker-color": "accent"])
         let opacity = Double(Design.veilOpacity(for: theme, area: "background"))!
-        let reason = Color(css: theme.value("color-background"))!
+        let reason = RGBColor(css: theme.value("color-background"))!
         for image in [0, 255] {
-            #expect(Color(css: theme.value("color-accent"))!.contrast(to: mix(reason, opacity, over: image)) >= 4.5)
+            #expect(RGBColor(css: theme.value("color-accent"))!.contrast(to: mix(reason, opacity, over: image)) >= 4.5)
         }
     }
 

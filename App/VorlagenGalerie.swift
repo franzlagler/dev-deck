@@ -8,9 +8,9 @@ import SwiftUI
 /// Keyboard: arrow keys and space/Enter, digits 1–7 select directly, Esc closes.
 struct LayoutsGallery: View {
     let deck: Deck
-    let select: (Layout) -> Void
+    let select: (SlideLayout) -> Void
 
-    @FocusState private var focus: Layout?
+    @FocusState private var focus: SlideLayout?
 
     private let columns = Array(repeating: GridItem(.fixed(152), spacing: 10), count: 3)
 
@@ -18,28 +18,28 @@ struct LayoutsGallery: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("New Slide").font(.headline)
             LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
-                ForEach(Array(Layout.allCases.enumerated()), id: \.element) { index, layout in
+                ForEach(Array(SlideLayout.allCases.enumerated()), id: \.element) { index, layout in
                     LayoutsCard(layout: layout, number: index + 1, deck: deck) { select(layout) }
                         .focused($focus, equals: layout)
                 }
             }
             .padding(10)
             .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: 10))
-            Text("Digit 1–\(Layout.allCases.count) selects directly · Arrow keys and Return · Esc closes")
+            Text("Digit 1–\(SlideLayout.allCases.count) selects directly · Arrow keys and Return · Esc closes")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(16)
         .onAppear { focus = .empty }
         .onKeyPress(characters: .decimalDigits) { key in
-            guard let digit = Int(key.characters), Layout.allCases.indices.contains(digit - 1) else { return .ignored }
-            select(Layout.allCases[digit - 1])
+            guard let digit = Int(key.characters), SlideLayout.allCases.indices.contains(digit - 1) else { return .ignored }
+            select(SlideLayout.allCases[digit - 1])
             return .handled
         }
     }
 }
 
 private struct LayoutsCard: View {
-    let layout: Layout
+    let layout: SlideLayout
     let number: Int
     let deck: Deck
     let select: () -> Void

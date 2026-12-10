@@ -166,7 +166,7 @@ struct ShareDialog: View {
                     ? TextVersion.html(for: deck, withNotes: options.withNotes, author: Setting.authorName) : nil
                 pdfSave = PDFExportDocument(pdf: pdf, textVersion: textVersion, names: names)
             } catch {
-                error = error.localizedDescription
+                self.error = error.localizedDescription
             }
         }
     }
@@ -203,7 +203,7 @@ struct ShareDialog: View {
             guard let view = anchor.view else { return }
             NSSharingServicePicker(items: files).show(relativeTo: view.bounds, of: view, preferredEdge: .maxY)
         } catch {
-            error = String(localized: "The copy could not be prepared: \(error.localizedDescription)")
+            self.error = String(localized: "The copy could not be prepared: \(error.localizedDescription)")
         }
     }
 }

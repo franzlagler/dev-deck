@@ -2,7 +2,7 @@ import Foundation
 
 /// Vorlage: the scaffold of an entire new slide – Folienart and content. After insertion the content is ordinary HTML.
 /// Every Vorlage produces a slide without Befunde; placeholders follow the deck's language.
-public enum Layout: String, CaseIterable, Sendable {
+public enum SlideLayout: String, CaseIterable, Sendable {
     /// Gallery order: first the framed slides, then the free ones; Leer as a fallback last (ADR 0047).
     case titleSlide, agenda, section, statement, fullscreen, empty
 
@@ -111,11 +111,11 @@ public enum Layout: String, CaseIterable, Sendable {
     /// Placeholder image of the full-screen preview: a mountain landscape in tones of secondary text and background of the Theme – not a
     /// colorful sample image that fits no Theme. Only for the gallery; the slide is created with a medium (ADR 0027).
     static func placeholderImage(in theme: Theme) -> String {
-        let front = Color(css: theme.value("color-text-muted")) ?? Color(red: 110, green: 110, blue: 115)
-        let back = Color(css: theme.value("color-background")) ?? Color(red: 255, green: 255, blue: 255)
+        let front = RGBColor(css: theme.value("color-text-muted")) ?? RGBColor(red: 110, green: 110, blue: 115)
+        let back = RGBColor(css: theme.value("color-background")) ?? RGBColor(red: 255, green: 255, blue: 255)
         func tone(_ share: Double) -> String {
             func mix(_ a: Int, _ b: Int) -> Int { Int((Double(a) * share + Double(b) * (1 - share)).rounded()) }
-            return Color(red: mix(front.red, back.red), green: mix(front.green, back.green), blue: mix(front.blue, back.blue)).hex
+            return RGBColor(red: mix(front.red, back.red), green: mix(front.green, back.green), blue: mix(front.blue, back.blue)).hex
         }
         let light = tone(0.25), strong = tone(0.5)
         let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'>"
@@ -156,7 +156,7 @@ extension Deck {
     /// Creates a slide from a Vorlage after `bezug` (at the end without a reference) and returns its ID.
     /// New full-screen slide with an image from the media (ADR 0027).
     public mutating func newFullscreenSlide(by reference: Slide.ID?, title: String, medium: String, caption: String) -> Slide.ID {
-        let html = Layout.fullscreen(title: title, medium: medium, caption: caption, in: self)
+        let html = SlideLayout.fullscreen(title: title, medium: medium, caption: caption, in: self)
         let id = newSlide(by: reference)
         if let index = slides.firstIndex(where: { $0.id == id }) {
             slides[index].html = html
@@ -165,7 +165,7 @@ extension Deck {
         return id
     }
 
-    public mutating func newSlide(by reference: Slide.ID?, layout: Layout) -> Slide.ID {
+    public mutating func newSlide(by reference: Slide.ID?, layout: SlideLayout) -> Slide.ID {
         let html = layout.html(in: self)
         let id = newSlide(by: reference)
         if let index = slides.firstIndex(where: { $0.id == id }) {

@@ -352,14 +352,14 @@ public struct AgentTools: Sendable {
             })),
             "design": .object(Dictionary(uniqueKeysWithValues: DesignSchema.options.map { ($0.name, JSONValue.text(theme.design($0.name))) })),
             "contrast_pairs": .list(theme.contrastPairs.map { pair in
-                let `is` = Color(css: theme.value(pair.foreground))
-                    .flatMap { v in Color(css: theme.value(pair.background)).map { v.contrast(to: $0) } } ?? 0
+                let actual = RGBColor(css: theme.value(pair.foreground))
+                    .flatMap { v in RGBColor(css: theme.value(pair.background)).map { v.contrast(to: $0) } } ?? 0
                 return [
                     "foreground": .text("--\(pair.foreground)"),
                     "background": .text("--\(pair.background)"),
                     "minimum": .number(pair.minimum),
-                    "contrast": .number((`is` * 100).rounded() / 100),
-                    "satisfies": .bool(`is` >= pair.minimum),
+                    "contrast": .number((actual * 100).rounded() / 100),
+                    "satisfies": .bool(actual >= pair.minimum),
                 ]
             }),
         ])

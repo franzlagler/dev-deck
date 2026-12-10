@@ -58,9 +58,9 @@ struct SlideTypeTests {
         #expect(!slide.html.contains("class=\"section\""))
         #expect(slide.html.contains("<h2>"))
         #expect(Rules.standard.check(slide).isEmpty)
-        #expect(Layout.titleSlide.slideType == .titleSlide)
-        #expect(Layout.statement.slideType == .statement)
-        #expect(Layout.empty.slideType == .standard)
+        #expect(SlideLayout.titleSlide.slideType == .titleSlide)
+        #expect(SlideLayout.statement.slideType == .statement)
+        #expect(SlideLayout.empty.slideType == .standard)
     }
 
     @Test func agendaCountsSectionsBySlideType() {

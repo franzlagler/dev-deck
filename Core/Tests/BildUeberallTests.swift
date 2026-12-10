@@ -55,9 +55,9 @@ struct ImageEverywhereTests {
     }
 
     /// Blends the background color with opacity over white or black – like the browser in sRGB.
-    private func mix(_ f: Color, _ a: Double, over image: Int) -> Color {
+    private func mix(_ f: RGBColor, _ a: Double, over image: Int) -> RGBColor {
         func k(_ x: Int) -> Int { Int((a * Double(x) + (1 - a) * Double(image)).rounded()) }
-        return Color(red: k(f.red), green: k(f.green), blue: k(f.blue))
+        return RGBColor(red: k(f.red), green: k(f.green), blue: k(f.blue))
     }
 
     @Test(arguments: [Theme.standard,
@@ -66,13 +66,13 @@ struct ImageEverywhereTests {
                       Theme(name: "Accent", design: ["agenda-number-color": "accent"])])
     func veilHoldsInWorstCase(_ theme: Theme) {
         let a = Double(Design.contentVeilOpacity(for: theme))!
-        let reason = Color(css: theme.value("color-background"))!
+        let reason = RGBColor(css: theme.value("color-background"))!
         var requirements = [("color-text", 4.5), ("color-text-muted", 4.5), ("color-link", 4.5), ("color-heading", 3.0), ("color-border", 3.0)]
         if theme.design("agenda-number-color") == "accent" { requirements.append(("color-accent", 4.5)) }
         for image in [0, 255] {
             let bottom = mix(reason, a, over: image)
             for (token, minimum) in requirements {
-                #expect(Color(css: theme.value(token))!.contrast(to: bottom) >= minimum, "\(theme.name): \(token) über \(image)")
+                #expect(RGBColor(css: theme.value(token))!.contrast(to: bottom) >= minimum, "\(theme.name): \(token) über \(image)")
             }
         }
     }

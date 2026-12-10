@@ -97,7 +97,7 @@ struct PDFExportDialog: View {
             close()
             export(document)
         } catch {
-            error = error.localizedDescription
+            self.error = error.localizedDescription
         }
     }
 }

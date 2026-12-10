@@ -363,8 +363,8 @@ public enum Design {
         }
 
         /// Colors on which the text sits: the token value or the samples of the gradient.
-        func reason(_ theme: Theme) -> [Color] {
-            own?.samples(for: theme) ?? Color(css: theme.value(background)).map { [$0] } ?? []
+        func reason(_ theme: Theme) -> [RGBColor] {
+            own?.samples(for: theme) ?? RGBColor(css: theme.value(background)).map { [$0] } ?? []
         }
     }
 
@@ -604,18 +604,18 @@ public enum Design {
         if theme.design("agenda-number-color") == "accent" {
             requirements.append(("color-accent", 4.5))
         }
-        return opacity(theme, reasons: Color(css: theme.value("color-background")).map { [$0] } ?? [], requirements: requirements)
+        return opacity(theme, reasons: RGBColor(css: theme.value("color-background")).map { [$0] } ?? [], requirements: requirements)
     }
 
     /// Smallest opacity at which all requirements hold over pure white and pure black.
-    private static func opacity(_ theme: Theme, reasons: [Color], requirements: [(String, Double)]) -> String {
+    private static func opacity(_ theme: Theme, reasons: [RGBColor], requirements: [(String, Double)]) -> String {
         guard !reasons.isEmpty else { return "1" }
-        let colors = requirements.compactMap { name, minimum in Color(css: theme.value(name)).map { ($0, minimum) } }
+        let colors = requirements.compactMap { name, minimum in RGBColor(css: theme.value(name)).map { ($0, minimum) } }
         func suffices(_ a: Double) -> Bool {
             reasons.allSatisfy { reason in
                 [0.0, 255.0].allSatisfy { image in
                     func k(_ x: Int) -> Int { Int((a * Double(x) + (1 - a) * image).rounded()) }
-                    let bottom = Color(red: k(reason.red), green: k(reason.green), blue: k(reason.blue))
+                    let bottom = RGBColor(red: k(reason.red), green: k(reason.green), blue: k(reason.blue))
                     return colors.allSatisfy { $0.0.contrast(to: bottom) >= $0.1 }
                 }
             }

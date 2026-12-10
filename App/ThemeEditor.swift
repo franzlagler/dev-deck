@@ -390,12 +390,12 @@ private struct TokenLine: View {
     private var color: Binding<Color> {
         Binding(
             get: {
-                let f = Color(css: theme.value(token.name)) ?? Color(red: 0, green: 0, blue: 0)
+                let f = RGBColor(css: theme.value(token.name)) ?? RGBColor(red: 0, green: 0, blue: 0)
                 return Color(.sRGB, red: Double(f.red) / 255, green: Double(f.green) / 255, blue: Double(f.blue) / 255)
             },
             set: { new in
                 guard let ns = NSColor(new).usingColorSpace(.sRGB) else { return }
-                let f = Color(red: Int((ns.redComponent * 255).rounded()),
+                let f = RGBColor(red: Int((ns.redComponent * 255).rounded()),
                               green: Int((ns.greenComponent * 255).rounded()),
                               blue: Int((ns.blueComponent * 255).rounded()))
                 theme.values[token.name] = f.hex
@@ -486,7 +486,7 @@ struct ContrastOverview: View {
     }
 
     static func contrast(_ pair: ContrastPair, _ theme: Theme) -> Double {
-        guard let v = Color(css: theme.value(pair.foreground)), let h = Color(css: theme.value(pair.background)) else { return 0 }
+        guard let v = RGBColor(css: theme.value(pair.foreground)), let h = RGBColor(css: theme.value(pair.background)) else { return 0 }
         return v.contrast(to: h)
     }
 
@@ -647,7 +647,7 @@ private struct DesignForm: View {
     }
 
     private func contrast(_ pair: ContrastPair) -> Double {
-        guard let v = Color(css: theme.value(pair.foreground)), let h = Color(css: theme.value(pair.background)) else { return 0 }
+        guard let v = RGBColor(css: theme.value(pair.foreground)), let h = RGBColor(css: theme.value(pair.background)) else { return 0 }
         return v.contrast(to: h)
     }
 

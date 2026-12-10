@@ -68,7 +68,7 @@ struct BackgroundRange: View {
 }
 
 /// Small label above a value.
-private struct Label: View {
+private struct FieldLabel: View {
     let text: LocalizedStringResource
     init(_ text: LocalizedStringResource) { self.text = text }
 
@@ -546,7 +546,7 @@ struct BackgroundSelection: View {
 extension Color {
     /// Opaque sRGB color from `#rrggbb`; gray if the value is invalid.
     init(hex: String) {
-        let f = Color(css: hex) ?? Color(red: 128, green: 128, blue: 128)
+        let f = RGBColor(css: hex) ?? RGBColor(red: 128, green: 128, blue: 128)
         self.init(.sRGB, red: Double(f.red) / 255, green: Double(f.green) / 255, blue: Double(f.blue) / 255)
     }
 
@@ -554,7 +554,7 @@ extension Color {
     var hex: String? {
         guard let srgb = NSColor(self).usingColorSpace(.sRGB) else { return nil }
         func k(_ x: CGFloat) -> Int { Int((min(max(x, 0), 1) * 255).rounded()) }
-        return Color(red: k(srgb.redComponent), green: k(srgb.greenComponent), blue: k(srgb.blueComponent)).hex
+        return RGBColor(red: k(srgb.redComponent), green: k(srgb.greenComponent), blue: k(srgb.blueComponent)).hex
     }
 }
 
@@ -684,7 +684,7 @@ private struct LegibilityChoice: View {
     private var imageSize: Int? { deck.imageData(for: slide)?.count }
 
     var body: some View {
-        Label("Readability")
+        FieldLabel("Readability")
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
             ForEach(slide.offer, id: \.self) { tile($0) }
         }

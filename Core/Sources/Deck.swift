@@ -30,7 +30,7 @@ public struct Deck: Equatable, Sendable {
     /// New deck: starts with a title slide from the Vorlage.
     public static func new(language: String, theme: Theme = .standard) -> Deck {
         var deck = Deck(language: language, slides: [], theme: theme)
-        let layout = Layout.titleSlide
+        let layout = SlideLayout.titleSlide
         deck.slides = [Slide(id: "title", html: layout.html(in: deck), slideType: layout.slideType)]
         return deck
     }

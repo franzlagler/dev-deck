@@ -12,16 +12,16 @@ struct FullscreenTests {
     }
 
     @Test func layoutInTheGallery() {
-        #expect(Layout.allCases.suffix(2) == [.fullscreen, .empty])
-        #expect(Layout.fullscreen.name == "Full screen")
-        #expect(Layout.fullscreen.slideType == .fullscreen)
-        #expect(Layout.fullscreen.needsImage)
-        #expect(!Layout.empty.needsImage)
-        Localization.$overwritten.withValue("en") { #expect(Layout.fullscreen.name == "Full screen") }
+        #expect(SlideLayout.allCases.suffix(2) == [.fullscreen, .empty])
+        #expect(SlideLayout.fullscreen.name == "Full screen")
+        #expect(SlideLayout.fullscreen.slideType == .fullscreen)
+        #expect(SlideLayout.fullscreen.needsImage)
+        #expect(!SlideLayout.empty.needsImage)
+        Localization.$overwritten.withValue("en") { #expect(SlideLayout.fullscreen.name == "Full screen") }
     }
 
     @Test func htmlWithInvisibleTitleAndCaption() {
-        let html = Layout.fullscreen(title: "Moodboard", medium: "moodboard.png", caption: "Abb. 1 – Farben", in: deck())
+        let html = SlideLayout.fullscreen(title: "Moodboard", medium: "moodboard.png", caption: "Abb. 1 – Farben", in: deck())
         #expect(html == """
         <h2 class="visually-hidden">Moodboard</h2>
         <figure>
@@ -33,14 +33,14 @@ struct FullscreenTests {
     }
 
     @Test func withoutCaptionNoFigcaption() {
-        let html = Layout.fullscreen(title: "", medium: "moodboard.png", caption: "  ", in: deck(language: "en"))
+        let html = SlideLayout.fullscreen(title: "", medium: "moodboard.png", caption: "  ", in: deck(language: "en"))
         #expect(!html.contains("figcaption"))
         // Without a title of its own a placeholder in the deck's language.
         #expect(html.hasPrefix(#"<h2 class="visually-hidden">Hidden title</h2>"#))
     }
 
     @Test func ownTextsAreMasked() {
-        let html = Layout.fullscreen(title: "A <b> & C", medium: "moodboard.png", caption: "x < y", in: deck())
+        let html = SlideLayout.fullscreen(title: "A <b> & C", medium: "moodboard.png", caption: "x < y", in: deck())
         #expect(html.contains(">A &lt;b&gt; &amp; C</h2>"))
         #expect(html.contains("<figcaption>x &lt; y</figcaption>"))
     }
@@ -60,11 +60,11 @@ struct FullscreenTests {
         var theme = Theme.standard
         theme.values["color-text-muted"] = "#000000"
         theme.values["color-background"] = "#ffffff"
-        let own = Layout.fullscreen.html(in: Deck(language: "de", slides: [], theme: theme))
+        let own = SlideLayout.fullscreen.html(in: Deck(language: "de", slides: [], theme: theme))
         #expect(own.contains("%23bfbfbf") && own.contains("%23808080"))
         #expect(!own.contains("f9d36b"))
         #expect(own.contains("Berglandschaft"))
-        let html = Layout.fullscreen.html(in: Deck(language: "de", slides: []))
+        let html = SlideLayout.fullscreen.html(in: Deck(language: "de", slides: []))
         #expect(html.contains("<figure>") && !html.contains("fullscreen"))
         #expect(Rules.standard.check(Slide(id: "s", html: html, slideType: .fullscreen)).isEmpty)
     }
@@ -78,7 +78,7 @@ struct FullscreenTests {
     }
 
     @Test func textVersionHasImageAndCaption() {
-        let slide = Slide(id: "s", html: Layout.fullscreen(title: "Moodboard", medium: "moodboard.png", caption: "Abb. 1", in: deck()))
+        let slide = Slide(id: "s", html: SlideLayout.fullscreen(title: "Moodboard", medium: "moodboard.png", caption: "Abb. 1", in: deck()))
         let text = TextVersion.html(for: Deck(language: "de", slides: [slide]), withNotes: false)
         #expect(text.contains("Farbflächen in Blau und Koralle"))
         #expect(text.contains("Abb. 1"))
@@ -109,8 +109,8 @@ struct FullscreenTests {
     }
 
     @Test func fullscreenIsFramed() {
-        #expect(Layout.fullscreen.slideType == .fullscreen)
-        #expect(Layout.fullscreen.framed)
+        #expect(SlideLayout.fullscreen.slideType == .fullscreen)
+        #expect(SlideLayout.fullscreen.framed)
         #expect(SlideType.fullscreen.className == nil)
         #expect(SlideType.fullscreen.name == "Full screen")
     }

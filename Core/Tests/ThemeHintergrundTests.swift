@@ -137,7 +137,7 @@ struct ColorSuggestionsTests {
         let suggestions = Background.suggestions(for: .standard)
         #expect(suggestions.map(\.name) == ["Background", "Surface", "Accent", "Heading", "Text"])
         #expect(suggestions[2].value == "var(--color-accent)")
-        #expect(suggestions[2].hex == Color(css: Theme.standard.value("color-accent"))!.hex)
+        #expect(suggestions[2].hex == RGBColor(css: Theme.standard.value("color-accent"))!.hex)
     }
 
     @Test func sameColorsOnlyOnce() {

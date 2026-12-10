@@ -26,7 +26,7 @@ struct EnglishTextsTests {
     @Test func sample() {
         Localization.$overwritten.withValue("en") {
             #expect(SlidesElement.table.name == "Table")
-            #expect(Layout.titleSlide.name == "Title slide")
+            #expect(SlideLayout.titleSlide.name == "Title slide")
             #expect(Rules.standard.check(Slide(id: "a", html: "<h2>T</h2><table><tr><td>1</td></tr></table>")).map(\.message)
                     == ["Table without header cells. Mark column or row headers with <th>.",
                         "Table without a name. Add a <caption> or an aria-label so screen readers say what it is about."])
@@ -122,7 +122,7 @@ struct EnglishTextsTests {
         check {
             var names: [String] = SlidesElement.allCases.flatMap { [$0.name, $0.description] + ($0.hint.map { [$0] } ?? []) }
             names += SlidesElement.groups.map(SlidesElement.groupsName)
-            names += Layout.allCases.map(\.name)
+            names += SlideLayout.allCases.map(\.name)
             names += SlideType.allCases.map(\.name)
             names += Help.chapter.flatMap { [$0.title] + $0.sections.flatMap { [$0.heading, $0.text] } }
             names += Help.shortcuts.flatMap { [$0.name] + $0.commands.map(\.name) }

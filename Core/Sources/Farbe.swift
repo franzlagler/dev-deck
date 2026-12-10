@@ -1,7 +1,7 @@
 import Foundation
 
 /// An opaque sRGB color, like the color tokens of a Theme.
-public struct Color: Equatable, Hashable, Sendable {
+public struct RGBColor: Equatable, Hashable, Sendable {
     public let red: Int
     public let green: Int
     public let blue: Int
@@ -53,7 +53,7 @@ public struct Color: Equatable, Hashable, Sendable {
     }
 
     /// Contrast ratio according to WCAG 2.1, between 1 and 21.
-    public func contrast(to other: Color) -> Double {
+    public func contrast(to other: RGBColor) -> Double {
         let (light, dark) = (max(luminance, other.luminance), min(luminance, other.luminance))
         return (light + 0.05) / (dark + 0.05)
     }

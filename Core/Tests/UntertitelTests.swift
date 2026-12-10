@@ -7,20 +7,20 @@ struct SubtitleLayoutsTests {
     private let deck = Deck(language: "de", slides: [])
 
     @Test func titleAndSubtitleAsGroup() {
-        let html = Layout.empty.html(in: deck)
+        let html = SlideLayout.empty.html(in: deck)
         #expect(html == "<hgroup>\n  <h2>Titel</h2>\n  <p>Untertitel</p>\n</hgroup>")
     }
 
     @Test func whichLayoutsASubtitleHave() {
-        let with = Layout.allCases.filter { $0.html(in: deck).contains("<hgroup>") }
+        let with = SlideLayout.allCases.filter { $0.html(in: deck).contains("<hgroup>") }
         #expect(with == [.titleSlide, .agenda, .empty])
         // Statement and Section never have it.
-        #expect(!Layout.statement.html(in: deck).contains("<hgroup>"))
-        #expect(!Layout.section.html(in: deck).contains("<hgroup>"))
+        #expect(!SlideLayout.statement.html(in: deck).contains("<hgroup>"))
+        #expect(!SlideLayout.section.html(in: deck).contains("<hgroup>"))
     }
 
-    @Test(arguments: Layout.allCases)
-    func withoutFindings(_ layout: Layout) {
+    @Test(arguments: SlideLayout.allCases)
+    func withoutFindings(_ layout: SlideLayout) {
         let slide = Slide(id: "v", html: layout.html(in: deck))
         #expect(Rules.standard.check(slide).isEmpty, "\(layout.name)")
         #expect(slide.slideTitle != nil)
@@ -33,7 +33,7 @@ struct SubtitleLayoutsTests {
     }
 
     @Test func textVersionNamesTheSubtitle() {
-        let slide = Slide(id: "a", html: Layout.empty.html(in: deck))
+        let slide = Slide(id: "a", html: SlideLayout.empty.html(in: deck))
         let text = TextVersion.html(for: Deck(language: "de", slides: [slide]), withNotes: false)
         let heading = text.range(of: "<h2>Folie 1: Titel</h2>")!.upperBound
         let subtitle = text.range(of: "<p>Untertitel</p>")!.lowerBound

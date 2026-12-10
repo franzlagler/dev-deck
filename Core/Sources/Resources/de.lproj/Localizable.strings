@@ -682,7 +682,7 @@
 "What happens when a task is cancelled?" = "Was passiert, wenn ein Task abgebrochen wird?";
 "Why async/await?" = "Warum async/await?";
 "Why structured concurrency" = "Warum strukturierte Nebenläufigkeit";
-"Why structured concurrency surfaces bugs earlier" = "Warum strukturierte Nebenläufigkeit Fehler früher sichtbar macht";
+"Why structured concurrency makes errors visible earlier in a project" = "Warum strukturierte Nebenläufigkeit Fehler früher sichtbar macht";
 "Wide" = "Weit";
 "Width" = "Breite";
 "With captions or description" = "Mit Untertiteln oder Beschreibung";

@@ -256,7 +256,7 @@ struct DeckView: View {
             switch inspectorPart {
             case .findings:
                 if findingsTotal {
-                    FindingsOverview(overview: FindingsOverview(deck: deck, findings: findings.filter { !($0.concernsDeck && $0.rule == .contrast) }),
+                    FindingsOverviewView(overview: FindingsOverview(deck: deck, findings: findings.filter { !($0.concernsDeck && $0.rule == .contrast) }),
                                       currentSlide: selectedSlide) { id in
                         selection = .slide(id)
                         findingsTotal = false

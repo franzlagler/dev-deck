@@ -40,14 +40,14 @@ struct BundledThemesTests {
     /// The six series colors of the charts: each is clearly distinguishable from the background (3 : 1) and none equals another.
     @Test(arguments: ThemeLibrary.fixed)
     func chartColorsAreUniqueAndHighContrast(_ theme: Theme) throws {
-        let background = try #require(Color(css: theme.value("color-background")))
-        let rows = try (1...6).map { try #require(Color(css: theme.value("color-chart-\($0)")), "\(theme.name): Reihe \($0)") }
+        let background = try #require(RGBColor(css: theme.value("color-background")))
+        let rows = try (1...6).map { try #require(RGBColor(css: theme.value("color-chart-\($0)")), "\(theme.name): Reihe \($0)") }
         for (number, color) in rows.enumerated() {
             #expect(color.contrast(to: background) >= 3, "\(theme.name): Reihe \(number + 1)")
         }
         #expect(Set(rows.map(\.hex)).count == 6, "\(theme.name): doppelte Reihenfarbe")
         // Series 2 to 6 are neither the text color nor a status color (success, warning, error).
-        let status = ["color-text", "color-success", "color-warning", "color-error"].compactMap { Color(css: theme.value($0))?.hex }
+        let status = ["color-text", "color-success", "color-warning", "color-error"].compactMap { RGBColor(css: theme.value($0))?.hex }
         // Series 1 is the accent and may equal a status color (Terminal: green).
         for (number, color) in rows.enumerated().dropFirst() {
             #expect(!status.contains(color.hex), "\(theme.name): Reihe \(number + 1) gleicht Text- oder Statusfarbe")

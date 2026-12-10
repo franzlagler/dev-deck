@@ -83,7 +83,7 @@ struct HeadingsLevelsTests {
     }
 
     @Test func slideContentContainsNoH1() {
-        for layout in Layout.allCases {
+        for layout in SlideLayout.allCases {
             let html = layout.html(in: Deck(language: "de", slides: []))
             #expect(!html.contains("<h1"), "\(layout)")
         }

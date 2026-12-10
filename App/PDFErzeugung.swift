@@ -113,7 +113,7 @@ final class PDFGeneration: NSObject, WKNavigationDelegate {
     }
 
     /// A4 portrait: slide on top, the speaker notes below; long notes continue on following pages.
-    private static func drawNotesPages(_ slide: CGPDFPage, slide: Slide, number: Int, count: Int, language: String,
+    private static func drawNotesPages(_ page: CGPDFPage, slide: Slide, number: Int, count: Int, language: String,
                                              in context: CGContext, frame: CGRect) {
         let margin: CGFloat = 40
         let width = frame.width - 2 * margin
@@ -124,7 +124,7 @@ final class PDFGeneration: NSObject, WKNavigationDelegate {
         context.saveGState()
         context.translateBy(x: slidesArea.minX, y: slidesArea.minY)
         context.scaleBy(x: width / CGFloat(SlidesScaffold.width), y: slidesHeight / CGFloat(SlidesScaffold.height))
-        context.drawPDFPage(slide)
+        context.drawPDFPage(page)
         context.restoreGState()
         context.setStrokeColor(NSColor.gray.cgColor)
         context.setLineWidth(0.5)
