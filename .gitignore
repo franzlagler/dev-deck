@@ -24,3 +24,4 @@ build/
 
 # JetBrains-Entwicklungsumgebung
 .idea/
+.claude/
