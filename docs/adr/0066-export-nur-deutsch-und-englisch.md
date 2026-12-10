@@ -1,11 +1,11 @@
-# 0066 – Der Export bietet nur Deutsch und Englisch an
+# 0066 – The export offers only German and English
 
-Status: angenommen. Ergänzt ADR 0013.
+Status: accepted. Supplements ADR 0013.
 
-## Entscheidung
+## Decision
 
-Die Sprache des Decks im Export-Fenster ist Deutsch oder Englisch. Eine andere Sprache, die ein Deck schon trägt (zum Beispiel „de-AT“ oder vom Agent gesetzt), bleibt als dritte Zeile auswählbar, damit die Auswahl nicht leer ist.
+The deck language in the export window is German or English. Another language that a deck already carries (for example "de-AT", or set by the agent) remains selectable as a third row so that the selection is not empty.
 
-## Warum
+## Why
 
-Die Texte im Deck selbst (Folie, Weiter, Notizen, Vortrag starten) hat die App nur auf Deutsch und Englisch. Bei Französisch, Spanisch oder Italienisch wäre das Deck trotzdem englisch beschriftet gewesen.
+The app has the texts in the deck itself (Folie, Weiter, Notizen, Vortrag starten) only in German and English. With French, Spanish or Italian the deck would have been labeled in English anyway.

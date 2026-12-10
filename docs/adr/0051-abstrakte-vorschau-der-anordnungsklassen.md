@@ -1,9 +1,9 @@
-# 0051 – Abstrakte Vorschau aller Klassen
+# 0051 – Abstract preview of all classes
 
-**Entscheidung:** Die Klassen-Referenz zeigt für **jede Klasse** ein Schema statt einer Folie im Theme: Anordnung (`columns`, `push-…`), Flächen (`box`, `callout-…`), Bausteine (`flow-…`, `group-…`, `hierarchy`, `cycle`, `pyramid`, `matrix`, `comparison`, `chart-…`), Text (`muted`, `visually-hidden`) und die Größenstufen (`size-…`). Ein Schema besteht aus Flächen in Anteilen der Folie: grau für Titel und Text zum Einordnen, in der Akzentfarbe das Element, das die Klasse bewegt oder teilt, als Kasten, Hinweis oder Diagrammteil, was sie bewirkt; gestrichelt ein Zielbereich oder eine Hervorhebung.
+**Decision:** For **every class**, the class reference shows a schematic instead of a slide in the theme: arrangement (`columns`, `push-…`), surfaces (`box`, `callout-…`), Bausteine (building blocks: `flow-…`, `group-…`, `hierarchy`, `cycle`, `pyramid`, `matrix`, `comparison`, `chart-…`), text (`muted`, `visually-hidden`) and the Größenstufen (size steps: `size-…`). A schematic consists of areas in proportions of the slide: gray for title and text to give orientation, in the accent color the element that the class moves or divides, as a box, note or chart part, what it effects; dashed a target area or a highlight.
 
-**Warum:** Ein Schema zeigt die Struktur in jedem Theme gleich, ist schnell zu lesen und braucht kein Rendern. Bei der Anordnung kommt es darauf an, wo etwas sitzt; bei Bausteinen und Größen auf die Form und die Reihenfolge, nicht auf die Farben des Decks. Wie es im eigenen Theme aussieht, zeigen der Theme-Editor und die Vorschau der Folie.
+**Why:** A schematic shows the structure identically in every theme, is quick to read and needs no rendering. For arrangement, what matters is where something sits; for Bausteine and sizes, the form and the order, not the deck's colors. How it looks in your own theme is shown by the theme editor and the slide preview.
 
-**Hell und dunkel:** Das Schema nutzt Systemfarben und wechselt mit dem hellen oder dunklen Erscheinungsbild der App. Ohne Beschriftung darunter; VoiceOver liest „Schema von …“.
+**Light and dark:** The schematic uses system colors and switches with the light or dark appearance of the app. Without a caption below it; VoiceOver reads "Schema von …" (schematic of …).
 
-**Technik:** `Klassen.schema(fuer:)` liefert die Flächen (Rechteck, Kreis, Ringstück, Linie, Pfeil) als Daten in der Fachlogik; die App zeichnet sie. Ein Test stellt sicher, dass jede Klasse des Katalogs ein Schema hat und alle Flächen innerhalb der Folie liegen.
+**Technique:** `Klassen.schema(fuer:)` delivers the areas (rectangle, circle, ring segment, line, arrow) as data in the domain logic; the app draws them. A test ensures that every class in the catalog has a schematic and that all areas lie within the slide.

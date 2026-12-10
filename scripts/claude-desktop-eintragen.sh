@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Trägt Dev Deck als MCP-Server in Claude Desktop ein (siehe docs/agent-einrichten.md).
-# Claude Desktop muss dafür beendet sein – sonst überschreibt es die Datei beim Beenden wieder.
+# Registers Dev Deck as an MCP server in Claude Desktop (see docs/agent-einrichten.md).
+# Claude Desktop must be quit for this, otherwise it overwrites the file again when it quits.
 set -e
 
 PROJEKT="${0:A:h:h}"
@@ -8,11 +8,11 @@ HELFER="$PROJEKT/.build/xcode/Build/Products/Debug/DevDeck.app/Contents/MacOS/de
 CONFIG="$HOME/Library/Application Support/Claude/claude_desktop_config.json"
 
 if pgrep -x Claude >/dev/null; then
-  echo "Claude Desktop läuft noch. Bitte mit ⌘Q beenden und das Skript erneut starten."
+  echo "Claude Desktop is still running. Please quit it with ⌘Q and run the script again."
   exit 1
 fi
 if [[ ! -x "$HELFER" ]]; then
-  echo "Hilfsprogramm fehlt: $HELFER – bitte zuerst die App bauen."
+  echo "Helper program missing: $HELFER – please build the app first."
   exit 1
 fi
 
@@ -32,7 +32,7 @@ with open(tmp, "w") as f:
     json.dump(config, f, indent=2, ensure_ascii=False)
     f.write("\n")
 os.replace(tmp, pfad)
-print("Eingetragen. MCP-Server jetzt:", ", ".join(sorted(config["mcpServers"])))
+print("Registered. MCP servers now:", ", ".join(sorted(config["mcpServers"])))
 PY
 
-echo "Fertig. Jetzt Claude Desktop wieder öffnen."
+echo "Done. Now reopen Claude Desktop."

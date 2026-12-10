@@ -1,23 +1,23 @@
-# 0069 – Diagrammfarben der mitgelieferten Themes
+# 0069 – Chart colors of the bundled themes
 
-Status: angenommen. Ergänzt ADR 0045.
+Status: accepted. Supplements ADR 0045.
 
-## Entscheidung
+## Decision
 
-Jedes mitgelieferte Theme legt die Reihen 2 bis 6 der Diagramme selbst fest; Reihe 1 bleibt der Akzent. Die Farben sind eigens gewählt und nicht mehr aus Text-, Info-, Erfolgs-, Warn- und Fehlerfarbe abgeleitet.
+Each bundled theme defines series 2 to 6 of the charts itself; series 1 remains the accent. The colors are chosen specifically and are no longer derived from the text, info, success, warning and error colors.
 
-Anforderungen, die ein Test für jedes feste Theme prüft:
+Requirements that a test checks for every fixed theme:
 
-- Jede Reihe hat mindestens 3 : 1 zum Hintergrund; die Regel „Kontrast im Theme“ verlangt für Diagramm-Reihen 4,5 : 1 und sperrt darunter.
-- Keine Farbe kommt doppelt vor.
-- Die Reihen 2 bis 6 gleichen weder der Textfarbe noch einer Statusfarbe.
+- Each series has at least 3 : 1 against the background; the rule "Kontrast im Theme" demands 4.5 : 1 for chart series and blocks below that.
+- No color appears twice.
+- Series 2 to 6 resemble neither the text color nor a status color.
 
-Beim Entwurf wurden die Farben zusätzlich auf Unterscheidbarkeit bei normalem Sehen sowie Rot-Grün-Schwäche (Deuteranopie, Protanopie) geprüft; der kleinste Farbabstand (ΔE) zwischen zwei Reihen liegt bei allen Themes bei mindestens 19.
+During design the colors were additionally checked for distinguishability under normal vision as well as red-green color deficiency (deuteranopia, protanopia); the smallest color distance (ΔE) between two series is at least 19 for all themes.
 
-## Warum
+## Why
 
-Vorher gab es doppelte Reihen (Hell, Studio, Terminal), kaum unterscheidbare (Dunkel, Papier) und Statusfarben als Datenreihen, die eine Bedeutung nahelegen.
+Before, there were duplicate series (Hell, Studio, Terminal), barely distinguishable ones (Dunkel, Papier) and status colors as data series, which suggest a meaning.
 
-## Folgen
+## Consequences
 
-Bestehende Decks tragen eine Kopie ihres Themes und behalten die alten Farben, bis das Theme aktualisiert wird.
+Existing decks carry a copy of their theme and keep the old colors until the theme is updated.

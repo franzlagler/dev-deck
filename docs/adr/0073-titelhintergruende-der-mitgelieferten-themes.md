@@ -2,18 +2,18 @@
 status: accepted
 ---
 
-# Titelhintergründe der mitgelieferten Themes
+# Title backgrounds of the bundled themes
 
-Ergänzt ADR 0028 und 0053: Mitgelieferte Themes bringen ihr Hintergrundbild selbst mit.
+Supplements ADR 0028 and 0053: bundled themes bring their own background image.
 
-**Entscheidung:** Terminal, Studio und Weich haben auf Titelfolie und Section einen eigenen Hintergrund; Section hat denselben wie die Titelfolie. Statement und Agenda bleiben bei der Hintergrundfarbe. Papier bleibt ohne Bild.
+**Decision:** Terminal, Studio and Weich have their own background on title slide and section; section has the same one as the title slide. Statement and agenda stay with the background color. Papier stays without an image.
 
-- **Terminal:** Bild mit grünen Code-Zeilen und einem Cursor auf dem dunklen Grund, rechts, abseits des Titels.
-- **Studio:** Bild aus vier Formen (Quadrat, Kreis, Viertelkreis, Rahmen) in Blau und Schwarz in der oberen rechten Ecke.
-- **Weich:** Kein Bild, sondern ein diagonaler Verlauf von Akzent zu Info in den Farben des Themes. Die Schrift darauf wählt die App nach ADR 0012; die Dachzeile der Section steht deshalb in der Textfarbe statt im Akzent.
+- **Terminal:** Image with green lines of code and a cursor on the dark ground, on the right, away from the title.
+- **Studio:** Image of four shapes (square, circle, quarter circle, frame) in blue and black in the upper right corner.
+- **Weich:** No image, but a diagonal gradient from accent to info in the colors of the theme. The app chooses the text on it according to ADR 0012; the `Dachzeile` (kicker) of the section is therefore set in the text color instead of the accent.
 
-**Bilder im Paket:** Die zwei Bilder liegen als JPEG (1920 × 1080) in `Core/Sources/Resources/theme-bilder` und werden beim Start in `Theme.bilder` geladen, wie die Bilder eines eigenen Themes (ADR 0028). „Bild abschwächen“ ist aus, die Textfarbe automatisch.
+**Images in the package:** The two images are stored as JPEG (1920 × 1080) in `Core/Sources/Resources/theme-bilder` and are loaded into `Theme.bilder` at startup, like the images of a custom theme (ADR 0028). "Bild abschwächen" is off, the text color automatic.
 
-**Kontrast:** Ein Test prüft für Titelfolie und Section, dass die gewählte Textfarbe im Textbereich 4,5 : 1 gegen das Bild erreicht. Der Hinweis „Prüfe selbst“ (ADR 0029) bleibt für jedes unveränderte Bild bestehen.
+**Contrast:** A test checks for title slide and section that the chosen text color in the text area reaches 4.5 : 1 against the image. The note "Prüfe selbst" (ADR 0029) remains for every unchanged image.
 
-**Version:** Die Versionen bleiben 1; die Themes waren nie veröffentlicht.
+**Version:** The versions stay 1; the themes were never published.

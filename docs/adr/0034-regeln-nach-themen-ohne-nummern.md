@@ -2,19 +2,19 @@
 status: accepted
 ---
 
-# Regeln nach Themen, ohne Nummern, mit Prüfart
+# Rules by topic, without numbers, with type of check
 
-Ersetzt in ADR 0033 die lückenlose Nummerierung. Ergänzt ADR 0031 und 0032.
+Replaces the gapless numbering in ADR 0033. Supplements ADR 0031 and 0032.
 
-**Keine Nummern.** Eine Regel heißt „Textalternativen“, nicht „Regel 3“. Die Regelseite gruppiert nach Themen (Struktur, Bilder und Medien, Farbe und Kontrast, Sprache und Links, Bewegung, Aufbau der App) und baut wie die Klassen-Referenz auf: links nur die Gruppen mit Symbol und Anzahl, rechts die Regeln der gewählten Gruppe als Karten, oben ein Filter nach Prüfart. Der Sprung aus einem Befund öffnet die Gruppe und klappt die Regel auf. Nummern verschoben sich bei jeder neuen Regel und luden zur Frage ein, was fehlt (die früheren Lücken 8, 11, 14). Jede Regel hat stattdessen eine **stabile Kennung** (`RegelID`, z. B. `textalternative`), die in Code, Tests und im JSON für den Agent steht (`regel`, `kennung`). ADRs vor 0034 und `docs/plan-v1.md` nennen die alten Nummern als Geschichte.
+**No numbers.** A rule is called "Textalternativen" (text alternatives), not "rule 3". The rules page groups by topic (Struktur, Bilder und Medien, Farbe und Kontrast, Sprache und Links, Bewegung, Aufbau der App – structure, images and media, color and contrast, language and links, motion, structure of the app) and is built like the class reference: on the left only the groups with symbol and count, on the right the rules of the selected group as cards, at the top a filter by `Prüfart` (type of check). The jump from a `Befund` opens the group and expands the rule. Numbers shifted with every new rule and invited the question of what is missing (the earlier gaps 8, 11, 14). Instead, each rule has a **stable identifier** (`RegelID`, e.g. `textalternative`), which appears in code, tests and in the JSON for the agent (`regel`, `kennung`). ADRs before 0034 and `docs/plan-v1.md` give the old numbers as history.
 
-**Prüfart.** Jede Regel sagt, wie weit die App sie selbst prüft:
-- **Automatisch geprüft:** Die App prüft vollständig und erzeugt Befunde.
-- **Teilweise geprüft:** Die App prüft einen Teil (z. B. `<br><br>` als Absatz, aber nicht jedes lose `<div>`); der Rest liegt beim Nutzer. Der Regeltext sagt offen, was die App erkennt und was nicht.
-- **Selbst prüfen:** Es gibt keinen Befund, die Regel steht als Anleitung da (z. B. „Farbe nicht als einziges Mittel“, WCAG 1.4.1). Sie gilt für Nutzer und Agent.
+**Type of check.** Each rule says how far the app checks it itself:
+- **Automatisch geprüft** (automatically checked): The app checks completely and produces findings.
+- **Teilweise geprüft** (partially checked): The app checks a part (e.g. `<br><br>` as a paragraph, but not every stray `<div>`); the rest is up to the user. The rule text says openly what the app detects and what not.
+- **Selbst prüfen** (check yourself): There is no finding; the rule stands as guidance (e.g. "Farbe nicht als einziges Mittel", color not as the only means, WCAG 1.4.1). It applies to users and the agent.
 
-Die Prüfart ist nicht die Stufe eines Befunds (ADR 0031): „Zu prüfen“ ist ein Befund, bei dem die App nicht sicher urteilt; eine Regel zum Selbstprüfen hat gar keinen.
+The type of check is not the level of a finding (ADR 0031): "Zu prüfen" is a finding where the app does not judge reliably; a rule to check yourself has none at all.
 
-**Neue Prüfregeln:** Absätze und Listen (nur eindeutige Fehlmuster: `<br><br>` als Absatz, eigene Listenzeichen), Bausteine passend verwenden (unter „Aufbau der App“), Leere Elemente, Lesereihenfolge, Gute Alternativtexte; dazu `<blink>` in Bewegung. Wo die App nur einen Teil erkennt, sind die Befunde „Zu prüfen“. Bewusst keine Regeln für gleiche Folientitel oder gleiche Linktexte und keine Prüfung auf losen Text in `<div>`: In Vorträgen sind wiederholte Titel („Agenda“, „Demo“) und `<div>` für Spalten und Größen normal, die Hinweise wären fast immer Fehlalarme. **Regeln zum Selbstprüfen:** Beschreibende Titel, Hinweise ohne Farbe und Position, Langbeschreibung bei Diagrammen, Text als Text, Farbe nicht als einziges Mittel, Nichts blitzt.
+**New check rules:** Absätze und Listen (paragraphs and lists; only clear error patterns: `<br><br>` as a paragraph, custom list characters), Bausteine passend verwenden (use building blocks appropriately; under "Aufbau der App"), Leere Elemente (empty elements), Lesereihenfolge (reading order), Gute Alternativtexte (good alternative texts); also `<blink>` under Bewegung. Where the app detects only a part, the findings are "Zu prüfen". Deliberately no rules for identical `Folientitel` or identical link texts and no check for stray text in `<div>`: in talks, repeated titles ("Agenda", "Demo") and `<div>` for columns and sizes are normal, and the notes would almost always be false alarms. **Rules to check yourself:** Beschreibende Titel (descriptive titles), Hinweise ohne Farbe und Position (notes without color and position), Langbeschreibung bei Diagrammen (long description for charts), Text als Text (text as text), Farbe nicht als einziges Mittel (color not as the only means), Nichts blitzt (nothing flashes).
 
-Der Agent liest alles mit `regeln_lesen`; die Schreibhilfen aus ADR 0033 bleiben nur für ihn.
+The agent reads everything with `regeln_lesen`; the `Schreibhilfen` from ADR 0033 remain only for it.

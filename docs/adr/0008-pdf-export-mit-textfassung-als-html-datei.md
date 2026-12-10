@@ -2,16 +2,16 @@
 status: accepted
 ---
 
-# PDF-Export mit Textfassung als einzelne HTML-Datei
+# PDF export with the text version as a single HTML file
 
-Der visuelle Export ist nur noch ein PDF; PNG entfällt. Das PDF bleibt untaggt und wird im Export-Dialog ausdrücklich als nicht barrierefrei gekennzeichnet – die Begründung aus ADR 0003 gilt weiter: Der Druckweg über WebKit liefert keine Tags, und ein PDF, das barrierefrei wirkt, es aber nicht ist, wäre schlimmer als ein offen visueller Export. Selbst Keynote erzeugt zwar getaggte PDFs, die aber an Barrierefreiheitsprüfungen scheitern.
+The visual export is now only a PDF; PNG is dropped. The PDF stays untagged and is explicitly marked as not accessible in the export dialog – the reasoning from ADR 0003 still holds: the print path via WebKit delivers no tags, and a PDF that looks accessible but is not would be worse than an openly visual export. Even Keynote produces tagged PDFs, but these fail accessibility checks.
 
-Die Textfassung ist eine einzelne HTML-Datei ohne Gestaltung (kein CSS, kein JavaScript, keine Medien): echte Überschriften, Listen, Tabellen und Sprachauszeichnung, Bilder durch ihre Textalternative ersetzt, Code vollständig als Text. Als einzelne Datei lässt sie sich zusammen mit dem PDF weitergeben, etwa per Mail – ein Ordner wie beim HTML-Export bliebe dabei leicht zurück. Sie entsteht aus demselben Aufbau wie der HTML-Export, nur ohne dessen Gestaltung und Steuerung.
+The text version (Textfassung) is a single HTML file without styling (no CSS, no JavaScript, no media): real headings, lists, tables and language markup, images replaced by their text alternative, code entirely as text. As a single file it can be passed on together with the PDF, for example by mail – a folder as in the HTML export would easily get left behind. It is produced from the same structure as the HTML export, just without its styling and controls.
 
-Im Export-Dialog ist „Barrierefreie Textfassung (HTML) beilegen“ standardmäßig angehakt und abwählbar. Die Datei ließe sich ohnehin löschen; das vorausgewählte Häkchen erhält den Anstoß, sie mitzugeben, ohne den Export zu bevormunden.
+In the export dialog, "Barrierefreie Textfassung (HTML) beilegen" (include accessible text version) is checked by default and can be unchecked. The file could be deleted anyway; the preselected checkmark preserves the nudge to include it without patronizing the export.
 
-Ersetzt ADR 0003. PDF/UA mit eigener Tag-Pipeline (z. B. über die Tagging-API von Core Graphics) bleibt Ziel für eine spätere Version.
+Replaces ADR 0003. PDF/UA with its own tag pipeline (e.g. via the tagging API of Core Graphics) remains a goal for a later version.
 
 ## Consequences
 
-Wer das Häkchen entfernt oder nur das PDF weitergibt, gibt eine nicht barrierefreie Fassung weiter. Die präsentierbare, barrierefreie Fassung mit Theme bleibt der HTML-Export.
+Whoever removes the checkmark or passes on only the PDF passes on a non-accessible version. The presentable, accessible version with theme remains the HTML export.

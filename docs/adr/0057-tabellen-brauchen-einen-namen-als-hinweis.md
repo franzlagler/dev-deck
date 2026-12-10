@@ -1,9 +1,9 @@
-# 0057 – Tabellen brauchen einen Namen (nur Hinweis)
+# 0057 – Tables need a name (note only)
 
-**Entscheidung:** Neue Regel „Tabellen mit Namen“ (`tabellen-namen`, WCAG 1.3.1). Jede Datentabelle braucht eine `<caption>` mit Text, ein `aria-label` oder ein `aria-labelledby`; sonst gibt es einen Hinweis (Stufe „zu prüfen“, ADR 0031). Tabellen mit `role="presentation"`/`none` oder `aria-hidden` sind ausgenommen. Bei Tabellen mit `chart-…`-Klasse sagt die Meldung, dass der Titel des Diagramms fehlt.
+**Decision:** New rule "Tabellen mit Namen" (`tabellen-namen`, WCAG 1.3.1). Every data table needs a `<caption>` with text, an `aria-label` or an `aria-labelledby`; otherwise there is a Hinweis (note; level "zu prüfen", ADR 0031). Tables with `role="presentation"`/`none` or `aria-hidden` are exempt. For tables with a `chart-…` class, the message says that the chart's title is missing.
 
-**Warum nur ein Hinweis:** WCAG verlangt keinen Namen für jede Tabelle; er ist eine Best Practice. Bei einer Folie, die schon durch ihren Titel erklärt ist, wäre ein Verstoß übertrieben, ein sperrender Agent-Fehler erst recht. Ob ein vorhandener Name aussagekräftig ist, kann die App ohnehin nicht beurteilen.
+**Why only a note:** WCAG does not require a name for every table; it is a best practice. For a slide already explained by its title, a violation would be excessive, a blocking agent error all the more. Whether an existing name is meaningful the app cannot judge anyway.
 
-**Warum eigene Regel:** „Tabellenköpfe“ (Kopfzellen) bleibt ein Verstoß; Name und Köpfe sind verschiedene Eigenschaften mit verschiedener Sicherheit.
+**Why a rule of its own:** "Tabellenköpfe" (header cells) stays a violation; name and headers are different properties with different certainty.
 
-**Folgen:** Bestehende Decks zeigen Hinweise bei Tabellen ohne Beschriftung; nichts wird gesperrt.
+**Consequences:** Existing decks show notes for tables without a caption; nothing is blocked.

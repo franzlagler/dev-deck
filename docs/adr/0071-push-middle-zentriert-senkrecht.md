@@ -1,15 +1,15 @@
-# 0071 – `push-middle` zentriert senkrecht
+# 0071 – `push-middle` centers vertically
 
-Status: angenommen. Ergänzt ADR 0016.
+Status: accepted. Supplements ADR 0016.
 
-## Entscheidung
+## Decision
 
-Die Klasse `push-middle` setzt ein Element in die senkrechte Mitte des Raums unter dem Titel. Sie ist ein Modifikator wie `push-bottom`: nur die Optik, die Lesereihenfolge bleibt. Technik: Der Bereich (Folie oder Spalte) wird zur Spalte (`display: flex; flex-direction: column`), das Element bekommt `margin-block: auto`.
+The class `push-middle` puts an element in the vertical middle of the space below the title. It is a modifier like `push-bottom`: only the look, the reading order stays. Technique: the area (slide or column) becomes a column (`display: flex; flex-direction: column`), and the element gets `margin-block: auto`.
 
-Wer mehrere Elemente gemeinsam zentrieren will, packt sie in ein `<div class="push-middle">`.
+Anyone who wants to center several elements together wraps them in a `<div class="push-middle">`.
 
-`push-center` bleibt waagerecht. Seine Beschreibung in der Klassen-Referenz sagt jetzt ausdrücklich „waagerecht“.
+`push-center` stays horizontal. Its description in the class reference now says "horizontal" explicitly.
 
-## Warum
+## Why
 
-Folien mit wenig Inhalt (ein Ablauf mit einem Satz) ließen die untere Hälfte leer. `push-bottom` schiebt nach unten, eine Klasse für die Mitte fehlte. `push-center` auszuweiten hätte das Verhalten bestehender Decks geändert.
+Slides with little content (a flow with one sentence) left the lower half empty. `push-bottom` pushes down, but a class for the middle was missing. Extending `push-center` would have changed the behavior of existing decks.

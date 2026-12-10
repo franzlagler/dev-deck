@@ -2,21 +2,21 @@
 status: accepted (ergänzt ADR 0005 und ADR 0036)
 ---
 
-# Einstellungen: nur Vorlieben, Agent mit Opt-in
+# Settings: preferences only, agent with opt-in
 
-**Leitfrage:** In die Einstellungen kommt, was die Person an diesem Mac mag. Was zum Deck gehört, steht beim Deck. Die Regeln der Barrierefreiheit und Verbindungen nach außen sind nie einstellbar (CLAUDE.md).
+**Guiding question:** The settings get what the person likes on this Mac. What belongs to the deck is with the deck. The accessibility rules and connections to the outside are never configurable (CLAUDE.md).
 
-**Sprache** gehört zum Deck und wird im Export-Dialog gewählt (`<html lang>`, Dokumentsprache des PDFs). Die Einstellung „Sprache neuer Decks“ entfällt; ein neues Deck bekommt die Sprache, in der die App läuft (ADR 0013).
+**Language** belongs to the deck and is chosen in the export dialog (`<html lang>`, document language of the PDF). The setting "Sprache neuer Decks" is dropped; a new deck gets the language the app runs in (ADR 0013).
 
-**Reiter:** Allgemein (Decks: Autorenname, Theme neuer Decks; Editor), Präsentieren (Presenter-Ansicht, Fernbedienung), Agent.
+**Tabs:** Allgemein (Decks: author name, theme of new decks; editor), Präsentieren (presenter view, remote control), Agent.
 
-**Editor:** Schriftgröße, Klassenvorschläge in `class="…"` (an) und „HTML beim Verlassen der Folie einrücken“ (aus). Das Einrücken geschieht nur beim Wechsel zu einer anderen Folie, nie beim automatischen Sichern – sonst spränge der Cursor. ADR 0036 bleibt gültig: Das Einrücken ändert sonst nichts.
+**Editor:** Font size, class suggestions in `class="…"` (on) and "HTML beim Verlassen der Folie einrücken" (indent HTML when leaving the slide; off). Indenting happens only when switching to another slide, never during automatic saving – otherwise the cursor would jump. ADR 0036 remains valid: indenting changes nothing else.
 
-**Präsentieren:** zusätzlich die Uhrzeit in der Presenter-Ansicht (an) und die Schriftgröße der Notizen (28 pt).
+**Präsentieren:** additionally the time of day in the presenter view (on) and the font size of the notes (28 pt).
 
-**Agent** (ergänzt ADR 0005):
-- **Opt-in:** Ganz oben steht „Agent verwenden“, standardmäßig aus. Aus heißt: keine Verbindung, kein Programm kommt an Dev Deck heran, nichts davon im Reiter außer der Erklärung.
-- **Fester Ort des Hilfsprogramms:** Die App legt `devdeck-mcp` nach `~/.devdeck/devdeck-mcp` und hält es aktuell. Claude Code und Claude Desktop starten es von dort, nicht aus der App. So bricht die Verbindung nicht, wenn die App verschoben oder aktualisiert wird, und die Anleitung stimmt auf jedem Mac mit dem eigenen Benutzerordner.
-- **Einrichten:** Für Claude Code zeigt die App den Befehl mit dem Pfad dieses Macs zum Kopieren. Für Claude Desktop trägt sie den Eintrag nach Bestätigung selbst in `claude_desktop_config.json` ein: Die Person wählt die Datei (oder den Ordner), weil die App in der Sandbox liegt. Andere Einträge der Datei bleiben, eine Datei, die sich nicht lesen lässt, wird nie überschrieben.
-- **Rechte:** nur lesen, bearbeiten oder auch Folien löschen. Löschen ist standardmäßig aus. Was die Stufe nicht erlaubt, lehnt das Werkzeug mit der Meldung `nicht_erlaubt` ab, die dem Agenten sagt, dass er die Person fragen soll.
-- **Prüfen:** Der Reiter zeigt Status und nennt, was fehlt (Hilfsprogramm, Anbindung).
+**Agent** (supplements ADR 0005):
+- **Opt-in:** At the very top is "Agent verwenden", off by default. Off means: no connection, no program reaches Dev Deck, nothing of it in the tab except the explanation.
+- **Fixed location of the helper program:** The app puts `devdeck-mcp` at `~/.devdeck/devdeck-mcp` and keeps it up to date. Claude Code and Claude Desktop start it from there, not from the app. That way the connection does not break when the app is moved or updated, and the instructions are correct on every Mac with its own user folder.
+- **Setup:** For Claude Code the app shows the command with this Mac's path to copy. For Claude Desktop it enters the entry itself into `claude_desktop_config.json` after confirmation: the person chooses the file (or the folder), because the app lives in the sandbox. Other entries in the file stay; a file that cannot be read is never overwritten.
+- **Permissions:** read only, edit, or also delete slides. Deleting is off by default. What the level does not allow, the tool rejects with the message `nicht_erlaubt`, which tells the agent to ask the person.
+- **Check:** The tab shows the status and names what is missing (helper program, connection).

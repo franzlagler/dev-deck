@@ -1,20 +1,20 @@
 ---
-status: accepted – Anbindung über die Messages API ersetzt durch ADR 0005
+status: accepted – connection via the Messages API replaced by ADR 0005
 ---
 
-# Agent schreibt nur über Tools der App
+# Agent writes only through the app's tools
 
-Die App spricht die Anthropic Messages API direkt an (API-Key des Nutzers im Keychain) und lässt den Agent das Deck ausschließlich über eigene Tools verändern. Jeder Schreibzugriff wird gegen das Regelwerk und auf Verweisfehler geprüft; erzeugt er einen Befund, wird er abgelehnt und der Agent korrigiert selbst. Nur so ist garantiert, dass Agent-Änderungen barrierefrei sind.
+The app talks to the Anthropic Messages API directly (the user's API key in the Keychain) and lets the agent change the deck exclusively through its own tools. Every write is checked against the rule set (Regelwerk) and for broken references (Verweisfehler); if it produces a finding (Befund), it is rejected and the agent corrects it itself. Only this guarantees that agent changes are accessible.
 
-Das Deck bleibt während eines Agent-Auftrags für den Nutzer bearbeitbar, und Agent-Änderungen haben kein eigenes Undo. Damit gleichzeitige Änderungen des Nutzers nie still verloren gehen, folgen die Schreibtools dem Muster von Claude Code: Der Agent darf eine Slide nur schreiben, wenn er ihren aktuellen Stand gelesen hat, und ändert bevorzugt per Ersetzen einer exakten Textstelle. Passt der Stand oder die Textstelle nicht mehr, ist das ein Schreibkonflikt: Der Schreibversuch wird abgelehnt, und der Agent liest neu.
+The deck stays editable for the user during an agent task (Agent-Auftrag), and agent changes have no undo of their own. So that concurrent changes by the user are never silently lost, the write tools follow the pattern of Claude Code: the agent may write a slide only if it has read its current state, and prefers to change it by replacing an exact text passage. If the state or the text passage no longer matches, that is a write conflict (Schreibkonflikt): the write attempt is rejected, and the agent reads again.
 
 ## Considered Options
 
-- **Claude Code / Agent SDK als externer Prozess**: Würde die Dateien im Package direkt schreiben und damit die Prüfung umgehen; bräuchte außerdem eine Node- oder Python-Laufzeit neben der nativen App.
-- **MCP-Server in der App für externe Claude-Clients**: Für später denkbar, da er dieselben Tools samt Prüfung nach außen anbieten kann – aber nicht als einzige Anbindung, weil der Chat in der App leben soll.
-- **Deck während eines Agent-Auftrags sperren** und den Auftrag als einen Undo-Schritt bündeln: verworfen, weil der Nutzer ohne Wartezeit parallel weiterarbeiten will.
-- **Letzter Schreibender gewinnt**: verworfen, weil Nutzeränderungen ohne Undo still verloren gingen.
+- **Claude Code / Agent SDK as an external process**: would write the files in the package directly and thereby bypass the check; would also need a Node or Python runtime next to the native app.
+- **MCP server in the app for external Claude clients**: conceivable for later, since it can offer the same tools including the check to the outside – but not as the only connection, because the chat is supposed to live in the app.
+- **Lock the deck during an agent task** and bundle the task as one undo step: rejected, because the user wants to keep working in parallel without waiting.
+- **Last writer wins**: rejected, because user changes would be silently lost without undo.
 
 ## Consequences
 
-Nutzer brauchen einen eigenen Anthropic-API-Key; ein Claude-Abo allein genügt nicht. Agent-Änderungen lassen sich nur durch eine weitere Änderung zurücknehmen – manuell oder per Auftrag an den Agent.
+Users need their own Anthropic API key; a Claude subscription alone is not enough. Agent changes can only be reverted by another change – manually or by a task to the agent.

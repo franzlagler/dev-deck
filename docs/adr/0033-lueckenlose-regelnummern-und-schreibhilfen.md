@@ -1,27 +1,27 @@
 ---
-status: accepted (Nummerierung ersetzt durch ADR 0034; die Trennung in Prüfregeln und Schreibhilfen gilt weiter)
+status: accepted (numbering replaced by ADR 0034; the separation into check rules and `Schreibhilfen` still applies)
 ---
 
-# Lückenlose Regelnummern, Schreibhilfen nur für den Agent
+# Gapless rule numbers, writing aids only for the agent
 
-Ergänzt ADR 0032. Ändert die Nummern der Regeln, auf die frühere ADRs verweisen.
+Supplements ADR 0032. Changes the numbers of the rules that earlier ADRs refer to.
 
-**Nummern ohne Lücke.** Die Regeln des Regelwerks sind von 1 bis 13 durchnummeriert. Die alten Lücken (8, 11, 14: verworfene oder ersetzte Regeln) fielen auf der Regelseite und in Befunden auf und luden zur Frage ein, was fehlt. Wer eine Regel verwirft, nummeriert neu, statt die Lücke zu lassen.
+**Numbers without gaps.** The rules of the `Regelwerk` (rule set) are numbered 1 to 13. The old gaps (8, 11, 14: discarded or replaced rules) stood out on the rules page and in findings and invited the question of what is missing. Whoever discards a rule renumbers instead of leaving the gap.
 
-| bisher | jetzt | Regel |
+| before | now | Rule |
 |---|---|---|
-| 1–7 | 1–7 | unverändert |
-| 9 | 8 | Bewegung |
-| 10 | 9 | Farben aus dem Theme |
-| 12 | 10 | Hintergrund |
+| 1–7 | 1–7 | unchanged |
+| 9 | 8 | Bewegung (motion) |
+| 10 | 9 | Farben aus dem Theme (colors from the theme) |
+| 12 | 10 | Hintergrund (background) |
 | 13 | 11 | Videos |
-| 15 | 12 | Folienart |
-| 16 | 13 | Text auf Bild |
+| 15 | 12 | Folienart (slide type) |
+| 16 | 13 | Text auf Bild (text on image) |
 
-Die ADRs 0012 bis 0031 und `docs/plan-v1.md` behalten ihre Nummern als Geschichte; gilt eine dort genannte Nummer größer 8, steht hier die neue. Code, Tests, `CONTEXT.md` und `CLAUDE.md` verwenden die neuen Nummern. Das Feld `regel` in den Befunden des Agents trägt jetzt die neue Nummer.
+ADRs 0012 to 0031 and `docs/plan-v1.md` keep their numbers as history; if a number greater than 8 is cited there, the new one is given here. Code, tests, `CONTEXT.md` and `CLAUDE.md` use the new numbers. The field `regel` in the agent's findings now carries the new number.
 
-**Zwei Arten von Regeln.**
-- **Prüfregeln** sind nummeriert, erzeugen Befunde und stehen auf der Regelseite der Nutzer. Das sind alle 13, denn jede kann einen Befund auslösen, den ein Nutzer sieht; ein Befund verweist immer auf eine Regel, die er nachlesen kann.
-- **Schreibhilfen** sind Anleitungen, wie der Agent Slides richtig schreibt (Code als Text, Farben über das Theme, Bausteine, Eigenschaften der Folie). Sie sind nicht nummeriert, erzeugen nie einen Befund und stehen nicht auf der Regelseite. Der Agent liest sie mit dem Werkzeug `regeln_lesen`, zusammen mit allen Prüfregeln, ihrer Behebung und den WCAG-Kriterien.
+**Two kinds of rules.**
+- **Check rules** are numbered, produce findings and appear on the users' rules page. These are all 13, because each can trigger a finding that a user sees; a finding always points to a rule that can be looked up.
+- **`Schreibhilfen`** (writing aids) are guidance on how the agent writes slides correctly (code as text, colors via the theme, building blocks, properties of the slide). They are not numbered, never produce a finding and do not appear on the rules page. The agent reads them with the tool `regeln_lesen`, together with all check rules, their fixes and the WCAG criteria.
 
-Nutzer sehen so nur, was sie betrifft. Der Agent sieht mehr, ohne dass das System Regeln erfindet, die niemand prüft.
+Users thus see only what concerns them. The agent sees more, without the system inventing rules that nobody checks.

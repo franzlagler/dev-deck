@@ -1,9 +1,9 @@
-# 0063 – Bundle-ID `com.example.devdeck`, keine `.accessdeck`-Dateien mehr
+# 0063 – Bundle ID `com.example.devdeck`, no more `.accessdeck` files
 
-Status: angenommen. Ersetzt die Teile von ADR 0017, die „Access Deck“ erhalten wollten.
+Status: accepted. Replaces the parts of ADR 0017 that wanted to keep "Access Deck".
 
-**Entscheidung:** Der Name „Access Deck“ kommt nirgends mehr vor. Die Bundle-ID ist `com.example.devdeck`, die App liest und schreibt nur noch `.devdeck`-Decks (Typ `com.example.devdeck.deck`), und die Übernahme des alten Ordners `AccessDeck` aus Application Support entfällt.
+**Decision:** The name "Access Deck" no longer appears anywhere. The bundle ID is `com.example.devdeck`, the app reads and writes only `.devdeck` decks (type `com.example.devdeck.deck`), and taking over the old `AccessDeck` folder from Application Support is dropped.
 
-**Warum:** Die App ist noch nicht verbreitet, und vor einer Beta soll die Bundle-ID endgültig stehen. Später würde jede Änderung den Sandbox-Container (Themes, Einstellungen) und die Dateizuordnung verschieben.
+**Why:** The app is not yet in wide use, and the bundle ID should be final before a beta. Any later change would move the sandbox container (themes, settings) and the file association.
 
-**Folgen:** Die App bekommt einen neuen Sandbox-Container. Daten aus dem Container `com.example.accessdeck` (Theme-Bibliothek, Einstellungen) müssen einmalig von Hand hinübergeholt werden. Alte `.accessdeck`-Decks lassen sich nicht mehr öffnen; wer eines hat, benennt die Endung in `.devdeck` um.
+**Consequences:** The app gets a new sandbox container. Data from the container `com.example.accessdeck` (theme library, settings) has to be carried over by hand once. Old `.accessdeck` decks can no longer be opened; whoever has one renames the extension to `.devdeck`.

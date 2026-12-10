@@ -2,32 +2,32 @@
 status: accepted
 ---
 
-# Größenstufen statt Überschriftengrößen
+# Size steps (Größenstufen) instead of heading sizes
 
-Ersetzt ADR 0010 in der Benennung der Größen und in den Titelgrößen der Gestaltung; das Rechenmodell aus Grundgröße und Verhältnis bleibt.
+Replaces ADR 0010 in the naming of the sizes and in the title sizes of the design; the calculation model of base size and ratio remains.
 
-**Größenstufen:** Die Typo-Skala liefert Stufen in T-Shirt-Größen mit je mindestens zwei Zeichen, nicht mehr Größen für Überschriftenebenen. Eine Größe gehört zu keinem HTML-Element: Eine kleine `<h2>` oder eine große Zahl in einem `<p>` sind gleichermaßen richtig.
+**Size steps:** The type scale (Typo-Skala) provides steps in T-shirt sizes with at least two characters each, no longer sizes for heading levels. A size belongs to no HTML element: a small `<h2>` or a large number in a `<p>` are equally correct.
 
-| Stufe | Rechnung | Standard-Theme |
+| Step | Calculation | Default theme |
 |---|---|---|
-| `sm` | Grundgröße ÷ Verhältnis, nie unter 24 px | 30 px |
-| `md` | Grundgröße | 40 px |
-| `lg` | × Verhältnis | 53 px |
-| `xl` | × Verhältnis² | 71 px |
-| `2xl` | × Verhältnis³ | 95 px |
-| `3xl` | × Verhältnis⁴ | 126 px |
-| `4xl` | × Verhältnis⁵ | 169 px |
+| `sm` | base size ÷ ratio, never below 24 px | 30 px |
+| `md` | base size | 40 px |
+| `lg` | × ratio | 53 px |
+| `xl` | × ratio² | 71 px |
+| `2xl` | × ratio³ | 95 px |
+| `3xl` | × ratio⁴ | 126 px |
+| `4xl` | × ratio⁵ | 169 px |
 
-Slides verwenden die Klasse `size-<stufe>`; das Token `--size-<stufe>` dahinter ist intern (ADR 0019). Die Klasse setzt Schriftgröße und Zeilenhöhe (ab `lg` die der Überschriften). Eine Stufe unter `sm` gibt es nicht: Text auf Folien bleibt aus Entfernung lesbar. Welche Stufe ein Element bekommt (Fließtext `md`, `<h3>` `lg`, `<h2>` `xl`, `<h1>` `2xl`), legt das Gerüst fest, nicht das Theme.
+Slides use the class `size-<step>`; the token `--size-<step>` behind it is internal (ADR 0019). The class sets font size and line height (from `lg` on those of the headings). There is no step below `sm`: text on slides stays readable from a distance. Which step an element gets (body text `md`, `<h3>` `lg`, `<h2>` `xl`, `<h1>` `2xl`) is determined by the scaffold, not the theme.
 
-Eine Größenklasse ändert nur das Aussehen, nie die Struktur: Ein `<p class="size-2xl">` ist für Screenreader keine Überschrift. Struktur kommt aus `<h1>`–`<h3>` (WCAG 1.3.1); das steht in den Vorgaben des Agents.
+A size class changes only the look, never the structure: a `<p class="size-2xl">` is not a heading for screen readers. Structure comes from `<h1>`–`<h3>` (WCAG 1.3.1); this is stated in the agent's instructions.
 
-**Verhältnis:** Die Auswahl heißt nach ihrer Wirkung statt nach musikalischen Intervallen: Dezent 1,2 · Ausgewogen 1,25 · Deutlich 1,333 · Kräftig 1,5.
+**Ratio:** The choice is named after its effect instead of musical intervals: Dezent (subtle) 1.2 · Ausgewogen (balanced) 1.25 · Deutlich (distinct) 1.333 · Kräftig (strong) 1.5.
 
-**Titelgrößen der Gestaltung:** Titelfolie, Titel + Inhalt, Section und Statement wählen ihre Titelgröße als Stufe `2xl`, `3xl` oder `4xl` statt als Faktor auf den Folientitel. `4xl` gibt es, damit „sehr groß“ auf der Skala bleibt. Untertitel und Dachzeile wachsen stufenweise mit.
+**Title sizes of the design:** Title slide, title + content, section and statement choose their title size as step `2xl`, `3xl` or `4xl` instead of as a factor on the slide title (Folientitel). `4xl` exists so that "very large" stays on the scale. Subtitle and kicker grow along step by step.
 
-**Übernahme:** `--size-text`, `--size-h3`, `--size-h2` und `--size-h1` entfallen ohne Alias. Beim Öffnen eines Decks werden sie in Slides (in Tags und `<style>`) zu `--size-md`, `--size-lg`, `--size-xl` und `--size-2xl`; Titelgrößen `m`, `l`, `xl` in Themes zu `2xl`, `3xl`, `4xl`.
+**Adoption:** `--size-text`, `--size-h3`, `--size-h2` and `--size-h1` are dropped without an alias. When a deck is opened, they become `--size-md`, `--size-lg`, `--size-xl` and `--size-2xl` in slides (in tags and `<style>`); title sizes `m`, `l`, `xl` in themes become `2xl`, `3xl`, `4xl`.
 
 ## Consequences
 
-Titel mit Größe „Groß“ oder „Sehr groß“ verschieben sich leicht, weil sie auf der Skala liegen statt bei × 1,3 und × 1,6; bei Verhältnis 1,5 wird `4xl` deutlich größer als bisher „Sehr groß“. Abstände bleiben vorerst, wie sie sind (`--space-slide`, `--space-block`, `--space-gap`).
+Titles with size "Groß" (large) or "Sehr groß" (very large) shift slightly, because they sit on the scale instead of at × 1.3 and × 1.6; at ratio 1.5, `4xl` becomes clearly larger than the previous "very large". Spacings stay as they are for now (`--space-slide`, `--space-block`, `--space-gap`).

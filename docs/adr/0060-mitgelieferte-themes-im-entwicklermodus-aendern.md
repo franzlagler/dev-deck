@@ -1,9 +1,9 @@
-# 0060 – Mitgelieferte Themes im Entwicklermodus ändern
+# 0060 – Changing the bundled themes in developer mode
 
-**Entscheidung:** Ergänzt ADR 0025. Die mitgelieferten Themes (Hell, Dunkel, Papier, Terminal, Studio, Weich) bleiben für Nutzer gesperrt. Wer sie feinabstimmen will, schaltet den Entwicklermodus ein (`defaults write com.example.devdeck themesEntsperrt -bool YES`, versteckt, nicht in den Einstellungen). Dann sind sie im Theme-Editor änderbar, mit einer orangen Leiste „Änderungen kopieren“ und „Auf Original zurücksetzen“.
+**Decision:** Supplements ADR 0025. The bundled themes (Hell, Dunkel, Papier, Terminal, Studio, Weich) stay locked for users. Whoever wants to fine-tune them turns on developer mode (`defaults write com.example.devdeck themesEntsperrt -bool YES`, hidden, not in the settings). Then they can be changed in the theme editor, with an orange bar "Änderungen kopieren" and "Auf Original zurücksetzen".
 
-Gespeichert wird nur der **Unterschied zum Original** (Werte, entfernte Werte, Gestaltungsoptionen, Hintergründe) in den Einstellungen (`themeAenderungen`). Er liegt über den Werten im Quelltext und gilt für alle Ansichten, auch wenn der Modus wieder aus ist: Das Theme ist dann wieder gesperrt, hat aber die neuen Werte. Jede Änderung hebt die Version des Themes, damit Decks mit einer Kopie das Update angeboten bekommen.
+Only the **difference from the original** (values, removed values, Gestaltungsoptionen (design options), backgrounds) is stored, in the settings (`themeAenderungen`). It lies over the values in the source code and applies to all views, even when the mode is off again: the theme is then locked again but has the new values. Every change raises the theme's version, so that decks with a copy are offered the update.
 
-**Warum:** Die festen Themes stehen im Quelltext, ihre Werte lassen sich nur dort ändern. Zum Abstimmen von Farben und Gestaltung ist ein Wechsel zwischen Editor und Quelltext zu langsam. Der Unterschied statt einer vollen Kopie hält die Änderung klein und übertragbar.
+**Why:** The fixed themes live in the source code; their values can be changed only there. For tuning colors and design, switching between editor and source code is too slow. The difference instead of a full copy keeps the change small and transferable.
 
-**Folgen:** „Änderungen kopieren“ liefert die geänderten Tokens als Text; daraus wird der Quelltext angepasst (Versionssprung, Test „Mitgelieferte Themes“), danach „Auf Original zurücksetzen“. Verworfen: die Themes für alle entsperren (Nutzer verlören die feste Gestalt) und eine vollständige Kopie je Theme (zu groß, unübersichtlich).
+**Consequences:** "Änderungen kopieren" delivers the changed tokens as text; the source code is adjusted from it (version bump, test "Mitgelieferte Themes"), afterwards "Auf Original zurücksetzen". Rejected: unlocking the themes for everyone (users would lose the fixed form) and a full copy per theme (too large, unwieldy).

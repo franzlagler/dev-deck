@@ -2,17 +2,17 @@
 status: accepted
 ---
 
-# Callout-Bezeichnung am Symbol statt im Text
+# Callout label on the symbol instead of in the text
 
-Ersetzt in ADR 0023 die sichtbare Bezeichnung am Anfang eines Callouts und Regel 14.
+Replaces the visible label at the start of a callout in ADR 0023, and rule 14.
 
-**Was:** Ein Callout enthält nur seinen Text, z. B. `<div class="callout-error"><p>Typ ist nicht Sendable</p></div>`. Beim Anzeigen setzt die App das Symbol der Variante als eigenes Element davor: `<span class="callout-symbol" role="img" aria-label="Fehler"></span>`, die Bezeichnung in der Sprache des Decks. Screenreader lesen „Fehler, Bild“ bzw. „Fehler“ vor dem Text; sehende Menschen erkennen die Variante an Form (Kreis mit i, Kreis mit Haken, Dreieck, Achteck) und Farbe – die Bedeutung hängt damit nicht allein an der Farbe (WCAG 1.4.1).
+**What:** A callout contains only its text, e.g. `<div class="callout-error"><p>Typ ist nicht Sendable</p></div>`. When displaying, the app puts the variant's symbol in front as its own element: `<span class="callout-symbol" role="img" aria-label="Fehler"></span>`, with the label in the deck's language. Screen readers read "Error, image" or "Error" before the text; sighted people recognize the variant by shape (circle with i, circle with checkmark, triangle, octagon) and color – so the meaning does not hang on color alone (WCAG 1.4.1).
 
-**Warum:** Die sichtbare Bezeichnung wiederholte, was Symbol und Farbe schon zeigen, und kostete auf jeder Folie Platz. Weil die App die Bezeichnung selbst setzt, kann sie nicht fehlen – Regel 14, die eine fehlende Bezeichnung meldete, entfällt. Verworfen: Alternativtext über CSS (`content: "" / "Fehler"`) – im Stylesheet stünde er nur in einer Sprache, und die Unterstützung der Browser ist uneinheitlich.
+**Why:** The visible label repeated what symbol and color already show, and cost space on every slide. Because the app sets the label itself, it cannot be missing – rule 14, which reported a missing label, is dropped. Rejected: alternative text via CSS (`content: "" / "Fehler"`) – in the stylesheet it would exist in one language only, and browser support is inconsistent.
 
 ## Consequences
 
-- Im Kontrastmodus von Windows bleibt das Symbol sichtbar (in der Systemfarbe des Texts), sonst ginge dort die Variante verloren.
-- Die Textfassung hat kein Symbol und schreibt die Bezeichnung als Text vor den Callout.
-- Beim Öffnen eines Decks entfällt eine bisherige Bezeichnung am Anfang (`<strong>Warnung:</strong>`, auf Deutsch oder Englisch), damit sie nicht doppelt vorgelesen wird.
-- Einfügen-Dialog, Beispiele, Musterfolien und Agent-Vorgaben schreiben keine Bezeichnung mehr.
+- In Windows contrast mode the symbol stays visible (in the system color of the text); otherwise the variant would be lost there.
+- The `Textfassung` (text version) has no symbol and writes the label as text before the callout.
+- When a deck is opened, an existing label at the start (`<strong>Warning:</strong>`, in German or English) is removed so it is not read out twice.
+- Insert dialog, examples, sample slides and agent guidelines no longer write a label.

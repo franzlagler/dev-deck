@@ -2,16 +2,16 @@
 status: accepted
 ---
 
-# Hell und Dunkel als mitgelieferte Themes
+# Hell and Dunkel as bundled themes
 
-Die App bringt zwei feste Themes als Paar mit: **Hell** und **Dunkel** (englisch „Light“ und „Dark“). Beide folgen dem Stil eines Code-Editors wie Xcode: SF Pro und SF Mono, Titel unten links, Section mit `// Teil 2` in der Code-Schrift, Agenda mit `//`, Kästen und Code-Blöcke mit feinem 2-px-Rahmen, Systemblau als Akzent und Syntaxfarben wie in den Standardschemata eines Editors. Hell und Dunkel unterscheiden sich nur in den Farben; ihre Gestaltungsoptionen sind gleich, damit ein Deck ohne Überraschung umschalten kann. Es ist ein Stil, kein Nachbau – der Name nennt keine Marke.
+The app ships two fixed themes as a pair: **Hell** and **Dunkel** (English "Light" and "Dark"). Both follow the style of a code editor such as Xcode: SF Pro and SF Mono, title at the bottom left, section with `// Teil 2` in the code font, agenda with `//`, boxes and code blocks with a fine 2 px border, system blue as the accent and syntax colors as in an editor's default schemes. Hell and Dunkel differ only in their colors; their `Gestaltungsoption`s (design options) are identical, so a deck can switch without surprises. It is a style, not a replica – the name mentions no brand.
 
-Hell ersetzt „Standard“, Dunkel ersetzt „Editor“. Die Kennungen bleiben (`standard`, `editor`), damit Decks ihr Theme wiederfinden; beide stehen in Version 2, sodass Decks mit einer älteren Kopie das neue Aussehen als Update angeboten bekommen statt ungefragt umgestellt zu werden. „Editor“ kollidierte zudem mit dem Theme-Editor der App.
+Hell replaces "Standard", Dunkel replaces "Editor". The identifiers remain (`standard`, `editor`) so that decks find their theme again; both are at version 2, so decks with an older copy are offered the new look as an update instead of being switched without asking. "Editor" also collided with the app's theme editor.
 
-Die Werte stehen ausdrücklich in den Themes. Die Standardwerte des Token-Schemas bleiben unverändert: Eigene Themes und Deck-Kopien, die auf ihnen aufbauen, sehen weiter aus wie bisher.
+The values are stated explicitly in the themes. The default values of the token schema stay unchanged: custom themes and deck copies built on them keep looking as before.
 
-Callouts bekommen einen wählbaren Stil (Token „Callout-Stil“): **Streifen** links wie bisher (Standard) oder **Rahmen**, eine feine Linie rundum in der Variantenfarbe. Hell und Dunkel nutzen den Rahmen.
+Callouts get a selectable style (token "Callout-Stil", callout style): **stripe** on the left as before (default) or **border**, a fine line all around in the variant's color. Hell and Dunkel use the border.
 
 ## Consequences
 
-Die Namen der festen Themes werden in der Oberfläche übersetzt. Jede Farbe von Hell und Dunkel muss die Kontrastprüfung bestehen (Test „Mitgelieferte Themes“). Verworfen: den Look über die Standardwerte des Schemas zu ändern – das hätte jedes Deck beim Öffnen umgestellt.
+The names of the fixed themes are translated in the interface. Every color of Hell and Dunkel must pass the contrast check (test "Mitgelieferte Themes", bundled themes). Rejected: changing the look through the schema's default values – that would have switched every deck on opening.

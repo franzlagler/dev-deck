@@ -1,10 +1,10 @@
-# 0038 – Interne Regeln nicht auf der Regelseite
+# 0038 – Internal rules not on the rules page
 
-**Entscheidung:** Die Regelseite und `regeln_lesen` zeigen nur Regeln, die Nutzer selbst beachten und nachvollziehen. Ausgenommen sind:
+**Decision:** The rules page and `regeln_lesen` show only rules that users observe and follow themselves. Excluded are:
 
-- **Aufbau der App:** „Bausteine passend verwenden“ und „Folienart“. Sie betreffen, wie die App ihr eigenes HTML aufbaut.
-- **Bewegung:** „Bewegung“ und „Nichts blitzt“. Das Theme hat noch kein Konzept für Bewegung; bis das geklärt ist, steht dazu nichts auf der Seite.
+- **Aufbau der App** (structure of the app): "Bausteine passend verwenden" (use building blocks appropriately) and "Folienart" (slide type). They concern how the app builds its own HTML.
+- **Bewegung** (motion): "Bewegung" and "Nichts blitzt" (nothing flashes). The theme has no concept for motion yet; until that is settled, the page says nothing about it.
 
-**Was bleibt:** Die Prüfungen laufen unverändert und erzeugen Befunde. Sie haben nur keinen Verweis auf die Regelseite. Ihre Titel stehen weiter im Katalog für `Regelkatalog.info(kennung:)`, aber nicht in `Regelkatalog.alle`. Das ändert ADR 0034 (Gruppen „Aufbau der App“ und „Bewegung“ entfallen).
+**What remains:** The checks run unchanged and produce findings. They merely have no link to the rules page. Their titles stay in the catalog for `Regelkatalog.info(kennung:)` but not in `Regelkatalog.alle`. This changes ADR 0034 (the groups "Aufbau der App" and "Bewegung" are dropped).
 
-**Style-Attribute:** Animation in einem `style`-Attribut ist nur ein „Hinweis“, nie ein Verstoß. Feste Farben regelt ADR 0040.
+**Style attributes:** Animation in a `style` attribute is only a "Hinweis" (note), never a `Verstoß` (violation). Fixed colors are governed by ADR 0040.

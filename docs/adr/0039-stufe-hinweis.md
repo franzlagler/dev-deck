@@ -1,7 +1,7 @@
-# 0039 – Stufe „Hinweis“ statt „Zu prüfen“
+# 0039 – Level "Hinweis" instead of "Zu prüfen"
 
-**Entscheidung:** Die zweite Stufe eines Befunds heißt „Hinweis“ (englisch „Notice“), nicht mehr „Zu prüfen“. Ersetzt den Namen aus ADR 0031; dessen Inhalt gilt weiter: Ein Hinweis sperrt den Agent nicht und warnt vor Präsentieren und Export nicht, bleibt aber sichtbar.
+**Decision:** The second level of a `Befund` (finding) is called "Hinweis" (English "Notice"), no longer "Zu prüfen". Replaces the name from ADR 0031; its content still applies: a Hinweis does not block the agent and does not warn before presenting and export, but stays visible.
 
-**Warum:** „Zu prüfen“ war doppeldeutig, weil es auch Regeln gibt, die nur der Nutzer prüfen kann (Prüfart „Selbst prüfen“). „Warnung“ steht im Glossar unter `_Avoid_` und meint schon die Warnung vor Präsentieren und Export. „Verdacht“ und „Vorsicht“ klangen nicht gut.
+**Why:** "Zu prüfen" (to be checked) was ambiguous, because there are also rules that only the user can check (`Prüfart` "Selbst prüfen", check yourself). "Warnung" (warning) is in the glossary under `_Avoid_` and already means the warning before presenting and export. "Verdacht" (suspicion) and "Vorsicht" (caution) did not sound good.
 
-**Unverändert:** Kennung `zu_pruefen` im JSON des Agenten, der Enum-Fall `Befund.Stufe.zuPruefen`, orange Farbe und Warndreieck. Die Prüfart „Selbst prüfen“ behält ihren Namen. „Hinweisbalken“ im Theme ist ein anderes Ding.
+**Unchanged:** Identifier `zu_pruefen` in the agent's JSON, the enum case `Befund.Stufe.zuPruefen`, orange color and warning triangle. The `Prüfart` "Selbst prüfen" keeps its name. "Hinweisbalken" (notice bar) in the theme is a different thing.

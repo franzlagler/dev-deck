@@ -2,14 +2,14 @@
 status: accepted
 ---
 
-# Regelseite mit WCAG-Links im Browser
+# Rules page with WCAG links in the browser
 
-Ergänzt ADR 0031. Berührt die Grenze „keine Netzwerkzugriffe nach außen“ aus CLAUDE.md.
+Supplements ADR 0031. Touches the boundary "no network access to the outside" from CLAUDE.md.
 
-Die App zeigt alle Regeln des Regelwerks auf einer eigenen Seite (Hilfe ▸ Regeln, auch aus dem Reiter „Befunde“): Titel, was geprüft wird, wie man einen Befund behebt und welche WCAG-2.1-Kriterien dahinterstehen. Der Inhalt liegt in der Fachlogik (`RegelID.info`), ist zweisprachig und offline vorhanden.
+The app shows all rules of the `Regelwerk` (rule set) on a page of their own (Help ▸ Regeln, also from the "Befunde" tab): title, what is checked, how to fix a `Befund`, and which WCAG 2.1 criteria stand behind it. The content lives in the domain logic (`RegelID.info`), is bilingual and available offline.
 
-Jedes Kriterium verweist auf die Erläuterung des W3C (`https://www.w3.org/WAI/WCAG21/Understanding/…`). Der Link öffnet **nur auf Klick im Standardbrowser des Nutzers**. Die App selbst lädt nichts, bindet nichts ein und verbindet sich nicht; sie öffnet keine Seite von selbst. Alle Links gehen auf `www.w3.org` über https, ein Test prüft das.
+Each criterion links to the W3C's explanation (`https://www.w3.org/WAI/WCAG21/Understanding/…`). The link opens **only on click in the user's default browser**. The app itself loads nothing, embeds nothing and connects to nothing; it opens no page on its own. All links go to `www.w3.org` over https; a test checks this.
 
-Das ist keine Ausnahme von der Regel, dass die App nicht ins Netz geht, sondern die Übergabe an den Browser. Weil CLAUDE.md die Grenze eng formuliert, steht sie dort ausdrücklich.
+This is not an exception to the rule that the app does not go online, but a hand-off to the browser. Because CLAUDE.md words the boundary narrowly, it is stated there explicitly.
 
-Regeln, die die App selbst vorgibt und die auf kein WCAG-Kriterium zurückgehen (heute die Folienart), zeigen das offen an, statt ein Kriterium zu erfinden.
+Rules that the app prescribes itself and that trace back to no WCAG criterion (today the `Folienart`) show this openly instead of inventing a criterion.

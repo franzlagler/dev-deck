@@ -1,15 +1,15 @@
-# 0056 – Einheitliche Beschriftung und Ausrichtung bei Tabellen und Diagrammen
+# 0056 – Uniform captions and alignment for tables and charts
 
-**Entscheidung:** Ergänzt ADR 0048 und 0042.
+**Decision:** Supplements ADR 0048 and 0042.
 
-1. **Eine Beschriftung für alle.** Die `<caption>` jeder Tabelle (normal, Matrix, Vergleich) sieht aus wie der Titel der Diagramme: klein (`size-sm`), fett, in der Überschriftenfarbe.
-2. **Alles beginnt links.** Der Donut ist nicht mehr so breit wie die Folie, sondern so breit wie Ring und Beschriftungen. Er sitzt links unter seiner Beschriftung; `push-center` und `push-right` an der Tabelle verschieben ihn wie jeden Block. Balken füllen weiter die Breite.
-3. **Gesamtwert aus `<tfoot>`.** Der Donut zeigt in der Mitte nur dann einen Gesamtwert, wenn die Tabelle eine `<tfoot>`-Zeile hat: Der Wert der Zelle steht groß, der Zeilenkopf klein darunter. Beides ist freier Text („20 Mio. €“, „100 %“). Die Fußzeile ist keine Kategorie, die Anteile bleiben die der übrigen Zeilen. Bei Balken wird sie ignoriert.
-4. **Matrix.** Der Zellabstand der Matrix reicht bis an den Tabellenrand; die Tabelle ragt deshalb um ihn hinaus, und die Beschriftung rückt um ihn ein. So steht sie über der ersten Spalte, und die Zellen schließen mit dem Inhalt der Folie ab.
-5. **Diagramme schneiden nicht ab.** Das SVG zeigt Überstand (`overflow: visible`): Der Rahmen der Legendenkästchen am linken Rand liegt zur Hälfte außerhalb der Zeichnung.
+1. **One caption for all.** The `<caption>` of every table (normal, matrix, comparison) looks like the title of the charts: small (`size-sm`), bold, in the heading color.
+2. **Everything starts at the left.** The donut is no longer as wide as the slide but as wide as ring and labels. It sits at the left under its caption; `push-center` and `push-right` on the table move it like any block. Bars still fill the width.
+3. **Total from `<tfoot>`.** The donut shows a total in the middle only if the table has a `<tfoot>` row: the cell's value is large, the row header small below it. Both are free text ("20 Mio. €", "100 %"). The footer row is not a category; the shares stay those of the other rows. For bars it is ignored.
+4. **Matrix.** The matrix's cell gap extends to the table edge; the table therefore protrudes by it, and the caption is indented by it. That way it sits above the first column, and the cells line up with the slide's content.
+5. **Charts do not clip.** The SVG shows overflow (`overflow: visible`): the border of the legend squares at the left edge lies half outside the drawing.
 
-**Warum:** Beschriftungen waren je nach Element verschieden gestaltet (Diagramm fett und klein, Tabelle normal und größer), und der Donut saß als Einziger mittig, während seine Beschriftung links stand. Der Gesamtwert wurde immer berechnet, auch wo er nichts aussagt (Prozentwerte: „100 Gesamt“).
+**Why:** Captions were styled differently depending on the element (chart bold and small, table normal and larger), and the donut was the only one centered while its caption stood at the left. The total was always computed, even where it says nothing (percentages: "100 Gesamt").
 
-**Warum `<tfoot>` und keine Klasse:** Der Gesamtwert ist ein Wert, kein Stil, und gehört in die Daten. Die Fußzeile ist die HTML-übliche Stelle dafür. Die Tabelle bleibt die Textalternative des Diagramms, ein Screenreader liest den Gesamtwert dort mit.
+**Why `<tfoot>` and not a class:** The total is a value, not a style, and belongs in the data. The footer row is the usual place in HTML for it. The table stays the text alternative of the chart, a screen reader reads the total there too.
 
-**Folgen:** Bestehende Decks mit Donut zeigen den Gesamtwert nicht mehr, bis sie eine `<tfoot>`-Zeile bekommen. Die Legende (ADR 0042) bleibt unverändert: Sie ist nur Zeichnung, das SVG ist für Screenreader ausgeblendet, die Zuordnung steht in der Tabelle.
+**Consequences:** Existing decks with a donut no longer show the total until they get a `<tfoot>` row. The legend (ADR 0042) stays unchanged: it is only drawing, the SVG is hidden from screen readers, the mapping is in the table.

@@ -2,19 +2,19 @@
 status: accepted
 ---
 
-# Agent über MCP statt eingebautem Chat
+# Agent via MCP instead of a built-in chat
 
-Der Agent ist Claude in Claude Desktop oder Claude Code; Access Deck ruft selbst keine KI-API auf. Die App bietet ihre Agent-Werkzeuge (mit Regelwerk-Sperre und Schreibkonflikten aus ADR 0002) als lokalen MCP-Server an. Grund: Nutzer sollen ihr reguläres Claude-Abo verwenden können. Eine Drittanbieter-App darf sich nicht mit dem claude.ai-Login anmelden, und API-Nutzung wird nie über das Abo abgerechnet – der eingebaute Chat (Stand `2e85696`) hätte immer einen separat bezahlten API-Key gebraucht.
+The agent is Claude in Claude Desktop or Claude Code; Access Deck itself calls no AI API. The app offers its agent tools (with the rule set block and write conflicts from ADR 0002) as a local MCP server. Reason: users should be able to use their regular Claude subscription. A third-party app may not sign in with the claude.ai login, and API usage is never billed through the subscription – the built-in chat (as of `2e85696`) would always have needed a separately paid API key.
 
-Beide Clients starten dasselbe Hilfsprogramm `accessdeck-mcp` aus dem App-Bundle und sprechen MCP über stdio. Das Hilfsprogramm reicht jeden Werkzeugaufruf an die laufende App weiter: Die App lauscht nur auf `127.0.0.1` an einem zufälligen Port und schreibt Port und ein zufälliges Geheimnis in `~/.accessdeck/verbindung.json` (Rechte 0600). Ohne das Geheimnis wird jede Verbindung sofort getrennt. Die App führt Aufrufe auf dem Deck im zuletzt aktiven Fenster aus. Dafür hat die sandboxed App eine Ausnahme-Berechtigung für genau diesen Ordner sowie die Server-Berechtigung.
+Both clients start the same helper program `accessdeck-mcp` from the app bundle and speak MCP over stdio. The helper forwards every tool call to the running app: the app listens only on `127.0.0.1` on a random port and writes the port and a random secret to `~/.accessdeck/verbindung.json` (permissions 0600). Without the secret, every connection is dropped immediately. The app executes calls on the deck in the most recently active window. For this, the sandboxed app has an exception entitlement for exactly this folder as well as the server entitlement.
 
 ## Considered Options
 
-- **Eingebauter Chat mit API-Key** (ADR 0002 in der ersten Fassung): verworfen, weil er das Abo nicht nutzen kann.
-- **Unix-Socket in `~/.accessdeck/`**: verworfen, weil die Sandbox das Binden eines Sockets außerhalb des App-Containers verbietet (`EPERM`), auch mit Ordner-Ausnahme. Im Container würde macOS den Zugriff des Clients auf die Daten einer anderen App blockieren oder nachfragen.
-- **Apple Events**: verworfen, weil macOS die Automatisierungs-Erlaubnis dem startenden Client (z. B. Claude Desktop) zuordnet und sie ohne passende Angabe im Client still verweigern kann.
-- **Lokaler TCP-Port ohne Geheimnis**: verworfen, weil jeder Prozess jedes Benutzers ihn ansprechen könnte.
+- **Built-in chat with an API key** (ADR 0002 in its first version): rejected, because it cannot use the subscription.
+- **Unix socket in `~/.accessdeck/`**: rejected, because the sandbox forbids binding a socket outside the app container (`EPERM`), even with a folder exception. Inside the container, macOS would block or prompt for the client's access to another app's data.
+- **Apple Events**: rejected, because macOS attributes the automation permission to the launching client (e.g. Claude Desktop) and can silently deny it without a matching entry in the client.
+- **Local TCP port without a secret**: rejected, because any process of any user could talk to it.
 
 ## Consequences
 
-Der Chat liegt nicht im Access-Deck-Fenster, sondern in Claude Desktop oder Claude Code (z. B. im Split View daneben). Ohne laufende App gibt es keinen Agent; das Hilfsprogramm versucht dann, sie zu starten. Programme desselben Benutzers können die Verbindungsdatei lesen und die Werkzeuge ebenfalls nutzen – dieselbe Vertrauensgrenze, innerhalb der Claude Code ohnehin Dateizugriff hat. Ersetzt den Abschnitt zur Anbindung in ADR 0002; dessen Regeln für Schreibzugriffe gelten weiter.
+The chat is not in the Access Deck window but in Claude Desktop or Claude Code (e.g. in split view next to it). Without the app running there is no agent; the helper then tries to start it. Programs of the same user can read the connection file and use the tools as well – the same trust boundary within which Claude Code has file access anyway. Replaces the section on the connection in ADR 0002; its rules for writes remain in force.

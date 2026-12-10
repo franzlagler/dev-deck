@@ -1,11 +1,11 @@
-# 0049 – Vorlagen-Galerie ohne Schalter, sechs Vorlagen
+# 0049 – Vorlagen gallery without a switch, six Vorlagen
 
-**Entscheidung:** Das Popover „Neue Slide“ bietet sechs Vorlagen in einem Raster, in dieser Reihenfolge: Titelfolie, Agenda, Section, Statement (gerahmt, ADR 0047), Vollbild und Leer (frei). Die Ziffern 1 bis 6 wählen direkt. Die Trennung in gerahmt und frei steht nur im Theme-Editor, nicht im Popover.
+**Decision:** The popover "Neue Slide" (new slide) offers six Vorlagen (layouts) in a grid, in this order: Titelfolie, Agenda, Section, Statement (framed, ADR 0047), Vollbild (full image) and Leer (blank; free). The digits 1 to 6 choose directly. The separation into framed and free appears only in the theme editor, not in the popover.
 
-**Zwei Spalten entfällt:** Der Baustein „Spalten“ unter „Einfügen“ leistet dasselbe, auf einer Leer-Folie.
+**Zwei Spalten is dropped:** The Baustein "Spalten" (columns) under "Einfügen" (insert) does the same, on a Leer slide.
 
-**Ohne Schalter:** „Titel sichtbar“ und „Mit Untertitel“ entfallen. Jede neue Slide hat einen sichtbaren Titel und, wo die Vorlage einen vorsieht (Leer, Zwei Spalten, Agenda; die Titelfolie hat ihn immer), einen Untertitel als `<hgroup>`. Einen nur für Screenreader sichtbaren Titel schreibt man bei Bedarf selbst (`class="visually-hidden"`).
+**Without switches:** "Titel sichtbar" and "Mit Untertitel" are dropped. Every new slide has a visible title and, where the Vorlage provides one (Leer, Zwei Spalten, Agenda; the Titelfolie always has it), a subtitle as `<hgroup>`. A title visible only to screen readers you write yourself when needed (`class="visually-hidden"`).
 
-**Titel + Inhalt entfällt:** Es geht in **Leer** auf, das nur Titel und Untertitel enthält, ohne Liste. Beides ändert ADR 0037, die acht Vorlagen nannte.
+**Titel + Inhalt is dropped:** It merges into **Leer**, which contains only title and subtitle, without a list. Both change ADR 0037, which named eight Vorlagen.
 
-**Vorschau:** Die Karten sehen aus wie die Vorschau im Theme-Editor: Folie mit abgerundeten Ecken und Haarlinie auf einer ruhigen Fläche. Die Haarlinie liegt auf einem eigenen Ring um das Bild, weil sie halbtransparent ist und sonst über hellen und dunklen Bildstellen verschieden aussähe. Das Vollbild zeigt statt eines bunten Beispielbilds eine Berglandschaft in Tönen aus Nebentext und Hintergrund des Themes (nur in der Galerie; angelegt wird die Folie mit einem Medium, ADR 0027).
+**Preview:** The cards look like the preview in the theme editor: slide with rounded corners and hairline on a calm surface. The hairline lies on a ring of its own around the image, because it is semi-transparent and would otherwise look different over light and dark parts of the image. Instead of a colorful sample image, the Vollbild shows a mountain landscape in tones of the theme's muted text and background (only in the gallery; the slide is created with a media item, ADR 0027).

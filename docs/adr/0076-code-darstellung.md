@@ -2,10 +2,10 @@
 status: accepted
 ---
 
-# Dateiname, Zeilennummern und Diff bei Code-Blöcken
+# File name, line numbers and diff for code blocks
 
-**Entscheidung:** Ein Code-Block kann `data-file="Name"` am `<pre>` tragen (Kopfzeile aus CSS-`attr()`) und `data-line-numbers` am `<code>` (CSS-Zähler mit leerem Alternativtext, damit Kopieren und Screenreader sie auslassen). `language-diff` zerlegt den Code in Zeilen und markiert `+`/`-` mit `diff-added`/`diff-removed`. Die Zeichen bleiben im Text, die Hintergrundfarbe unterstützt nur (WCAG 1.4.1).
+**Decision:** A `Code-Block` (code block) can carry `data-file="Name"` on the `<pre>` (header line from CSS `attr()`) and `data-line-numbers` on the `<code>` (CSS counter with empty alternative text, so that copying and screen readers skip them). `language-diff` splits the code into lines and marks `+`/`-` with `diff-added`/`diff-removed`. The characters stay in the text, and the background color only supports (WCAG 1.4.1).
 
-**Verworfen:** Automatische Einrückung beim Tippen und Einfügen; Markierung einzelner Wörter (nicht gewünscht).
+**Rejected:** Automatic indentation while typing and pasting; marking of individual words (not wanted).
 
-**Folgen:** Alles liegt im Gerüst, die Slide-Datei bleibt frei von Farben. Ein Schalter im Theme für Zeilennummern ist nicht nötig.
+**Consequences:** Everything lives in the scaffold, and the slide file stays free of colors. A switch in the theme for line numbers is not necessary.

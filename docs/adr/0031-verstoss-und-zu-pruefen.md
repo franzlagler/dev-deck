@@ -2,21 +2,21 @@
 status: accepted
 ---
 
-# Befunde: Verstoß und „Zu prüfen“
+# Findings: Verstoß and "Zu prüfen"
 
-Ergänzt ADR 0029 und ADR 0030. Schränkt ein, dass jeder Befund für den Agent eine harte Sperre ist und vor Präsentieren und Export warnt.
+Supplements ADR 0029 and ADR 0030. Restricts the rule that every `Befund` (finding) is a hard block for the agent and warns before presenting and export.
 
-Ein Befund hat eine **Stufe**:
+A `Befund` has a **level**:
 
-- **Verstoß** (rot, `xmark.octagon.fill`): Die App hat nachgewiesen, dass die Regel nicht eingehalten ist – etwa kein Alt-Text, eine feste Farbe im HTML oder eine übersprungene Überschriftenebene. Für den Agent bleibt er eine harte Sperre, und vor Präsentieren und Export erscheint die Warnung, wie bisher.
-- **Zu prüfen** (orange, `exclamationmark.triangle.fill`, das Warnsymbol): Die Regel gilt weiter, aber die App kann ihre Einhaltung nicht sicher beurteilen – heute nur Regel 16, Text auf unverändertem Hintergrundbild (ADR 0030). Der Nutzer prüft selbst. Das sperrt den Agent nicht, weil er es nicht beheben kann, ohne zu raten, und löst keine Warnung vor Präsentieren oder Export aus: Eine Unterbrechung bei jedem Bild würde dazu erziehen, Warnungen wegzuklicken – auch die, die stimmen.
+- **Verstoß** (violation; red, `xmark.octagon.fill`): The app has proven that the rule is not met – for example no alt text, a fixed color in the HTML or a skipped heading level. For the agent it remains a hard block, and the warning appears before presenting and export, as before.
+- **Zu prüfen** (to be checked; orange, `exclamationmark.triangle.fill`, the warning symbol): The rule still applies, but the app cannot reliably judge compliance – today only rule 16, text on an unchanged background image (ADR 0030). The user checks for themselves. This does not block the agent, because it cannot fix it without guessing, and triggers no warning before presenting or export: an interruption at every image would train people to click warnings away – including the ones that are correct.
 
-Die Stufe ist nie nur eine Farbe (WCAG 1.4.1): Sie hat einen Namen und ein Symbol, und VoiceOver sagt sie an. „Zu prüfen“ bleibt sichtbar – in der Befundliste der Folie, als eigene Zahl an der Folie in der Leiste und im Inspektor des Hintergrunds –, nur ohne Dialog.
+The level is never just a color (WCAG 1.4.1): it has a name and a symbol, and VoiceOver announces it. "Zu prüfen" stays visible – in the slide's list of findings, as its own number on the slide in the sidebar and in the background inspector – just without a dialog.
 
-Für den Agent liefert jeder Befund seine `stufe` (`verstoss` oder `zu_pruefen`), `slide_lesen` und `deck_ueberblick` zählen beide getrennt. Seine Anweisung sagt ihm, dass „zu_pruefen“ nicht sperrt, er den Nutzer aber am Ende darauf hinweist.
+For the agent, every `Befund` delivers its `stufe` (`verstoss` or `zu_pruefen`); `slide_lesen` and `deck_ueberblick` count both separately. Its instruction tells it that "zu_pruefen" does not block but that it points the user to it at the end.
 
-Welche Regel in welche Stufe gehört, legt die Regel selbst fest (`Befund.stufe`). Eine Regel gehört nur dann zu „Zu prüfen“, wenn sich ihre Einhaltung mit den Daten der App grundsätzlich nicht nachweisen lässt; wer sie nur bequemer abschwächen will, baut keine Ausnahme.
+Which rule belongs to which level is set by the rule itself (`Befund.stufe`). A rule belongs to "Zu prüfen" only if its compliance fundamentally cannot be proven with the app's data; whoever merely wants to weaken it for convenience does not build an exception.
 
 ## Consequences
 
-CLAUDE.md und das Glossar (Befund) nennen die Stufen. Der Begriff „Fehler“ bleibt für Verweisfehler und Schrittfehler reserviert (siehe Glossar, _Avoid_ bei Befund).
+CLAUDE.md and the glossary (`Befund`) name the levels. The term "Fehler" (error) remains reserved for `Verweisfehler` (broken reference) and `Schrittfehler` (step error) (see glossary, _Avoid_ under `Befund`).

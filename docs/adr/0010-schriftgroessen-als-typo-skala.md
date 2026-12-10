@@ -2,16 +2,16 @@
 status: superseded by 0018
 ---
 
-# Schriftgrößen als Typo-Skala aus Grundgröße und Verhältnis
+# Font sizes as a type scale (Typo-Skala) from base size and ratio
 
-Ein Theme legt Schriftgrößen nicht mehr einzeln fest, sondern über eine Typo-Skala wie in Design-Systemen: eine **Grundgröße** (`--size-base`, in Folienpixeln, Standard 40 px, mindestens 24 px) und ein **Verhältnis** (`--size-scale`, Auswahl 1,2 Minor Third · 1,25 Major Third · 1,333 Perfect Fourth · 1,5 Perfect Fifth; Standard 1,333). Daraus abgeleitet: Text = Grundgröße, Überschrift 3. Ebene = × Verhältnis, 2. Ebene = × Verhältnis², Folientitel = × Verhältnis³. Ändert man die Grundgröße, wächst alles mit. Die abgeleiteten Größen stehen weiter als `--size-text`, `--size-h3`, `--size-h2` und `--size-h1` im CSS, sodass Slides und Gestaltung sie unverändert nutzen.
+A theme no longer sets font sizes individually but through a type scale as in design systems: a **base size** (`--size-base`, in slide pixels, default 40 px, at least 24 px) and a **ratio** (`--size-scale`, choice of 1.2 Minor Third · 1.25 Major Third · 1.333 Perfect Fourth · 1.5 Perfect Fifth; default 1.333). Derived from these: text = base size, level-3 heading = × ratio, level-2 = × ratio², slide title (Folientitel) = × ratio³. When the base size changes, everything grows with it. The derived sizes remain in the CSS as `--size-text`, `--size-h3`, `--size-h2` and `--size-h1`, so slides and design use them unchanged.
 
-Die Grundgröße gilt in Folienpixeln statt der im Web üblichen 16 px: Eine 1920 px breite Folie wird aus Metern Entfernung gelesen; 16 px wären dort Fußnotengröße, übliche Grundschrift auf Folien liegt bei 32–44 px.
+The base size is measured in slide pixels instead of the 16 px common on the web: a slide 1920 px wide is read from several meters away; 16 px would be footnote size there, and the usual base font on slides is 32–44 px.
 
-Was relativ zu Größen der Skala gesetzt wird (Titelgrößen der Vorlagen, Untertitel, Dachzeile, verschachtelte Listen), hat immer eine Untergrenze: nie kleiner als 24 px bzw. als die Grundgröße. Weil das Verhältnis größer als 1 ist, liegen alle Überschriften über der Grundgröße; die Mindestgröße bleibt damit direkt an der Grundgröße prüfbar.
+Whatever is set relative to sizes of the scale (title sizes of the layouts, subtitle, kicker, nested lists) always has a lower bound: never smaller than 24 px or than the base size. Because the ratio is greater than 1, all headings lie above the base size; the minimum size thus stays directly checkable against the base size.
 
-Die bisherigen Einzeltokens `--size-text`, `--size-h1`, `--size-h2` und `--size-h3` entfallen als Einstellung. Bestehende Themes werden beim Laden umgerechnet: Grundgröße = bisherige Textgröße, Verhältnis = das nächstgelegene zu (Folientitel / Text)^(1/3). Verworfen: beide Modelle nebeneinander („Eigene Größen“) – zwei Modelle wären schwerer zu verstehen, und Themes im Einzelmodus wüchsen nicht mit.
+The previous individual tokens `--size-text`, `--size-h1`, `--size-h2` and `--size-h3` cease to exist as a setting. Existing themes are converted on loading: base size = previous text size, ratio = the one closest to (slide title / text)^(1/3). Rejected: both models side by side ("custom sizes") – two models would be harder to understand, and themes in the individual mode would not grow along.
 
 ## Consequences
 
-Überschriften bestehender Themes verschieben sich um einige Pixel; das Standard-Theme bekommt Folientitel von 95 statt 88 px. Eine einzelne Überschriftenebene lässt sich nicht mehr unabhängig einstellen.
+Headings of existing themes shift by a few pixels; the default theme gets a slide title of 95 instead of 88 px. A single heading level can no longer be set independently.

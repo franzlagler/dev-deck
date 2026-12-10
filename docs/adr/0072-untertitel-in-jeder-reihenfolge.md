@@ -2,14 +2,14 @@
 status: accepted
 ---
 
-# Untertitel in jeder Reihenfolge
+# Untertitel in any order
 
-Ersetzt in ADR 0022 den Satz, dass ein Absatz vor dem Titel in der Gruppe unberührt bleibt.
+Replaces the sentence in ADR 0022 saying that a paragraph before the title in the group is left untouched.
 
-**Was:** Jeder Absatz in einer `<hgroup>` ist ein Untertitel, gleich ob er vor oder nach dem Titel steht. Das Gerüst und die Gestaltung wählen ihn mit `hgroup > p` statt mit `hgroup > h2 ~ p`; Größe, Farbe und Abstand sind dieselben.
+**What:** Every paragraph in an `<hgroup>` is an `Untertitel` (subtitle), whether it comes before or after the title. The scaffold and the styling select it with `hgroup > p` instead of `hgroup > h2 ~ p`; size, color and spacing are the same.
 
-**Warum:** Die Reihenfolge im Quelltext sollte den Stil nicht ändern. Wer den Absatz über den Titel setzt, etwa für eine Zeile wie „Workshop 2026“, bekam bisher die allgemeine Gestaltung der Titelfolie und damit eine andere Größe und Farbe, ohne dass es erkennbar war. Der HTML-Standard erlaubt in einer `<hgroup>` Absätze vor und nach der Überschrift.
+**Why:** The order in the source should not change the style. Anyone who puts the paragraph above the title, for example for a line like "Workshop 2026", used to get the general styling of the title slide and thus a different size and color, without it being apparent. The HTML standard allows paragraphs before and after the heading in an `<hgroup>`.
 
 ## Consequences
 
-Eine Dachzeile über dem Titel in einer `<hgroup>` sieht wie ein Untertitel aus. Die Dachzeile der Section (`<p>` vor dem `<h2>`, nicht in einer Gruppe) behält ihre eigene Gestaltung. Bestehende Decks ändern sich nur dort, wo ein Absatz vor dem Titel in der Gruppe stand. Vorlagen und Agent-Vorgaben schreiben den Untertitel weiter nach dem Titel.
+A `Dachzeile` (kicker) above the title in an `<hgroup>` looks like an `Untertitel`. The `Dachzeile` of the section (`<p>` before the `<h2>`, not in a group) keeps its own styling. Existing decks change only where a paragraph stood before the title in the group. Layouts (`Vorlagen`) and agent guidelines continue to write the `Untertitel` after the title.

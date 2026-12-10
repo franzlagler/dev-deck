@@ -1,30 +1,30 @@
-# 0042 – Diagramme aus Tabellen
+# 0042 – Charts from tables
 
-**Entscheidung:** Balken-, Linien- und Donutdiagramme haben als Quelle eine gewöhnliche Tabelle in der Folie. Beim Anzeigen und im HTML-Export zeichnet das Gerüst daraus ein SVG in den Farben des Themes und blendet die Tabelle nur visuell aus (`visually-hidden`). Für Screenreader bleibt die Tabelle die Textalternative; das SVG ist für sie ausgeblendet (`aria-hidden`). Die Folie selbst enthält weder SVG noch Farben.
+**Decision:** Bar, line and donut charts (`Diagramm`e) have an ordinary table in the slide as their source. When displayed and in the HTML export, the scaffold draws an SVG from it in the theme's colors and hides the table only visually (`visually-hidden`). For screen readers the table remains the text alternative; the SVG is hidden from them (`aria-hidden`). The slide itself contains neither SVG nor colors.
 
-**Klassen** (eine je Variante, ADR 0024), an `<table>`:
+**Classes** (one per variant, ADR 0024), on `<table>`:
 
-| Klasse | Diagramm |
+| Class | Chart |
 |---|---|
-| `chart-bar` | Balken, senkrecht, gruppiert |
-| `chart-bar-horizontal` | Balken, waagerecht |
-| `chart-bar-stacked` | Balken, gestapelt (nur Werte ab null) |
-| `chart-line` | Linien, je Spalte eine Linie mit eigener Markierung – vorerst zurückgenommen (ADR 0044) |
-| `chart-donut` | Donut, eine Spalte, höchstens sechs Teile über null |
+| `chart-bar` | bars, vertical, grouped |
+| `chart-bar-horizontal` | bars, horizontal |
+| `chart-bar-stacked` | bars, stacked (only values from zero up) |
+| `chart-line` | lines, one line per column with its own marker – withdrawn for now (ADR 0044) |
+| `chart-donut` | donut, one column, at most six parts above zero |
 
-**Quelle:** `<caption>` als Titel; erste Zeile: leere Eckzelle und die Namen der Reihen als `<th scope="col">`; jede weitere Zeile: Name der Kategorie als `<th scope="row">` und je Reihe eine Zahl. Zahlen folgen der Schreibweise der Sprache des Decks („1.234,5“ oder „1,234.5“); `%` und Währungszeichen fallen weg.
+**Source:** `<caption>` as the title; first row: empty corner cell and the names of the series as `<th scope="col">`; every further row: name of the category as `<th scope="row">` and one number per series. Numbers follow the notation of the deck's language ("1.234,5" or "1,234.5"); `%` and currency signs are dropped.
 
-**Barrierefreiheit:**
-- Jeder Wert ist direkt beschriftet, auch beim Donut (Name und Prozent); keine Legende zum Abgleichen. Mehrere Reihen haben dazu eine Legende, Linien eigene Markierungen (Kreis, Quadrat, Dreieck, Raute).
-- Farben nur als Theme-Tokens (`--color-accent`, `--color-text`, `--color-info` …), nie feste Werte.
-- Die Textfassung zeigt die Tabelle sichtbar, ohne SVG.
+**Accessibility:**
+- Every value is labeled directly, also in the donut (name and percent); no legend to match against. Several series additionally have a legend, lines their own markers (circle, square, triangle, diamond).
+- Colors only as theme tokens (`--color-accent`, `--color-text`, `--color-info` …), never fixed values.
+- The `Textfassung` (text version) shows the table visibly, without SVG.
 
-**Aussehen aus den Tokens:** Das SVG hat die Pixel der Folie als Maß (Breite 1728 px), damit Tokens direkt gelten: Schrift aus `--font-body` und der Typo-Skala (`--size-sm`), Linien aus `--line-width`, Rahmen und Hilfslinien aus `--color-box-border`, Ecken aus `--radius` des Themes (die Balken runden das Ende, nie über die halbe Breite). Hilfslinien sind gestrichelt und leise. Linien sind weich (monotone Kurve) und haben bei einer einzelnen Reihe eine leichte Fläche; mehrere Reihen tragen ihren Namen am Linienende statt einer Legende. Der Donut hat einen schmalen Ring mit dem Gesamtwert in der Mitte, der größte Teil ist stärker beschriftet.
+**Look from the tokens:** The SVG uses the slide's pixels as its measure (width 1728 px) so that tokens apply directly: font from `--font-body` and the `Typo-Skala` (type scale; `--size-sm`), lines from `--line-width`, border and guide lines from `--color-box-border`, corners from the theme's `--radius` (the bars round the end, never beyond half the width). Guide lines are dashed and quiet. Lines are smooth (monotone curve) and, with a single series, have a light fill; several series carry their name at the end of the line instead of a legend. The donut has a narrow ring with the total in the center, the largest part is labeled more strongly.
 
-**Regel „Diagramme“ (Hinweis):** Die Tabelle lässt sich nicht zeichnen (eine Zelle ohne Zahl, ungleiche Zeilen), Donut mit negativen Werten oder mehr als sechs Teilen, gestapelte Balken mit negativen Werten, mehr als 24 Werte. Eine Tabelle ohne Kopfzellen bleibt ein Verstoß der Regel „Tabellenköpfe“. Lässt sich eine Tabelle nicht zeichnen, bleibt sie als gewöhnliche Tabelle sichtbar.
+**Rule "Diagramme" (Hinweis):** The table cannot be drawn (a cell without a number, uneven rows), donut with negative values or more than six parts, stacked bars with negative values, more than 24 values. A table without header cells remains a `Verstoß` of the rule "Tabellenköpfe" (table headers). If a table cannot be drawn, it stays visible as an ordinary table.
 
-**Theme:** Der Bereich „Diagramme“ mit der Option Hilfslinien steht in ADR 0043. Noch offen: Palette (Akzent oder bunt), Muster als zweites Merkmal, Beschriftung der Werte (immer oder nur Fokus) und die Linienform (gerade oder weich).
+**Theme:** The area "Diagramme" with the option guide lines (Hilfslinien) is in ADR 0043. Still open: palette (accent or colorful), pattern as a second feature, labeling of the values (always or only focus) and the line shape (straight or smooth).
 
-**Nicht dabei:** Torte, Fläche und Streudiagramm; Diagramme aus Text (Ablauf, Sequenz) und ein Rahmen mit Langbeschreibung für importierte Bilder.
+**Not included:** Pie, area and scatter charts; charts from text (flow, sequence) and a frame with a long description for imported images.
 
-**Anordnung:** `push-bottom` und `push-right` an der Tabelle wirken auf das sichtbare Diagramm: Das Gerüst setzt sie auf den `<div class="chart">` und nimmt sie von der versteckten Tabelle. Der Titel steht bündig mit dem Inhalt (links bei Balken, deren Achsenbeschriftung nur so viel Platz bekommt, wie sie braucht; mittig beim Donut).
+**Arrangement:** `push-bottom` and `push-right` on the table act on the visible chart: the scaffold puts them on the `<div class="chart">` and takes them off the hidden table. The title is flush with the content (left for bars, whose axis labeling gets only as much space as it needs; centered for the donut).

@@ -2,9 +2,9 @@
 status: accepted
 ---
 
-# Vollbild als Vorlage
+# Vollbild as a layout
 
-**Was:** Eine neue Vorlage „Vollbild“ (englisch „Full screen“) zeigt ein Bild randlos über die ganze Folie. Das HTML ist gewöhnlich, mit einer Klasse an der Abbildung:
+**What:** A new `Vorlage` (layout) "Vollbild" (English "Full screen") shows an image edge to edge across the whole slide. The HTML is ordinary, with a class on the figure:
 
 ```html
 <h1 class="visually-hidden">Moodboard</h1>
@@ -14,10 +14,10 @@ status: accepted
 </figure>
 ```
 
-Das Bild ist **Inhalt**, kein Dekor: Es hat eine Textalternative (Regel 3) und erscheint in der Textfassung. Darin unterscheidet es sich vom Hintergrundbild (ADR 0015), das immer dekorativ ist. Der Folientitel ist nur für Screenreader da – das Bild ist die Aussage. Eine Bildunterschrift steht, falls vorhanden, unten links in einem Kasten in Hintergrund- und Textfarbe des Themes, also einem geprüften Farbpaar; Text direkt auf dem Bild gibt es nicht. Das Bild füllt die Folie und wird dazu am Rand beschnitten (`object-fit: cover`).
+The image is **content**, not decoration: it has a `Textalternative` (text alternative, rule 3) and appears in the text version. In this it differs from the `Hintergrundbild` (background image, ADR 0015), which is always decorative. The `Folientitel` is there only for screen readers – the image is the statement. A caption, if present, sits at the bottom left in a box in the theme's background and text color, that is, a verified color pair; there is no text directly on the image. The image fills the slide and is cropped at the edge for this (`object-fit: cover`).
 
-**Warum als Vorlage mit Klasse und nicht als Folienart:** Die Folienart steuert eine Hülle um Text (Titelfolie, Section, Statement). Ein Vollbild ist nur eine anders gestaltete Abbildung; als Klasse bleibt es gewöhnliches HTML, das der Agent schreiben kann, und ein Wechsel der Folienart zerstört nichts. Verworfen: das Hintergrundbild dafür zu nutzen – es hat bewusst keine Textalternative.
+**Why as a layout with a class and not as a `Folienart`:** The `Folienart` (slide type) controls a wrapper around text (title slide, section, statement). A full image is merely a differently styled figure; as a class it remains ordinary HTML that the agent can write, and switching the slide type destroys nothing. Rejected: using the background image for this – it deliberately has no text alternative.
 
 ## Consequences
 
-Beim Anlegen fragt die App nach Bild, Textalternative, Titel und optionaler Bildunterschrift. Ein Bildmosaik (mehrere Bilder als Kacheln) ist vorerst zurückgestellt; mehrere Bilder lassen sich mit `columns` anordnen, ohne Beschnitt.
+When creating one, the app asks for the image, text alternative, title and optional caption. An image mosaic (several images as tiles) is deferred for now; several images can be arranged with `columns`, without cropping.

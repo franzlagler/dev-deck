@@ -2,12 +2,12 @@
 status: accepted
 ---
 
-# Keine Trennlinie zwischen Spalten
+# No divider line between columns
 
-Ersetzt in ADR 0016 die Gestaltungsoption „Trennlinie“ für `columns`; der Abstand zwischen den Spalten bleibt wählbar.
+Replaces the `Gestaltungsoption` (design option) "Trennlinie" (divider line) for `columns` in ADR 0016; the spacing between the columns remains selectable.
 
-**Warum:** Die Linie hing als Pseudoelement an jedem Kind von `columns`. Sobald Spalten umbrechen oder Kästen und Callouts enthalten, stand sie an falschen Stellen, und echte Anwendungsfälle gab es kaum. Spalten grenzen sich über den Abstand ab, bei Bedarf über `box`.
+**Why:** The line was attached as a pseudo-element to every child of `columns`. As soon as columns wrapped or contained boxes and callouts, it ended up in the wrong places, and there were hardly any real use cases. Columns separate themselves through spacing, and through `box` where needed.
 
 ## Consequences
 
-Themes mit `split-divider` verlieren die Einstellung beim Laden; das mitgelieferte Theme „Editor“ hat keine Trennlinie mehr.
+Themes with `split-divider` lose the setting on load; the bundled theme "Editor" no longer has a divider line.

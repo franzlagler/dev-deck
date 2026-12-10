@@ -1,34 +1,34 @@
-> **Zuerst:** In Dev Deck unter Einstellungen ▸ Agent „Claude darf das vorderste Deck lesen und bearbeiten“ einschalten. Ohne diese Erlaubnis läuft keine Verbindung. Dort stehen auch der Befehl für Claude Code und der Eintrag für Claude Desktop zum Kopieren.
+> **First:** In Dev Deck, under Einstellungen ▸ Agent, turn on „Claude darf das vorderste Deck lesen und bearbeiten“ (allow Claude to read and edit the frontmost deck). Without this permission no connection runs. The command for Claude Code and the entry for Claude Desktop are also there to copy.
 
-# Agent einrichten (Claude Desktop und Claude Code)
+# Setting up the agent (Claude Desktop and Claude Code)
 
-Dev Deck bietet seine Werkzeuge über MCP an (ADR 0005). Der Chat läuft in Claude Desktop oder Claude Code mit deinem regulären Claude-Abo; Dev Deck muss dabei laufen und ein Deck geöffnet haben. Der Agent arbeitet immer am Deck im zuletzt aktiven Dev-Deck-Fenster.
+Dev Deck offers its tools over MCP (ADR 0005). The chat runs in Claude Desktop or Claude Code with your regular Claude subscription; Dev Deck must be running with a deck open. The agent always works on the deck in the most recently active Dev Deck window.
 
-Das Hilfsprogramm liegt im App-Bundle. Beim Entwickeln:
+The helper program is located in the app bundle. During development:
 
 ```
 <Projektordner>/.build/xcode/Build/Products/Debug/DevDeck.app/Contents/MacOS/devdeck-mcp
 ```
 
-Liegt die App später unter `/Applications`, entsprechend `/Applications/DevDeck.app/Contents/MacOS/devdeck-mcp`.
+If the app is later located in `/Applications`, use `/Applications/DevDeck.app/Contents/MacOS/devdeck-mcp` accordingly.
 
 ## Claude Code
 
-Für alle Projekte verfügbar machen:
+Make it available for all projects:
 
 ```bash
 claude mcp add --scope user dev-deck -- "<Pfad zu devdeck-mcp>"
 ```
 
-Prüfen mit `claude mcp list` bzw. `/mcp` in einer Sitzung.
+Check with `claude mcp list` or `/mcp` in a session.
 
 ## Claude Desktop
 
-**Wichtig:** Claude Desktop muss dabei beendet sein (⌘Q). Läuft es, schreibt es beim Beenden seinen eigenen Stand der Datei zurück und der Eintrag ist wieder weg.
+**Important:** Claude Desktop must be quit (⌘Q) for this. If it is running, it writes its own version of the file back when it quits, and the entry is gone again.
 
-Am einfachsten: Claude Desktop beenden, dann im Terminal `scripts/claude-desktop-eintragen.sh` ausführen (legt eine Sicherung an und ergänzt nur den Eintrag), danach Claude Desktop öffnen.
+Easiest way: quit Claude Desktop, then run `scripts/claude-desktop-eintragen.sh` in the Terminal (it creates a backup and only adds the entry), then open Claude Desktop.
 
-Von Hand: In `~/Library/Application Support/Claude/claude_desktop_config.json` unter `mcpServers` eintragen (Datei anlegen, falls sie fehlt):
+By hand: in `~/Library/Application Support/Claude/claude_desktop_config.json`, add the entry under `mcpServers` (create the file if it is missing):
 
 ```json
 {
@@ -40,12 +40,12 @@ Von Hand: In `~/Library/Application Support/Claude/claude_desktop_config.json` u
 }
 ```
 
-## Ausprobieren
+## Trying it out
 
-Ein Deck in Dev Deck öffnen, eine Slide auswählen und in Claude schreiben, zum Beispiel: „Behebe in Dev Deck die Befunde auf der ausgewählten Slide.“ Claude ruft zuerst `kontext_lesen` auf und ändert dann die Slide – die Änderung erscheint sofort in der App.
+Open a deck in Dev Deck, select a Slide and write in Claude, for example: „Behebe in Dev Deck die Befunde auf der ausgewählten Slide.“ (Fix the findings on the selected slide in Dev Deck.) Claude first calls `kontext_lesen` and then changes the Slide – the change appears in the app immediately.
 
-## Wenn es nicht klappt
+## If it does not work
 
-- **„Dev Deck läuft nicht oder ist nicht erreichbar“**: App starten; das Hilfsprogramm versucht das auch selbst.
-- **„In Dev Deck ist kein Deck geöffnet“**: ein Deck öffnen oder anlegen.
-- Die Verbindung steht in `~/.devdeck/verbindung.json` (Port und Geheimnis, wird bei jedem App-Start neu erzeugt).
+- **„Dev Deck läuft nicht oder ist nicht erreichbar“** (Dev Deck is not running or not reachable): start the app; the helper program also tries to do this itself.
+- **„In Dev Deck ist kein Deck geöffnet“** (No deck is open in Dev Deck): open or create a deck.
+- The connection is stored in `~/.devdeck/verbindung.json` (port and secret, regenerated on every app start).

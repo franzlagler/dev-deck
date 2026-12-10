@@ -1,7 +1,7 @@
 #!/bin/zsh
-# Baut Dev Deck aus dem Quelltext und installiert die App nach ~/Applications.
-# Eine auf diesem Mac gebaute App steht nicht unter Quarantäne, Gatekeeper blockiert sie also nicht.
-# Voraussetzungen: macOS 26 auf Apple Silicon, Xcode und XcodeGen (brew install xcodegen).
+# Builds Dev Deck from source and installs the app to ~/Applications.
+# An app built on this Mac is not quarantined, so Gatekeeper does not block it.
+# Requirements: macOS 26 on Apple Silicon, Xcode and XcodeGen (brew install xcodegen).
 set -e
 
 PROJEKT="${0:A:h:h}"
@@ -9,32 +9,32 @@ ZIEL="$HOME/Applications"
 BUILD="$PROJEKT/.build/xcode"
 
 if [[ "$(uname -m)" != "arm64" ]]; then
-  echo "Dev Deck läuft nur auf Apple Silicon (arm64)."
+  echo "Dev Deck only runs on Apple Silicon (arm64)."
   exit 1
 fi
 if ! xcode-select -p >/dev/null 2>&1 || ! command -v xcodebuild >/dev/null; then
-  echo "Xcode fehlt. Bitte Xcode installieren und einmal öffnen."
+  echo "Xcode is missing. Please install Xcode and open it once."
   exit 1
 fi
 if ! command -v xcodegen >/dev/null; then
-  echo "XcodeGen fehlt. Installieren mit: brew install xcodegen"
+  echo "XcodeGen is missing. Install it with: brew install xcodegen"
   exit 1
 fi
 if pgrep -x DevDeck >/dev/null; then
-  echo "Dev Deck läuft noch. Bitte mit ⌘Q beenden und das Skript erneut starten."
+  echo "Dev Deck is still running. Please quit it with ⌘Q and run the script again."
   exit 1
 fi
 
 cd "$PROJEKT"
-echo "Projekt erzeugen …"
+echo "Generating project …"
 xcodegen generate
 
-echo "Release-Build …"
+echo "Release build …"
 xcodebuild -scheme DevDeck -configuration Release -derivedDataPath "$BUILD" build | tail -3
 
 APP="$BUILD/Build/Products/Release/DevDeck.app"
 if [[ ! -d "$APP" ]]; then
-  echo "Build nicht gefunden: $APP"
+  echo "Build not found: $APP"
   exit 1
 fi
 
@@ -43,5 +43,5 @@ rm -rf "$ZIEL/DevDeck.app"
 ditto "$APP" "$ZIEL/DevDeck.app"
 xattr -cr "$ZIEL/DevDeck.app"
 
-echo "Fertig: $ZIEL/DevDeck.app"
+echo "Done: $ZIEL/DevDeck.app"
 open "$ZIEL/DevDeck.app"

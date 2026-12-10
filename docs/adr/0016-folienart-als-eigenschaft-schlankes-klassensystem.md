@@ -2,26 +2,26 @@
 status: accepted
 ---
 
-# Folienart als Eigenschaft, schlankes Klassensystem
+# Slide type as a property, lean class system
 
-Ersetzt in ADR 0009 die Annahme, dass Vorlagen wie Titelfolie, Section und Statement als Klassen im HTML der Folie stehen.
+Replaces in ADR 0009 the assumption that layouts (Vorlagen) such as title slide, section and statement appear as classes in the slide's HTML.
 
-**Folienart:** Ob eine Folie eine Standardfolie, Titelfolie, Section oder ein Statement ist, ist eine Eigenschaft der Folie – wie ihr Hintergrund (ADR 0012), nicht eine Klasse im HTML. Das HTML enthält nur den Inhalt; das Gerüst hüllt ihn selbst in `<div class="title-slide">` usw. ein. So lässt sich die Folienart wechseln, ohne das HTML umzubauen, Verschachtelungsfehler sind ausgeschlossen, und der Agent setzt sie über ein eigenes Werkzeug (`folienart_setzen`). Die Klassen `title-slide`, `section` und `statement` sind intern; stehen sie von Hand im HTML, ist das ein Befund (Regel 15). Ältere Decks werden beim Öffnen übernommen: Die äußere Hülle wird zur Eigenschaft.
+**Slide type (Folienart):** Whether a slide is a standard slide, title slide, section or statement is a property of the slide – like its background (ADR 0012), not a class in the HTML. The HTML contains only the content; the scaffold wraps it itself in `<div class="title-slide">` etc. This way the slide type can be switched without rebuilding the HTML, nesting errors are ruled out, and the agent sets it through a tool of its own (`folienart_setzen`). The classes `title-slide`, `section` and `statement` are internal; if they appear by hand in the HTML, that is a finding (rule 15). Older decks are adopted on opening: the outer wrapper becomes the property.
 
-**Klassen:** Wenige Grundklassen mit wenigen Modifikatoren, ähnlich Tailwind, aber mit viel weniger Möglichkeiten:
+**Classes:** Few base classes with few modifiers, similar to Tailwind but with far fewer possibilities:
 
-| Bereich | Klassen |
+| Area | Classes |
 |---|---|
 | Layout | `columns`, `columns-2-1`, `columns-1-2` (ADR 0024) |
-| Flächen | `box`, `callout-info` / `-success` / `-warning` / `-error` (ADR 0023) |
-| Bausteine | `flow-horizontal`, `flow-vertical`, `group-horizontal`, `group-vertical`, `hierarchy` (ADR 0024) |
-| Listen und Titel | `agenda` (`subtitle` entfällt, ADR 0022) |
-| Modifikatoren | `muted`, `visually-hidden`, `push-bottom` (schiebt ein Element und alles danach an den unteren Rand von Folie oder Spalte – nur Optik, die Lesereihenfolge bleibt), `push-right` (so breit wie der Inhalt, am rechten Rand; mit `push-bottom` unten rechts) |
+| Surfaces | `box`, `callout-info` / `-success` / `-warning` / `-error` (ADR 0023) |
+| Building blocks (Bausteine) | `flow-horizontal`, `flow-vertical`, `group-horizontal`, `group-vertical`, `hierarchy` (ADR 0024) |
+| Lists and titles | `agenda` (`subtitle` is dropped, ADR 0022) |
+| Modifiers | `muted`, `visually-hidden`, `push-bottom` (pushes an element and everything after it to the bottom edge of the slide or column – look only, the reading order remains), `push-right` (as wide as the content, at the right edge; with `push-bottom` bottom right) |
 
-`columns` ersetzt `split-50-50`, `split-33-66`, `split-66-33` und `tiles`: Direkt unter dem Titel füllt es die Höhe, bei vielen Elementen bricht es um. `box` ersetzt `surface`; ob ein Kasten einen Rahmen hat, legt das Theme fest (`--color-box-border`, `--border-width`), nicht die Folie. Ältere Klassen werden beim Öffnen umbenannt.
+`columns` replaces `split-50-50`, `split-33-66`, `split-66-33` and `tiles`: directly under the title it fills the height, with many elements it wraps. `box` replaces `surface`; whether a box has a border is set by the theme (`--color-box-border`, `--border-width`), not by the slide. Older classes are renamed on opening.
 
-**Volle Breite:** Es gibt keine Klasse für die Breite. Alles, was Text oder Struktur trägt – Absätze, Listen, Kästen, Hinweise, Code, Bausteine, Tabellen –, nutzt die volle Breite seines Bereichs; Bilder und Videos behalten ihre natürliche Größe und passen sich ein. Schmaler wird etwas nur über `columns`.
+**Full width:** There is no class for width. Everything that carries text or structure – paragraphs, lists, boxes, callouts, code, building blocks, tables – uses the full width of its area; images and videos keep their natural size and fit in. Something becomes narrower only via `columns`.
 
 ## Consequences
 
-Gestaltungsoptionen „Zwei Spalten“ (Abstand, Trennlinie) gelten für `columns`. Das Einfügen-Fenster, die Vorlagen und der Agent verwenden nur das neue Vokabular. Frühere `surface`-Kästen erhalten den Rahmen des Themes.
+The design options (Gestaltungsoptionen) "Zwei Spalten" (spacing, divider line) apply to `columns`. The insert window, the layouts and the agent use only the new vocabulary. Earlier `surface` boxes receive the theme's border.

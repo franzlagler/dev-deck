@@ -1,12 +1,12 @@
-# 0061 – Hell und Dunkel ruhiger
+# 0061 – Hell and Dunkel calmer
 
-**Entscheidung:** Ändert ADR 0025 und 0060 für das Paar Hell und Dunkel (Version 4). Sie bleiben gleich gestaltet, nur die Farben unterscheiden sich.
+**Decision:** Changes ADR 0025 and 0060 for the pair Hell and Dunkel (version 4). They stay designed the same, only the colors differ.
 
-- Section und Statement in `2xl` statt `3xl`; das Statement steht mittig.
-- Die Dachzeile der Section in der Textschrift statt der Code-Schrift.
-- Die Agenda zählt mit „1.“, „2.“ in Akzentfarbe und kleiner Größe, in der Textschrift, senkrecht; das Zeichen „//“ entfällt. Nur Dunkel setzt die Zahlen in der Überschriftenfarbe: Das Akzentblau erreicht auf Anthrazit 3,5 : 1, Text braucht 4,5 : 1.
-- Callouts mit Streifen statt Rahmen. Kästen, Callouts und Code-Blöcke haben keinen Rahmen (`border-width` und `code-border-width` 0 px); die Fläche grenzt ab. Linien bleiben 2 px.
+- Section and Statement in `2xl` instead of `3xl`; the Statement is centered.
+- The Dachzeile (kicker) of the Section in the text font instead of the code font.
+- The Agenda counts with "1.", "2." in the accent color and small size, in the text font, vertical; the character "//" is dropped. Only Dunkel sets the numbers in the heading color: the accent blue reaches 3.5 : 1 on anthracite, text needs 4.5 : 1.
+- Callouts with a stripe instead of a border. Boxes, callouts and code blocks have no border (`border-width` and `code-border-width` 0 px); the surface delimits. Lines stay 2 px.
 
-**Warum:** Die Werte stammen aus dem Feinabstimmen im Theme-Editor (ADR 0060) und sind ruhiger als der erste Entwurf im Stil eines Code-Editors. Die Kontrastprüfung der mitgelieferten Themes bleibt Bedingung.
+**Why:** The values come from fine-tuning in the theme editor (ADR 0060) and are calmer than the first draft in the style of a code editor. The contrast check of the bundled themes remains a condition.
 
-**Folgen:** Decks mit einer Kopie von Hell oder Dunkel bekommen das Update angeboten.
+**Consequences:** Decks with a copy of Hell or Dunkel are offered the update.

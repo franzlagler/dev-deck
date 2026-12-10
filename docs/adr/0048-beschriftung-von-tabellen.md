@@ -1,16 +1,16 @@
-# 0048 – Beschriftung von Tabellen und Diagrammen
+# 0048 – Captions of tables and charts
 
-**Entscheidung:** Die `<caption>` jeder Tabelle – normale Tabelle, Matrix, Vergleich und die Tabelle hinter einem Diagramm – verhält sich gleich:
+**Decision:** The `<caption>` of every table – ordinary table, matrix, comparison and the table behind a chart – behaves the same:
 
-| Wunsch | Schreibweise |
+| Wish | Notation |
 |---|---|
-| links (Standard) | nichts, oder `class="push-left"` |
-| mittig | `class="push-center"` an der `<caption>` |
-| rechts | `class="push-right"` an der `<caption>` |
-| unter der Tabelle | `class="push-bottom"` an der `<caption>`, oder die `<caption>` steht als letztes Element der Tabelle |
+| left (default) | nothing, or `class="push-left"` |
+| centered | `class="push-center"` on the `<caption>` |
+| right | `class="push-right"` on the `<caption>` |
+| below the table | `class="push-bottom"` on the `<caption>`, or the `<caption>` is the last element of the table |
 
-**Technik:** Bei Tabellen setzt das Gerüst `caption-side: bottom` (für das letzte Kind und für `push-bottom`) und den Textfluss der Beschriftung. Beim Diagramm zeichnet die App den Titel selbst im SVG und ahmt dasselbe nach: links, mittig oder rechts, oben oder in einem eigenen Streifen unter der Zeichenfläche. Den Titel des Donuts setzt sie wie bei den Balken links; mittig nur mit `push-center`.
+**Technique:** For tables the scaffold sets `caption-side: bottom` (for the last child and for `push-bottom`) and the text flow of the caption. For the chart, the app draws the title itself in the SVG and imitates the same: left, centered or right, on top or in a separate strip below the drawing area. It places the title of the donut on the left as with bars; centered only with `push-center`.
 
-**Hinweis:** HTML verlangt die `<caption>` als erstes Kind der Tabelle. Browser behalten sie aber dort, wo sie steht, auch ganz am Ende; darauf stützt sich „als Letztes steht sie unten“.
+**Note:** HTML requires the `<caption>` as the first child of the table. Browsers keep it where it is, though, even at the very end; "when it comes last it is at the bottom" relies on that.
 
-**Dazu:** `push-left` und `push-center` gibt es auch für Blöcke (so breit wie ihr Inhalt, am linken Rand bzw. mittig), ergänzend zu `push-right`.
+**Also:** `push-left` and `push-center` exist for blocks too (as wide as their content, at the left edge or centered respectively), in addition to `push-right`.

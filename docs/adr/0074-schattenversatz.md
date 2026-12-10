@@ -1,21 +1,21 @@
 ---
-status: accepted (ersetzt ADR 0046)
+status: accepted (replaces ADR 0046)
 ---
 
-# Schattenversatz für Kästen
+# Shadow offset for boxes
 
-Ersetzt ADR 0046 „Kein Schatten“, das den Schatten aus dem Theme entfernt hat.
+Replaces ADR 0046 "Kein Schatten", which removed the shadow from the theme.
 
-**Entscheidung:** Das Theme bekommt einen Token `shadow-offset` (Versatz in px, 0 bis 16, Standard 0 = kein Schatten) in der Gruppe „Kästen“, im Editor „Schattenversatz“. Es ist kein weicher Schatten wie in 0046 (Stufen Aus, Sm, Md, Lg), sondern ein **harter**: derselbe Umriss, nach rechts unten verschoben, ohne Unschärfe, in der Rahmenfarbe (`--color-box-border`). Eine eigene Schattenfarbe gibt es nicht.
+**Decision:** The theme gets a token `shadow-offset` (offset in px, 0 to 16, default 0 = no shadow) in the group "Kästen", called "Schattenversatz" in the editor. It is not a soft shadow as in 0046 (steps Aus, Sm, Md, Lg), but a **hard** one: the same outline, shifted to the lower right, without blur, in the border color (`--color-box-border`). There is no separate shadow color.
 
-**Wo er wirkt:** Kästen von Abläufen und Gruppen, Knoten der Hierarchie, `box`, Zyklus, Pyramide und Matrix (Kopf- und Datenzellen, nicht leere Zellen) in der Rahmenfarbe der Kästen. Code-Blöcke werfen ihn in der Farbe ihres Rahmens (`--color-code-border`). Callouts im Stil „Rahmen“ werfen ihn in der Farbe ihrer Variante (Info, Erfolg, Warnung, Fehler); beim Streifen und bei „Ohne“ bleibt es bei `box-shadow: none` bzw. dem Streifen als innerem Schatten. **Nicht:** Tabellen und Diagramme.
+**Where it applies:** Boxes of flows and groups, nodes of the hierarchy, `box`, cycle, pyramid and matrix (header and data cells, not empty cells) in the border color of the boxes. Code blocks cast it in the color of their border (`--color-code-border`). Callouts in the style "Rahmen" cast it in the color of their variant (info, success, warning, error); with the stripe and with "Ohne" it stays at `box-shadow: none` or the stripe as an inner shadow, respectively. **Not:** tables and charts.
 
-**Warum:** Ein Theme mit dicken Rahmen und einem harten Versatz (Use-Case-Theme) braucht ihn; der Versatz ist ohne Zusatz nicht zu ersetzen. Die Sonderfälle, wegen denen 0046 den Schatten gestrichen hat, bleiben klein, weil er nur an wenigen Stellen wirkt.
+**Why:** A theme with thick borders and a hard offset (Use Case theme) needs it; the offset cannot be replaced without an addition. The special cases because of which 0046 dropped the shadow stay small, because it applies only in a few places.
 
-**Sonderfälle, die damit gelöst sind:**
+**Special cases that are solved by this:**
 
-- **Pfeile in der Lücke:** Der Pfeil eines Ablaufs oder Zyklus beginnt hinter dem Schatten und wird um den Versatz kürzer (`left`/`top` plus, `width`/`height` minus `shadow-offset`). Ein Test prüft, dass bei allen mitgelieferten Themes der doppelte Versatz in die Lücke (`space-gap`) passt.
-- **Callouts mit Rahmen:** Sie bekommen den Schatten statt `box-shadow: none`.
-- **Diagramme:** Sie werfen keinen; die Achsen werden nicht abgeschnitten.
+- **Arrows in the gap:** The arrow of a flow or cycle starts behind the shadow and becomes shorter by the offset (`left`/`top` plus, `width`/`height` minus `shadow-offset`). A test checks that for all bundled themes twice the offset fits into the gap (`space-gap`).
+- **Callouts with a border:** They get the shadow instead of `box-shadow: none`.
+- **Charts:** They cast none; the axes are not cut off.
 
-**Folgen:** Themes ohne den Wert bleiben unverändert (0 px, ein Schatten ohne Versatz ist unsichtbar). Der Token hat keine Migration.
+**Consequences:** Themes without the value stay unchanged (0 px, a shadow without offset is invisible). The token has no migration.

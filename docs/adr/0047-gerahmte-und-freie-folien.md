@@ -1,28 +1,28 @@
-# 0047 – Gerahmte und freie Folien, Agenda als Folienart
+# 0047 – Framed and free slides, agenda as a Folienart
 
-**Entscheidung:** Folien sind **gerahmt** oder **frei**. Das ergänzt ADR 0016 (Folienart als Eigenschaft) und ADR 0037 (weniger Vorlagen).
+**Decision:** Slides are **framed** (gerahmt) or **free** (frei). This supplements ADR 0016 (`Folienart` (slide type) as a property) and ADR 0037 (fewer Vorlagen (layouts)).
 
-| | Folienart | Wer legt das Layout fest |
+| | Folienart | Who determines the layout |
 |---|---|---|
-| **Gerahmt** | Titelfolie, Agenda, Section, Statement | allein das Theme (Ausrichtung, Senkrecht, Größe, Nummern, Hintergrund) |
-| **Frei** | Frei (intern `standard`) | das HTML mit Klassen (`columns`, `push-…`); das Theme liefert nur Tokens |
+| **Framed** | Titelfolie (title slide), Agenda, Section, Statement | the theme alone (alignment, vertical position, size, numbers, background) |
+| **Free** | Frei (internally `standard`) | the HTML with classes (`columns`, `push-…`); the theme supplies only tokens |
 
-**Agenda als Folienart:** Das HTML ist nur `<h2>Agenda</h2>` und eine gewöhnliche `<ol>`; jeder Punkt ist `<li>Haupttext</li>` oder `<li>Haupttext<p>Unterzeile</p></li>`, die Unterzeile ist optional. Das Gerüst markiert die Liste selbst; im HTML steht keine Klasse. Ältere Slides mit `<ol class="agenda">` werden beim Öffnen zur Folienart Agenda.
+**Agenda as a Folienart:** The HTML is only `<h2>Agenda</h2>` and an ordinary `<ol>`; each item is `<li>Haupttext</li>` or `<li>Haupttext<p>Unterzeile</p></li>` (main text, sub line); the sub line is optional. The scaffold marks the list itself; there is no class in the HTML. Older slides with `<ol class="agenda">` become the Folienart Agenda when opened.
 
-**Optionen der Agenda im Theme:**
+**Agenda options in the theme:**
 
-| Option | Werte |
+| Option | Values |
 |---|---|
-| Richtung | Senkrecht (Zahl links neben dem Text) oder Waagerecht (Einträge nebeneinander, Zahl über dem Text) |
-| Aufzählungszeichen | 1., 01, I., A., –, Eigenes Format |
-| Eigenes Format | bis zu 12 Zeichen; `{n}` steht für die Zahl (z. B. `No. {n}`, `// {n}`), ohne `{n}` ein festes Zeichen |
-| Größe | Md, Lg, XL, 2XL |
-| Farbe, Schrift | wie bisher |
+| Richtung (direction) | Senkrecht (vertical; number to the left of the text) or Waagerecht (horizontal; items side by side, number above the text) |
+| Aufzählungszeichen (list marker) | 1., 01, I., A., –, Eigenes Format (custom format) |
+| Eigenes Format | up to 12 characters; `{n}` stands for the number (e.g. `No. {n}`, `// {n}`), without `{n}` a fixed character |
+| Größe (size) | Md, Lg, XL, 2XL |
+| Color, font | as before |
 
-Die Unterzeile steht gedämpft (`--color-text-muted`) unter dem Haupttext.
+The sub line is shown muted (`--color-text-muted`) below the main text.
 
-**Oberfläche:** „Standard“ heißt „Frei“ (englisch „Free“). Die Hilfslinien der Diagramme stehen im Reiter „Diagramme und Tabellen“ (ADR 0045), nicht mehr bei den Vorlagen.
+**Interface:** "Standard" is now called "Frei" (English "Free"). The grid lines of the charts are in the tab "Diagramme und Tabellen" (ADR 0045), no longer with the Vorlagen.
 
-**Theme-Editor:** Unter „Vorlagen“ stehen nur noch die gerahmten Folien: Titelfolie, Agenda, Section, Statement. Die Bereiche „Titel + Inhalt“ und „Zwei Spalten“ entfallen. Ihre Optionen sind **fest vorgegeben** und werden nicht mehr gespeichert oder gelesen: Titel links in 2xl, verschachtelte Listen je Ebene kleiner, Spaltenabstand normal, kein Hintergrundbild des Themes. Ein Bild kann jede Folie weiter als eigenen Hintergrund haben (ADR 0012). Ältere Themes werden unverändert geladen, die Werte dieser Optionen gelten nicht mehr. Die Farbe des Untertitels gehört jetzt zur Titelfolie; auf freien Folien ist der Untertitel immer gedämpft.
+**Theme editor:** Under "Vorlagen" there are only the framed slides left: Titelfolie, Agenda, Section, Statement. The areas "Titel + Inhalt" and "Zwei Spalten" are dropped. Their options are **fixed** and are no longer stored or read: title left in 2xl, nested lists smaller per level, normal column gap, no background image from the theme. An image can still be the own background of any slide (ADR 0012). Older themes load unchanged; the values of these options no longer apply. The color of the Untertitel (subtitle) now belongs to the Titelfolie; on free slides the subtitle is always muted.
 
-**Noch nicht umgesetzt:** Layoutklassen auf gerahmten Folien geben einen Hinweis und wirken dort nicht; `push-*` wird zum vollständigen Satz (`top`, `bottom`, `left`, `right`, `center`).
+**Not yet implemented:** Layout classes on framed slides give a note and have no effect there; `push-*` becomes the complete set (`top`, `bottom`, `left`, `right`, `center`).

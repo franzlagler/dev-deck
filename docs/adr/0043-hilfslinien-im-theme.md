@@ -1,25 +1,25 @@
-# 0043 – Hilfslinien der Diagramme im Theme
+# 0043 – Grid lines of charts in the theme
 
-**Entscheidung:** Das Theme bekommt einen Bereich „Diagramme“ mit der Option **Hilfslinien**: Keine, Punkte, Striche oder Durchgezogen. Standard ist Punkte. Alles andere an den Hilfslinien folgt den Tokens des Themes, es gibt dafür keine weiteren Einstellungen.
+**Decision:** The theme gets a "Diagramme" (charts) section with the option **Hilfslinien** (grid lines): Keine (none), Punkte (dots), Striche (dashes) or Durchgezogen (solid). The default is Punkte. Everything else about the grid lines follows the theme's tokens; there are no further settings for them.
 
-| Eigenschaft | Quelle |
+| Property | Source |
 |---|---|
-| Stärke | `--line-width` |
-| Farbe | `--color-chart-grid` (ADR 0045; erbt von `--color-box-border`) |
-| Enden | `--radius`: null = eckig (`butt`), sonst rund (`round`) |
-| Abstände | aus der Stärke abgeleitet |
-| Form | Option „Hilfslinien“ |
+| Width | `--line-width` |
+| Color | `--color-chart-grid` (ADR 0045; inherits from `--color-box-border`) |
+| Ends | `--radius`: zero = square (`butt`), otherwise round (`round`) |
+| Spacing | derived from the width |
+| Shape | option "Hilfslinien" |
 
-**Formen:** Punkte sind bei rundem Radius ein Strich der Länge null mit runder Kappe (ein Punkt vom Durchmesser der Linienstärke, Abstand vierfach), bei Radius null ein Quadrat der Linienstärke (Abstand dreifach). Striche sind dreifach so lang wie die Stärke, mit vierfachem Abstand. Durchgezogen ist eine volle Linie. Keine blendet die Hilfslinien aus; die Nulllinie bleibt.
+**Shapes:** With a round radius, dots are a stroke of length zero with a round cap (a dot whose diameter is the line width, spacing four times that); with radius zero they are a square of the line width (spacing three times). Dashes are three times as long as the width, with four times the spacing. Solid is a full line. Keine hides the grid lines; the zero line stays.
 
-**Warum aus dem Radius:** SVG kennt bei Linienenden nur eckig und rund, keinen Radius dazwischen. Ein Theme mit Radius null ist damit überall eckig, eines mit Radius überall rund, bei Balken, Legende, Markern und Hilfslinien.
+**Why from the radius:** For line ends, SVG knows only square and round, nothing in between for a radius. A theme with radius zero is therefore square everywhere, one with a radius is round everywhere: bars, legend, markers and grid lines.
 
-**Kontrast:** Solange jeder Wert direkt beschriftet ist, sind die Hilfslinien nur Orientierung und fallen nicht unter WCAG 1.4.11. Eine Option „Werte nur beim Fokus beschriften“ würde sie nötig machen; dann bräuchte `--color-box-border` ein Kontrastpaar. Diese Option gibt es noch nicht.
+**Contrast:** As long as every value is labeled directly, the grid lines are only orientation and do not fall under WCAG 1.4.11. An option "label values only on focus" would make them necessary; `--color-box-border` would then need a contrast pair. This option does not exist yet.
 
-**Noch offen** (ADR 0042): Palette (Akzent oder bunt), Muster als zweites Merkmal, Beschriftung der Werte, Linienform (gerade oder weich).
+**Still open** (ADR 0042): palette (accent or colorful), pattern as a second distinguishing feature, labeling of values, line shape (straight or smooth).
 
-## Nachtrag
+## Addendum
 
-- Die Stärke der Hilfslinien ist auf 2 px gedeckelt (`min(var(--line-width), 2px)`): Eine dicke Linienstärke des Themes ließe sie die Achsenbeschriftung erdrücken.
-- Die Segmente des Donuts folgen ebenfalls dem Radius des Themes (runde Ecken, Lücke bleibt); bei Radius null bleiben sie eckig.
-- Rahmen von Balken, Segmenten und Legende sowie die Nulllinie haben den Rahmen der Kästen (`--color-box-border`), die Stärke der Rahmen ist `--border-width`; die Nulllinie liegt über den Balken.
+- The width of the grid lines is capped at 2 px (`min(var(--line-width), 2px)`): a thick line width in the theme would let them overwhelm the axis labels.
+- The segments of the donut also follow the theme's radius (rounded corners, the gap stays); with radius zero they stay square.
+- Borders of bars, segments and legend as well as the zero line have the border of the boxes (`--color-box-border`); the border width is `--border-width`; the zero line lies above the bars.

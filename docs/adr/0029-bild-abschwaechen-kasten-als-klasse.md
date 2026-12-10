@@ -1,21 +1,21 @@
 ---
-status: accepted (Prüfung als Hinweis und Wahl der Lesbarkeit ergänzt durch ADR 0030)
+status: accepted (check as a note and the choice of readability supplemented by ADR 0030)
 ---
 
-# Bild abschwächen, Kasten als Klasse, geprüfter Text auf Bildern
+# Soften image, box as a class, checked text on images
 
-Ersetzt in ADR 0009 die Gestaltungsoption „Text auf Hintergrundbild“ (Kasten oder Schleier) und den Satz „Einen schwächeren, frei wählbaren Schleier gibt es nicht“ sowie in ADR 0015 den immer vorhandenen Schleier auf Inhaltsfolien.
+Replaces in ADR 0009 the `Gestaltungsoption` "Text auf Hintergrundbild" (text on background image; box or veil) and the sentence "There is no weaker, freely selectable veil", and in ADR 0015 the always-present veil on content slides.
 
-Bild und Text sind zwei getrennte Entscheidungen:
+Image and text are two separate decisions:
 
-**Bild abschwächen** (betrifft das Bild): Je Bereich legt das Theme fest, ob über einem Hintergrundbild der Schleier liegt – an (Standard) oder aus. Eine Folie kann das überschreiben. Ist es an, liegt der Schleier in der Hintergrundfarbe darüber, seine Deckkraft weiterhin für den schlimmsten Fall berechnet; ein frei wählbarer, schwächerer Schleier bleibt verworfen. Ist es aus, steht das Bild unverändert.
+**Soften image** (concerns the image): Per area, the theme determines whether the veil lies over a background image – on (default) or off. A slide can override this. When on, the veil lies over it in the background color, its opacity still computed for the worst case; a freely selectable, weaker veil remains rejected. When off, the image stands unchanged.
 
-**Titel im Kasten** (betrifft den Text): Auf Titelfolie, Section und Statement ist der Kasten keine Option des Themes mehr, sondern die Klasse `box` am Text der Folie – an der `<hgroup>` oder an einem `<div class="box">` um Dachzeile und Titel. Fläche, Rahmen, Ecken und Schatten kommen aus dem Theme, Text auf Fläche ist ein geprüftes Farbpaar. Ein Theme schreibt nie HTML (ADR 0009), deshalb gibt es keinen Kasten als Vorgabe des Themes; der Inspektor setzt oder entfernt die Klasse.
+**Title in a box** (concerns the text): On title slide, section and statement, the box is no longer an option of the theme but the class `box` on the slide's text – on the `<hgroup>` or on a `<div class="box">` around kicker and title. Surface, border, corners and shadow come from the theme; text on surface is a verified color pair. A theme never writes HTML (ADR 0009), so there is no box as a theme default; the inspector sets or removes the class.
 
-**Text auf unverändertem Bild:** Ohne Abschwächen und ohne Kasten prüft die App den Text gegen das Bild. Sie verkleinert das Bild auf höchstens 320 px – fein genug, dass Text oder Muster im Bild nicht zu einem mittleren Grau verschwimmen –, lässt die ungünstigsten 2 % der Pixel als Rauschen außen vor und misst im Bereich, in dem der Text steht (aus Ausrichtung und senkrechter Lage der Vorlage; bei Inhaltsfolien das ganze Bild), den schlechtesten Kontrast – gefordert sind 4,5 : 1. Reicht er nicht, ist das ein Befund (Regel 16) mit drei Auswegen: Bild abschwächen, Titel im Kasten, andere Textfarbe. Die App schaltet nie still um.
+**Text on an unchanged image:** Without softening and without a box, the app checks the text against the image. It scales the image down to at most 320 px – fine enough that text or patterns in the image do not blur into a medium gray –, leaves out the least favorable 2 % of pixels as noise and measures the worst contrast in the area where the text sits (from alignment and vertical position of the layout; for content slides the whole image) – 4.5 : 1 is required. If it falls short, that is a `Befund` (finding; rule 16) with three ways out: soften image, title in a box, a different text color. The app never switches silently.
 
-**Textfarbe auf Bild:** Hell, Dunkel oder Automatisch – Hell und Dunkel sind die hellere bzw. dunklere von Text- und Hintergrundfarbe des Themes, Automatisch nimmt die, die auf dem Bild besser abschneidet. Auf dem Bild stehen Titel, Untertitel und Dachzeile in dieser einen Farbe; Kästen auf der Folie behalten ihre Farben. Vorgabe je Bereich im Theme, überschreibbar pro Folie.
+**Text color on image:** Light, Dark or Automatic – Light and Dark are the lighter or darker of the theme's text and background colors, Automatic takes the one that does better on the image. On the image, title, subtitle and kicker are in this one color; boxes on the slide keep their colors. Default per area in the theme, overridable per slide.
 
 ## Consequences
 
-Bisherige Themes mit „Kasten“ oder „Schleier“ bekommen „Bild abschwächen: an“; Folien, die bisher im Kasten standen, zeigen nun den Schleier, bis man „Titel im Kasten“ setzt.
+Existing themes with "box" or "veil" get "soften image: on"; slides that previously stood in a box now show the veil until "title in a box" is set.

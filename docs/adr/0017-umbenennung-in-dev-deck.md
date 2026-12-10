@@ -1,19 +1,19 @@
 ---
-status: accepted (teilweise ersetzt durch ADR 0063: Bundle-ID und .accessdeck-Dateien)
+status: accepted (partly superseded by ADR 0063: bundle ID and .accessdeck files)
 ---
 
-# Umbenennung in Dev Deck
+# Renaming to Dev Deck
 
-Die App heißt **Dev Deck**, Untertitel **„HTML slides. Accessibility first.“** (in beiden Sprachen englisch, als Markenzeile).
+The app is called **Dev Deck**, subtitle **"HTML slides. Accessibility first."** (in English in both languages, as a tagline).
 
-**Warum:** „Access“ wird selten als Barrierefreiheit gelesen (eher Zugriff, Fernzugriff, Microsoft Access), und „Deck“ mit einem Thema davor klingt nach Lernkarten (A11y Deck, Access Deck). „Deck“ mit der Zielgruppe davor liest sich als Werkzeug für Developer; „Deck“ steht im Englischen für eine Präsentation (slide deck, pitch deck). Die Barrierefreiheit trägt der Untertitel – ehrlich als Haltung („first“), nicht als Garantie: Manuelle Änderungen mit Befund bleiben möglich (ADR 0004).
+**Why:** "Access" is rarely read as accessibility (rather access, remote access, Microsoft Access), and "Deck" with a topic in front sounds like flashcards (A11y Deck, Access Deck). "Deck" with the target group in front reads as a tool for developers; "deck" in English stands for a presentation (slide deck, pitch deck). Accessibility is carried by the subtitle – honestly as an attitude ("first"), not as a guarantee: manual changes with a finding (Befund) remain possible (ADR 0004).
 
-**Was sich ändert:**
-- Anzeigename, Produkt, Swift-Package (`DevDeckCore`), Xcode-Schema `DevDeck`.
-- Dateiendung `.devdeck` (Typ `com.example.devdeck.deck`). `.accessdeck`-Dateien öffnen und speichern weiterhin; neue Decks entstehen als `.devdeck`.
-- MCP (ADR 0005): Hilfsprogramm `devdeck-mcp`, Servername `dev-deck`, Verbindungsordner `~/.devdeck`. Bestehende Einträge in Claude Desktop oder Claude Code müssen einmal neu eingetragen werden; `~/.accessdeck` kann gelöscht werden.
-- Theme-Bibliothek: Ordner `DevDeck` in Application Support; der alte Ordner `AccessDeck` wird beim ersten Start übernommen.
+**What changes:**
+- Display name, product, Swift package (`DevDeckCore`), Xcode scheme `DevDeck`.
+- File extension `.devdeck` (type `com.example.devdeck.deck`). `.accessdeck` files still open and save; new decks are created as `.devdeck`.
+- MCP (ADR 0005): helper program `devdeck-mcp`, server name `dev-deck`, connection folder `~/.devdeck`. Existing entries in Claude Desktop or Claude Code must be re-entered once; `~/.accessdeck` can be deleted.
+- Theme library: folder `DevDeck` in Application Support; the old folder `AccessDeck` is adopted on first start.
 
-**Was bleibt:** Die Bundle-ID `com.example.accessdeck`. Die App läuft in der Sandbox; eine neue Bundle-ID bekäme einen neuen, leeren Container, Theme-Bibliothek und Einstellungen wären weg, und die App dürfte den alten Container nicht lesen. Die Bundle-ID sieht niemand; sie wechselt erst mit einer echten Kennung statt `com.example`.
+**What stays:** The bundle ID `com.example.accessdeck`. The app runs in the sandbox; a new bundle ID would get a new, empty container, theme library and settings would be gone, and the app would not be allowed to read the old container. Nobody sees the bundle ID; it changes only with a real identifier instead of `com.example`.
 
-Frühere ADRs sprechen von „Access Deck“; gemeint ist dieselbe App.
+Earlier ADRs speak of "Access Deck"; the same app is meant.

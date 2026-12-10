@@ -1,11 +1,11 @@
-# 0065 – Tabellenlinien stehen bei den Diagrammen im Theme-Editor
+# 0065 – Table lines sit with the charts in the theme editor
 
-Status: angenommen. Ergänzt ADR 0062.
+Status: accepted. Supplements ADR 0062.
 
-## Entscheidung
+## Decision
 
-Die Tokens `table-lines-vertical` und `table-lines-weight` gehören zur Gruppe „Diagramme und Tabellen“, nicht zu den Kästen. Dort stehen sie in einem eigenen Abschnitt „Tabellen“ hinter den Diagramm-Tokens und der Form der Hilfslinien. Ändert man eine Tabellenlinie, springt die Vorschau zur Beispielfolie „Tabelle“.
+The tokens `table-lines-vertical` and `table-lines-weight` belong to the group "Diagramme und Tabellen", not to the boxes. There they sit in a separate section "Tabellen" after the chart tokens and the shape of the guide lines. When a table line is changed, the preview jumps to the sample slide "Tabelle".
 
-## Warum
+## Why
 
-Die Gruppe hat schon eine Beispielfolie „Tabelle“, und Tabellen zeigen wie Diagramme Daten; unter „Kästen“ gab es keine Tabelle in der Vorschau.
+The group already has a sample slide "Tabelle", and tables, like charts, show data; under "Kästen" there was no table in the preview.

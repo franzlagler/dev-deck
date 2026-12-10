@@ -1,18 +1,18 @@
 ---
-status: accepted (Bilder im Theme ersetzt durch ADR 0028; Schleier auf Inhaltsfolien ersetzt durch ADR 0029; Bild im Theme bei Statement und Agenda ersetzt durch ADR 0053)
+status: accepted (images in the theme replaced by ADR 0028; veil on content slides replaced by ADR 0029; image in the theme for statement and agenda replaced by ADR 0053)
 ---
 
-# Hintergrundbild auf allen Folienarten
+# Background image on all slide types
 
-Ersetzt die Beschränkung „Hintergrundbild nur auf Titelfolie und Section“ aus ADR 0012 (und ADR 0009).
+Replaces the restriction "background image only on title slide and section" from ADR 0012 (and ADR 0009).
 
-Ein Hintergrundbild ist auf jeder Folienart möglich – im Theme je Vorlage und auf der einzelnen Folie. Der Kontrast bleibt garantiert:
+A background image is possible on every slide type (Folienart) – in the theme per layout (Vorlage) and on the individual slide. Contrast remains guaranteed:
 
-- **Titelfolie, Section, Statement**: Der Text steht gesammelt in der Vorlage. Die Gestaltungsoption „Text auf Hintergrundbild“ sichert den Kontrast: **Kasten** oder **Schleier** (Deckkraft für den schlimmsten Fall berechnet). Statement bekommt dafür wie Titelfolie und Section die Füllung „Bild“.
-- **Alle anderen Folien** (Titel + Inhalt, Zwei Spalten, Agenda …): Der Text ist über die ganze Folie verteilt, ein Kasten ginge nicht. Über dem Bild liegt immer ein **Schleier über die ganze Folie** in der Hintergrundfarbe. Seine Deckkraft hält Text, Nebentext und Links bei 4,5 : 1, Überschriften und Linien bei 3 : 1 und die Akzentfarbe, wo die Gestaltung sie als Textfarbe nutzt, bei 4,5 : 1 – auch wenn das Bild an einer Stelle reines Weiß oder reines Schwarz ist. Im Theme bekommen diese Vorlagen die Option „Hintergrundbild: Ohne | Bild“.
+- **Title slide, section, statement**: the text is gathered in the layout. The design option (Gestaltungsoption) "Text auf Hintergrundbild" secures contrast: **box** or **veil** (opacity computed for the worst case). For this, statement gets the fill "image" like title slide and section.
+- **All other slides** (title + content, two columns, agenda …): the text is distributed across the whole slide, a box would not work. Over the image there is always a **veil over the whole slide** in the background color. Its opacity keeps text, muted text and links at 4.5 : 1, headings and lines at 3 : 1, and the accent color, where the design uses it as a text color, at 4.5 : 1 – even if the image is pure white or pure black at some spot. In the theme, these layouts get the option "Hintergrundbild: Ohne | Bild" (background image: none | image).
 
-Auf Folien mit viel Text bleibt das Bild dadurch eine zarte Textur (Schleier meist 80–90 %). Ein schwächerer, frei wählbarer Schleier ist verworfen, er würde den Kontrast nicht garantieren. Wie bisher wählt jede Folie ihr Bild selbst; sieht das Theme ein Bild vor und die Folie hat keines, zeigt die Bearbeitung das Platzhalterbild, Präsentation und Export die Hintergrundfarbe.
+On slides with a lot of text, the image thus remains a delicate texture (veil mostly 80–90 %). A weaker, freely selectable veil is rejected, it would not guarantee contrast. As before, each slide chooses its image itself; if the theme provides an image and the slide has none, editing shows the placeholder image, presentation and export the background color.
 
 ## Consequences
 
-Regel 12 meldet kein „Bild nur auf Titelfolie oder Section“ mehr. Der Agent darf ein Bild auf jede Folie setzen.
+Rule 12 no longer reports "image only on title slide or section". The agent may set an image on any slide.

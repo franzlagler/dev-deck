@@ -53,7 +53,7 @@ cd Core && swift test
 
 ## Connect an agent
 
-Off by default. In Settings ▸ Agent, allow access; the app then installs a small helper to `~/.devdeck/devdeck-mcp`. macOS marks files an app writes from its sandbox as quarantined and refuses to start them, so Settings shows one `xattr` command to run once in the Terminal. Setup for Claude Desktop and Claude Code: [docs/agent-einrichten.md](docs/agent-einrichten.md) (German).
+Off by default. In Settings ▸ Agent, allow access; the app then installs a small helper to `~/.devdeck/devdeck-mcp`. macOS marks files an app writes from its sandbox as quarantined and refuses to start them, so Settings shows one `xattr` command to run once in the Terminal. Setup for Claude Desktop and Claude Code: [docs/agent-einrichten.md](docs/agent-einrichten.md).
 
 ## Status
 

@@ -2,15 +2,15 @@
 status: accepted
 ---
 
-# Deck als Package aus Slide-Fragmenten
+# Deck as a package of slide fragments
 
-Ein Deck ist ein macOS-Package, in dem jede Slide ein eigenes HTML-Fragment ist; Reihenfolge und Sprache stehen in einem Manifest, das Theme liegt als Kopie daneben. Das umgebende Dokumentgerüst mit Folien-Semantik und Screenreader-Ansagen erzeugt ausschließlich die App – nur so lässt sich Barrierefreiheit erzwingen, statt sie Autor oder Agent zu überlassen. Zugleich kann der Agent einzelne Slides mit kleinem Kontext und sauber diffbar bearbeiten.
+A deck is a macOS package in which each slide is its own HTML fragment; order and language are kept in a manifest, and the theme sits next to it as a copy. The surrounding document scaffold with slide semantics and screen reader announcements is generated exclusively by the app – only this way can accessibility be enforced instead of being left to the author or agent. At the same time, the agent can edit individual slides with a small context and cleanly diffable results.
 
 ## Considered Options
 
-- **Ein HTML-Dokument pro Deck** (`<section>` je Folie): Gerüst und Semantik lägen in der Hand von Autor bzw. Agent; jede Agent-Änderung beträfe die ganze Datei.
-- **Eigenständige HTML-Seiten ohne gemeinsames Theme**: Keine Kontrolle über Semantik, und jede Folie erfindet ihr eigenes Design.
+- **One HTML document per deck** (`<section>` per slide): scaffold and semantics would be in the hands of the author or agent; every agent change would affect the whole file.
+- **Standalone HTML pages without a shared theme**: no control over semantics, and every slide invents its own design.
 
 ## Consequences
 
-Slides sind außerhalb der App kein lauffähiges HTML; zum Weitergeben dient der HTML-Export.
+Outside the app, slides are not runnable HTML; the HTML export is used for sharing.

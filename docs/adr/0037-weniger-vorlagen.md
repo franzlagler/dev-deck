@@ -1,9 +1,9 @@
-# 0037 – Weniger Vorlagen
+# 0037 – Fewer layouts
 
-**Entscheidung:** Die Galerie bietet acht Vorlagen in dieser Reihenfolge: Titelfolie, Agenda, Section, Titel + Inhalt, Zwei Spalten, Statement, Vollbild und – als Rückfallebene zuletzt – Leer.
+**Decision:** The gallery offers eight `Vorlage`s (layouts) in this order: Titelfolie (title slide), Agenda, Section, Titel + Inhalt (title + content), Zwei Spalten (two columns), Statement, Vollbild and – as the fallback, last – Leer (blank).
 
-**Was entfällt:** „Zwei Spalten 33:66“ und „Zwei Spalten 66:33“. „Zwei Spalten 50:50“ heißt nur noch „Zwei Spalten“ und erzeugt `columns`.
+**What is dropped:** "Zwei Spalten 33:66" and "Zwei Spalten 66:33". "Zwei Spalten 50:50" is now simply called "Zwei Spalten" and produces `columns`.
 
-**Warum:** Weniger Auswahl hält Decks einheitlich und die Galerie überschaubar; die Proportionen waren nur Varianten desselben Layouts.
+**Why:** Less choice keeps decks consistent and the gallery manageable; the proportions were merely variants of the same layout.
 
-**Bestehende Decks:** Folien mit `columns-1-2` oder `columns-2-1` bleiben gültig und werden nicht migriert. Die Klassen bleiben im Klassensystem (ADR 0024), nur die Vorlagen dafür entfallen. Die Folienart ändert sich nicht (ADR 0016).
+**Existing decks:** Slides with `columns-1-2` or `columns-2-1` remain valid and are not migrated. The classes stay in the class system (ADR 0024); only the layouts for them are dropped. The `Folienart` (slide type) does not change (ADR 0016).

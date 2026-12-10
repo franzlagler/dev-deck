@@ -1,11 +1,11 @@
-# 0050 – Vollbild als Folienart
+# 0050 – Vollbild as a Folienart
 
-**Entscheidung:** Vollbild ist eine gerahmte Folienart (ADR 0047), nicht mehr eine Klasse. Das HTML ist `<h2 class="visually-hidden">Titel</h2>` und `<figure><img …><figcaption>…</figcaption></figure>` ohne Klasse; das Gerüst markiert die Figur beim Rendern selbst (`figure.fullscreen` ist intern). Die Bildunterschrift ist optional.
+**Decision:** Vollbild (full image) is a framed Folienart (slide type; ADR 0047), no longer a class. The HTML is `<h2 class="visually-hidden">Titel</h2>` and `<figure><img …><figcaption>…</figcaption></figure>` without a class; the scaffold marks the figure itself when rendering (`figure.fullscreen` is internal). The caption is optional.
 
-**Warum:** Die Folie besteht nur aus dem Bild: Es füllt die ganze Folie, der Titel ist unsichtbar, die Unterschrift steht fest im Kasten. Das ist eine eigene Art von Folie wie Titelfolie und Statement und gehört nicht als Klasse ins HTML. Die Klasse `fullscreen` entfällt aus dem Klassenkatalog und aus den Hinweisen für den Agent; er setzt die Folienart mit `folienart_setzen`.
+**Why:** The slide consists only of the image: it fills the whole slide, the title is invisible, the caption sits fixed in the box. That is a kind of slide of its own like Titelfolie and Statement and does not belong in the HTML as a class. The class `fullscreen` is dropped from the class catalog and from the hints for the agent; it sets the Folienart with `folienart_setzen`.
 
-**Folgen:**
+**Consequences:**
 
-- Ältere Slides mit `<figure class="fullscreen">` werden beim Öffnen zur Folienart Vollbild, die Klasse fällt weg.
-- In der Vorlagen-Galerie ist Vollbild gerahmt; frei ist nur noch Leer (ADR 0049).
-- ADR 0027 (Vollbild-Vorlage mit Dialog für das Bild und Textalternative) gilt sonst unverändert.
+- Older slides with `<figure class="fullscreen">` become the Folienart Vollbild when opened; the class is dropped.
+- In the Vorlagen gallery Vollbild is framed; only Leer is still free (ADR 0049).
+- ADR 0027 (Vollbild Vorlage with a dialog for the image and text alternative) otherwise applies unchanged.

@@ -1,11 +1,11 @@
-# 0070 – Entwicklermodus nur in Debug-Builds
+# 0070 – Developer mode only in debug builds
 
-Status: angenommen. Ändert ADR 0060.
+Status: accepted. Changes ADR 0060.
 
-## Entscheidung
+## Decision
 
-Der Entwicklermodus der Themes (ADR 0060) ist nur in Debug-Builds möglich. In der ausgelieferten App (Release) ist er weder sichtbar noch wirksam, auch wenn `themesEntsperrt` per `defaults write` gesetzt ist, und gespeicherte Änderungen an den mitgelieferten Themes werden beim Start ignoriert.
+The developer mode of the themes (ADR 0060) is possible only in debug builds. In the shipped app (release) it is neither visible nor effective, even if `themesEntsperrt` is set via `defaults write`, and saved changes to the bundled themes are ignored at startup.
 
-## Warum
+## Why
 
-Er ist ein Werkzeug für die Entwicklung. Wer die App nutzt, soll mitgelieferte Themes nicht versehentlich verändern, und gespeicherte Unterschiede sollen nie das Aussehen der Themes verfälschen.
+It is a tool for development. People who use the app should not change bundled themes by accident, and saved differences should never distort the look of the themes.

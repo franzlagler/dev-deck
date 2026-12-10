@@ -2,17 +2,17 @@
 status: accepted (ersetzt Teile von ADR 0047)
 ---
 
-# Gestaltung pro Folie überschreiben, Reiter „Format“
+# Overriding the design per slide, tab "Format"
 
-Ersetzt den Satz aus ADR 0047, dass bei gerahmten Folien allein das Theme das Layout festlegt.
+Replaces the sentence from ADR 0047 that, for framed slides, the theme alone determines the layout.
 
-**Entscheidung:** Eine gerahmte Folie (Titelfolie, Agenda, Section, Statement) kann die Gestaltungsoptionen ihres Folientyps einzeln überschreiben: Ausrichtung, Vertikale Lage, Größe, Farbe von Untertitel und Dachzeile, bei der Agenda Anordnung und Aufzählungszeichen. Der Hintergrund war schon überschreibbar (ADR 0012, 0015, 0053).
+**Decision:** A framed slide (Titelfolie, Agenda, Section, Statement) can override the Gestaltungsoptionen (design options) of its Folientyp (slide type) individually: Ausrichtung (alignment), Vertikale Lage (vertical position), Größe (size), color of Untertitel (subtitle) and Dachzeile (kicker), for the Agenda arrangement and list markers. The background was already overridable (ADR 0012, 0015, 0053).
 
-- **Speicher:** Die Folie hat eine schmale Liste `gestaltung` (Schlüssel der Option → Wert), im Manifest des Packages nur für Folien, die abweichen. Was nicht gesetzt ist, gilt „Wie im Theme“. Ein ungültiger Schlüssel oder Wert, eine Option eines anderen Folientyps oder ein fester Wert (ADR 0047) wird ignoriert.
-- **Wirkung:** Das Theme der Folie ist das Theme des Decks mit den Überschreibungen. In der Bearbeitung gilt es für die ganze Vorschau. Im HTML-Export bekommt die Folie `data-format="n"`, und nur die Regeln, die von denen des Themes abweichen, stehen zusätzlich im Stylesheet – auf diese Folie begrenzt, wie schon beim Hintergrund (`data-background`).
-- **Freie Folien** haben im Theme keine Layoutoptionen (ADR 0047) und damit auch keine Überschreibungen.
-- **Oberfläche:** Der Reiter „Hintergrund“ im Inspektor heißt „Format“, wie das Format-Menü, und enthält dieselben Gruppen und Zeilen wie der Theme-Editor. Eine Abweichung vom Theme ist erkennbar markiert und lässt sich pro Zeile und für alle zurücksetzen. Die Agenda-Option „Format“ der Zahl heißt „Zählweise“.
-- **Kontrast:** Er wird für die Folie mit ihren Überschreibungen geprüft, mit denselben Regeln und Befunden wie für das Theme.
-- **Agent:** Ein Werkzeug setzt und entfernt Überschreibungen einer Folie.
+- **Storage:** The slide has a slim list `gestaltung` (key of the option → value), in the package's manifest only for slides that deviate. What is not set counts as "Wie im Theme" (as in the theme). An invalid key or value, an option of another Folientyp or a fixed value (ADR 0047) is ignored.
+- **Effect:** The slide's theme is the deck's theme with the overrides. While editing, it applies to the whole preview. In the HTML export the slide gets `data-format="n"`, and only the rules that differ from those of the theme are added in the stylesheet – limited to this slide, as already with the background (`data-background`).
+- **Free slides** have no layout options in the theme (ADR 0047) and thus no overrides either.
+- **Interface:** The tab "Hintergrund" in the inspector is called "Format", like the Format menu, and contains the same groups and rows as the theme editor. A deviation from the theme is visibly marked and can be reset per row and for all. The Agenda option "Format" of the number is called "Zählweise" (counting style).
+- **Contrast:** It is checked for the slide with its overrides, with the same rules and findings as for the theme.
+- **Agent:** A tool sets and removes overrides of a slide.
 
-**Warum:** Ein Deck braucht einzelne Ausnahmen – eine Titelfolie links statt mittig, eine Agenda waagerecht –, ohne dafür ein zweites Theme anzulegen. Die Überschreibungen sind schmal und gelten nur dort, wo sie stehen; das Theme bleibt die Grundlage.
+**Why:** A deck needs individual exceptions – a Titelfolie at the left instead of centered, a horizontal Agenda – without creating a second theme for it. The overrides are slim and apply only where they are set; the theme stays the basis.

@@ -1,11 +1,11 @@
 ---
-status: abgelöst durch ADR 0008
+status: superseded by ADR 0008
 ---
 
-# Visuelle Exporte mit Textfassung statt PDF/UA
+# Visual exports with a text version instead of PDF/UA
 
-PDF und PNG werden als visuelle Exporte angeboten, im Export-Dialog ausdrücklich als nicht barrierefrei gekennzeichnet und immer zusammen mit einer Textfassung ausgeliefert; die barrierefreie Fassung des Decks ist der HTML-Export. Ein getaggtes PDF/UA bräuchte eine eigene Pipeline, weil der Standard-Druckweg unter macOS untaggte PDFs erzeugt – ein PDF, das barrierefrei wirkt, es aber nicht ist, wäre schlimmer als ein offen visueller Export. PDF/UA bleibt Ziel für eine spätere Version.
+PDF and PNG are offered as visual exports, explicitly marked as not accessible in the export dialog and always delivered together with a text version (Textfassung); the accessible version of the deck is the HTML export. A tagged PDF/UA would need its own pipeline, because the standard print path on macOS produces untagged PDFs – a PDF that looks accessible but is not would be worse than an openly visual export. PDF/UA remains a goal for a later version.
 
 ## Consequences
 
-Wer nur das PDF weitergibt, gibt eine nicht barrierefreie Fassung weiter; die Textfassung muss bewusst mitgegeben werden.
+Whoever passes on only the PDF passes on a non-accessible version; the text version has to be included deliberately.

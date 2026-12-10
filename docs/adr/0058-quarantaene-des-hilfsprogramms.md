@@ -1,9 +1,9 @@
-# 0058 – Quarantäne des Hilfsprogramms
+# 0058 – Quarantine of the helper program
 
-**Entscheidung:** Die App erkennt, wenn die Kopie `~/.devdeck/devdeck-mcp` die Markierung `com.apple.quarantine` trägt (Zustand „gesperrt“), und führt in den Einstellungen in Schritten durch die Einrichtung: Hilfsprogramm bereit, Freigeben (fertiger `xattr`-Befehl zum Kopieren), Mit Claude verbinden. Der letzte Schritt ist ausgegraut, solange die Datei gesperrt ist. „Zurücksetzen“ löscht `~/.devdeck` und installiert neu. Die Ansicht aktualisiert sich, wenn die App wieder aktiv wird.
+**Decision:** The app detects when the copy `~/.devdeck/devdeck-mcp` carries the mark `com.apple.quarantine` (state "gesperrt", blocked) and guides through the setup in steps in the settings: Hilfsprogramm bereit (helper program ready), Freigeben (release; ready-made `xattr` command to copy), Mit Claude verbinden (connect with Claude). The last step is grayed out as long as the file is blocked. "Zurücksetzen" (reset) deletes `~/.devdeck` and reinstalls. The view updates when the app becomes active again.
 
-**Warum:** Die Sandbox markiert jede Datei, die die App schreibt; macOS startet das Hilfsprogramm dann nicht („Operation not permitted“), Claude meldet nur „Server disconnected“.
+**Why:** The sandbox marks every file the app writes; macOS then does not start the helper program ("Operation not permitted"), and Claude only reports "Server disconnected".
 
-**Verworfen:** Die App entfernt die Markierung selbst (`removexattr` schlägt in der Sandbox mit EPERM fehl). `LSFileQuarantineEnabled = false` in der Info.plist (geprüft: Die Datei wird trotzdem markiert).
+**Rejected:** The app removes the mark itself (`removexattr` fails in the sandbox with EPERM). `LSFileQuarantineEnabled = false` in the Info.plist (checked: the file is marked anyway).
 
-**Folgen:** Nach jeder Neuinstallation und jedem Update der Kopie braucht es den Freigabebefehl einmal, bis das Hilfsprogramm signiert und notarisiert ausgeliefert wird; dann entfällt der Schritt.
+**Consequences:** After every reinstallation and every update of the copy, the release command is needed once, until the helper program is delivered signed and notarized; then the step is dropped.

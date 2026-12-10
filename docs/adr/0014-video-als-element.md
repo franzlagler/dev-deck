@@ -2,21 +2,21 @@
 status: accepted
 ---
 
-# Video als Element, genau nach WCAG 2.1 AA
+# Video as an element, exactly per WCAG 2.1 AA
 
-Videos gibt es als Element im Inhalt einer Folie, nicht als Hintergrund. Ein Hintergrundvideo (in ADR 0009 noch für später vorgesehen) ist verworfen: Bewegung hinter Text erschwert das Lesen, und der Nutzen rechtfertigt den Aufwand nicht.
+Videos exist as an element in the content of a slide, not as a background. A background video (still planned for later in ADR 0009) is rejected: motion behind text makes reading harder, and the benefit does not justify the effort.
 
-Wir erfüllen, was WCAG 2.1 AA verlangt, und nicht mehr. Regel 13 „Video“ prüft jedes `<video>`:
+We fulfill what WCAG 2.1 AA requires, and no more. Rule 13 "Video" checks every `<video>`:
 
-- Immer `controls` – die Bedienelemente des Browsers sind mit Tastatur und Screenreader bedienbar und erlauben das Anhalten (2.1.1, 2.2.2).
-- `autoplay` nur zusammen mit `muted` – nichts startet von selbst mit Ton (1.4.2).
-- **Mit Ton:** Untertitel als `<track kind="captions" src="medien/….vtt">` (1.2.2). Ein Transkript ersetzt sie nicht. Dazu die Angabe zur Audiodeskription (1.2.5) als `data-audio-description`: `not-needed` (das Bild zeigt nichts, was man nicht hört) oder `included` (im Ton enthalten). Ob die Angabe stimmt, kann die App nicht prüfen; sie verlangt nur, dass sie bewusst gemacht wird.
-- **Ohne Ton (`muted`):** eine Beschreibung, was zu sehen ist – `<figcaption>` in der umgebenden `<figure>` oder `aria-describedby` (1.2.1).
+- Always `controls` – the browser's controls are operable by keyboard and screen reader and allow pausing (2.1.1, 2.2.2).
+- `autoplay` only together with `muted` – nothing starts by itself with sound (1.4.2).
+- **With sound:** captions as `<track kind="captions" src="medien/….vtt">` (1.2.2). A transcript does not replace them. Plus the statement about audio description (Audiodeskription, 1.2.5) as `data-audio-description`: `not-needed` (the picture shows nothing that is not heard) or `included` (contained in the sound). Whether the statement is true the app cannot check; it only requires that it be made consciously.
+- **Without sound (`muted`):** a description of what is visible – `<figcaption>` in the surrounding `<figure>` or `aria-describedby` (1.2.1).
 
-Kein Transkript als Zusatz, kein Editor für Untertitel: Die `.vtt`-Datei bringt man selbst mit.
+No transcript as an addition, no editor for captions: you bring the `.vtt` file yourself.
 
-Videos (MP4, MOV, M4V) sind Medien des Decks. Standbild und Untertitel (WebVTT) **gehören zu ihrem Video**: Das Deck hält die Zuordnung im Manifest (`zubehoer`), die Dateien liegen wie alle Medien in `medien/`. In der Medienliste erscheinen sie nicht eigens, sondern nur in den Details des Videos; Löschen und Umbenennen des Videos nehmen sie mit. Beim Hinzufügen eines Videos erzeugt die App das Standbild aus dem ersten Bild; in den Details des Videos lässt es sich durch ein eigenes Bild ersetzen (als JPEG unter demselben Namen, damit Folien ihren Verweis behalten) oder wieder aus dem ersten Bild erzeugen; es steht im `poster`-Attribut und erscheint im PDF, in Vorschaubildern und solange das Video nicht läuft. Untertitel fügt man in den Details des Videos oder im Dialog „Video“ hinzu; eine lose hinzugefügte `.vtt` gehört zum Video gleichen Namens (`demo.vtt`, `demo.de.vtt` → `demo.mp4`). Beim Präsentieren startet und stoppt die Taste V das Video der aktuellen Folie; die Leertaste blättert weiter. Der HTML-Export nimmt Videos und Untertitel mit und läuft offline.
+Videos (MP4, MOV, M4V) are media of the deck. Poster frame (Standbild) and captions (WebVTT) **belong to their video**: the deck keeps the association in the manifest (`zubehoer`), and the files live in `medien/` like all media. In the media list they do not appear separately, only in the video's details; deleting and renaming the video takes them along. When a video is added, the app creates the poster frame from the first frame; in the video's details it can be replaced by an image of your own (as JPEG under the same name, so slides keep their reference) or created from the first frame again; it is set in the `poster` attribute and appears in the PDF, in preview images and as long as the video is not playing. Captions are added in the video's details or in the "Video" dialog; a `.vtt` added loose belongs to the video of the same name (`demo.vtt`, `demo.de.vtt` → `demo.mp4`). While presenting, the V key starts and stops the video of the current slide; the space bar advances. The HTML export takes videos and captions along and runs offline.
 
 ## Consequences
 
-Das Medien-Schema der App liefert Byte-Bereiche aus, weil WebKit Videos stückweise lädt. Die Textfassung enthält statt des Videos dessen Bildunterschrift. Pakete werden mit Videos groß; eine Größengrenze gibt es vorerst nicht.
+The app's media scheme serves byte ranges, because WebKit loads videos piecewise. The text version (Textfassung) contains the video's caption instead of the video. Packages get large with videos; there is no size limit for now.

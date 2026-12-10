@@ -1,10 +1,10 @@
-# 0044 – Liniendiagramm vorerst zurückgenommen
+# 0044 – Line chart withdrawn for now
 
-**Entscheidung:** Das Liniendiagramm (`chart-line`) aus ADR 0042 entfällt vorerst. Diagramme sind Balken (senkrecht, waagerecht, gestapelt) und Donut. Die Galerie, der Klassenkatalog, die Regel „Diagramme“ und die Hinweise für den Agent kennen `chart-line` nicht mehr.
+**Decision:** The line chart (`chart-line`) from ADR 0042 is dropped for now. Charts are bars (vertical, horizontal, stacked) and donut. The gallery, the class catalog, the rule "Diagramme" and the hints for the agent no longer know `chart-line`.
 
-**Warum:** Die Linie braucht eigene Entscheidungen (Linienform gerade oder weich, Markierungen, Beschriftung der Enden, Farben der Reihen), die mit den Tokens des Themes zusammen geklärt werden sollen. Bis dahin lieber weniger Diagramme, die sauber zum Theme passen.
+**Why:** The line needs decisions of its own (line shape straight or smooth, markers, labeling of the ends, colors of the series) that should be settled together with the theme's tokens. Until then, better fewer charts that fit the theme cleanly.
 
-**Folgen:**
+**Consequences:**
 
-- Eine Tabelle mit `chart-line` wird nicht mehr gezeichnet, sondern bleibt als gewöhnliche Tabelle sichtbar. Es gibt keine Migration, weil das Diagramm noch nie veröffentlicht wurde.
-- ADR 0042 gilt sonst unverändert; seine Tabelle der Klassen nennt `chart-line` nur noch als zurückgenommen.
+- A table with `chart-line` is no longer drawn but stays visible as an ordinary table. There is no migration, because the chart was never released.
+- ADR 0042 otherwise applies unchanged; its table of classes mentions `chart-line` only as withdrawn.

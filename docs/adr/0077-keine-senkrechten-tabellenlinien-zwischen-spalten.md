@@ -2,12 +2,12 @@
 status: accepted
 ---
 
-# Keine senkrechten Linien zwischen den Spalten
+# No vertical lines between the columns
 
-Ändert ADR 0062 und 0065.
+Changes ADR 0062 and 0065.
 
-**Entscheidung:** Das Token `table-lines-vertical` entfällt. Tabellen haben keine senkrechten Linien zwischen den Spalten mehr. Es bleiben die dicke Kopflinie unter der Kopfzeile und die dicke Linie nach dem Zeilenkopf; sie läuft durch die erste Kopfzelle, damit sie nicht in der Kopfzeile abbricht. `table-lines-weight` bleibt.
+**Decision:** The token `table-lines-vertical` is dropped. Tables no longer have vertical lines between the columns. What remains are the thick header line below the header row and the thick line after the row header; it runs through the first header cell so that it does not break off in the header row. `table-lines-weight` stays.
 
-**Warum:** Die dünnen Linien und die dicken Hauptlinien wechselten an der Kopfzeile das Gewicht und sahen abgeschnitten aus. Die Spalten trennt der Abstand, die Kopflinie ordnet die Tabelle.
+**Why:** The thin lines and the thick main lines changed weight at the header row and looked cut off. Spacing separates the columns, and the header line gives the table order.
 
-**Folgen:** Ein altes Deck mit `table-lines-vertical` in seinem Theme behält den Wert ungenutzt; er hat keine Wirkung. Der Theme-Editor zeigt die Option nicht mehr.
+**Consequences:** An old deck with `table-lines-vertical` in its theme keeps the value unused; it has no effect. The theme editor no longer shows the option.
