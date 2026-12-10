@@ -50,7 +50,7 @@ public struct MCPServer: Sendable {
             response = Self.result(id: id, ["tools": .list(AgentTools.definitions.map(Self.mcpTool))])
         case "tools/call":
             guard let name = params["name"]?.text else {
-                response = Self.error(id: id, code: -32602, message: "Invalid params: name fehlt")
+                response = Self.error(id: id, code: -32602, message: "Invalid params: name is missing")
                 break
             }
             let e = await runner.call(name, params["arguments"] ?? [:])
@@ -88,7 +88,7 @@ public struct MCPServer: Sendable {
 public enum ConnectionLog {
     /// Folder for the connection file; the sandboxed app may write exactly here (ADR 0005).
     public static let folderName = ".devdeck"
-    public static let fileName = "verbindung.json"
+    public static let fileName = "connection.json"
 
     public static func connectionFile(home: String) -> String {
         "\(home)/\(folderName)/\(fileName)"
@@ -100,7 +100,7 @@ public enum ConnectionLog {
 
     public static func readRequest(_ line: String) throws -> (tool: String, input: JSONValue, client: String?) {
         let json = try JSONValue.read(line)
-        guard let tool = json["tool"]?.text else { throw InputError(message: "werkzeug fehlt") }
+        guard let tool = json["tool"]?.text else { throw InputError(message: "tool is missing") }
         return (tool, json["input"] ?? [:], json["client"]?.text)
     }
 

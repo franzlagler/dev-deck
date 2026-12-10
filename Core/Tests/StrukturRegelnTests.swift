@@ -49,11 +49,11 @@ struct StructureRulesTests {
             "<p>Text</p>", "<div><p>Text</p></div>", "<p><span>Text</span> und <strong>mehr</strong> <a href=\"x\">Link</a></p>",
             "<ul><li>Eins</li><li><span>Zwei</span></li></ul>", "<ol><li>Eins</li></ol>",
             "<table><tr><th>A</th></tr><tr><td>1</td></tr></table>",
-            #"<figure><img src="medien/a.png" alt="x"><figcaption>Unterschrift</figcaption></figure>"#,
+            #"<figure><img src="media/a.png" alt="x"><figcaption>Unterschrift</figcaption></figure>"#,
             "<pre><code>let a = 1</code></pre>", "<blockquote>Zitat</blockquote>", "<hgroup><h2>T</h2><p>U</p></hgroup>",
             "<dl><dt>A</dt><dd>B</dd></dl>", "<div>  \n </div>", "<p>a</p>\n<p>b</p>",
             #"<svg viewBox="0 0 10 10"><title>Kreis</title><text x="0" y="5">A</text></svg>"#,
-            #"<video src="medien/a.mp4" controls>Das Video lässt sich nicht abspielen</video>"#,
+            #"<video src="media/a.mp4" controls>Das Video lässt sich nicht abspielen</video>"#,
             "<style>p { color: red; }</style>",
         ]
         for html in order { #expect(findings(html, rule: .paragraphs).isEmpty, "\(html)") }
@@ -65,7 +65,7 @@ struct StructureRulesTests {
         #expect(findings("<p></p>", rule: .emptyElements).first?.step == .toCheck)
         #expect(findings("<p>&nbsp;</p>", rule: .emptyElements).count == 1)
         #expect(findings("<h3> </h3>", rule: .emptyElements).isEmpty)
-        #expect(findings(#"<p><img src="medien/a.png" alt="Hund"></p>"#, rule: .emptyElements).isEmpty)
+        #expect(findings(#"<p><img src="media/a.png" alt="Hund"></p>"#, rule: .emptyElements).isEmpty)
         #expect(findings("<p>Text</p>", rule: .emptyElements).isEmpty)
     }
 
@@ -78,16 +78,16 @@ struct StructureRulesTests {
 
     @Test func aImageInTheHeadingNeedsATextAlternative() {
         // The alternative text is the content of the heading; without it the heading is empty for screen readers.
-        #expect(findings(#"<h3><img src="medien/a.png" alt="Logo"></h3>"#, rule: .emptyHeadings).isEmpty)
-        #expect(findings(#"<h3><img src="medien/a.png" alt=""></h3>"#, rule: .emptyHeadings).count == 1)
-        #expect(findings(#"<h3><img src="medien/a.png" alt="  "></h3>"#, rule: .emptyHeadings).count == 1)
+        #expect(findings(#"<h3><img src="media/a.png" alt="Logo"></h3>"#, rule: .emptyHeadings).isEmpty)
+        #expect(findings(#"<h3><img src="media/a.png" alt=""></h3>"#, rule: .emptyHeadings).count == 1)
+        #expect(findings(#"<h3><img src="media/a.png" alt="  "></h3>"#, rule: .emptyHeadings).count == 1)
         #expect(findings(#"<h3><svg viewBox="0 0 4 4"><title>Logo</title></svg></h3>"#, rule: .emptyHeadings).isEmpty)
         #expect(findings(#"<h3><svg viewBox="0 0 4 4" aria-label="Logo"></svg></h3>"#, rule: .emptyHeadings).isEmpty)
         #expect(findings(#"<h3><svg viewBox="0 0 4 4"></svg></h3>"#, rule: .emptyHeadings).count == 1)
         // A video, audio or a frame yields no name.
-        #expect(findings(#"<h3><video src="medien/a.mp4"></video></h3>"#, rule: .emptyHeadings).count == 1)
+        #expect(findings(#"<h3><video src="media/a.mp4"></video></h3>"#, rule: .emptyHeadings).count == 1)
         // Text and image together: the text suffices.
-        #expect(findings(#"<h3>Text <img src="medien/a.png" alt=""></h3>"#, rule: .emptyHeadings).isEmpty)
+        #expect(findings(#"<h3>Text <img src="media/a.png" alt=""></h3>"#, rule: .emptyHeadings).isEmpty)
     }
 
     @Test func alsoAEmptySecondH2IsReported() {
@@ -126,10 +126,10 @@ struct StructureRulesTests {
 
     @Test func weakTextAlternativeIsToCheck() {
         for alt in ["Bild von einem Hund", "Image of a dog", "foto.png", String(repeating: "wort ", count: 30)] {
-            #expect(findings(#"<img src="medien/a.png" alt="\#(alt)">"#, rule: .textAlternativeQuality).first?.step == .toCheck, "\(alt)")
+            #expect(findings(#"<img src="media/a.png" alt="\#(alt)">"#, rule: .textAlternativeQuality).first?.step == .toCheck, "\(alt)")
         }
-        #expect(findings(#"<img src="medien/a.png" alt="Hund im Park">"#, rule: .textAlternativeQuality).isEmpty)
-        #expect(findings(#"<img src="medien/a.png" alt="">"#, rule: .textAlternativeQuality).isEmpty)
+        #expect(findings(#"<img src="media/a.png" alt="Hund im Park">"#, rule: .textAlternativeQuality).isEmpty)
+        #expect(findings(#"<img src="media/a.png" alt="">"#, rule: .textAlternativeQuality).isEmpty)
     }
 
     // MARK: Bewegung

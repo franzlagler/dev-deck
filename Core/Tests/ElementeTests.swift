@@ -90,7 +90,7 @@ struct ElementsTests {
         d.addMediumAdd(fileName: "logo.png", data: Data([1]))
         d.setTextAlternative(TextAlternative(text: "Logo"), forMedium: "logo.png")
         let html = SlidesElement.imageWithCaption(medium: "logo.png", caption: "Unser <Logo>", in: d)
-        #expect(html == "<figure>\n  <img src=\"medien/logo.png\" alt=\"Logo\">\n  <figcaption>Unser &lt;Logo&gt;</figcaption>\n</figure>")
+        #expect(html == "<figure>\n  <img src=\"media/logo.png\" alt=\"Logo\">\n  <figcaption>Unser &lt;Logo&gt;</figcaption>\n</figure>")
         #expect(Rules.standard.check(Slide(id: "s", html: "<h2>T</h2>" + html)).isEmpty)
     }
 }

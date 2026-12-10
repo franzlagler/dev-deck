@@ -25,7 +25,7 @@ struct FullscreenTests {
         #expect(html == """
         <h2 class="visually-hidden">Moodboard</h2>
         <figure>
-          <img src="medien/moodboard.png" alt="Farbflächen in Blau und Koralle">
+          <img src="media/moodboard.png" alt="Farbflächen in Blau und Koralle">
           <figcaption>Abb. 1 – Farben</figcaption>
         </figure>
         """)
@@ -91,7 +91,7 @@ struct FullscreenTests {
     }
 
     @Test func theScaffoldMarksTheFigure() {
-        let html = "<h2 class=\"visually-hidden\">T</h2>\n<figure>\n  <img src=\"medien/moodboard.png\" alt=\"x\">\n</figure>"
+        let html = "<h2 class=\"visually-hidden\">T</h2>\n<figure>\n  <img src=\"media/moodboard.png\" alt=\"x\">\n</figure>"
         let slide = Slide(id: "s", html: html, slideType: .fullscreen)
         #expect(SlidesScaffold.document(for: slide, in: Deck(language: "de", slides: [slide])).contains(#"<figure class="fullscreen">"#))
         // On a free slide the same figure remains an ordinary figure.
@@ -100,10 +100,10 @@ struct FullscreenTests {
     }
 
     @Test func olderFullscreenSlidesAreForSlideType() {
-        let alt = #"<h2 class="visually-hidden">T</h2><figure class="fullscreen"><img src="medien/a.png" alt="x"></figure>"#
+        let alt = #"<h2 class="visually-hidden">T</h2><figure class="fullscreen"><img src="media/a.png" alt="x"></figure>"#
         let (html, kind) = SlideType.adopt(from: alt)
         #expect(kind == .fullscreen)
-        #expect(html == #"<h2 class="visually-hidden">T</h2><figure><img src="medien/a.png" alt="x"></figure>"#)
+        #expect(html == #"<h2 class="visually-hidden">T</h2><figure><img src="media/a.png" alt="x"></figure>"#)
         #expect(Slide(id: "a", html: alt).effectiveSlideType == .fullscreen)
         #expect(SlideType.adopt(from: "<h2>T</h2><figure><img src=\"x\" alt=\"y\"></figure>").kind == nil)
     }

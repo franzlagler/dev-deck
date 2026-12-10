@@ -37,7 +37,7 @@ struct AgentPermissionsTests {
         let e = w.runFrom(name: "slide_delete", input: ["slide_id": "a"], deck: &d, permissions: .edit)
         #expect(e.isError && e.content["error"]?.text == "not_allowed")
         #expect(d.slides.count == 2)
-        #expect(e.content["message"]?.text?.lowercased().contains("löschen") == true)
+        #expect(e.content["message"]?.text?.lowercased().contains("delet") == true)
         // Editing itself is allowed.
         #expect(!w.runFrom(name: "language_set", input: ["language": "en"], deck: &d, permissions: .edit).isError)
         #expect(d.language == "en")

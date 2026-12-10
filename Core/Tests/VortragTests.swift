@@ -107,7 +107,7 @@ struct TalkFlowTests {
     @Test func openProblemsBeforeTheStart() {
         let withIssues = Deck(language: "de", slides: [
             Slide(id: "a", html: "<p>ohne Titel</p>"),
-            Slide(id: "b", html: #"<h2>B</h2><img src="medien/fehlt.png" alt="x"><pre><code data-steps="9">x</code></pre>"#),
+            Slide(id: "b", html: #"<h2>B</h2><img src="media/fehlt.png" alt="x"><pre><code data-steps="9">x</code></pre>"#),
         ])
         #expect(Talk.openProblems(in: withIssues) == 3)
         #expect(Talk.openProblems(in: deck) == 0)

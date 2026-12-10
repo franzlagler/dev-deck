@@ -20,7 +20,7 @@ struct ClaudeDesktopConfigurationTests {
     }
 
     @Test func otherEntriesRemain() throws {
-        let alt = Data(#"{"theme":"dark","mcpServers":{"andere":{"command":"/bin/x","args":["a"]}}}"#.utf8)
+        let alt = Data(#"{"theme":"dark","mcpServers":{"other":{"command":"/bin/x","args":["a"]}}}"#.utf8)
         let result = try json(ClaudeDesktopConfiguration.withEntry(in: alt, command: command))
         #expect(result["theme"] as? String == "dark")
         let server = try #require(result["mcpServers"] as? [String: Any])
@@ -41,7 +41,7 @@ struct ClaudeDesktopConfigurationTests {
     }
 
     @Test func entryDetectAndRemove() throws {
-        let with = try ClaudeDesktopConfiguration.withEntry(in: Data(#"{"mcpServers":{"andere":{"command":"/x"}}}"#.utf8), command: command)
+        let with = try ClaudeDesktopConfiguration.withEntry(in: Data(#"{"mcpServers":{"other":{"command":"/x"}}}"#.utf8), command: command)
         #expect(ClaudeDesktopConfiguration.hasEntry(in: with) && !ClaudeDesktopConfiguration.hasEntry(in: Data("{}".utf8)))
         let without = try ClaudeDesktopConfiguration.withoutEntry(in: with)
         #expect(!ClaudeDesktopConfiguration.hasEntry(in: without))

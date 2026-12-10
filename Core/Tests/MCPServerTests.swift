@@ -61,7 +61,7 @@ struct MCPServerTests {
     @Test func toolCallReturnsResultAsText() async throws {
         let runner = TestRunner()
         let server = MCPServer(runner: runner)
-        let a = try await response(server, #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"slide_anlegen","arguments":{"html":"<h2>Neu</h2>"}}}"#)
+        let a = try await response(server, #"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"slide_create","arguments":{"html":"<h2>Neu</h2>"}}}"#)
         #expect(a?["result"]?["isError"]?.bool == false)
         let text = a?["result"]?["content"]?.list?.first?["text"]?.text ?? ""
         #expect(try JSONValue.read(text)["slide_id"] != nil)
@@ -70,7 +70,7 @@ struct MCPServerTests {
 
     @Test func rejectedCallIsIsError() async throws {
         let server = MCPServer(runner: TestRunner())
-        let a = try await response(server, #"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"slide_anlegen","arguments":{"html":"<p>ohne Titel</p>"}}}"#)
+        let a = try await response(server, #"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"slide_create","arguments":{"html":"<p>ohne Titel</p>"}}}"#)
         #expect(a?["result"]?["isError"]?.bool == true)
     }
 

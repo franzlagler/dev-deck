@@ -36,9 +36,9 @@ public enum AgentPermissions: String, CaseIterable, Comparable, Sendable {
     func message(`for` tool: String, needed: AgentPermissions) -> String {
         switch needed {
         case .delete:
-            "Das Löschen von Folien ist in den Einstellungen von Dev Deck nicht erlaubt. Versuche es nicht erneut; sage dem Nutzer, dass er das Löschen unter Einstellungen ▸ Agent erlauben muss."
+            "Deleting slides is not allowed in the Dev Deck settings. Do not try again; tell the user that they have to allow deleting under Settings ▸ Agent."
         default:
-            "Das Bearbeiten ist in den Einstellungen von Dev Deck nicht erlaubt: Der Agent darf nur lesen. Versuche es nicht erneut; sage dem Nutzer, dass er das Bearbeiten unter Einstellungen ▸ Agent erlauben muss."
+            "Editing is not allowed in the Dev Deck settings: the agent may only read. Do not try again; tell the user that they have to allow editing under Settings ▸ Agent."
         }
     }
 }

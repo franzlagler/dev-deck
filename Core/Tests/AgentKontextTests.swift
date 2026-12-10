@@ -20,7 +20,7 @@ struct AgentContextTests {
         #expect(json["selected_slide"]?["html"]?.text == "<p>kein Titel</p>")
         #expect(json["language"]?.text == "de")
         #expect(json["slides"]?.list?.map { $0["slide_id"]?.text } == ["title", "without"])
-        #expect(json["media"]?.list?.first?["reference"]?.text == "medien/logo.png")
+        #expect(json["media"]?.list?.first?["reference"]?.text == "media/logo.png")
         #expect(json["findings"]?.list?.first?["rule"]?.text == "slideTitle")
     }
 
@@ -32,9 +32,9 @@ struct AgentContextTests {
     @Test func systemPromptContainsCoreRules() {
         let s = AgentContext.systemPrompt
         #expect(s.contains("WCAG 2.1 AA"))
-        #expect(s.contains("Code-Block"))          // code always appears as text
+        #expect(s.contains("code block"))          // code always appears as text
         #expect(s.contains("slide_replace"))
-        #expect(s.contains("WriteConflict"))
+        #expect(s.contains("write_conflict"))
         #expect(!s.contains("Template"))           // glossary: never „Template“
     }
 }

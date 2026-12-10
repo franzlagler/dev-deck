@@ -65,9 +65,9 @@ struct AgentToolsTests {
 
     @Test func slideWithReferenceErrorsIsNotCreated() {
         var d = deck(); var w = AgentTools()
-        let e = runFrom("slide_create", ["html": #"<h2>T</h2><img src="medien/fehlt.png" alt="X">"#], &d, &w)
+        let e = runFrom("slide_create", ["html": #"<h2>T</h2><img src="media/fehlt.png" alt="X">"#], &d, &w)
         #expect(e.isError)
-        #expect(e.content["referenceErrors"]?.list?.count == 1)
+        #expect(e.content["reference_errors"]?.list?.count == 1)
         #expect(d.slides.count == 2)
     }
 
@@ -104,7 +104,7 @@ struct AgentToolsTests {
         d.setHTML("<h2>Erste</h2><p>Grüß Gott</p>", for: "a")
         let e = runFrom("slide_replace", ["slide_id": "a", "alt": "Hallo", "new": "Servus"], &d, &w)
         #expect(e.isError)
-        #expect(e.content["error"]?.text == "writeConflict")
+        #expect(e.content["error"]?.text == "write_conflict")
         #expect(e.logger == "Schreibkonflikt bei Folie 1, lese neu")
         #expect(d.slides[0].html == "<h2>Erste</h2><p>Grüß Gott</p>")
     }
@@ -148,7 +148,7 @@ struct AgentToolsTests {
         d.setHTML("<h2>Zweite</h2><p>Vom Nutzer</p>", for: "b")
         let e = runFrom("slide_write", ["slide_id": "b", "html": "<h2>Neu</h2>"], &d, &w)
         #expect(e.isError)
-        #expect(e.content["error"]?.text == "writeConflict")
+        #expect(e.content["error"]?.text == "write_conflict")
         #expect(d.slides[1].html == "<h2>Zweite</h2><p>Vom Nutzer</p>")
     }
 
@@ -162,7 +162,7 @@ struct AgentToolsTests {
     @Test func createdSlideAppliesAsRead() {
         var d = deck(); var w = AgentTools()
         let id = runFrom("slide_create", ["html": "<h2>Neu</h2>"], &d, &w).content["slide_id"]!.text!
-        #expect(!runFrom("slide_replace", ["slide_id": .text(id), "alt": "New", "new": "Frisch"], &d, &w).isError)
+        #expect(!runFrom("slide_replace", ["slide_id": .text(id), "alt": "Neu", "new": "Frisch"], &d, &w).isError)
     }
 
     // MARK: Structure
@@ -196,7 +196,7 @@ struct AgentToolsTests {
         var d = deck(); var w = AgentTools()
         d.addMediumAdd(fileName: "logo.png", data: Data([1]))
         let e = runFrom("media_list", [:], &d, &w)
-        #expect(e.content["media"]?.list?.first?["reference"]?.text == "medien/logo.png")
+        #expect(e.content["media"]?.list?.first?["reference"]?.text == "media/logo.png")
     }
 
     @Test func mediumRemoveExistsEsNot() {
@@ -224,7 +224,7 @@ struct AgentStepTests {
         let e = w.runFrom(name: "slide_create",
                             input: ["html": #"<h2>T</h2><pre><code data-steps="5">x</code></pre>"#], deck: &deck)
         #expect(e.isError)
-        #expect(e.content["stepError"]?.list?.count == 1)
+        #expect(e.content["step_error"]?.list?.count == 1)
         #expect(deck.slides.count == 1)
     }
 

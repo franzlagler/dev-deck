@@ -37,9 +37,9 @@ struct ClassesTests {
     }
 
     @Test func superfluousRoleAtDecorativeImagesDropsOut() {
-        #expect(Classes.migrated(#"<img src="medien/a.png" alt="" role="presentation">"#) == #"<img src="medien/a.png" alt="">"#)
-        #expect(Classes.migrated(#"<img class="background" src="medien/a.png" alt="" role="presentation">"#)
-                == #"<img class="background" src="medien/a.png" alt="">"#)
+        #expect(Classes.migrated(#"<img src="media/a.png" alt="" role="presentation">"#) == #"<img src="media/a.png" alt="">"#)
+        #expect(Classes.migrated(#"<img class="background" src="media/a.png" alt="" role="presentation">"#)
+                == #"<img class="background" src="media/a.png" alt="">"#)
         // With a text alternative or on other elements everything stays as it is.
         #expect(Classes.migrated(#"<img src="a.png" alt="Logo">"#) == #"<img src="a.png" alt="Logo">"#)
         #expect(Classes.migrated(#"<table role="presentation"><tr><td>A</td></tr></table>"#) == #"<table role="presentation"><tr><td>A</td></tr></table>"#)

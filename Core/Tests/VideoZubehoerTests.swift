@@ -84,7 +84,7 @@ struct VideoAccessoriesTests {
         d.addStillImageAdd(Data([3]), toVideo: "demo.mp4")
         let html = d.videoHTML(.init(medium: "demo.mp4", withTone: false, subtitle: nil, audioDescription: nil,
                                      description: "B", stillImage: d.accessories(ofVideo: "demo.mp4").stillImage))
-        #expect(html.contains(#"poster="medien/demo-standbild.jpg""#))
+        #expect(html.contains(#"poster="media/demo-standbild.jpg""#))
     }
 }
 
@@ -101,10 +101,10 @@ struct AgentVideoTests {
         #expect(list.map { $0["name"]?.text } == ["demo.mp4", "logo.png"])
         let video = list[0]
         #expect(video["kind"]?.text == "video")
-        #expect(video["stillImage"]?.text == "medien/demo-standbild.jpg")
-        #expect(video["subtitle"]?.list == ["medien/demo.vtt"])
+        #expect(video["stillImage"]?.text == "media/demo-standbild.jpg")
+        #expect(video["subtitle"]?.list == ["media/demo.vtt"])
         #expect(video["img"] == nil)
         #expect(list[1]["kind"]?.text == "image")
-        #expect(list[1]["img"]?.text == #"<img src="medien/logo.png">"#)
+        #expect(list[1]["img"]?.text == #"<img src="media/logo.png">"#)
     }
 }

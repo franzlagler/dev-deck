@@ -1,26 +1,26 @@
 /// A guide on how the agent writes slides correctly. Unlike a check rule it has no number, never triggers
-/// a Befund and does not appear on the users' rules page (ADR 0033).
+/// a finding and does not appear on the users' rules page (ADR 0033).
 public struct AgentWritingGuide: Equatable, Sendable {
     public let title: String
     public let text: String
 }
 
-/// Writing aids for the agent only; it reads them with the tool `regeln_lesen`. They are in German like the agent prompt.
+/// Writing aids for the agent only; it reads them with the tool `rules_read`. They are in English like the agent prompt.
 public enum AgentWritingAids {
     public static let all: [AgentWritingGuide] = [
-        AgentWritingGuide(title: "Code als Text",
-                          text: "Code steht immer als Text in <pre><code class=\"language-swift\">…</code></pre>, nie als Bild. Im Code stehen <, > und & als &lt;, &gt; und &amp;. Färbe ihn nie selbst ein – die App nutzt die Syntax-Tokens des Themes. Für schrittweise Hervorhebung beim Vortrag setze data-schritte am <code>, z. B. data-schritte=\"2 | 3-5 | 7, 9\"."),
-        AgentWritingGuide(title: "Farben über das Theme",
-                          text: "Gestalte über Klassen wie muted, box oder hinweis, möglichst nicht über feste Farben (#…, rgb(), Farbnamen), Transparenz oder color-mix – auch nicht in Inline-SVG; sie ergeben einen Hinweis, und der Nutzer muss den Kontrast selbst prüfen, also nenne ihm die Stelle (dort fill=\"var(--color-…)\" oder currentColor). Überschriften, Links, Code-Blöcke und Tabellen sind schon gestaltet."),
-        AgentWritingGuide(title: "Bausteine statt Bilder",
-                          text: "Für Abläufe, Gruppen und Strukturen nimm <ol class=\"flow-horizontal\">, <ul class=\"group-horizontal\">, <ul class=\"hierarchy\"> mit verschachtelten Listen, <ol class=\"cycle\"> für einen Kreislauf, <ol class=\"pyramid\"> für aufeinander aufbauende Ebenen (erster Eintrag ist die Spitze), <table class=\"matrix\"> für eine 2×2-Matrix oder <table class=\"comparison\"> für einen Vergleich (Tabellen mit Kopfzellen und <caption>) oder <div class=\"box\">. Zahlen als Diagramm schreibst du als Tabelle mit class chart-bar, chart-bar-horizontal, chart-bar-stacked oder chart-donut (mit <caption> und <th scope>); die App zeichnet das Bild. ol, wenn die Reihenfolge zählt, sonst ul. Pfeile schreibst du nie als Text – die zeichnet die App."),
-        AgentWritingGuide(title: "Abstände, Rundung, Spalten",
-                          text: "Abstände über var(--space-block) und var(--space-gap), Rundung über var(--radius) für große Flächen und var(--radius-small) für kleine Elemente. Mehrspaltiges mit den Klassen spalten und kacheln."),
-        AgentWritingGuide(title: "Eigenschaften der Folie bleiben außerhalb des HTML",
-                          text: "Hintergrund setzt du mit hintergrund_setzen, die Folienart mit folienart_setzen und Speaker Notes mit notizen_schreiben. Schreibe nie ein <img class=\"background\">, eine Hülle der Folienart oder Sprechtext ins HTML."),
-        AgentWritingGuide(title: "Medien und Diagramme",
-                          text: "Verwende nur Medien, die medien_auflisten nennt, mit src=\"medien/<name>\". Ein Diagramm hat immer eine Textalternative."),
-        AgentWritingGuide(title: "Mit dem Nutzer gleichzeitig arbeiten",
-                          text: "Lies eine Slide mit slide_lesen, bevor du sie änderst, und ändere bevorzugt mit slide_ersetzen. Bei einem Schreibkonflikt hat der Nutzer die Slide geändert: Lies sie neu, übernimm seine Änderung und versuche es erneut."),
+        AgentWritingGuide(title: "Code as text",
+                          text: "Code is always text in <pre><code class=\"language-swift\">…</code></pre>, never an image. In code, <, > and & are written as &lt;, &gt; and &amp;. Never color it yourself – the app uses the syntax tokens of the theme. For step-by-step highlighting during the talk, set data-steps on the <code>, e.g. data-steps=\"2 | 3-5 | 7, 9\"."),
+        AgentWritingGuide(title: "Colors via the theme",
+                          text: "Style with classes such as muted, box or callout-info, preferably not with fixed colors (#…, rgb(), color names), transparency or color-mix – not in inline SVG either; they produce a notice, and the user has to check the contrast themselves, so tell them where (there fill=\"var(--color-…)\" or currentColor). Headings, links, code blocks and tables are already styled."),
+        AgentWritingGuide(title: "Building blocks instead of images",
+                          text: "For flows, groups and structures use <ol class=\"flow-horizontal\">, <ul class=\"group-horizontal\">, <ul class=\"hierarchy\"> with nested lists, <ol class=\"cycle\"> for a cycle, <ol class=\"pyramid\"> for levels that build on each other (the first entry is the top), <table class=\"matrix\"> for a 2×2 matrix or <table class=\"comparison\"> for a comparison (tables with header cells and <caption>) or <div class=\"box\">. Write numbers as a chart as a table with class chart-bar, chart-bar-horizontal, chart-bar-stacked or chart-donut (with <caption> and <th scope>); the app draws the picture. ol when the order matters, otherwise ul. Never write arrows as text – the app draws them."),
+        AgentWritingGuide(title: "Spacing, rounding, columns",
+                          text: "Spacing via var(--space-block) and var(--space-gap), rounding via var(--radius) for large areas and var(--radius-small) for small elements. For several columns use the classes columns, columns-2-1 and columns-1-2."),
+        AgentWritingGuide(title: "Slide properties stay outside the HTML",
+                          text: "You set the background with background_set, the slide type with slide_type_set and speaker notes with notes_write. Never write an <img class=\"background\">, a slide-type shell or speaking text into the HTML."),
+        AgentWritingGuide(title: "Media and charts",
+                          text: "Use only media that media_list names, with src=\"media/<name>\". A chart always has a text alternative."),
+        AgentWritingGuide(title: "Working at the same time as the user",
+                          text: "Read a slide with slide_read before you change it, and prefer changing with slide_replace. On a write_conflict the user has changed the slide: read it again, keep their change and try again."),
     ]
 }

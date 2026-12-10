@@ -4,9 +4,9 @@
 # Requirements: macOS 26 on Apple Silicon, Xcode and XcodeGen (brew install xcodegen).
 set -e
 
-PROJEKT="${0:A:h:h}"
-ZIEL="$HOME/Applications"
-BUILD="$PROJEKT/.build/xcode"
+PROJECT="${0:A:h:h}"
+TARGET="$HOME/Applications"
+BUILD="$PROJECT/.build/xcode"
 
 if [[ "$(uname -m)" != "arm64" ]]; then
   echo "Dev Deck only runs on Apple Silicon (arm64)."
@@ -25,7 +25,7 @@ if pgrep -x DevDeck >/dev/null; then
   exit 1
 fi
 
-cd "$PROJEKT"
+cd "$PROJECT"
 echo "Generating project …"
 xcodegen generate
 
@@ -38,10 +38,10 @@ if [[ ! -d "$APP" ]]; then
   exit 1
 fi
 
-mkdir -p "$ZIEL"
-rm -rf "$ZIEL/DevDeck.app"
-ditto "$APP" "$ZIEL/DevDeck.app"
-xattr -cr "$ZIEL/DevDeck.app"
+mkdir -p "$TARGET"
+rm -rf "$TARGET/DevDeck.app"
+ditto "$APP" "$TARGET/DevDeck.app"
+xattr -cr "$TARGET/DevDeck.app"
 
-echo "Done: $ZIEL/DevDeck.app"
-open "$ZIEL/DevDeck.app"
+echo "Done: $TARGET/DevDeck.app"
+open "$TARGET/DevDeck.app"
