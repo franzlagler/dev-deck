@@ -61,7 +61,7 @@ targets:
       properties:
         CFBundleDisplayName: Dev Deck
         # Local-network remote control (ADR 0020); macOS asks on the first start of the server.
-        NSLocalNetworkUsageDescription: Dev Deck stellt während des Präsentierens eine Fernbedienung fürs iPhone im lokalen Netz bereit, wenn du sie in den Einstellungen einschaltest.
+        NSLocalNetworkUsageDescription: While presenting, Dev Deck offers a remote control for your iPhone on the local network if you turn it on in Settings.
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
         CFBundleDocumentTypes:

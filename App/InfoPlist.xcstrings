@@ -1,8 +1,8 @@
 {
-  "sourceLanguage": "de",
+  "sourceLanguage": "en",
   "strings": {
     "NSLocalNetworkUsageDescription": {
-      "comment": "Fernbedienung im lokalen Netz (ADR 0020)",
+      "comment": "Remote control on the local network (ADR 0020)",
       "extractionState": "manual",
       "localizations": {
         "de": {
