@@ -7,7 +7,7 @@ public enum SlidesElement: String, CaseIterable, Sendable {
     case barChart, donutChart
     case box, callout, flow, group, hierarchy, cycle, matrix, pyramid, comparison, columns
 
-    public static let groups = ["Text", "Medien", "Daten", "Bausteine", "Anordnung"]
+    public static let groups = ["Text", "Media", "Data", "Building blocks", "Arrangement"]
 
     /// Name of a group in the app language; the group keys themselves are German source texts.
     public static func groupsName(_ group: String) -> String { Localization.display(group) }
@@ -16,37 +16,37 @@ public enum SlidesElement: String, CaseIterable, Sendable {
 
     private var sourceName: String {
         switch self {
-        case .list: "Liste"
-        case .numberedList: "Nummerierte Liste"
-        case .descriptionList: "Beschreibungsliste"
-        case .quote: "Zitat"
-        case .image: "Bild"
-        case .imageWithCaption: "Bild mit Bildunterschrift"
+        case .list: "List"
+        case .numberedList: "Numbered list"
+        case .descriptionList: "Description list"
+        case .quote: "Quote"
+        case .image: "Image"
+        case .imageWithCaption: "Image with caption"
         case .video: "Video"
-        case .table: "Tabelle"
-        case .codeBlock: "Code-Block"
-        case .barChart: "Balkendiagramm"
-        case .donutChart: "Donutdiagramm"
-        case .box: "Kasten"
+        case .table: "Table"
+        case .codeBlock: "Code block"
+        case .barChart: "Bar chart"
+        case .donutChart: "Donut chart"
+        case .box: "Box"
         case .callout: "Callout"
-        case .flow: "Ablauf"
-        case .group: "Gruppe"
-        case .hierarchy: "Hierarchie"
-        case .cycle: "Zyklus"
+        case .flow: "Flow"
+        case .group: "Group"
+        case .hierarchy: "Hierarchy"
+        case .cycle: "Cycle"
         case .matrix: "Matrix"
-        case .pyramid: "Pyramide"
-        case .comparison: "Vergleich"
-        case .columns: "Spalten"
+        case .pyramid: "Pyramid"
+        case .comparison: "Comparison"
+        case .columns: "Columns"
         }
     }
 
     public var group: String {
         switch self {
         case .list, .numberedList, .descriptionList, .quote: "Text"
-        case .image, .imageWithCaption, .video: "Medien"
-        case .table, .codeBlock, .barChart, .donutChart: "Daten"
-        case .box, .callout, .flow, .group, .hierarchy, .cycle, .matrix, .pyramid, .comparison: "Bausteine"
-        case .columns: "Anordnung"
+        case .image, .imageWithCaption, .video: "Media"
+        case .table, .codeBlock, .barChart, .donutChart: "Data"
+        case .box, .callout, .flow, .group, .hierarchy, .cycle, .matrix, .pyramid, .comparison: "Building blocks"
+        case .columns: "Arrangement"
         }
     }
 
@@ -55,27 +55,27 @@ public enum SlidesElement: String, CaseIterable, Sendable {
 
     private var sourceDescription: String {
         switch self {
-        case .list: "Aufzählung mit Punkten"
-        case .numberedList: "Schritte in fester Reihenfolge"
-        case .descriptionList: "Begriffe mit Erklärung"
-        case .quote: "Zitat mit Quelle"
-        case .image: "Bild aus den Medien des Decks"
-        case .imageWithCaption: "Bild mit Beschriftung darunter"
-        case .video: "Mit Untertiteln oder Beschreibung"
-        case .table: "Mit Kopfzellen und Beschriftung"
-        case .codeBlock: "Code mit Hervorhebung und Schritten"
-        case .barChart: "Werte als Balken, aus einer Tabelle"
-        case .donutChart: "Anteile am Ganzen, aus einer Tabelle"
-        case .box: "Umrandeter Inhalt"
-        case .callout: "Getönter Hinweis: Info, Erfolg, Warnung oder Fehler"
-        case .flow: "Schritte mit Pfeilen"
-        case .group: "Kästen nebeneinander"
-        case .hierarchy: "Baum aus verschachtelten Listen"
-        case .cycle: "Schritte im Kreislauf"
-        case .matrix: "Vier Felder aus zwei Achsen"
-        case .pyramid: "Ebenen, die aufeinander aufbauen"
-        case .comparison: "Optionen mit gleichen Kriterien"
-        case .columns: "Inhalt nebeneinander"
+        case .list: "Bulleted list"
+        case .numberedList: "Steps in a fixed order"
+        case .descriptionList: "Terms with explanation"
+        case .quote: "Quote with source"
+        case .image: "Image from the deck’s media"
+        case .imageWithCaption: "Image with a caption below"
+        case .video: "With captions or description"
+        case .table: "With header cells and caption"
+        case .codeBlock: "Code with highlighting and steps"
+        case .barChart: "Values as bars, from a table"
+        case .donutChart: "Shares of a whole, from a table"
+        case .box: "Outlined content"
+        case .callout: "Tinted callout: info, success, warning or error"
+        case .flow: "Steps with arrows"
+        case .group: "Boxes side by side"
+        case .hierarchy: "Tree of nested lists"
+        case .cycle: "Steps in a loop"
+        case .matrix: "Four fields from two axes"
+        case .pyramid: "Levels that build on each other"
+        case .comparison: "Options with the same criteria"
+        case .columns: "Content side by side"
         }
     }
 
@@ -278,9 +278,9 @@ public enum CalloutVariant: String, CaseIterable, Sendable {
     public var name: String {
         let name = switch self {
         case .info: "Info"
-        case .success: "Erfolg"
-        case .warning: "Warnung"
-        case .error: "Fehler"
+        case .success: "Success"
+        case .warning: "Warning"
+        case .error: "Error"
         }
         return Localization.display(name)
     }
@@ -306,55 +306,55 @@ private struct Placeholder {
     let german: Bool
     private func t(_ de: String, _ en: String) -> String { german ? de : en }
 
-    var point1: String { t("Erster Punkt", "First point") }
-    var point2: String { t("Zweiter Punkt", "Second point") }
-    var step1: String { t("Erster Schritt", "First step") }
-    var step2: String { t("Zweiter Schritt", "Second step") }
-    var step3: String { t("Dritter Schritt", "Third step") }
+    var point1: String { t("First item", "First point") }
+    var point2: String { t("Second item", "Second point") }
+    var step1: String { t("First step", "First step") }
+    var step2: String { t("Second step", "Second step") }
+    var step3: String { t("Third step", "Third step") }
     var term1: String { t("Erster Begriff", "First term") }
     var explanation1: String { t("Erklärung des ersten Begriffs", "Explanation of the first term") }
     var term2: String { t("Zweiter Begriff", "Second term") }
     var explanation2: String { t("Erklärung des zweiten Begriffs", "Explanation of the second term") }
-    var quote: String { t("Zitat", "Quote") }
-    var source: String { t("Quelle", "Source") }
-    var box: String { t("Inhalt des Kastens", "Box content") }
+    var quote: String { t("Quote", "Quote") }
+    var source: String { t("Source", "Source") }
+    var box: String { t("Box content", "Box content") }
     var info: String { t("Info", "Info") }
-    var success: String { t("Erfolg", "Success") }
-    var warning: String { t("Warnung", "Warning") }
-    var error: String { t("Fehler", "Error") }
-    var hintText: String { t("Text des Hinweises", "Text of the callout") }
-    var first: String { t("Erstes", "First") }
-    var second: String { t("Zweites", "Second") }
-    var third: String { t("Drittes", "Third") }
-    var up: String { t("Oben", "Top") }
+    var success: String { t("Success", "Success") }
+    var warning: String { t("Warning", "Warning") }
+    var error: String { t("Error", "Error") }
+    var hintText: String { t("Text of the callout", "Text of the callout") }
+    var first: String { t("First", "First") }
+    var second: String { t("Second", "Second") }
+    var third: String { t("Third", "Third") }
+    var up: String { t("Top", "Top") }
     var peak: String { t("Spitze", "Top") }
-    var center: String { t("Mitte", "Middle") }
+    var center: String { t("Middle", "Middle") }
     var basis: String { t("Basis", "Base") }
-    var matrixTitle: String { t("Aufwand und Nutzen", "Effort and value") }
-    var littleEffort: String { t("Wenig Aufwand", "Low effort") }
-    var highEffort: String { t("Viel Aufwand", "High effort") }
-    var highUse: String { t("Hoher Nutzen", "High value") }
-    var littleUse: String { t("Geringer Nutzen", "Low value") }
-    var fieldImmediately: String { t("Sofort umsetzen", "Do now") }
-    var fieldPlan: String { t("Planen", "Plan") }
-    var fieldAside: String { t("Nebenbei", "Fill-in") }
-    var fieldAvoid: String { t("Vermeiden", "Avoid") }
-    var comparisonTitle: String { t("Vergleich", "Comparison") }
+    var matrixTitle: String { t("Effort and impact", "Effort and value") }
+    var littleEffort: String { t("Low effort", "Low effort") }
+    var highEffort: String { t("High effort", "High effort") }
+    var highUse: String { t("High value", "High value") }
+    var littleUse: String { t("Low value", "Low value") }
+    var fieldImmediately: String { t("Do now", "Do now") }
+    var fieldPlan: String { t("Plan", "Plan") }
+    var fieldAside: String { t("Fill-in", "Fill-in") }
+    var fieldAvoid: String { t("Avoid", "Avoid") }
+    var comparisonTitle: String { t("Comparison", "Comparison") }
     var optionA: String { t("Option A", "Option A") }
     var optionB: String { t("Option B", "Option B") }
-    var criterion1: String { t("Erstes Kriterium", "First criterion") }
+    var criterion1: String { t("First criterion", "First criterion") }
     var criterion2: String { t("Zweites Kriterium", "Second criterion") }
-    var value: String { t("Wert", "Value") }
-    var revenueTitle: String { t("Umsatz je Quartal", "Revenue per quarter") }
+    var value: String { t("Value", "Value") }
+    var revenueTitle: String { t("Revenue per quarter", "Revenue per quarter") }
     var year: String { t("2025", "2025") }
-    var sharesTitle: String { t("Anteile", "Shares") }
-    var share: String { t("Anteil", "Share") }
+    var sharesTitle: String { t("Shares", "Shares") }
+    var share: String { t("Share", "Share") }
     var optionC: String { t("Option C", "Option C") }
-    var left: String { t("Links", "Left") }
-    var right: String { t("Rechts", "Right") }
+    var left: String { t("Left", "Left") }
+    var right: String { t("Right", "Right") }
     var column1: String { t("Erste Spalte", "First column") }
     var column2: String { t("Zweite Spalte", "Second column") }
-    var column: String { t("Spalte", "Column") }
+    var column: String { t("Column", "Column") }
     var line: String { t("Zeile", "Row") }
     var caption: String { t("Bildunterschrift", "Caption") }
 }

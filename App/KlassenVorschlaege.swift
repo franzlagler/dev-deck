@@ -39,7 +39,7 @@ final class ClassesSuggestions {
         if new { selection = 0 }
         show(textView)
         if !wasVisible {
-            announce(String(localized: "\(matching.count) Vorschläge. Pfeiltasten wählen, Return übernimmt, Esc schließt."))
+            announce(String(localized: "\(matching.count) suggestions. Arrow keys to choose, Return to accept, Esc to close."))
         }
         if new || !wasVisible { announceSelection() }
     }
@@ -78,7 +78,7 @@ final class ClassesSuggestions {
         textView.didChangeText()
         textView.setSelectedRange(NSRange(location: range.location + (name as NSString).length, length: 0))
         textView.window?.makeFirstResponder(textView)
-        announce(String(localized: "\(name) eingefügt"))
+        announce(String(localized: "\(name) inserted"))
     }
 
     func close() {
@@ -174,7 +174,7 @@ private struct SuggestionList: View {
                 model.close()
                 ClassesReference.open?()
             } label: {
-                Label("Alle Klassen …", systemImage: "book")
+                Label("All classes…", systemImage: "book")
                     .font(.caption)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -17,11 +17,11 @@ struct BackgroundRange: View {
     private var background: Background? { slide.background }
 
     var body: some View {
-        Picker("Füllung", selection: choice) {
-            Text("Wie im Theme").tag(Choice.theme)
-            Text("Farbe").tag(Choice.color)
-            Text("Verlauf").tag(Choice.gradient)
-            Text("Bild").tag(Choice.image)
+        Picker("Fill", selection: choice) {
+            Text("As in Theme").tag(Choice.theme)
+            Text("Color").tag(Choice.color)
+            Text("Gradient").tag(Choice.gradient)
+            Text("Image").tag(Choice.image)
         }
         switch choice.wrappedValue {
         case .theme:
@@ -104,13 +104,13 @@ private struct ThemeBackground: View {
     @State private var selectionOpen = false
 
     var body: some View {
-        LabeledContent("Aktuell") {
+        LabeledContent("Current") {
             Text(deck.theme.backgroundName(for: slide)).foregroundStyle(.secondary)
         }
         if deck.theme.providesImageBefore(for: slide) {
             let withThemeImage = deck.theme.themeImage(for: slide) != nil
-            LabeledContent("Bild") {
-                Button(withThemeImage ? "Eigenes Bild wählen …" : "Bild wählen …") { selectionOpen = true }
+            LabeledContent("Image") {
+                Button(withThemeImage ? "Choose own image …" : "Choose Image …") { selectionOpen = true }
                     .popover(isPresented: $selectionOpen, arrowEdge: .leading) {
                         BackgroundSelection(deck: deck, current: nil) { name in
                             selectionOpen = false
@@ -122,11 +122,11 @@ private struct ThemeBackground: View {
                     }
             }
             if withThemeImage {
-                ShortHint(short: "Zeigt das Bild des Themes",
-                            long: "Die Folie zeigt das Hintergrundbild aus dem Theme. Ein eigenes Bild hat Vorrang; mit „Wie im Theme“ kehrt die Folie zum Bild des Themes zurück.")
+                ShortHint(short: "Shows the theme image",
+                            long: "The slide shows the theme’s background image. Its own image takes precedence; “As in theme” returns to the theme image.")
             } else {
-                ShortHint(short: "Bis dahin ein Platzhalter",
-                            long: "Das Theme sieht hier ein Hintergrundbild vor, hat aber keines. Bis du eines wählst, zeigt die Bearbeitung einen Platzhalter; in Präsentation und Export steht die Hintergrundfarbe.")
+                ShortHint(short: "Placeholder until then",
+                            long: "The theme expects a background image here but has none. Until you pick one, editing shows a placeholder; presentation and export show the background color.")
             }
         }
     }
@@ -142,27 +142,27 @@ private struct ColorBackground: View {
         if background.kind == .gradient {
             // The colors are a grid that wraps: The label sits above, the rest are rows like the others.
             VStack(alignment: .leading, spacing: 8) {
-                Text("Von").foregroundStyle(.secondary)
+                Text("From").foregroundStyle(.secondary)
                 ColorGrid(value: color(0), theme: theme)
             }
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Bis").foregroundStyle(.secondary)
+                    Text("To").foregroundStyle(.secondary)
                     Spacer()
                     // Swapping belongs to the colors: to the right of "Bis".
-                    Button("Tauschen", systemImage: "arrow.up.arrow.down") { background.colors.reverse() }
+                    Button("Swap", systemImage: "arrow.up.arrow.down") { background.colors.reverse() }
                         .buttonStyle(.borderless)
-                        .help("Von- und Bis-Farbe tauschen")
-                        .accessibilityLabel("Farben tauschen")
+                        .help("Swap the from and to colors")
+                        .accessibilityLabel("Swap colors")
                 }
                 ColorGrid(value: color(1), theme: theme)
             }
-            Picker("Richtung", selection: $background.direction) {
+            Picker("Direction", selection: $background.direction) {
                 ForEach(Background.Direction.allCases, id: \.self) { Label($0.name, systemImage: Self.symbol($0)).tag($0) }
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Farbe").foregroundStyle(.secondary)
+                Text("Color").foregroundStyle(.secondary)
                 ColorGrid(value: color(0), theme: theme)
             }
         }
@@ -205,15 +205,15 @@ private struct ColorGrid: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .help("Theme-Farbe \(suggestion.name) – zieht mit dem Theme mit")
-                .accessibilityLabel("Theme-Farbe \(suggestion.name)")
+                .help("Theme color \(suggestion.name) – follows the theme")
+                .accessibilityLabel("Theme color \(suggestion.name)")
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
         HStack(spacing: 8) {
-            ColorPicker("Eigene Farbe", selection: color, supportsOpacity: false)
+            ColorPicker("Custom color", selection: color, supportsOpacity: false)
                 .labelsHidden()
-                .help("Eigene Farbe wählen")
+                .help("Choose a custom color")
             Text(Background.name(of: value, theme: theme))
                 .font(.callout.monospaced()).foregroundStyle(.secondary)
                 .lineLimit(1).truncationMode(.middle)
@@ -231,10 +231,10 @@ private struct ColorGrid: View {
 /// No value for a gradient: The app only sees samples, not every spot – it asks to check for yourself.
 private struct GradientHint: View {
     var body: some View {
-        Label("Prüfe selbst, ob der Text überall gut lesbar ist.", systemImage: "circle.lefthalf.striped.horizontal")
+        Label("Check yourself whether the text is easy to read everywhere.", systemImage: "circle.lefthalf.striped.horizontal")
             .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
-            .help("Bei einem Verlauf kann die App nicht jede Stelle sicher beurteilen. Wähle im Zweifel hellere oder dunklere Farben.")
+            .help("The app cannot reliably judge every spot of a gradient. If in doubt, choose lighter or darker colors.")
     }
 }
 
@@ -250,15 +250,15 @@ private struct ContrastStatus: View {
             if background.kind == .gradient {
                 GradientHint()
             } else if let font {
-                Label(font == .theme ? "\(contrast) : 1 · Schrift wie im Theme" : "\(contrast) : 1 · Schrift wie auf Akzent",
+                Label(font == .theme ? "\(contrast) : 1 · Text as in theme" : "\(contrast) : 1 · Text as on accent",
                       systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             } else {
-                Label("Zu wenig Kontrast (bestenfalls \(contrast) : 1)", systemImage: "exclamationmark.triangle.fill")
+                Label("Not enough contrast (at best \(contrast) : 1)", systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                     .help(background.kind == .gradient
-                          ? "Keine Schriftfarbe des Themes erreicht an jeder Stelle des Verlaufs 4,5 : 1. Wähle hellere oder dunklere Farben."
-                          : "Keine Schriftfarbe des Themes erreicht 4,5 : 1. Wähle eine hellere oder dunklere Farbe.")
+                          ? "No text color of the theme reaches 4.5 : 1 everywhere on the gradient. Choose lighter or darker colors."
+                          : "No text color of the theme reaches 4.5 : 1. Choose a lighter or darker color.")
             }
         }
         .font(.callout)
@@ -276,7 +276,7 @@ private struct ImageBackground: View {
     private var medium: String? { slide.background?.medium }
 
     var body: some View {
-        LabeledContent("Bild") {
+        LabeledContent("Image") {
           HStack(spacing: 8) {
             Group {
                 if let medium, let data = deck.media[medium], let image = NSImage(data: data) {
@@ -289,9 +289,9 @@ private struct ImageBackground: View {
             .clipShape(.rect(cornerRadius: 4))
             .background(.quaternary, in: .rect(cornerRadius: 4))
             .accessibilityHidden(true)
-            Text(medium ?? String(localized: "Keines"))
+            Text(medium ?? String(localized: "None"))
                 .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-            Button(medium == nil ? "Wählen …" : "Ändern …") { selectionOpen = true }
+            Button(medium == nil ? "Choose …" : "Change …") { selectionOpen = true }
                 .popover(isPresented: $selectionOpen, arrowEdge: .leading) {
                     BackgroundSelection(deck: deck, current: medium) { name in
                         selectionOpen = false
@@ -303,11 +303,11 @@ private struct ImageBackground: View {
                 }
           }
         }
-        Picker("Darstellung", selection: display) {
+        Picker("Display", selection: display) {
             ForEach(Background.Display.allCases, id: \.self) { Text($0.name).tag($0) }
         }
-        ShortHint(short: "Immer dekorativ",
-                    long: "Das Bild ist immer dekorativ. Den Kontrast zum Text sichert die App: auf Titelfolie, Section und Statement mit Kasten oder Schleier, auf allen anderen Folien mit einem Schleier über die ganze Folie. Ein Medium lässt sich auch auf die Vorschau ziehen.")
+        ShortHint(short: "Always decorative",
+                    long: "The image is always decorative. The app ensures contrast with the text: with a box or scrim on title slides, sections and statements, and with a scrim over the whole slide on all other slides. You can also drag a media item onto the preview.")
     }
 
     private var display: Binding<Background.Display> {
@@ -327,20 +327,20 @@ struct BackgroundColors: View {
             GradientHint().listRowSeparator(.hidden)
         }
         if background.kind == .gradient {
-            ColorLine(title: "Von", value: color(0), theme: theme)
-            ColorLine(title: "Bis", value: color(1), theme: theme)
-            Line("Richtung") {
-                Picker("Richtung", selection: $background.direction) {
+            ColorLine(title: "From", value: color(0), theme: theme)
+            ColorLine(title: "To", value: color(1), theme: theme)
+            Line("Direction") {
+                Picker("Direction", selection: $background.direction) {
                     ForEach(Background.Direction.allCases, id: \.self) { Text($0.name).tag($0) }
                 }
                 .labelsHidden()
                 .fixedSize()
-                Button("Farben tauschen", systemImage: "arrow.left.arrow.right") { background.colors.reverse() }
+                Button("Swap colors", systemImage: "arrow.left.arrow.right") { background.colors.reverse() }
                     .labelStyle(.iconOnly)
-                    .help("Farben tauschen")
+                    .help("Swap colors")
             }
         } else {
-            ColorLine(title: "Farbe", value: color(0), theme: theme)
+            ColorLine(title: "Color", value: color(0), theme: theme)
         }
         if background.kind != .gradient { ContrastLine(background: background, theme: theme) }
     }
@@ -441,14 +441,14 @@ struct ColorLine: View {
                             }
                     }
                     .buttonStyle(.plain)
-                    .help("Theme-Farbe \(suggestion.name) – zieht mit dem Theme mit")
-                    .accessibilityLabel("Theme-Farbe \(suggestion.name)")
+                    .help("Theme color \(suggestion.name) – follows the theme")
+                    .accessibilityLabel("Theme color \(suggestion.name)")
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
                 Divider().frame(height: 18)
                 ColorPicker(String(localized: title), selection: color, supportsOpacity: false)
                     .labelsHidden()
-                    .help("Eigene Farbe wählen")
+                    .help("Choose a custom color")
                 Text(Background.name(of: value, theme: theme))
                     .font(.callout.monospaced()).foregroundStyle(.secondary)
                     .accessibilityHidden(true)
@@ -471,17 +471,17 @@ struct ContrastLine: View {
     var body: some View {
         let font = background.fontColors(for: theme)
         let contrast = background.contrast(for: theme).map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–"
-        Line("Kontrast") {
+        Line("Contrast") {
             if let font {
-                Label(font == .theme ? "\(contrast) : 1 · Schrift wie im Theme" : "\(contrast) : 1 · Schrift wie auf Akzent",
+                Label(font == .theme ? "\(contrast) : 1 · Text as in theme" : "\(contrast) : 1 · Text as on accent",
                       systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             } else {
-                Label("Zu wenig (bestenfalls \(contrast) : 1)", systemImage: "exclamationmark.triangle.fill")
+                Label("Too low (at best \(contrast) : 1)", systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                     .help(background.kind == .gradient
-                          ? "Keine Schriftfarbe des Themes erreicht an jeder Stelle des Verlaufs 4,5 : 1. Wähle hellere oder dunklere Farben."
-                          : "Keine Schriftfarbe des Themes erreicht 4,5 : 1. Wähle eine hellere oder dunklere Farbe.")
+                          ? "No text color of the theme reaches 4.5 : 1 everywhere on the gradient. Choose lighter or darker colors."
+                          : "No text color of the theme reaches 4.5 : 1. Choose a lighter or darker color.")
             }
         }
         .accessibilityElement(children: .combine)
@@ -499,9 +499,9 @@ struct BackgroundSelection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Hintergrundbild").font(.headline)
+            Text("Background image").font(.headline)
             if deck.media.isEmpty {
-                Text("Noch keine Medien im Deck.").foregroundStyle(.secondary)
+                Text("No media in the deck yet.").foregroundStyle(.secondary)
             } else {
                 ScrollView {
                     LazyVGrid(columns: Array(repeating: GridItem(.fixed(110), spacing: 8), count: 3), spacing: 8) {
@@ -533,7 +533,7 @@ struct BackgroundSelection: View {
                 .frame(maxHeight: 300)
             }
             Divider()
-            Button("Medium hinzufügen …", systemImage: "plus", action: mediumAdd)
+            Button("Add Media …", systemImage: "plus", action: mediumAdd)
                 .buttonStyle(.borderless)
         }
         .padding(14)
@@ -684,26 +684,26 @@ private struct LegibilityChoice: View {
     private var imageSize: Int? { deck.imageData(for: slide)?.count }
 
     var body: some View {
-        Label("Lesbarkeit")
+        Label("Readability")
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
             ForEach(slide.offer, id: \.self) { tile($0) }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Lesbarkeit")
+        .accessibilityLabel("Readability")
         if slide.deviatesFromTheThemeFrom {
             HStack(spacing: 6) {
                 Circle().fill(.orange).frame(width: 6, height: 6).accessibilityHidden(true)
-                Text("Weicht vom Theme ab").font(.callout).foregroundStyle(.secondary)
+                Text("Differs from the theme").font(.callout).foregroundStyle(.secondary)
                 Spacer(minLength: 4)
                 Button {
                     slide = slide.withLegibilityOfTheThemes()
-                    AccessibilityNotification.Announcement(String(localized: "Lesbarkeit wie im Theme")).post()
+                    AccessibilityNotification.Announcement(String(localized: "Readability as in the theme")).post()
                 } label: {
                     Image(systemName: "arrow.uturn.backward")
                 }
                 .buttonStyle(.borderless)
-                .help("Wie im Theme zurücksetzen")
-                .accessibilityLabel("Wie im Theme zurücksetzen")
+                .help("Reset to the theme")
+                .accessibilityLabel("Reset to the theme")
             }
         }
         result
@@ -716,12 +716,12 @@ private struct LegibilityChoice: View {
         if let finding {
             checkHint(finding.message)
         } else if current == .faded {
-            Label("Abgeschwächt – Text überall lesbar", systemImage: "checkmark.circle.fill")
+            Label("Softened – text readable everywhere", systemImage: "checkmark.circle.fill")
                 .font(.callout).foregroundStyle(.green)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             // The app does not know exactly where the text sits: It does not guarantee legibility.
-            checkHint(String(localized: "Prüfe selbst, ob der Text auf dem Bild gut lesbar ist. Die App kann das nicht sicher beurteilen."))
+            checkHint(String(localized: "Check for yourself that the text on the image is easy to read. The app cannot judge this reliably."))
         }
     }
 
@@ -741,7 +741,7 @@ private struct LegibilityChoice: View {
         let selected = current == choice
         return Button {
             slide = slide.withLegibility(choice, in: deck.theme)
-            AccessibilityNotification.Announcement(String(localized: "\(choice.name) ausgewählt")).post()
+            AccessibilityNotification.Announcement(String(localized: "\(choice.name) selected")).post()
         } label: {
             VStack(spacing: 5) {
                 preview(choice)

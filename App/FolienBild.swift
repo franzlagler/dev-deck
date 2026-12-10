@@ -4,7 +4,7 @@ import OSLog
 import SwiftUI
 import WebKit
 
-private let logger = Logger(subsystem: "com.example.devdeck", category: "Vorschau")
+private let logger = Logger(subsystem: "com.example.devdeck", category: "Preview")
 
 /// Small preview of a slide as an image (sidebar, galleries, "Als Nächstes").
 ///

@@ -62,7 +62,7 @@ final class Presentation {
         window = []
         NSApp.presentationOptions = []
         if Self.active === self { Self.active = nil }
-        AccessibilityNotification.Announcement(String(localized: "Vortrag beendet")).post()
+        AccessibilityNotification.Announcement(String(localized: "Presentation ended")).post()
     }
 
     // MARK: Window
@@ -106,7 +106,7 @@ final class Presentation {
 
     private func toggleBlack() {
         black.toggle()
-        AccessibilityNotification.Announcement(black ? String(localized: "Bildschirm schwarz") : String(localized: "Folie wieder sichtbar")).post()
+        AccessibilityNotification.Announcement(black ? String(localized: "Screen black") : String(localized: "Slide visible again")).post()
     }
 
     // MARK: Remote control (ADR 0020)
@@ -154,7 +154,7 @@ final class Presentation {
                 toggleBlack()
             } else if character == "v" {
                 videoCommand = VideoCommand(number: videoCommand.number + 1, play: !videoCommand.play)
-                AccessibilityNotification.Announcement(videoCommand.play ? String(localized: "Video läuft") : String(localized: "Video angehalten")).post()
+                AccessibilityNotification.Announcement(videoCommand.play ? String(localized: "Video playing") : String(localized: "Video paused")).post()
             } else if character == "p", !twoScreens {
                 showsPresenter.toggle()
             } else if character == "s", twoScreens {
@@ -218,7 +218,7 @@ struct AudienceView: View {
         .ignoresSafeArea()
         .onAppear { NSCursor.setHiddenUntilMouseMoves(true) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(presentation.black ? String(localized: "Bildschirm schwarz") : presentation.talk.announcement)
+        .accessibilityLabel(presentation.black ? String(localized: "Screen black") : presentation.talk.announcement)
     }
 
     private var stepOrNil: Int? { presentation.talk.step == 0 ? nil : presentation.talk.step }
@@ -250,17 +250,17 @@ struct PresenterView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Aktuell").font(.headline).foregroundStyle(.secondary)
+                    Text("Current").font(.headline).foregroundStyle(.secondary)
                     slide(talk.slide, step: talk.step == 0 ? nil : talk.step)
                 }
                 .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Als Nächstes").font(.headline).foregroundStyle(.secondary)
+                    Text("Up Next").font(.headline).foregroundStyle(.secondary)
                     if let next = talk.nextSlide {
                         slide(next, step: nil, lowercase: true)
                     } else {
-                        Text("Ende des Vortrags").font(.title2).foregroundStyle(.secondary)
+                        Text("End of presentation").font(.title2).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, minHeight: 120)
                     }
                     info
@@ -272,7 +272,7 @@ struct PresenterView: View {
             Divider()
             HStack(alignment: .top, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Notizen").font(.headline).foregroundStyle(.secondary)
+                    Text("Notes").font(.headline).foregroundStyle(.secondary)
                     ScrollView {
                         Text(notes)
                             .font(.system(size: notesSize))
@@ -287,8 +287,8 @@ struct PresenterView: View {
             }
 
             Text(presentation.twoScreens
-                 ? "→ Leertaste weiter · ← zurück · Zahl + Enter springen · B schwarz · V Video · S Bildschirme tauschen · Esc beenden"
-                 : "→ Leertaste weiter · ← zurück · Zahl + Enter springen · B schwarz · V Video · P Folie zeigen · Esc beenden")
+                 ? "→ Space next · ← back · number + Return jump · B black · V video · S swap displays · Esc end"
+                 : "→ Space next · ← back · number + Return jump · B black · V video · P show slide · Esc end")
                 .font(.callout).foregroundStyle(.secondary)
         }
         .padding(32)
@@ -316,14 +316,14 @@ struct PresenterView: View {
                 .shadow(color: .black.opacity(0.5), radius: 10, y: 3)
             }
         }
-        .accessibilityLabel("Folie \(index + 1)")
+        .accessibilityLabel("Slide \(index + 1)")
     }
 
     private var info: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Folie \(talk.slide + 1) von \(talk.deck.slides.count)").font(.title2.monospacedDigit())
+            Text("Slide \(talk.slide + 1) of \(talk.deck.slides.count)").font(.title2.monospacedDigit())
             if talk.countSteps(talk.slide) > 0 {
-                Text("Schritt \(talk.step) von \(talk.countSteps(talk.slide))")
+                Text("Step \(talk.step) of \(talk.countSteps(talk.slide))")
                     .font(.title3.monospacedDigit())
             }
             TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -335,21 +335,21 @@ struct PresenterView: View {
                         if rest >= 0 {
                             Text(String(format: "Noch %d:%02d", rest / 60, rest % 60)).font(.title3.monospacedDigit())
                         } else {
-                            Label(String(localized: "Überzogen um \(-rest / 60):\(String(format: "%02d", -rest % 60))"), systemImage: "exclamationmark.triangle.fill")
+                            Label(String(localized: "Over by \(-rest / 60):\(String(format: "%02d", -rest % 60))"), systemImage: "exclamationmark.triangle.fill")
                                 .font(.title3.monospacedDigit())
                                 .foregroundStyle(.orange)
                         }
                     }
                     if clock {
-                        Text("Uhrzeit \(context.date.formatted(date: .omitted, time: .shortened))").font(.title3.monospacedDigit())
+                        Text("Time \(context.date.formatted(date: .omitted, time: .shortened))").font(.title3.monospacedDigit())
                     }
                 }
             }
             if presentation.black {
-                Label("Bildschirm schwarz", systemImage: "rectangle.fill").foregroundStyle(.orange)
+                Label("Screen black", systemImage: "rectangle.fill").foregroundStyle(.orange)
             }
             if !presentation.jumpInput.isEmpty {
-                Text("Springe zu Folie \(presentation.jumpInput) …").foregroundStyle(.secondary)
+                Text("Jump to slide \(presentation.jumpInput) …").foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)

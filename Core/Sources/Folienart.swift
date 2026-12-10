@@ -20,10 +20,10 @@ public enum SlideType: String, Codable, Sendable, CaseIterable {
 
     public var name: String {
         let name = switch self {
-        case .standard: "Frei"
-        case .titleSlide: "Titelfolie"
+        case .standard: "Free"
+        case .titleSlide: "Title slide"
         case .agenda: "Agenda"
-        case .fullscreen: "Vollbild"
+        case .fullscreen: "Full screen"
         case .section: "Section"
         case .statement: "Statement"
         }

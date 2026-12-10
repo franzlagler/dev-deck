@@ -37,7 +37,7 @@ struct HTMLEditorField: NSViewRepresentable {
         textView.textContainerInset = NSSize(width: 6, height: 8)
         textView.typingAttributes = EditorColors.baseAttributes(fontSize)
         textView.setAccessibilityLabel("HTML der Slide")
-        textView.setAccessibilityHelp(String(localized: "Tab rückt ein, Umschalt-Tab rückt aus. Ctrl-Tab verlässt das Feld."))
+        textView.setAccessibilityHelp(String(localized: "Tab indents, Shift-Tab outdents. Control-Tab leaves the field."))
         textView.string = text
         context.coordinator.color(textView)
         return scrollView
@@ -108,14 +108,14 @@ struct HTMLEditorField: NSViewRepresentable {
             let alt = textView.string
             let new = HTMLFormat.indent(alt)
             guard new != alt else {
-                AccessibilityNotification.Announcement(String(localized: "Das HTML ist schon eingerückt")).post()
+                AccessibilityNotification.Announcement(String(localized: "The HTML is already indented")).post()
                 return
             }
             let place = textView.selectedRange().location
             let line = (alt as NSString).substring(to: min(place, (alt as NSString).length)).components(separatedBy: "\n").count - 1
             turn(Indentation.Editing(range: NSRange(location: 0, length: (alt as NSString).length), replacement: new,
                                           selection: NSRange(location: Self.start(of: line, in: new), length: 0)), an: textView)
-            AccessibilityNotification.Announcement(String(localized: "HTML eingerückt")).post()
+            AccessibilityNotification.Announcement(String(localized: "HTML indented")).post()
         }
 
         /// Position of the start of line `zeile` (zero-based) so that the cursor stays in the line.

@@ -40,13 +40,13 @@ struct ThemeImageChoice: View {
 
     var body: some View {
         imageLine
-        Toggle("Bild abschwächen", isOn: Binding(get: { faded },
+        Toggle("Soften image", isOn: Binding(get: { faded },
                                                  set: { theme.designValues["\(prefix)-image-soften"] = $0 ? "on" : "off" }))
-            .help("Ein Schleier in der Hintergrundfarbe – berechnet so, dass Text auf jedem Bild lesbar bleibt.")
+            .help("A scrim in the background color – calculated so text stays readable on any image.")
         if !faded {
             // The note sits in the row of its toggle, without a divider in between.
             VStack(alignment: .leading, spacing: 12) {
-                Picker("Textfarbe auf Bild", selection: Binding(get: { theme.design("\(prefix)-image-color") },
+                Picker("Text color on image", selection: Binding(get: { theme.design("\(prefix)-image-color") },
                                                                 set: { theme.designValues["\(prefix)-image-color"] = $0 })) {
                     ForEach(ImageTextColor.allCases, id: \.self) { Text($0.name).tag($0.rawValue) }
                 }
@@ -59,7 +59,7 @@ struct ThemeImageChoice: View {
     /// Result of the rule "Text auf Bild" for the sample slide of this area with the Theme's image.
     @ViewBuilder private var check: some View {
         if theme.images[option] == nil {
-            Hint("Ohne Abschwächen prüfst du die Lesbarkeit auf jeder Folie selbst.")
+            Hint("Without softening, you check readability on each slide yourself.")
         } else {
             let slide = DesignSchema.sampleSlide(for: range)
             let findings = Rules.standard.check(Deck(language: "de", slides: [slide], theme: theme)).filter { $0.rule == .textOnImage }
@@ -67,7 +67,7 @@ struct ThemeImageChoice: View {
                 Label(finding.message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Label("Prüfe selbst, ob der Text auf dem Bild gut lesbar ist.", systemImage: "circle.lefthalf.striped.horizontal").foregroundStyle(.orange)
+                Label("Check for yourself that the text on the image is easy to read.", systemImage: "circle.lefthalf.striped.horizontal").foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -88,17 +88,17 @@ struct ThemeImageChoice: View {
             .frame(width: 96, height: 54)
             .clipShape(.rect(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
-            .accessibilityLabel(image == nil ? String(localized: "Kein Bild im Theme") : String(localized: "Bild des Themes für \(name)"))
+            .accessibilityLabel(image == nil ? String(localized: "No image in the theme") : String(localized: "Theme image for \(name)"))
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Button(image == nil ? "Bild wählen …" : "Ersetzen …", action: select)
+                    Button(image == nil ? "Choose Image …" : "Replace …", action: select)
                     if image != nil {
-                        Button("Entfernen", role: .destructive) { theme.images[option] = nil }
+                        Button("Remove", role: .destructive) { theme.images[option] = nil }
                     }
                 }
                 Text(image == nil
-                     ? "Ohne Bild wählt jede Folie ihr eigenes; bis dahin ein Platzhalter."
-                     : "Folien mit „Wie im Theme“ zeigen dieses Bild; eine Folie kann ein eigenes wählen.")
+                     ? "Without an image, each slide picks its own; until then a placeholder."
+                     : "Slides set to “As in theme” show this image; a slide can pick its own.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -110,11 +110,11 @@ struct ThemeImageChoice: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
-        panel.message = String(localized: "Hintergrundbild für „\(name)“ wählen")
+        panel.message = String(localized: "Choose background image for “\(name)”")
         guard panel.runModal() == .OK, let url = panel.url,
               let data = ThemeImageProcessing.jpeg(from: url) else { return }
         theme.images[option] = data
-        AccessibilityNotification.Announcement(String(localized: "Bild für \(name) übernommen")).post()
+        AccessibilityNotification.Announcement(String(localized: "Image for \(name) applied")).post()
     }
 }
 

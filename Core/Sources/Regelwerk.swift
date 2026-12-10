@@ -20,7 +20,7 @@ public struct Finding: Equatable, Sendable {
         /// The app cannot reliably judge compliance; the user checks it themselves. No block, no warning.
         case toCheck = "to_check"
 
-        public var name: String { Localization.display(self == .violation ? "Verstoß" : "Hinweis") }
+        public var name: String { Localization.display(self == .violation ? "Violation" : "Notice") }
 
         /// SF Symbol – besides color the second distinguishing feature.
         public var symbol: String { self == .violation ? "xmark.octagon.fill" : "exclamationmark.triangle.fill" }

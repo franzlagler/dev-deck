@@ -36,7 +36,7 @@ struct HelpWindow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .navigationTitle(Help.chapter.first(where: { $0.id == chapter })?.title ?? String(localized: "Dev Deck Hilfe"))
+            .navigationTitle(Help.chapter.first(where: { $0.id == chapter })?.title ?? String(localized: "Dev Deck Help"))
         }
     }
 }
@@ -67,13 +67,13 @@ struct HelpCommands: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Button("Dev Deck Hilfe") { openWindow(id: HelpWindow.windowID) }
+        Button("Dev Deck Help") { openWindow(id: HelpWindow.windowID) }
             .keyboardShortcut("/", modifiers: [.command, .shift])
         Divider()
         ClassesReferenceCommand()
         RulesReferenceCommand()
         Divider()
-        Button("Agent einrichten …") {
+        Button("Set Up Agent …") {
             SettingsTarget.shared.page = .agent
             openSettings()
         }

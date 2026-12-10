@@ -11,9 +11,9 @@ public enum AgentPermissions: String, CaseIterable, Comparable, Sendable {
     /// Name in the app language.
     public var name: String {
         switch self {
-        case .read: Localization.display("Nur lesen")
-        case .edit: Localization.display("Lesen und bearbeiten")
-        case .delete: Localization.display("Lesen, bearbeiten und Folien löschen")
+        case .read: Localization.display("Read only")
+        case .edit: Localization.display("Read and edit")
+        case .delete: Localization.display("Read, edit and delete slides")
         }
     }
 

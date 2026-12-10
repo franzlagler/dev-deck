@@ -28,19 +28,19 @@ struct NewCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Neu …") { openWindow(id: NewDeckWindow.windowID) }
+            Button("New…") { openWindow(id: NewDeckWindow.windowID) }
                 .keyboardShortcut("n")
-            Button("Öffnen …") { NSDocumentController.shared.openDocument(nil) }
+            Button("Open…") { NSDocumentController.shared.openDocument(nil) }
                 .keyboardShortcut("o")
                 .disabled(!started.done)
-            Menu("Benutzte Präsentationen") {
+            Menu("Open Recent") {
                 ForEach(started.done ? NSDocumentController.shared.recentDocumentURLs : [], id: \.self) { url in
                     Button(url.deletingPathExtension().lastPathComponent) {
                         NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in }
                     }
                 }
                 Divider()
-                Button("Menü löschen") { NSDocumentController.shared.clearRecentDocuments(nil) }
+                Button("Clear Menu") { NSDocumentController.shared.clearRecentDocuments(nil) }
             }
         }
     }
@@ -63,8 +63,8 @@ struct NewDeckWindow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Neue Präsentation").font(.title2).accessibilityAddTraits(.isHeader)
-            Text("Wähle ein Theme für die neue Präsentation.").foregroundStyle(.secondary)
+            Text("New Presentation").font(.title2).accessibilityAddTraits(.isHeader)
+            Text("Choose a theme for the new presentation.").foregroundStyle(.secondary)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 16)], spacing: 16) {
                     ForEach(storage.library.all, id: \.identifier) { theme in
@@ -75,12 +75,12 @@ struct NewDeckWindow: View {
             }
             Divider()
             HStack {
-                Button("Öffnen …") {
+                Button("Open…") {
                     close(id: Self.windowID)
                     NSDocumentController.shared.openDocument(nil)
                 }
                 Spacer()
-                Button("Abbrechen") { close(id: Self.windowID) }
+                Button("Cancel") { close(id: Self.windowID) }
                     .keyboardShortcut(.cancelAction)
             }
         }

@@ -20,22 +20,22 @@ public enum CodeSteps {
         guard !cleaned.isEmpty else { return [] }
         return try cleaned.split(separator: "|", omittingEmptySubsequences: false).map { part in
             let part = part.trimmingCharacters(in: .whitespaces)
-            guard !part.isEmpty else { throw Failure(message: L("Leerer Schritt in „\(specification)“.")) }
+            guard !part.isEmpty else { throw Failure(message: L("Empty step in “\(specification)”.")) }
             var lines = Set<Int>()
             for piece in part.split(separator: ",") {
                 let piece = piece.trimmingCharacters(in: .whitespaces)
                 let bounds = piece.split(separator: "-").map { Int($0.trimmingCharacters(in: .whitespaces)) }
                 switch bounds.count {
                 case 1:
-                    guard let z = bounds[0], z >= 1 else { throw Failure(message: L("„\(piece)“ ist keine Zeilennummer.")) }
+                    guard let z = bounds[0], z >= 1 else { throw Failure(message: L("“\(piece)” is not a line number.")) }
                     lines.insert(z)
                 case 2:
                     guard let of = bounds[0], let to = bounds[1], of >= 1, of <= to else {
-                        throw Failure(message: L("„\(piece)“ ist kein gültiger Zeilenbereich."))
+                        throw Failure(message: L("“\(piece)” is not a valid line range."))
                     }
                     lines.formUnion(of...to)
                 default:
-                    throw Failure(message: L("„\(piece)“ ist keine gültige Angabe."))
+                    throw Failure(message: L("“\(piece)” is not a valid specification."))
                 }
             }
             return lines.sorted()
@@ -86,7 +86,7 @@ public enum CodeSteps {
                     message: "Code-Block \(number): Zeile \(first) gibt es nicht, der Code hat \(linesCount) Zeile\(linesCount == 1 ? "" : "n").")
             } catch {
                 return StepError(slideID: slide.id,
-                    message: L("Code-Block \(String(number)): „\(specification)“ ist keine gültige Schrittangabe. Beispiel: 2 | 3-5 | 7, 9"))
+                    message: L("Code block \(String(number)): “\(specification)” is not a valid step specification. Example: 2 | 3-5 | 7, 9"))
             }
         }
     }

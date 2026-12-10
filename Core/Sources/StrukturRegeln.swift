@@ -26,12 +26,12 @@ struct ParagraphsRule: Rule {
         let fragment = HTMLFragment(slide.html)
         var findings: [Finding] = []
         for paragraph in fragment.elements("p") where Self.hasDoubleBreak(paragraph) {
-            findings.append(finding(slide, L("Ein Absatz ist mit <br><br> getrennt. Setze jeden Absatz in ein eigenes <p>.")))
+            findings.append(finding(slide, L("A paragraph is separated with <br><br>. Put every paragraph in its own <p>.")))
         }
         for element in solveText(in: fragment.root, inTextElement: false) {
             findings.append(finding(slide, element.name == "#fragment"
-                ? L("Text steht außerhalb eines <p>. Setze ihn in ein <p>.")
-                : L("Text steht direkt in einem <\(element.name)> statt in einem <p>. Setze ihn in ein <p>.")))
+                ? L("Text is outside a <p>. Put it in a <p>.")
+                : L("Text is directly in a <\(element.name)> instead of a <p>. Put it in a <p>.")))
         }
         return findings
     }
@@ -74,13 +74,13 @@ struct BuildingBlocksRule: Rule {
         var findings: [Finding] = []
         for list in fragment.elements("ul") {
             for className in ["flow-horizontal", "flow-vertical", "cycle", "pyramid"] where classes(list).contains(className) {
-                findings.append(finding(slide, L("Ein Baustein mit Reihenfolge (class=\"\(className)\") braucht eine geordnete Liste: Nimm <ol> statt <ul>.")))
+                findings.append(finding(slide, L("A building block with an order (class=\"\(className)\") needs an ordered list: use <ol> instead of <ul>.")))
             }
         }
         for list in fragment.allElements where ["ul", "ol"].contains(list.name) && classes(list).contains("hierarchy") {
             let hasSublist = list.children("li").contains { !$0.descendants("ul").isEmpty || !$0.descendants("ol").isEmpty }
             if !hasSublist {
-                findings.append(finding(slide, L("Eine Hierarchie (class=\"hierarchy\") braucht verschachtelte Listen: Ergänze eine Unterliste in einem <li>.")))
+                findings.append(finding(slide, L("A hierarchy (class=\"hierarchy\") needs nested lists: add a sublist in an <li>.")))
             }
         }
         return findings
@@ -94,7 +94,7 @@ struct EmptyElementsRule: Rule {
 
     func check(_ slide: Slide) -> [Finding] {
         EmptyContents.empty(["p"], in: slide)
-            .map { _ in finding(slide, L("Ein leeres <p> dient wohl als Abstand. Entferne es; Abstände kommen aus dem Theme.")) }
+            .map { _ in finding(slide, L("An empty <p> probably serves as spacing. Remove it; spacing comes from the theme.")) }
     }
 }
 
@@ -110,7 +110,7 @@ struct EmptyHeadingsRule: Rule {
             .filter { ["h2", "h3", "h4", "h5", "h6"].contains($0.name) && !$0.isExplicitlyDecorative }
             .filter { $0.name != "h2" || hasTitle }
             .filter(Self.isEmpty)
-            .map { finding(slide, L("Eine leere <\($0.name)> steht in der Überschriftennavigation ohne Inhalt. Fülle sie oder entferne sie.")) }
+            .map { finding(slide, L("An empty <\($0.name)> sits in the heading navigation without content. Fill it or remove it.")) }
     }
 
     /// Empty: no text and no image with alternative text (an `<img>` with non-empty `alt`, an `<svg>` with `<title>` or `aria-label`).
@@ -150,7 +150,7 @@ struct ReadingOrderRule: Rule {
         let css = fragment.elements("style").map(\.text).joined(separator: "\n")
             + "\n" + fragment.allElements.compactMap { $0.attribute("style") }.joined(separator: "\n")
         guard css.contains(Self.moves) else { return [] }
-        return [finding(slide, L("Das CSS verschiebt Inhalte (position: absolute, order oder row-reverse). Prüfe, ob die Lesereihenfolge noch stimmt."), step: .toCheck)]
+        return [finding(slide, L("The CSS rearranges content (position: absolute, order or row-reverse). Check that the reading order still makes sense."), step: .toCheck)]
     }
 }
 
@@ -165,13 +165,13 @@ struct TextAlternativeQualityRule: Rule {
             guard !image.isExplicitlyDecorative, let alt = image.attribute("alt")?.normalized, !alt.isEmpty else { return nil }
             let lowercase = alt.lowercased()
             if Self.boilerplate.contains(where: lowercase.hasPrefix) {
-                return finding(slide, L("Der Alternativtext „\(alt)“ beginnt mit einer Floskel. Beschreibe direkt, was das Bild zeigt."), step: .toCheck)
+                return finding(slide, L("The alternative text “\(alt)” starts with a filler phrase. Describe directly what the image shows."), step: .toCheck)
             }
             if lowercase.wholeMatch(of: /[\w\-. ]+\.(png|jpe?g|gif|svg|webp|heic|tiff?)/) != nil {
-                return finding(slide, L("Der Alternativtext „\(alt)“ ist ein Dateiname. Beschreibe, was das Bild zeigt."), step: .toCheck)
+                return finding(slide, L("The alternative text “\(alt)” is a file name. Describe what the image shows."), step: .toCheck)
             }
             if alt.count > 125 {
-                return finding(slide, L("Der Alternativtext ist länger als 125 Zeichen. Kürze ihn und gib die Details in einer Langbeschreibung an."), step: .toCheck)
+                return finding(slide, L("The alternative text is longer than 125 characters. Shorten it and give the details in a long description."), step: .toCheck)
             }
             return nil
         }

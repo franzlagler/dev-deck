@@ -2,7 +2,7 @@ name: DevDeck
 options:
   bundleIdPrefix: com.example
   # German is the source language, English the translation (ADR 0013).
-  developmentLanguage: de
+  developmentLanguage: en
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
@@ -62,7 +62,7 @@ targets:
         CFBundleDisplayName: Dev Deck
         # Local-network remote control (ADR 0020); macOS asks on the first start of the server.
         NSLocalNetworkUsageDescription: Dev Deck stellt während des Präsentierens eine Fernbedienung fürs iPhone im lokalen Netz bereit, wenn du sie in den Einstellungen einschaltest.
-        CFBundleDevelopmentRegion: de
+        CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
         CFBundleDocumentTypes:
           - CFBundleTypeName: Dev Deck

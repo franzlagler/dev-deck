@@ -71,7 +71,7 @@ extension ThemeLibrary {
 
     /// Hell: white, almost black text, system blue (a touch darker for white text), syntax colors of a light
     /// editor. Carries the identifier of the former „Standard“.
-    public static let light = editorTheme("Hell", identifier: standardIdentifier, version: 1, design: ["chart-grid": "dots", "agenda-number-size": "md"], colors: [
+    public static let light = editorTheme("Light", identifier: standardIdentifier, version: 1, design: ["chart-grid": "dots", "agenda-number-size": "md"], colors: [
         "shadow-offset": "0px",
         "space-box-x": "32px", "space-box-y": "16px",
         "color-background": "#ffffff", "color-surface": "#f5f5f7", "color-text": "#1d1d1f",
@@ -91,7 +91,7 @@ extension ThemeLibrary {
 
     /// Dunkel: anthracite, system blue as a surface with white text, lighter links, syntax colors of a dark
     /// editor (slightly lightened for 4.5 : 1). Carries the identifier of the former „Editor“.
-    public static let dark = editorTheme("Dunkel", identifier: "editor", version: 1, design: [
+    public static let dark = editorTheme("Dark", identifier: "editor", version: 1, design: [
         "title-size": "2xl", "chart-grid": "dots", "agenda-number-size": "md",
         // The accent blue carries white text (surface) and reaches only 3.5 : 1 on anthracite; numbers are text and need 4.5 : 1.
         "agenda-number-color": "heading",
@@ -269,7 +269,7 @@ extension ThemeLibrary {
     /// Weich: delicate lavender, titles in SF Pro Rounded, large radii, boxes as pastel surfaces without border.
     /// Friendly and modern, for product and UX presentations.
     public static let soft: Theme = {
-        var t = Theme(name: "Weich", values: [
+        var t = Theme(name: "Soft", values: [
             "font-heading": inter,
             "font-body": inter, "font-code": mono,
             "font-weight-heading": "800", "letter-spacing-heading": "-0.01em",

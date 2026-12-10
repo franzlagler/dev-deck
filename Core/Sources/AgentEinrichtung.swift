@@ -13,21 +13,21 @@ public enum AgentSetup {
 
         public var title: String {
             switch self {
-            case .helperToolMissing: Localization.display("Noch nicht eingerichtet")
-            case .locked: Localization.display("Noch ein Schritt nötig")
-            case .integrationRunsNot: Localization.display("Die Verbindung startet nicht")
-            case .readyToTheConnect: Localization.display("Bereit für Claude")
-            case .connected: Localization.display("Claude ist verbunden")
+            case .helperToolMissing: Localization.display("Not set up yet")
+            case .locked: Localization.display("One more step needed")
+            case .integrationRunsNot: Localization.display("The connection does not start")
+            case .readyToTheConnect: Localization.display("Ready for Claude")
+            case .connected: Localization.display("Claude is connected")
             }
         }
 
         public var explanation: String {
             switch self {
-            case .helperToolMissing: Localization.display("Installiere die Verbindung, damit Claude Dev Deck erreicht.")
-            case .locked: Localization.display("macOS hält die Verbindung zurück.")
-            case .integrationRunsNot: Localization.display("Schalte „Agent verwenden“ aus und wieder ein.")
-            case .readyToTheConnect: Localization.display("Verbinde jetzt Claude Code oder Claude Desktop.")
-            case .connected: Localization.display("Claude kann dein vorderstes Deck lesen und bearbeiten.")
+            case .helperToolMissing: Localization.display("Install the connection so Claude can reach Dev Deck.")
+            case .locked: Localization.display("macOS is holding the connection back.")
+            case .integrationRunsNot: Localization.display("Turn “Use agent” off and on again.")
+            case .readyToTheConnect: Localization.display("Now connect Claude Code or Claude Desktop.")
+            case .connected: Localization.display("Claude can read and edit your frontmost deck.")
             }
         }
     }
@@ -46,9 +46,9 @@ extension AgentPermissions {
     /// A short clause on what Claude can do with this level.
     public var explanation: String {
         switch self {
-        case .read: Localization.display("Folien ansehen")
-        case .edit: Localization.display("Folien ändern und anlegen")
-        case .delete: Localization.display("Folien ändern, anlegen und löschen")
+        case .read: Localization.display("View slides")
+        case .edit: Localization.display("Change and create slides")
+        case .delete: Localization.display("Change, create and delete slides")
         }
     }
 }

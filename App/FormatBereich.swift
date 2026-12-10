@@ -39,11 +39,11 @@ struct FormatRange: View {
             }
             if !overwritten.isEmpty {
                 Section {
-                    Button("Alle zurücksetzen", systemImage: "arrow.uturn.backward") { slide.design = [:] }
-                        .help("Alle Abweichungen vom Theme entfernen")
+                    Button("Reset all", systemImage: "arrow.uturn.backward") { slide.design = [:] }
+                        .help("Remove all differences from the theme")
                 }
             }
-            Section("Hintergrund") {
+            Section("Background") {
                 BackgroundRange(deck: deck, slide: $slide, mediumAdd: mediumAdd)
             }
         }
@@ -65,7 +65,7 @@ struct FormatRange: View {
         HStack(spacing: 6) {
             if option.maxCharacter != nil {
                 TextField(option.title, text: value)
-                    .help("Bis zu 12 Zeichen. {n} steht für die Zahl, z. B. No. {n}; ohne {n} ein festes Zeichen wie → ▸ ●.")
+                    .help("Up to 12 characters. {n} stands for the number, e.g. No. {n}; without {n} a fixed character such as → ▸ ●.")
             } else {
                 Picker(selection: value) {
                     ForEach(option.selection, id: \.value) { Text($0.title).tag($0.value) }
@@ -78,16 +78,16 @@ struct FormatRange: View {
                 }
             }
             if deviating {
-                Button("Wie im Theme", systemImage: "arrow.uturn.backward") { slide.design[option.name] = nil }
+                Button("As in Theme", systemImage: "arrow.uturn.backward") { slide.design[option.name] = nil }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
-                    .help("Wie im Theme")
+                    .help("As in Theme")
             }
         }
         .disabled(locked(option))
-        .help(locked(option) ? (option.name == "agenda-marker" ? String(localized: "Wähle bei „Zählweise“ „Eigenes Format“.")
-                                                                    : String(localized: "Wähle bei „Richtung“ „Waagerecht“.")) : "")
-        .accessibilityValue(deviating ? String(localized: "weicht vom Theme ab") : "")
+        .help(locked(option) ? (option.name == "agenda-marker" ? String(localized: "Choose “Custom format” under “Numbering”.")
+                                                                    : String(localized: "Choose “Horizontal” under “Direction”.")) : "")
+        .accessibilityValue(deviating ? String(localized: "differs from the theme") : "")
     }
 
     /// If the value equals that of the Theme, the deviation lapses: The slide follows the Theme again.

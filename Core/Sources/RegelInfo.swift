@@ -18,27 +18,27 @@ public struct WCAGCriterion: Equatable, Sendable {
 
     static func criterion(_ number: String) -> WCAGCriterion {
         switch number {
-        case "1.1.1": WCAGCriterion(number, L("Nicht-Text-Inhalt"), "A", "non-text-content")
-        case "1.2.1": WCAGCriterion(number, L("Nur Audio und nur Video (aufgezeichnet)"), "A", "audio-only-and-video-only-prerecorded")
-        case "1.2.2": WCAGCriterion(number, L("Untertitel (aufgezeichnet)"), "A", "captions-prerecorded")
-        case "1.2.5": WCAGCriterion(number, L("Audiodeskription (aufgezeichnet)"), "AA", "audio-description-prerecorded")
-        case "1.3.1": WCAGCriterion(number, L("Info und Beziehungen"), "A", "info-and-relationships")
-        case "1.3.2": WCAGCriterion(number, L("Bedeutungstragende Reihenfolge"), "A", "meaningful-sequence")
-        case "1.3.3": WCAGCriterion(number, L("Sensorische Eigenschaften"), "A", "sensory-characteristics")
-        case "1.4.1": WCAGCriterion(number, L("Benutzung von Farbe"), "A", "use-of-color")
-        case "1.4.2": WCAGCriterion(number, L("Audiosteuerung"), "A", "audio-control")
-        case "1.4.3": WCAGCriterion(number, L("Kontrast (Minimum)"), "AA", "contrast-minimum")
-        case "1.4.5": WCAGCriterion(number, L("Schriftbilder"), "AA", "images-of-text")
-        case "1.4.11": WCAGCriterion(number, L("Kontrast von Nicht-Text-Inhalten"), "AA", "non-text-contrast")
-        case "2.1.1": WCAGCriterion(number, L("Tastatur"), "A", "keyboard")
-        case "2.2.2": WCAGCriterion(number, L("Pausieren, Beenden, Ausblenden"), "A", "pause-stop-hide")
-        case "2.3.1": WCAGCriterion(number, L("Grenzwert für drei Blitze oder darunter"), "A", "three-flashes-or-below-threshold")
-        case "2.3.3": WCAGCriterion(number, L("Animation durch Interaktion"), "AAA", "animation-from-interactions")
-        case "2.4.2": WCAGCriterion(number, L("Seite mit Titel"), "A", "page-titled")
-        case "2.4.4": WCAGCriterion(number, L("Zweck von Links (im Kontext)"), "A", "link-purpose-in-context")
-        case "2.4.6": WCAGCriterion(number, L("Überschriften und Beschriftungen"), "AA", "headings-and-labels")
-        case "3.1.1": WCAGCriterion(number, L("Sprache der Seite"), "A", "language-of-page")
-        case "3.1.2": WCAGCriterion(number, L("Sprache von Teilen"), "AA", "language-of-parts")
+        case "1.1.1": WCAGCriterion(number, L("Non-text Content"), "A", "non-text-content")
+        case "1.2.1": WCAGCriterion(number, L("Audio-only and Video-only (Prerecorded)"), "A", "audio-only-and-video-only-prerecorded")
+        case "1.2.2": WCAGCriterion(number, L("Captions (Prerecorded)"), "A", "captions-prerecorded")
+        case "1.2.5": WCAGCriterion(number, L("Audio Description (Prerecorded)"), "AA", "audio-description-prerecorded")
+        case "1.3.1": WCAGCriterion(number, L("Info and Relationships"), "A", "info-and-relationships")
+        case "1.3.2": WCAGCriterion(number, L("Meaningful Sequence"), "A", "meaningful-sequence")
+        case "1.3.3": WCAGCriterion(number, L("Sensory Characteristics"), "A", "sensory-characteristics")
+        case "1.4.1": WCAGCriterion(number, L("Use of Color"), "A", "use-of-color")
+        case "1.4.2": WCAGCriterion(number, L("Audio Control"), "A", "audio-control")
+        case "1.4.3": WCAGCriterion(number, L("Contrast (Minimum)"), "AA", "contrast-minimum")
+        case "1.4.5": WCAGCriterion(number, L("Images of Text"), "AA", "images-of-text")
+        case "1.4.11": WCAGCriterion(number, L("Non-text Contrast"), "AA", "non-text-contrast")
+        case "2.1.1": WCAGCriterion(number, L("Keyboard"), "A", "keyboard")
+        case "2.2.2": WCAGCriterion(number, L("Pause, Stop, Hide"), "A", "pause-stop-hide")
+        case "2.3.1": WCAGCriterion(number, L("Three Flashes or Below Threshold"), "A", "three-flashes-or-below-threshold")
+        case "2.3.3": WCAGCriterion(number, L("Animation from Interactions"), "AAA", "animation-from-interactions")
+        case "2.4.2": WCAGCriterion(number, L("Page Titled"), "A", "page-titled")
+        case "2.4.4": WCAGCriterion(number, L("Link Purpose (In Context)"), "A", "link-purpose-in-context")
+        case "2.4.6": WCAGCriterion(number, L("Headings and Labels"), "AA", "headings-and-labels")
+        case "3.1.1": WCAGCriterion(number, L("Language of Page"), "A", "language-of-page")
+        case "3.1.2": WCAGCriterion(number, L("Language of Parts"), "AA", "language-of-parts")
         default: preconditionFailure("Kriterium \(number) fehlt")
         }
     }
@@ -50,10 +50,10 @@ public enum RuleGroup: String, CaseIterable, Sendable {
 
     public var name: String {
         let name = switch self {
-        case .structure: "Struktur"
-        case .imagesAndMedia: "Bilder und Medien"
-        case .colorAndContrast: "Farbe und Kontrast"
-        case .languageAndLinks: "Sprache und Links"
+        case .structure: "Structure"
+        case .imagesAndMedia: "Images and media"
+        case .colorAndContrast: "Color and contrast"
+        case .languageAndLinks: "Language and links"
         }
         return Localization.display(name)
     }
@@ -79,9 +79,9 @@ public enum CheckType: String, Sendable {
 
     public var name: String {
         let name = switch self {
-        case .automatically: "Automatisch geprüft"
-        case .partially: "Teilweise geprüft"
-        case .themselves: "Selbst prüfen"
+        case .automatically: "Checked automatically"
+        case .partially: "Partly checked"
+        case .themselves: "Check yourself"
         }
         return Localization.display(name)
     }
@@ -169,92 +169,92 @@ public enum RuleCatalog {
     // The order here is the order and numbering on the rules page.
     private static func entries() -> [Entry] { [
         // Structure
-        checked(.slideTitle, .structure, L("Folientitel"),
-                 L("Jede Folie hat genau eine nicht leere <h2> als Titel. Fehlt sie, ist das ein Verstoß. Mehrere <h2> auf einer Folie verstoßen nicht gegen WCAG, sind aber semantisch nicht korrekt; darum gibt es dafür nur einen Hinweis."),
-                 L("Setze genau eine <h2> mit dem Titel, weitere Abschnitte als <h3>. Soll er nicht zu sehen sein, nimm <h2 class=\"visually-hidden\">."), ["2.4.6", "1.3.1"], steps: [.violation, .toCheck]),
-        checked(.headings, .structure, L("Überschriftenebenen"),
-                 L("Überschriften überspringen keine Ebene: Auf <h2> folgt <h3>, nicht <h4>. Eine <h1> steht nie in einer Folie, sie wird im Export separat festgelegt. Sprünge verbietet WCAG nicht ausdrücklich, sie erschweren aber die Navigation mit dem Screenreader erheblich; darum gibt es dafür einen Hinweis."),
-                 L("Ergänze die fehlende Ebene oder wähle eine niedrigere. Nimm statt einer <h1> eine <h2> für den Titel oder eine <h3> darunter."), ["1.3.1"], steps: [.toCheck]),
-        partially(.paragraphs, .structure, L("Absätze und Listen"),
-                 L("Jeder Absatz gehört in ein eigenes <p>; nur so erkennen Screenreader die Struktur. Die App meldet Text, der direkt in einem <div> oder <span> steht, und Absätze, die mit <br><br> getrennt sind. Weil sie nicht erkennen kann, ob es wirklich Absätze sind, ist das nur ein Hinweis. Aufzählungen gehören in eine <ul> oder <ol>; ob das stimmt, prüfst du selbst."),
-                 L("Setze den Text in ein <p> und trenne Absätze nicht mit <br><br>. Mache aus Aufzählungen eine echte Liste."), ["1.3.1"], steps: [.toCheck]),
-        checked(.tables, .structure, L("Tabellenköpfe"),
-                 L("Jede Tabelle und jedes Element, das auf einer Tabelle beruht (Matrix, Vergleich, Diagramm), braucht Kopfzellen (<th>), damit Screenreader Zeilen und Spalten zuordnen können. Die App prüft, ob es Kopfzellen gibt, nicht, ob sie richtig zugeordnet sind."),
-                 L("Kennzeichne Spalten- oder Zeilenköpfe mit <th>."), ["1.3.1"]),
-        checked(.tablesNames, .structure, L("Tabellen mit Namen"),
-                 L("Jede Tabelle und jedes Element, das auf einer Tabelle beruht, hat einen Namen: eine <caption> mit Text, ein aria-label oder ein aria-labelledby. Bei einem Diagramm ist die <caption> sein Titel. Ob der Name aussagekräftig ist, kann die App nicht beurteilen; fehlt er, ist das ein Hinweis."),
-                 L("Setze eine <caption> als erstes Kind der Tabelle."), ["1.3.1"], steps: [.toCheck]),
-        checked(.emptyHeadings, .structure, L("Leere Überschriften"),
-                 L("Jede Überschrift (<h2> bis <h6>) enthält Text oder ein Bild mit Alternativtext. Auch eine leere Überschrift erscheint für Screenreader in der Überschriftennavigation, ohne dass sich ihr Zweck erschließt."),
-                 L("Fülle die Überschrift oder entferne sie."), ["1.3.1", "2.4.6"]),
-        checked(.emptyElements, .structure, L("Leere Absätze"),
-                 L("Jeder Absatz enthält Text oder ein Bild. Absatzelemente werden nicht für visuelle Abstände verwendet. Das ist kein expliziter Verstoß gegen WCAG, aber eine Empfehlung der Barrierefreiheit (Best Practice)."),
-                 L("Entferne den leeren Absatz. Für Abstand sorgen die Klassen und Abstände des Themes."), ["1.3.1"], steps: [.toCheck]),
-        themselves("data-visualization", .structure, L("Datenvisualisierungen als Tabelle"),
-                 L("Datenvisualisierungen (Diagramm, Matrix, Vergleich) lassen sich semantisch am besten als Tabellen darstellen; die Klasse legt dann nur die Darstellung fest. So bleiben die Daten für Screenreader eine Struktur. Das ist kein WCAG-Erfordernis, aber eine Empfehlung der Barrierefreiheit (Best Practice)."),
-                 L("Schreibe die Daten als Tabelle mit <caption> und Kopfzellen und wähle die Darstellung mit einer Klasse, zum Beispiel chart-bar oder matrix."), ["1.3.1"]),
-        partially(.readingOrder, .structure, L("Lesereihenfolge"),
-                 L("Die Reihenfolge im HTML ist die Lesereihenfolge. Die App meldet CSS, das Inhalte optisch verschiebt, zum Beispiel position: absolute oder order; ob die Reihenfolge dann noch stimmt, kann sie nicht beurteilen, darum gibt es dafür einen Hinweis. Die Klassen push-… ändern nur die Optik, die Reihenfolge im HTML bleibt die Lesereihenfolge."),
-                 L("Schreibe das HTML in der Reihenfolge, in der man lesen soll, und verschiebe nichts per CSS."), ["1.3.2"], steps: [.toCheck]),
-        themselves("descriptive-titles", .structure, L("Beschreibende Titel"),
-               L("Der Folientitel sagt, worum es auf der Folie geht. Wer mit dem Screenreader durch die Folien navigiert, entscheidet am Titel, ob er weiterliest."),
-               L("Formuliere den Titel als Aussage oder Thema, zum Beispiel „Weniger Callbacks mit async/await“ statt „Folie 3“ oder „Weiter“."), ["2.4.6"]),
+        checked(.slideTitle, .structure, L("Slide title"),
+                 L("Every slide has exactly one non-empty <h2> as its title. If it is missing, that is a violation. Several <h2> on a slide do not violate WCAG but are semantically not correct; so there is only a notice for it."),
+                 L("Use exactly one <h2> for the title, further sections as <h3>. If it should not be visible, use <h2 class=\"visually-hidden\">."), ["2.4.6", "1.3.1"], steps: [.violation, .toCheck]),
+        checked(.headings, .structure, L("Heading levels"),
+                 L("Headings do not skip a level: an <h2> is followed by an <h3>, not an <h4>. An <h1> is never in a slide, it is set separately in the export. WCAG does not explicitly forbid jumps, but they make navigation with a screen reader considerably harder; so there is a notice for it."),
+                 L("Add the missing level or choose a lower one. Use an <h2> for the title or an <h3> below it instead of an <h1>."), ["1.3.1"], steps: [.toCheck]),
+        partially(.paragraphs, .structure, L("Paragraphs and lists"),
+                 L("Every paragraph belongs in its own <p>; only then do screen readers recognize the structure. The app reports text that is directly in a <div> or <span>, and paragraphs separated with <br><br>. Because it cannot tell whether they are really paragraphs, this is only a notice. Lists belong in a <ul> or <ol>; you check that yourself."),
+                 L("Put the text in a <p> and do not separate paragraphs with <br><br>. Turn lists into real lists."), ["1.3.1"], steps: [.toCheck]),
+        checked(.tables, .structure, L("Table headers"),
+                 L("Every table and every element based on a table (matrix, comparison, chart) needs header cells (<th>) so that screen readers can match rows and columns. The app checks whether there are header cells, not whether they are assigned correctly."),
+                 L("Mark column or row headers with <th>."), ["1.3.1"]),
+        checked(.tablesNames, .structure, L("Tables with names"),
+                 L("Every table, and every element based on a table, has a name: a <caption> with text, an aria-label or an aria-labelledby. For a chart, the <caption> is its title. The app cannot judge whether the name is meaningful; if it is missing, that is a hint."),
+                 L("Add a <caption> as the first child of the table."), ["1.3.1"], steps: [.toCheck]),
+        checked(.emptyHeadings, .structure, L("Empty headings"),
+                 L("Every heading (<h2> to <h6>) contains text or an image with alternative text. Even an empty heading appears in the heading navigation for screen readers, without its purpose being apparent."),
+                 L("Fill in the heading or remove it."), ["1.3.1", "2.4.6"]),
+        checked(.emptyElements, .structure, L("Empty paragraphs"),
+                 L("Every paragraph contains text or an image. Paragraph elements are not used for visual spacing. This is not an explicit WCAG violation, but an accessibility best practice."),
+                 L("Remove the empty paragraph. Classes and spacing from the theme provide the space."), ["1.3.1"], steps: [.toCheck]),
+        themselves("data-visualization", .structure, L("Data visualizations as tables"),
+                 L("Data visualizations (chart, matrix, comparison) are best represented semantically as tables; the class then only sets the presentation. This way the data stays a structure for screen readers. This is not a WCAG requirement, but an accessibility best practice."),
+                 L("Write the data as a table with <caption> and header cells and choose the presentation with a class, for example chart-bar or matrix."), ["1.3.1"]),
+        partially(.readingOrder, .structure, L("Reading order"),
+                 L("The order in the HTML is the reading order. The app reports CSS that visually moves content, for example position: absolute or order; whether the order is still right then, it cannot judge, so there is a notice for it. The push-… classes only change the look, the order in the HTML stays the reading order."),
+                 L("Write the HTML in the order it should be read and do not rearrange anything with CSS."), ["1.3.2"], steps: [.toCheck]),
+        themselves("descriptive-titles", .structure, L("Descriptive titles"),
+               L("The slide title says what the slide is about. Anyone navigating the slides with a screen reader decides from the title whether to keep reading."),
+               L("Phrase the title as a statement or topic, for example “Fewer callbacks with async/await” instead of “Slide 3” or “Next”."), ["2.4.6"]),
         // Images and media
-        checked(.textAlternative, .imagesAndMedia, L("Textalternativen"),
-                 L("Jedes Bild hat ein alt-Attribut mit einer Beschreibung; ein rein dekoratives Bild hat alt=\"\". Eine SVG-Grafik hat <title>, aria-label oder aria-labelledby oder ist mit aria-hidden=\"true\" als dekorativ markiert."),
-                 L("Ergänze bei einem Bild eine Beschreibung im alt-Attribut, bei einer SVG-Grafik einen <title> oder aria-label. Ist es nur Dekoration, setze alt=\"\" bzw. aria-hidden=\"true\"."), ["1.1.1"]),
-        partially(.textAlternativeQuality, .imagesAndMedia, L("Gute Alternativtexte"),
-                 L("Ein guter Alternativtext beschreibt, was das Bild zeigt und wozu es da ist. Die App meldet einen Text, der mit einer Floskel wie „Bild von“ beginnt, ein Dateiname ist oder länger als 125 Zeichen ist; Längeres gehört in eine Langbeschreibung. Ob der Text das Bild wirklich gut beschreibt, kann sie nicht beurteilen, darum gibt es dafür einen Hinweis."),
-                 L("Schreibe kurz, was das Bild zeigt und wozu es da ist, ohne „Bild von“ davor."), ["1.1.1"], steps: [.toCheck]),
-        themselves("chart-long-description", .imagesAndMedia, L("Komplexe Bilder"),
-               L("Ein Bild mit viel Information, etwa eine Infografik, ein Schema oder ein Diagramm als Bild, braucht neben dem kurzen Alternativtext eine ausführliche Beschreibung in Worten, die seinen Inhalt vollständig wiedergibt."),
-               L("Beschreibe die Aussage des Bildes, seine Teile und die wichtigsten Werte als Text, zum Beispiel in der Bildunterschrift (<figcaption>) oder im Text der Folie."), ["1.1.1"]),
-        themselves("images-with-text", .imagesAndMedia, L("Text als Text, nicht als Bild"),
-               L("Text steht als Text auf der Folie, nicht in einem Bild: Er lässt sich dann vergrößern, kopieren und vorlesen. Das gilt besonders für Code, der als Code-Block statt als Screenshot eingefügt wird. Ausnahme sind Logos."),
-               L("Schreibe den Text ins HTML und Code in einen Code-Block."), ["1.4.5"]),
+        checked(.textAlternative, .imagesAndMedia, L("Text alternatives"),
+                 L("Every image has an alt attribute with a description; a purely decorative image has alt=\"\". An SVG graphic has <title>, aria-label or aria-labelledby or is marked as decorative with aria-hidden=\"true\"."),
+                 L("For an image, add a description in the alt attribute; for an SVG graphic, add a <title> or aria-label. If it is only decoration, set alt=\"\" or aria-hidden=\"true\"."), ["1.1.1"]),
+        partially(.textAlternativeQuality, .imagesAndMedia, L("Good alternative texts"),
+                 L("A good alternative text describes what the image shows and what it is for. The app reports a text that starts with a filler phrase such as “Image of”, is a file name or is longer than 125 characters; anything longer belongs in a long description. Whether the text really describes the image well, it cannot judge, so there is a notice for it."),
+                 L("Write briefly what the image shows and what it is for, without “Image of” in front."), ["1.1.1"], steps: [.toCheck]),
+        themselves("chart-long-description", .imagesAndMedia, L("Complex images"),
+               L("An image with a lot of information, such as an infographic, a schematic or a chart as an image, needs a detailed description in words in addition to the short alternative text, which fully conveys its content."),
+               L("Describe the message of the image, its parts and the most important values as text, for example in the caption (<figcaption>) or in the slide text."), ["1.1.1"]),
+        themselves("images-with-text", .imagesAndMedia, L("Text as text, not as an image"),
+               L("Text is text on the slide, not in an image: it can then be enlarged, copied and read aloud. This applies especially to code, which is inserted as a code block instead of a screenshot. Logos are the exception."),
+               L("Write the text into the HTML and code into a code block."), ["1.4.5"]),
         checked(.video, .imagesAndMedia, L("Videos"),
-                 L("Jedes Video hat Bedienelemente (controls) und startet nicht von selbst mit Ton. Mit Ton braucht es Untertitel (<track kind=\"captions\">) und die Angabe, ob eine Audiodeskription nötig ist (data-audio-description): eine Beschreibung dessen, was nur zu sehen ist. Ohne Ton (muted) braucht es eine Beschreibung in einer <figcaption> oder mit aria-describedby. Ob Untertitel und Beschreibung zum Video passen, kann die App nicht beurteilen, darum gibt es dafür einen Hinweis."),
-                 L("Ergänze controls, Untertitel oder die Beschreibung, so wie es der Befund nennt."), ["2.1.1", "1.4.2", "1.2.2", "1.2.1", "1.2.5"], steps: [.toCheck]),
+                 L("Every video has controls (controls) and does not start with sound on its own. With sound it needs captions (<track kind=\"captions\">) and the statement whether an audio description is needed (data-audio-description): a description of what can only be seen. Without sound (muted) it needs a description in a <figcaption> or with aria-describedby. Whether captions and description match the video, the app cannot judge, so there is a notice for it."),
+                 L("Add controls, captions or the description, as the finding states."), ["2.1.1", "1.4.2", "1.2.2", "1.2.1", "1.2.5"], steps: [.toCheck]),
         // Color and contrast
-        checked(.contrast, .colorAndContrast, L("Kontrast im Theme"),
-                 L("Die Farben des Themes halten die Mindestkontraste ein: 4,5 : 1 für Text, 3 : 1 für große Schrift wie Überschriften und für Rahmen, Pfeile, Linien und Diagrammfarben. Geprüft werden alle Farbpaare des Themes, zum Beispiel Text auf Hintergrund, Links, Akzent und Callouts. Farben, die eine Folie selbst setzt, kennt diese Regel nicht."),
-                 L("Wähle im Theme-Editor eine hellere oder dunklere Farbe. Der Editor zeigt den Kontrast jedes Paares an."), ["1.4.3", "1.4.11"]),
-        checked(.tokenColors, .colorAndContrast, L("Farben aus dem Theme"),
-                 L("Farben in der Folie kommen aus den Tokens des Themes, weil die App nur dort den Kontrast sichert. Eine feste Farbe, zum Beispiel #…, rgb() oder ein Farbname, im style-Attribut, in einem <style>-Block oder in SVG kann sie nicht prüfen; darum gibt es dafür einen Hinweis."),
-                 L("Nimm Klassen wie muted oder box, <mark> zum Hervorheben oder var(--color-…). Bleibt die feste Farbe, prüfe den Kontrast selbst (4,5 : 1 für Text)."), ["1.4.3"], steps: [.toCheck]),
-        checked(.background, .colorAndContrast, L("Hintergrund"),
-                 L("Der Text auf dem Hintergrund einer Folie muss an allen Stellen lesbar bleiben (4,5 : 1, für Überschriften 3 : 1)."),
-                 L("Setze den Hintergrund im Reiter „Hintergrund“ und wähle hellere oder dunklere Farben, bei einem Bild Abschwächen, Titel im Kasten oder eine andere Textfarbe auf Bild."), ["1.4.3"], steps: [.violation, .toCheck]),
-        `internal`(partially(.textOnImage, .colorAndContrast, L("Text auf Bild"),
-                 L("Ein Hintergrundbild ohne Abschwächen und ohne Kasten bekommt immer einen Hinweis, den Kontrast des Textes selbst zu prüfen. Der Hinweis nennt keinen Wert."),
-                 L("Wähle Bild abschwächen, Titel im Kasten oder eine andere Textfarbe auf Bild."), ["1.4.3"], steps: [.toCheck])),
-        themselves("color-not-alone", .colorAndContrast, L("Farbe und Lage nicht als einziges Mittel"),
-               L("Informationen, Anweisungen und Verweise hängen nicht nur an Farbe, Form oder Lage („siehe die rote Spalte“, „im Kasten rechts“). Callouts und Diagramme der App haben dafür ein zweites Merkmal, ein Symbol oder die Beschriftung der Werte."),
-               L("Nenne den Namen oder den Inhalt statt Farbe oder Lage und ergänze zur Farbe Text, ein Symbol oder ein Muster."), ["1.3.3", "1.4.1"]),
+        checked(.contrast, .colorAndContrast, L("Contrast in the theme"),
+                 L("The colors of the theme keep the minimum contrasts: 4.5 : 1 for text, 3 : 1 for large text such as headings and for borders, arrows, lines and chart colors. All color pairs of the theme are checked, for example text on background, links, accent and callouts. Colors that a slide sets itself are not known to this rule."),
+                 L("Choose a lighter or darker color in the theme editor. The editor shows the contrast of each pair."), ["1.4.3", "1.4.11"]),
+        checked(.tokenColors, .colorAndContrast, L("Colors from the theme"),
+                 L("Colors in the slide come from the theme tokens, because only there does the app secure the contrast. A fixed color, for example #…, rgb() or a color name, in the style attribute, in a <style> block or in SVG it cannot check; so there is a notice for it."),
+                 L("Use classes like muted or box, <mark> for emphasis, or var(--color-…). If the fixed color stays, check the contrast yourself (4.5 : 1 for text)."), ["1.4.3"], steps: [.toCheck]),
+        checked(.background, .colorAndContrast, L("Background"),
+                 L("The text on a slide’s background must stay legible at every point (4.5 : 1, 3 : 1 for headings)."),
+                 L("Set the background in the “Background” tab and choose lighter or darker colors; for an image, choose Soften, Title in a box or another text color on image."), ["1.4.3"], steps: [.violation, .toCheck]),
+        `internal`(partially(.textOnImage, .colorAndContrast, L("Text on image"),
+                 L("A background image that is neither softened nor boxed always gets a notice to check the text contrast yourself. The notice states no figure."),
+                 L("Choose Soften image, Title in a box or a different text color on image."), ["1.4.3"], steps: [.toCheck])),
+        themselves("color-not-alone", .colorAndContrast, L("Color and position not as the only means"),
+               L("Information, instructions and references do not depend on color, shape or position alone (“see the red column”, “in the box on the right”). Callouts and charts of the app have a second cue for this, an icon or the labeling of the values."),
+               L("Name the item or its content instead of color or position, and add text, an icon or a pattern to the color."), ["1.3.3", "1.4.1"]),
         // Language and links
-        checked(.language, .languageAndLinks, L("Sprache"),
-                 L("Das Deck hat eine gültige Sprache, damit Screenreader die richtige Aussprache wählen. Fremdsprachige Passagen haben ein gültiges lang-Attribut."),
-                 L("Wähle die Sprache beim HTML-Export. Setze um jeden fremdsprachigen Ausdruck ein <span lang=\"en\">."), ["3.1.1", "3.1.2"]),
-        checked(.links, .languageAndLinks, L("Linktexte"),
-                 L("Ein guter Linktext beschreibt sein Ziel, allein oder im Zusammenhang mit dem umgebenden Satz. „hier“, „mehr“ und nackte URLs werden nicht empfohlen. Ein Link ohne Text ist für Screenreader nicht erkennbar."),
-                 L("Schreibe, wohin der Link führt, zum Beispiel „Zur WCAG-Spezifikation“ statt „hier“."), ["2.4.4"], steps: [.toCheck]),
+        checked(.language, .languageAndLinks, L("Language"),
+                 L("The deck has a valid language so that screen readers choose the right pronunciation. Passages in another language have a valid lang attribute."),
+                 L("Choose the language when exporting to HTML. Wrap every expression in another language in a <span lang=\"en\">."), ["3.1.1", "3.1.2"]),
+        checked(.links, .languageAndLinks, L("Link texts"),
+                 L("A good link text describes its destination, on its own or together with the surrounding sentence. “here”, “more” and bare URLs are not recommended. A link without text cannot be identified by screen readers."),
+                 L("Write where the link leads, for example “To the WCAG specification” instead of “here”."), ["2.4.4"], steps: [.toCheck]),
         // Motion
-        `internal`(checked(.motion, .structure, L("Bewegung"),
-                 L("Eine Folie mit animation, transition oder @keyframes bekommt einen Hinweis: Im Vortrag kann das Publikum die Bewegung nicht abschalten. Nichts bewegt sich von selbst länger als 5 Sekunden, nichts blitzt öfter als dreimal pro Sekunde, und was sich bewegt, steht auch ohne Bewegung lesbar da. Laufschrift (<marquee>) und <blink> sind ein Verstoß. Im HTML-Export schaltet die App Bewegung ab, wenn das System „Bewegung reduzieren“ meldet."),
-                 L("Halte die Bewegung kurz und ruhig oder nimm statischen Text."), ["2.2.2", "2.3.3"], steps: [.violation, .toCheck])),
-        `internal`(themselves("flashing", .structure, L("Nichts blitzt"),
-               L("Nichts blitzt öfter als dreimal pro Sekunde, auch nicht in Videos oder GIFs."),
-               L("Entferne schnelle Hell-Dunkel-Wechsel."), ["2.3.1"])),
+        `internal`(checked(.motion, .structure, L("Motion"),
+                 L("A slide with animation, transition or @keyframes gets a notice: in a talk the audience cannot turn the motion off. Nothing moves by itself for longer than 5 seconds, nothing flashes more than three times a second, and whatever moves is also readable without motion. Scrolling text (<marquee>) and <blink> are a violation. In the HTML export the app turns motion off when the system reports “Reduce motion”."),
+                 L("Keep motion short and calm, or use static text."), ["2.2.2", "2.3.3"], steps: [.violation, .toCheck])),
+        `internal`(themselves("flashing", .structure, L("Nothing flashes"),
+               L("Nothing flashes more than three times per second, not even in videos or GIFs."),
+               L("Remove rapid light-dark changes."), ["2.3.1"])),
         // Internal, not on the rules page (ADR 0038): motion (the Theme has no concept for it yet), app structure and diagrams (a limit of the presentation, not an accessibility issue: the table remains)
-        `internal`(checked(.charts, .structure, L("Diagramme"),
-                 L("Die Tabelle hinter einem Diagramm lässt sich nicht zeichnen und bleibt deshalb als Tabelle sichtbar. Jede Zelle braucht eine Zahl; ein Donut verträgt keine negativen Werte und höchstens sechs Teile, und bei mehr als 24 Werten können sich Beschriftungen überdecken."),
-                 L("Gib jeder Zelle eine Zahl, fasse kleine Teile zusammen und zeige weniger Werte, wenn sich Beschriftungen überdecken."), [], steps: [.toCheck])),
-`internal`(partially(.buildingBlocks, .structure, L("Bausteine passend verwenden"),
-                 L("Ablauf (flow-horizontal, flow-vertical), Zyklus (cycle) und Pyramide (pyramid) sind geordnete Listen <ol>, eine Hierarchie (hierarchy) enthält verschachtelte Listen. Ob die Reihenfolge wirklich zählt, prüfst du selbst: <ol> für Reihenfolgen, sonst <ul>."),
-                 L("Nimm <ol class=\"flow-horizontal\"> für Schritte, <ul class=\"group-horizontal\"> für Gruppen ohne Reihenfolge und eine verschachtelte Liste für <ul class=\"hierarchy\">."), ["1.3.1"], steps: [.toCheck])),
-        `internal`(checked(.slideType, .structure, L("Folienart"),
-                 L("Die Folienart ist eine Eigenschaft der Folie. Ihre Hülle, die Klasse im HTML, steht nicht im HTML der Folie."),
-                 L("Wähle die Folienart in den Folieneinstellungen und entferne die Klasse aus dem HTML."), [], steps: [.toCheck])),
+        `internal`(checked(.charts, .structure, L("Charts"),
+                 L("The table behind a chart cannot be drawn and therefore stays visible as a table. Every cell needs a number; a donut cannot have negative values and at most six parts, and with more than 24 values labels can overlap."),
+                 L("Give every cell a number, merge small parts and show fewer values if labels overlap."), [], steps: [.toCheck])),
+`internal`(partially(.buildingBlocks, .structure, L("Use building blocks fittingly"),
+                 L("Flow (flow-horizontal, flow-vertical), cycle (cycle) and pyramid (pyramid) are ordered lists <ol>, a hierarchy (hierarchy) contains nested lists. Whether the order really matters is up to you: <ol> for sequences, otherwise <ul>."),
+                 L("Use <ol class=\"flow-horizontal\"> for steps, <ul class=\"group-horizontal\"> for groups without an order and a nested list for <ul class=\"hierarchy\">."), ["1.3.1"], steps: [.toCheck])),
+        `internal`(checked(.slideType, .structure, L("Slide type"),
+                 L("The slide type is a property of the slide. Its wrapper, the class in the HTML, is not in the HTML of the slide."),
+                 L("Choose the slide type in the slide settings and remove the class from the HTML."), [], steps: [.toCheck])),
     ] }
 
     private static func `internal`(_ entry: Entry) -> Entry {

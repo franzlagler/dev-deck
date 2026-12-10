@@ -190,10 +190,10 @@ public enum MediaError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .mediumMissing(let name): L("Ein Medium „\(name)“ gibt es im Deck nicht.")
-        case .otherKind: L("Die neue Datei hat ein anderes Format als das Medium. Wähle eine Datei mit derselben Endung.")
-        case .nameEmpty: L("Der Name braucht mindestens einen Buchstaben oder eine Ziffer.")
-        case .nameAssigned(let name): L("Ein Medium „\(name)“ gibt es im Deck schon.")
+        case .mediumMissing(let name): L("There is no media item “\(name)” in the deck.")
+        case .otherKind: L("The new file has a different format than the media item. Choose a file with the same extension.")
+        case .nameEmpty: L("The name needs at least one letter or digit.")
+        case .nameAssigned(let name): L("A media item “\(name)” already exists in the deck.")
         }
     }
 }
@@ -212,7 +212,7 @@ public struct ReferenceErrors: Equatable, Sendable {
     }
 
     public var message: String {
-        L("„\(reference)“ gibt es im Deck nicht. Füge das Medium hinzu oder korrigiere den Verweis.")
+        L("“\(reference)” does not exist in the deck. Add the media item or fix the reference.")
     }
 }
 

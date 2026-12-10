@@ -163,25 +163,25 @@ public enum Charts {
         guard let kind = kind(of: table) else { return [] }
         let different = language.lowercased().hasPrefix("de") ? "en" : "de"
         guard let data = data(from: table, language: language) ?? data(from: table, language: different) else {
-            return [L("Die Tabelle lässt sich nicht als Diagramm zeichnen: Jede Zelle außer den Köpfen braucht eine Zahl, und jede Zeile gleich viele Zellen.")]
+            return [L("The table cannot be drawn as a chart: every cell except the headers needs a number, and every row the same number of cells.")]
         }
         let values = data.allValues
         switch kind {
         case .donut:
             let first = data.rows[0].values
             if first.contains(where: { $0 < 0 }) || first.reduce(0, +) <= 0 {
-                return [L("Ein Donutdiagramm braucht Werte über null; negative Werte lassen sich nicht als Anteile zeigen.")]
+                return [L("A donut chart needs values above zero; negative values cannot be shown as shares.")]
             }
             if first.count > 6 {
-                return [L("Ein Donutdiagramm mit mehr als sechs Teilen ist schwer zu lesen. Fasse kleine Teile zu „Sonstige“ zusammen.")]
+                return [L("A donut chart with more than six parts is hard to read. Merge small parts into “Other”.")]
             }
         case .barStacked:
             if values.contains(where: { $0 < 0 }) {
-                return [L("Gestapelte Balken lassen sich mit negativen Werten nicht zeichnen.")]
+                return [L("Stacked bars cannot be drawn with negative values.")]
             }
         case .bar, .barHorizontal:
             if values.count > 24 {
-                return [L("Das Diagramm hat sehr viele Werte; die Beschriftungen können sich überdecken. Zeige weniger Werte oder teile es auf.")]
+                return [L("The chart has very many values; labels may overlap. Show fewer values or split it up.")]
             }
         }
         return []

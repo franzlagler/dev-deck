@@ -22,7 +22,7 @@ struct DevDeckApp: App {
 
     var body: some Scene {
         // At launch without an open file: the Theme picker instead of the Open dialog (ADR 0068).
-        Window("Neue Präsentation", id: NewDeckWindow.windowID) {
+        Window("New Presentation", id: NewDeckWindow.windowID) {
             NewDeckWindow()
                 .frame(minWidth: 640, idealWidth: 760, minHeight: 460, idealHeight: 560)
         }
@@ -37,7 +37,7 @@ struct DevDeckApp: App {
             CommandGroup(replacing: .help) { HelpCommands() }
             // About window with the app's subtitle (ADR 0017).
             CommandGroup(replacing: .appInfo) {
-                Button("Über \(Product.name)") {
+                Button("About \(Product.name)") {
                     NSApplication.shared.orderFrontStandardAboutPanel(options: [
                         .credits: NSAttributedString(string: Product.subtitle,
                                                      attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
@@ -48,17 +48,17 @@ struct DevDeckApp: App {
         }
 
         // Without an open deck: the Theme library as an ordinary window (with a deck: modal in the deck window).
-        Window("Dev Deck Hilfe", id: HelpWindow.windowID) {
+        Window("Dev Deck Help", id: HelpWindow.windowID) {
             HelpWindow()
                 .frame(minWidth: 620, idealWidth: 760, minHeight: 440, idealHeight: 600)
         }
 
-        Window("Klassen-Referenz", id: ClassesReference.windowID) {
+        Window("Class reference", id: ClassesReference.windowID) {
             ClassesReference()
                 .frame(minWidth: 760, idealWidth: 900, minHeight: 520, idealHeight: 700)
         }
 
-        Window("Regeln", id: RulesReference.windowID) {
+        Window("Rules", id: RulesReference.windowID) {
             RulesReference()
                 .frame(minWidth: 520, idealWidth: 640, minHeight: 480, idealHeight: 720)
         }

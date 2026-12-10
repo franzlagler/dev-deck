@@ -41,7 +41,7 @@ struct AgentSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Agent verwenden", isOn: $allowed)
+                Toggle("Use the agent", isOn: $allowed)
                     .onChange(of: allowed) { _, new in
                         if new {
                             installHelper()
@@ -52,25 +52,25 @@ struct AgentSettings: View {
                     }
             } footer: {
                 Text(allowed
-                     ? "Claude kommt über Claude Code oder Claude Desktop und liest und bearbeitet das vorderste Deck. Dev Deck selbst ruft keine KI auf."
-                     : "Aus: Es läuft keine Verbindung, und kein Programm kommt an Dev Deck heran. Schalte es ein, wenn Claude mit deinen Decks arbeiten soll.")
+                     ? "Claude comes through Claude Code or Claude Desktop and reads and edits the frontmost deck. Dev Deck itself calls no AI."
+                     : "Off: no connection runs, and no program can reach Dev Deck. Turn it on when Claude should work with your decks.")
             }
 
             if allowed {
                 statusHeader
                 setUp
                 Section {
-                    Picker("Rechte", selection: $permissions) {
+                    Picker("Permissions", selection: $permissions) {
                         ForEach(AgentPermissions.allCases, id: \.rawValue) { Text($0.name).tag($0.rawValue) }
                     }
                     if let step = AgentPermissions(rawValue: permissions) {
                         Label(step.explanation, systemImage: "info.circle").font(.callout).foregroundStyle(.secondary)
                     }
-                    Toggle("Fenster markieren, wenn Claude arbeitet", isOn: $marker)
+                    Toggle("Highlight the window while Claude is working", isOn: $marker)
                 } header: {
-                    Text("Was Claude darf")
+                    Text("What Claude may do")
                 } footer: {
-                    Text("Löschen von Folien ist standardmäßig aus. Wer etwas nicht darf, bekommt eine Meldung und fragt dich.")
+                    Text("Deleting slides is off by default. Whatever Claude may not do returns a message, and it asks you.")
                 }
                 connection
             }
@@ -118,43 +118,43 @@ struct AgentSettings: View {
         guard s == .connected else { return s.title }
         let programs = configuredPrograms
         let names = programs.map(\.name).formatted(.list(type: .and))
-        return programs.count == 1 ? String(localized: "\(names) ist verbunden") : String(localized: "\(names) sind verbunden")
+        return programs.count == 1 ? String(localized: "\(names) is connected") : String(localized: "\(names) are connected")
     }
 
     private func statusText(_ s: AgentSetup.Status) -> String {
         guard s == .connected else { return s.explanation }
         let missing = AgentProgram.allCases.filter { !isConfigured($0) }
-        return missing.isEmpty ? s.explanation : String(localized: "\(missing.map(\.name).formatted(.list(type: .and))) fehlt noch.")
+        return missing.isEmpty ? s.explanation : String(localized: "\(missing.map(\.name).formatted(.list(type: .and))) is still missing.")
     }
 
     @ViewBuilder private var setUp: some View {
         let locked = helper == .locked
         let ready = helper == .current
         Section {
-            step(1, ready || locked ? "Verbindung installiert" : "Verbindung installieren", done: ready || locked) {
-                LabeledContent("Hilfsprogramm") {
+            step(1, ready || locked ? "Connection installed" : "Install connection", done: ready || locked) {
+                LabeledContent("Helper") {
                     Label(helperText, systemImage: ready ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(ready ? Color.green : Color.orange)
                 }
-                .help("Claude startet es von diesem festen Ort, nicht aus der App: So bleibt die Verbindung, wenn du die App verschiebst oder aktualisierst.")
+                .help("Claude starts it from this fixed place, not from the app, so the connection survives when you move or update the app.")
                 if helper == .missing || helper == .outdated {
-                    Button("Hilfsprogramm installieren") { installHelper() }
+                    Button("Install helper") { installHelper() }
                 }
             }
             if locked {
-                step(2, "Freigeben", done: false) {
-                    Text("macOS hält die kopierte Datei zurück, weil sie aus der Sandbox der App stammt. Führe einmal im Terminal aus:")
+                step(2, "Allow", done: false) {
+                    Text("macOS holds back the copied file because it comes from the app's sandbox. Run this once in Terminal:")
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     Text(HelperInstallation.releaseCommand).font(.callout.monospaced()).textSelection(.enabled)
                     HStack {
-                        Button(copied == "release" ? "Kopiert" : "Befehl kopieren") { copy(HelperInstallation.releaseCommand, "release") }
-                        Button("Erneut prüfen") { helper = HelperInstallation.state }
+                        Button(copied == "release" ? "Copied" : "Copy Command") { copy(HelperInstallation.releaseCommand, "release") }
+                        Button("Check again") { helper = HelperInstallation.state }
                     }
                 }
             }
             VStack(alignment: .leading, spacing: 10) {
                 Label {
-                    Text("Mit Claude verbinden").font(.headline)
+                    Text("Connect to Claude").font(.headline)
                 } icon: {
                     Image(systemName: "\(locked ? 3 : 2).circle").foregroundStyle(.secondary)
                 }
@@ -165,20 +165,20 @@ struct AgentSettings: View {
             .disabled(locked)
             .opacity(locked ? 0.5 : 1)
             if ready || locked {
-                Button("Zurücksetzen …", role: .destructive) { confirmReset = true }
-                    .help("Löscht ~/.devdeck und installiert das Hilfsprogramm neu.")
+                Button("Reset …", role: .destructive) { confirmReset = true }
+                    .help("Deletes ~/.devdeck and installs the helper again.")
             }
         } header: {
-            Text("Einrichten")
+            Text("Set up")
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             helper = HelperInstallation.state
             entered = Self.checkEntries()
         }
-        .confirmationDialog("Hilfsprogramm zurücksetzen?", isPresented: $confirmReset) {
-            Button("Zurücksetzen", role: .destructive) { setBack() }
+        .confirmationDialog("Reset helper?", isPresented: $confirmReset) {
+            Button("Reset", role: .destructive) { setBack() }
         } message: {
-            Text("Der Ordner ~/.devdeck wird gelöscht und neu angelegt. Einträge in Claude Code oder Claude Desktop bleiben bestehen.")
+            Text("The ~/.devdeck folder is deleted and created again. Entries in Claude Code or Claude Desktop stay.")
         }
     }
 
@@ -213,7 +213,7 @@ struct AgentSettings: View {
         HStack(alignment: .center, spacing: 0) {
             node("sparkles.rectangle.stack", "Dev Deck", color: .green)
             line
-            node(locked ? "lock.fill" : "powerplug.fill", "Verbindung", color: locked ? .orange : .green)
+            node(locked ? "lock.fill" : "powerplug.fill", "Connection", color: locked ? .orange : .green)
             line
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(AgentProgram.allCases, id: \.self) { p in
@@ -223,7 +223,7 @@ struct AgentSettings: View {
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Dev Deck, Verbindung, \(AgentProgram.allCases.map { "\($0.name): " + (isConfigured($0) ? String(localized: "connected") : String(localized: "not configured")) }.joined(separator: ", "))"))
+        .accessibilityLabel(Text("Dev Deck, connection, \(AgentProgram.allCases.map { "\($0.name): " + (isConfigured($0) ? String(localized: "connected") : String(localized: "not configured")) }.joined(separator: ", "))"))
     }
 
     private var line: some View {
@@ -266,29 +266,29 @@ struct AgentSettings: View {
     }
 
     private func stateText(_ p: AgentProgram, ok: Bool) -> String {
-        guard ok else { return String(localized: "noch nicht eingerichtet") }
+        guard ok else { return String(localized: "not set up yet") }
         if let date = state.seen(p) {
-            return String(localized: "zuletzt gesehen \(date.formatted(.relative(presentation: .named)))")
+            return String(localized: "last seen \(date.formatted(.relative(presentation: .named)))")
         }
-        return String(localized: "eingetragen")
+        return String(localized: "set up")
     }
 
     @ViewBuilder private func programContent(_ p: AgentProgram, ok: Bool) -> some View {
         switch p {
         case .claudeCode:
-            Text("Einmal im Terminal ausführen:").foregroundStyle(.secondary)
+            Text("Run once in the terminal:").foregroundStyle(.secondary)
             Text(HelperInstallation.claudeCodeCommand).font(.callout.monospaced()).textSelection(.enabled)
-            Button(copied == "code" ? "Kopiert" : "Befehl kopieren") { copy(HelperInstallation.claudeCodeCommand, "code") }
+            Button(copied == "code" ? "Copied" : "Copy Command") { copy(HelperInstallation.claudeCodeCommand, "code") }
         case .claudeDesktop:
-            Button("In Claude Desktop eintragen …") { wouldA() }
+            Button("Add to Claude Desktop…") { wouldA() }
             if let message {
                 Text(message).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            DisclosureGroup("Eintrag selbst einfügen") {
+            DisclosureGroup("Add the entry yourself") {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(HelperInstallation.claudeDesktopEntry).font(.callout.monospaced()).textSelection(.enabled)
-                    Button(copied == "desktop" ? "Kopiert" : "Eintrag kopieren") { copy(HelperInstallation.claudeDesktopEntry, "desktop") }
-                    Text("In ~/Library/Application Support/Claude/claude_desktop_config.json unter „mcpServers“ einfügen, Claude Desktop beenden (⌘Q) und neu starten.")
+                    Button(copied == "desktop" ? "Copied" : "Copy Entry") { copy(HelperInstallation.claudeDesktopEntry, "desktop") }
+                    Text("Add it to ~/Library/Application Support/Claude/claude_desktop_config.json under “mcpServers”, quit Claude Desktop (⌘Q) and start it again.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -297,7 +297,7 @@ struct AgentSettings: View {
 
     private func setBack() {
         do { try HelperInstallation.setBack() } catch {
-            message = String(localized: "Das Hilfsprogramm ließ sich nicht installieren: \(error.localizedDescription)")
+            message = String(localized: "The helper could not be installed: \(error.localizedDescription)")
         }
         helper = HelperInstallation.state
     }
@@ -305,16 +305,16 @@ struct AgentSettings: View {
     private var helperText: String {
         switch helper {
         case .current: HelperInstallation.displayPath
-        case .missing: String(localized: "Nicht installiert")
-        case .outdated: String(localized: "Veraltet")
-        case .locked: String(localized: "Von macOS gesperrt")
-        case .withoutSource: String(localized: "In dieser App nicht gefunden")
+        case .missing: String(localized: "Not installed")
+        case .outdated: String(localized: "Out of date")
+        case .locked: String(localized: "Blocked by macOS")
+        case .withoutSource: String(localized: "Not found in this app")
         }
     }
 
     private func installHelper() {
         do { try HelperInstallation.install() } catch {
-            message = String(localized: "Das Hilfsprogramm ließ sich nicht installieren: \(error.localizedDescription)")
+            message = String(localized: "The helper could not be installed: \(error.localizedDescription)")
         }
         helper = HelperInstallation.state
     }
@@ -323,7 +323,7 @@ struct AgentSettings: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         copied = kind
-        AccessibilityNotification.Announcement(String(localized: "Kopiert")).post()
+        AccessibilityNotification.Announcement(String(localized: "Copied")).post()
     }
 
     /// Enters Dev Deck into `claude_desktop_config.json`: The person picks the file (or Claude's folder) themselves – the app
@@ -335,8 +335,8 @@ struct AgentSettings: View {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
-        panel.prompt = String(localized: "Eintragen")
-        panel.message = String(localized: "Wähle claude_desktop_config.json oder den Ordner „Claude“. Dev Deck ergänzt nur seinen eigenen Eintrag.")
+        panel.prompt = String(localized: "Add")
+        panel.message = String(localized: "Choose claude_desktop_config.json or the “Claude” folder. Dev Deck only adds its own entry.")
         guard panel.runModal() == .OK, var url = panel.url else { return }
         var isFolder: ObjCBool = false
         if FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder), isFolder.boolValue {
@@ -345,28 +345,28 @@ struct AgentSettings: View {
         do {
             let new = try ClaudeDesktopConfiguration.withEntry(in: try? Data(contentsOf: url), command: HelperInstallation.target)
             try new.write(to: url)
-            message = String(localized: "Eingetragen. Beende Claude Desktop (⌘Q) und starte es neu.")
+            message = String(localized: "Added. Quit Claude Desktop (⌘Q) and start it again.")
             entered = Self.checkEntries()
-            AccessibilityNotification.Announcement(String(localized: "Eingetragen")).post()
+            AccessibilityNotification.Announcement(String(localized: "Added")).post()
         } catch let error as ClaudeDesktopConfiguration.Failure {
             message = error.message
         } catch {
-            message = String(localized: "Das Eintragen schlug fehl: \(error.localizedDescription)")
+            message = String(localized: "Adding the entry failed: \(error.localizedDescription)")
         }
     }
 
     // MARK: Connection
 
     @ViewBuilder private var connection: some View {
-        Section("Verbindung") {
+        Section("Connection") {
             LabeledContent("Status") {
                 if let port = integration.port {
-                    Label("Bereit, nur auf diesem Mac (Port \(String(port)))", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Label("Ready, on this Mac only (port \(String(port)))", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 } else {
-                    Label("Startet nicht – siehe Protokoll", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Label("Does not start – see log", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
             }
-            Button("Prüfen") { check() }
+            Button("Check") { check() }
             ForEach(check, id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary) }
         }
     }
@@ -375,9 +375,9 @@ struct AgentSettings: View {
     private func check() {
         helper = HelperInstallation.state
         var lines: [String] = []
-        lines.append(helper == .current ? String(localized: "Hilfsprogramm: vorhanden und aktuell") : helper == .locked ? String(localized: "Hilfsprogramm: von macOS gesperrt – führe den Befehl unter „Freigeben“ aus") : String(localized: "Hilfsprogramm: \(helperText) – installiere es oben"))
-        lines.append(integration.port != nil ? String(localized: "Anbindung: läuft") : String(localized: "Anbindung: läuft nicht – schalte „Agent verwenden“ aus und wieder ein"))
-        lines.append(String(localized: "Starte Claude danach neu; es lädt die Werkzeuge beim Start."))
+        lines.append(helper == .current ? String(localized: "Helper: present and up to date") : helper == .locked ? String(localized: "Helper: blocked by macOS – run the command under “Allow”") : String(localized: "Helper: \(helperText) – install it above"))
+        lines.append(integration.port != nil ? String(localized: "Connection: running") : String(localized: "Connection: not running – turn “Use the agent” off and on again"))
+        lines.append(String(localized: "Restart Claude afterwards; it loads the tools when it starts."))
         check = lines
     }
 }

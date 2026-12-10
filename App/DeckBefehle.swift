@@ -37,13 +37,13 @@ struct DeckCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .importExport) {
             // Opens the same window as the "Teilen" button in the toolbar: choose format, save or send.
-            Button("Exportieren …") { actions?.export() }
+            Button("Export …") { actions?.export() }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(!(actions?.hasSlides ?? false))
         }
 
         CommandGroup(after: .sidebar) {
-            Menu("Inspektor") {
+            Menu("Inspector") {
                 ForEach(InspectorPart.allCases, id: \.self) { part in
                     Toggle(part.name, isOn: Binding(get: { actions?.inspectorOpen == true && actions?.inspectorPart == part },
                                                     set: { _ in actions?.showInspector(part) }))
@@ -53,7 +53,7 @@ struct DeckCommands: Commands {
             .disabled(actions == nil)
         }
 
-        CommandMenu("Einfügen") {
+        CommandMenu("Insert") {
             Button("Element …") { actions?.elementGallery() }
                 .keyboardShortcut("e", modifiers: [.command, .option])
                 .disabled(!(actions?.hasTargetSlide ?? false))
@@ -66,24 +66,24 @@ struct DeckCommands: Commands {
                 }
             }
             Divider()
-            Button("Medium hinzufügen …") { actions?.mediumAdd() }
+            Button("Add Media …") { actions?.mediumAdd() }
                 .disabled(actions == nil)
         }
 
-        CommandMenu("Folie") {
-            Button("Neue Folie …") { actions?.newSlide() }
+        CommandMenu("Slide") {
+            Button("New Slide …") { actions?.newSlide() }
                 .keyboardShortcut("n", modifiers: [.command, .option])
                 .disabled(actions == nil)
             Divider()
-            Button("Folie nach oben") { actions?.slideByUp() }
+            Button("Move Slide Up") { actions?.slideByUp() }
                 .keyboardShortcut(.upArrow, modifiers: [.command, .option])
                 .disabled(!(actions?.canByUp ?? false))
-            Button("Folie nach unten") { actions?.slideByBottom() }
+            Button("Move Slide Down") { actions?.slideByBottom() }
                 .keyboardShortcut(.downArrow, modifiers: [.command, .option])
                 .disabled(!(actions?.canByBottom ?? false))
             Divider()
             // Deliberately without a shortcut: ⌘⌫ deletes the line in text fields and must never delete a slide.
-            Button("Folie löschen") { actions?.slideDelete() }
+            Button("Delete Slide") { actions?.slideDelete() }
                 .disabled(!(actions?.hasTargetSlide ?? false))
         }
 
@@ -93,8 +93,8 @@ struct DeckCommands: Commands {
             ThemesManageCommand()
         }
 
-        CommandMenu("Abspielen") {
-            Button("Präsentieren") { actions?.present() }
+        CommandMenu("Play") {
+            Button("Present") { actions?.present() }
                 .keyboardShortcut("p", modifiers: [.command, .option])
                 .disabled(!(actions?.hasSlides ?? false))
         }

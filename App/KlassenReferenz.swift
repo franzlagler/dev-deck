@@ -44,7 +44,7 @@ struct ClassesReference: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $group) {
-                Label("Alle Klassen", systemImage: "list.bullet").tag("")
+                Label("All classes", systemImage: "list.bullet").tag("")
                 ForEach(groups, id: \.name) { g in
                     Label(g.name, systemImage: g.symbol).tag(g.name)
                 }
@@ -62,8 +62,8 @@ struct ClassesReference: View {
                 }
                 .padding(20)
             }
-            .navigationTitle(group.isEmpty ? String(localized: "Klassen-Referenz") : group)
-            .searchable(text: $search, prompt: Text("Klasse oder Beschreibung suchen"))
+            .navigationTitle(group.isEmpty ? String(localized: "Class reference") : group)
+            .searchable(text: $search, prompt: Text("Search classes or descriptions"))
         }
     }
 }
@@ -97,12 +97,12 @@ private struct ClassesCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
                     .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 6))
-                    .accessibilityLabel("Beispiel: \(entry.example)")
-                Button(copied ? "Kopiert" : "Beispiel kopieren", systemImage: copied ? "checkmark" : "doc.on.doc") {
+                    .accessibilityLabel("Example: \(entry.example)")
+                Button(copied ? "Copied" : "Copy example", systemImage: copied ? "checkmark" : "doc.on.doc") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(entry.example, forType: .string)
                     copied = true
-                    AccessibilityNotification.Announcement(String(localized: "Beispiel kopiert")).post()
+                    AccessibilityNotification.Announcement(String(localized: "Example copied")).post()
                 }
                 .buttonStyle(.borderless)
             }
@@ -113,12 +113,12 @@ private struct ClassesCard: View {
                     .frame(width: 220)
                     .slidesFrame()
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Schema von \(entry.name)")
+                    .accessibilityLabel("Diagram of \(entry.name)")
             } else {
                 ThemePreview(theme: theme, slide: Classes.exampleSlide(entry), media: [:], margin: 0, lowercase: true)
                     .frame(width: 220)
                     .slidesFrame()
-                    .accessibilityLabel("Vorschau von \(entry.name) im Theme \(theme.displayName)")
+                    .accessibilityLabel("Preview of \(entry.name) in the theme \(theme.displayName)")
             }
         }
         .padding(14)
@@ -221,7 +221,7 @@ struct ClassesReferenceCommand: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Klassen nachschlagen") { openWindow(id: ClassesReference.windowID) }
+        Button("Look Up Classes") { openWindow(id: ClassesReference.windowID) }
             .keyboardShortcut("r", modifiers: [.command, .option])
     }
 }

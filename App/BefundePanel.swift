@@ -29,14 +29,14 @@ struct FindingsPanel: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: showOverview) {
-                    Label("Gesamtübersicht", systemImage: "chevron.left")
+                    Label("Overview", systemImage: "chevron.left")
                 }
                 .buttonStyle(.link)
                 if !slidesTitle.isEmpty {
                     Text(slidesTitle).font(.callout).foregroundStyle(.secondary)
                 }
                 if empty {
-                    Label("Keine Befunde auf dieser Folie", systemImage: "checkmark.circle.fill")
+                    Label("No findings on this slide", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                 }
                 step(.violation, in: findings)
@@ -44,15 +44,15 @@ struct FindingsPanel: View {
                 step(.toCheck, in: findings)
                 if (hasViolation || hasToCheck) && hasError { Divider() }
                 if hasError {
-                    group(title: Text("Verweise und Schritte"), symbol: "link.badge.plus", color: .secondary,
+                    group(title: Text("References and steps"), symbol: "link.badge.plus", color: .secondary,
                            count: referenceErrors.count + stepError.count) {
                         ForEach(Array(referenceErrors.enumerated()), id: \.offset) { _, error in
                             line(symbol: "photo.badge.exclamationmark", color: .red,
-                                  text: Text("Verweisfehler: \(error.message)"), rule: nil)
+                                  text: Text("Broken reference: \(error.message)"), rule: nil)
                         }
                         ForEach(Array(stepError.enumerated()), id: \.offset) { _, error in
                             line(symbol: "list.number", color: .orange,
-                                  text: Text("Code-Schritte: \(error.message)"), rule: nil)
+                                  text: Text("Code steps: \(error.message)"), rule: nil)
                         }
                     }
                 }
@@ -61,13 +61,13 @@ struct FindingsPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .safeAreaInset(edge: .bottom) {
-            Button("Alle Regeln …", systemImage: "book") { showRule(nil) }
+            Button("All rules …", systemImage: "book") { showRule(nil) }
                 .buttonStyle(.link)
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.bar)
         }
-        .accessibilityLabel("Befunde")
+        .accessibilityLabel("Issues")
     }
 
     @ViewBuilder
@@ -81,7 +81,7 @@ struct FindingsPanel: View {
                     line(symbol: finding.rule.info.symbol, color: color, text: Text(verbatim: finding.message),
                           rule: finding.rule, step: step)
                     if finding.rule == .textOnImage {
-                        Button("Lesbarkeit öffnen", systemImage: "arrow.right", action: showBackground)
+                        Button("Open readability", systemImage: "arrow.right", action: showBackground)
                             .controlSize(.small)
                             .padding(.leading, 24)
                     }
@@ -121,8 +121,8 @@ struct FindingsPanel: View {
                 if let rule, RuleCatalog.isListed(rule) {
                     Button(rule.info.title) { showRule(rule.rawValue) }
                         .buttonStyle(.link).font(.caption)
-                        .help("Regel in der Regelseite zeigen")
-                        .accessibilityLabel("Regel: \(rule.info.title)")
+                        .help("Show the rule on the rules page")
+                        .accessibilityLabel("Rule: \(rule.info.title)")
                 }
             }
         }
@@ -140,24 +140,24 @@ struct FindingsOverview: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Befunde im Deck").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                Text("Findings in deck").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 if overview.isEmpty {
-                    Label("Keine Befunde im Deck", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Label("No findings in deck", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 }
                 HStack(spacing: 8) {
-                    counter(overview.violations, Text("Verstöße"), .red, symbol: Finding.Step.violation.symbol)
-                    counter(overview.toCheck, Text("Hinweis"), .orange, symbol: Finding.Step.toCheck.symbol)
-                    counter(overview.slidesWithFindings, Text("von \(overview.slidesTotal) Folien"), .secondary, symbol: nil)
+                    counter(overview.violations, Text("Violations"), .red, symbol: Finding.Step.violation.symbol)
+                    counter(overview.toCheck, Text("Notice"), .orange, symbol: Finding.Step.toCheck.symbol)
+                    counter(overview.slidesWithFindings, Text("of \(overview.slidesTotal) slides"), .secondary, symbol: nil)
                 }
                 if !overview.slides.isEmpty {
-                    Text("Folien mit Befunden").font(.headline).accessibilityAddTraits(.isHeader)
+                    Text("Slides with findings").font(.headline).accessibilityAddTraits(.isHeader)
                     VStack(spacing: 6) {
                         ForEach(overview.slides, id: \.slideID) { slide in line(slide) }
                     }
                 }
                 if !overview.deck.isEmpty {
                     Divider()
-                    Text("Im ganzen Deck").font(.headline).accessibilityAddTraits(.isHeader)
+                    Text("In the whole deck").font(.headline).accessibilityAddTraits(.isHeader)
                     ForEach(Array(overview.deck.enumerated()), id: \.offset) { _, finding in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Image(systemName: finding.rule.info.symbol)
@@ -181,13 +181,13 @@ struct FindingsOverview: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .safeAreaInset(edge: .bottom) {
-            Button("Alle Regeln …", systemImage: "book") {
+            Button("All rules …", systemImage: "book") {
                 RulesTarget.shared.rule = nil
                 openWindow(id: RulesReference.windowID)
             }
             .buttonStyle(.link).padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.bar)
         }
-        .accessibilityLabel("Befunde im Deck")
+        .accessibilityLabel("Findings in deck")
     }
 
     /// Counter in the color of the level: tinted surface, border and symbol – text stays in the primary color so that contrast holds.
@@ -212,7 +212,7 @@ struct FindingsOverview: View {
     private func line(_ slide: FindingsOverview.SlideInfo) -> some View {
         Button { select(slide.slideID) } label: {
             HStack(spacing: 8) {
-                Text("Folie \(slide.number)").monospacedDigit()
+                Text("Slide \(slide.number)").monospacedDigit()
                 Spacer(minLength: 4)
                 if slide.violations > 0 { capsule(slide.violations, .red, .white, "xmark.octagon.fill") }
                 if slide.toCheck > 0 { capsule(slide.toCheck, .orange, .black, "exclamationmark.triangle.fill") }
@@ -224,7 +224,7 @@ struct FindingsOverview: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Folie \(slide.number), \(slide.title ?? String(localized: "Without Title")), \(slide.violations) Verstöße, \(slide.toCheck) Hinweise"))
+        .accessibilityLabel(Text("Slide \(slide.number), \(slide.title ?? String(localized: "Without Title")), \(slide.violations) violations, \(slide.toCheck) notices"))
     }
 
     private func capsule(_ count: Int, _ reason: Color, _ font: Color, _ symbol: String) -> some View {

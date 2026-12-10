@@ -10,23 +10,23 @@ struct PDFOptions: View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle(isOn: $options.withTextVersion) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Barrierefreie Textfassung (HTML) beilegen")
-                    Text("Eine HTML-Datei mit allen Inhalten und Textalternativen, ohne Gestaltung.")
+                    Text("Include accessible text version (HTML)")
+                    Text("An HTML file with all content and text alternatives, without styling.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             Toggle(isOn: $options.withNotes) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Speaker Notes einschließen")
-                    Text("Im PDF unter jeder Folie (A4 hochkant) und in der Textfassung.")
+                    Text("Include speaker notes")
+                    Text("In the PDF below each slide (A4 portrait) and in the text version.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             Toggle(isOn: $options.pagePerStep) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Jeden Code-Schritt als eigene Seite")
-                    Text(hasSteps ? "Wie beim Präsentieren: erst ohne Hervorhebung, dann jeder Schritt."
-                                     : "Das Deck hat keine Code-Schritte.")
+                    Text("Each code step as its own page")
+                    Text(hasSteps ? "As when presenting: first without highlighting, then each step."
+                                     : "The deck has no code steps.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

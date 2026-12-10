@@ -20,8 +20,8 @@ struct ContrastRule: Rule {
             let `is` = String(format: "%.2f", contrast)
             let expected = pair.minimum == pair.minimum.rounded() ? String(Int(pair.minimum)) : String(pair.minimum)
             return Finding(rule: id, slideID: nil,
-                          message: L("Theme: \(TokenSchema.titleText(pair.foreground)) auf \(TokenSchema.titleText(pair.background)) hat nur \(`is`) : 1 Kontrast, nötig sind \(expected) : 1.")
-                            + (pair.reasonText.map { L(" (Gestaltung: \($0))") } ?? ""))
+                          message: L("Theme: \(TokenSchema.titleText(pair.foreground)) on \(TokenSchema.titleText(pair.background)) has only \(`is`) : 1 contrast, \(expected) : 1 is required.")
+                            + (pair.reasonText.map { L(" (design option: \($0))") } ?? ""))
         }
     }
 }
@@ -56,7 +56,7 @@ struct TokenColorsRule: Rule {
         // Fixed colors are a hint, never a violation (ADR 0040): the app cannot secure their contrast.
         guard !found.isEmpty else { return [] }
         let examples = Array(Set(found)).sorted().prefix(3).map { "„\($0)“" }.joined(separator: ", ")
-        return [finding(slide, L("Feste Farben in der Slide (\(examples)). Ihren Kontrast kann die App nicht sichern. Besser sind Farben aus dem Theme: Klassen wie muted oder box und <mark> zum Hervorheben."), step: .toCheck)]
+        return [finding(slide, L("Fixed colors in the slide (\(examples)). The app cannot ensure their contrast. Colors from the theme are better: classes like muted or box and <mark> for emphasis."), step: .toCheck)]
     }
 
     // MARK: Detection

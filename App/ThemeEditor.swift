@@ -93,7 +93,7 @@ struct ThemeEditor: View {
                 Form {
                     if !editable {
                         Section {
-                            Label("„\(theme.displayName)“ gehört fest zur App. Dupliziere es, um ein eigenes Theme daraus zu machen.",
+                            Label("“\(theme.displayName)” is built into the app. Duplicate it to make your own theme.",
                                   systemImage: "lock")
                                 .foregroundStyle(.secondary)
                         }
@@ -126,7 +126,7 @@ struct ThemeEditor: View {
     @ViewBuilder private var guidesForm: some View {
         if let guides = DesignSchema.option("chart-grid") {
             Section {
-                Picker("Form der Hilfslinien", selection: Binding(get: { theme.design(guides.name) },
+                Picker("Shape of the grid lines", selection: Binding(get: { theme.design(guides.name) },
                                                                   set: { theme.designValues[guides.name] = $0 })) {
                     ForEach(guides.selection, id: \.value) { Text($0.title).tag($0.value) }
                 }
@@ -134,9 +134,9 @@ struct ThemeEditor: View {
                 .labelsHidden()
                 .disabled(!editable)
             } header: {
-                Text("Form der Hilfslinien")
+                Text("Shape of the grid lines")
             } footer: {
-                Text("Bestimmt, wie die Linien hinter den Werten in Balken- und Donutdiagrammen aussehen: keine, gepunktet, gestrichelt oder durchgezogen. Die Linien in Tabellen sind immer durchgezogen.")
+                Text("Sets how the lines behind the values in bar and donut charts look: none, dotted, dashed or solid. Lines in tables are always solid.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -172,7 +172,7 @@ private struct GroupsBar: View {
                 let problems = group.tokens.contains { !ContrastOverview.problems(of: $0.name, in: theme).isEmpty }
                 button(.group(group), name: group.name, symbol: ThemeEditor.symbol(group), warning: problems, withNames: withNames)
             }
-            button(.layouts, name: String(localized: "Vorlagen"), symbol: "widget.extralarge",
+            button(.layouts, name: String(localized: "Layouts"), symbol: "widget.extralarge",
                   warning: !theme.backgroundProblems.isEmpty, withNames: withNames)
         }
     }
@@ -200,7 +200,7 @@ private struct GroupsBar: View {
         .buttonStyle(.plain)
         .help(name)
         .accessibilityLabel(name)
-        .accessibilityValue(warning ? String(localized: "Kontrastproblem") : "")
+        .accessibilityValue(warning ? String(localized: "Contrast problem") : "")
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
@@ -240,7 +240,7 @@ struct ThemePreview: View {
         }
             .padding(margin)
             .frame(maxWidth: .infinity)
-            .accessibilityLabel("Vorschau mit dem Theme \(theme.displayName)")
+            .accessibilityLabel("Preview with the theme \(theme.displayName)")
     }
 }
 
@@ -263,13 +263,13 @@ private struct PagesArrows: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Button("Vorige Musterfolie", systemImage: "chevron.left") { page -= 1 }
+            Button("Previous sample slide", systemImage: "chevron.left") { page -= 1 }
                 .disabled(page == 0)
             Text(verbatim: "\(page + 1) / \(count)")
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
-                .accessibilityLabel("Musterfolie \(page + 1) von \(count)")
-            Button("Nächste Musterfolie", systemImage: "chevron.right") { page += 1 }
+                .accessibilityLabel("Sample slide \(page + 1) of \(count)")
+            Button("Next sample slide", systemImage: "chevron.right") { page += 1 }
                 .disabled(page >= count - 1)
         }
         .labelStyle(.iconOnly)
@@ -307,11 +307,11 @@ private struct TokenLine: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                         .help(problems.joined(separator: "\n"))
-                        .accessibilityLabel(String(localized: "Kontrastproblem"))
+                        .accessibilityLabel(String(localized: "Contrast problem"))
                         .accessibilityValue(problems.joined(separator: ", "))
                 }
                 if token.kind == .color {
-                    ColorPicker("Farbe wählen", selection: color, supportsOpacity: false)
+                    ColorPicker("Choose color", selection: color, supportsOpacity: false)
                         .labelsHidden()
                         .accessibilityLabel(token.titleText)
                 }
@@ -322,7 +322,7 @@ private struct TokenLine: View {
                     }
                     .labelsHidden()
                     .fixedSize()
-                    .accessibilityLabel("Schriftstärke der Überschriften")
+                    .accessibilityLabel("Font weight of headings")
                 } else if token.kind == .calloutStyle {
                     WidthSegments(title: token.editorTitle,
                                    segments: CalloutStyle.allCases.map { .init(value: $0.value, name: $0.name) },
@@ -344,7 +344,7 @@ private struct TokenLine: View {
                     }
                     .labelsHidden()
                     .fixedSize()
-                    .accessibilityLabel("Verhältnis der Typo-Skala")
+                    .accessibilityLabel("Type scale ratio")
                 } else if token.withStepper {
                     // Only the number is changeable, the unit is fixed behind it; empty means default again.
                     NumberField(token: token,
@@ -357,26 +357,26 @@ private struct TokenLine: View {
                         .frame(width: token.kind == .font ? 260 : 110)
                         .accessibilityLabel(token.titleText)
                 }
-                Button("Standard", systemImage: "arrow.uturn.backward") { theme.values[token.name] = nil }
+                Button("Default", systemImage: "arrow.uturn.backward") { theme.values[token.name] = nil }
                     .labelStyle(.iconOnly)
                     .disabled(theme.values[token.name] == nil)
-                    .help(token.inheritsOf.map { "Wieder wie „\(TokenSchema.titleText($0))“" } ?? "Auf den Standardwert \(token.defaultValue) zurücksetzen")
+                    .help(token.inheritsOf.map { "Same as “\(TokenSchema.titleText($0))” again" } ?? "Reset to default value \(token.defaultValue)")
             }
             if token.name == "space-slide", theme.slideMarginToNarrow {
                 // No lock, a notice: Projectors often crop the edge.
-                Label("Unter \(Int(Theme.minimumMargin)) px: Beamer können den Rand abschneiden.", systemImage: "exclamationmark.triangle.fill")
+                Label("Below \(Int(Theme.minimumMargin)) px: projectors may cut off the margin.", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
             if token.name == "size-code" {
                 // What the number yields in the body text; the lower limit of 24 px is named by the row when it applies.
                 let code = theme.codeSize
-                Text(code.atMinimum ? "Untergrenze: \(Int(code.px)) px im Fließtext" : "Ergibt \(Int(code.px.rounded())) px im Fließtext")
+                Text(code.atMinimum ? "Lower limit: \(Int(code.px)) px in body text" : "Gives \(Int(code.px.rounded())) px in body text")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(code.atMinimum ? Color.orange : Color.secondary)
             }
             if let message {
-                Label("\(message) Es gilt der Standardwert.", systemImage: "exclamationmark.triangle.fill")
+                Label("\(message) The default value applies.", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -384,7 +384,7 @@ private struct TokenLine: View {
     }
 
     private static let fontWeights = [("100", "Thin"), ("200", "Extra Light"), ("300", "Light"), ("400", "Regular"),
-                                          ("500", "Medium"), ("600", "Semibold"), ("700", "Bold"), ("800", "Extra Bold"), ("900", "Black")]
+                                          ("500", "Media item"), ("600", "Semibold"), ("700", "Bold"), ("800", "Extra Bold"), ("900", "Black")]
 
     /// Color picker ↔ hex value of the Token (sRGB, opaque).
     private var color: Binding<Color> {
@@ -433,7 +433,7 @@ private struct NumberField: View {
                     if !newValue.isEmpty, !new.hasSuffix(","), !new.hasSuffix("."), new != "-" { value = newValue }
                 }
                 .onChange(of: focus) { _, active in if !active { adopt() } }
-                .accessibilityLabel(token.unit == "px" ? String(localized: "\(token.editorTitle) in Pixeln") : token.editorTitle)
+                .accessibilityLabel(token.unit == "px" ? String(localized: "\(token.editorTitle) in pixels") : token.editorTitle)
             if !token.unit.isEmpty {
                 Text(verbatim: token.unit)
                     .foregroundStyle(.secondary)
@@ -472,8 +472,8 @@ struct ContrastOverview: View {
     var body: some View {
         if count > 0 {
             Section {
-                Label(count == 1 ? String(localized: "1 Kontrastproblem – das betroffene Token ist markiert.")
-                                  : String(localized: "\(count) Kontrastprobleme – die betroffenen Tokens sind markiert."),
+                Label(count == 1 ? String(localized: "1 contrast problem – the affected token is marked.")
+                                  : String(localized: "\(count) contrast problems – the affected tokens are marked."),
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                 // Custom colors and gradients of the Vorlagen: checked at every spot (ADR 0012).
@@ -497,7 +497,7 @@ struct ContrastOverview: View {
             let `is` = contrast(pair, theme)
             guard `is` < pair.minimum else { return nil }
             let partner = pair.foreground == token ? pair.background : pair.foreground
-            let text = String(localized: "Mit „\(TokenSchema.titleText(partner))“: \(String(format: "%.2f", `is`)) : 1, nötig \(pair.minimum == 3 ? "3" : "4.5") : 1")
+            let text = String(localized: "With “\(TokenSchema.titleText(partner))”: \(String(format: "%.2f", `is`)) : 1, \(pair.minimum == 3 ? "3" : "4.5") : 1 required")
             return text + (pair.reasonText.map { " (\($0))" } ?? "")
         }
     }
@@ -514,7 +514,7 @@ private struct DesignForm: View {
         Form {
             // The pop-up menu "Bereich" sits alone at the top; the options follow in groups (Layout, Text, Hintergrund …).
             Section {
-                Picker("Bereich", selection: $range) {
+                Picker("Area", selection: $range) {
                     ForEach(DesignSchema.rangesInLayouts, id: \.self) { Text(DesignSchema.rangeName($0)).tag($0) }
                 }
             }
@@ -533,7 +533,7 @@ private struct DesignForm: View {
                                 line(option)
                                     .disabled(!editable)
                                 if option.name == "agenda-horizontal-width" {
-                                    Text("„Gleich breit“ passt nur, wenn die Einträge ungefähr gleich lang sind. Sonst wähle „Nach Inhalt“.")
+                                    Text("“Equal width” only fits when the entries are about the same length. Otherwise choose “By content”.")
                                         .font(.caption).foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -546,21 +546,21 @@ private struct DesignForm: View {
                     }
                     if group.identifier == "arrangement" {
                         // Only for the preview above: The sizes adapt depending on whether the items have a subline.
-                        Picker("Beispiel", selection: $agendaWithSubtitle) {
-                            Text("Mit Unterzeile").tag(true)
-                            Text("Ohne Unterzeile").tag(false)
+                        Picker("Example", selection: $agendaWithSubtitle) {
+                            Text("With subline").tag(true)
+                            Text("Without subline").tag(false)
                         }
                         .pickerStyle(.segmented)
-                        .help("Nur die Vorschau: Eine Agenda ohne Unterzeilen zeigt größere Haupttexte.")
+                        .help("Preview only: an agenda without sublines shows larger main texts.")
                     }
                 }
             }
             let problems = theme.contrastPairs.filter { ($0.reason ?? "").hasPrefix(range) && !satisfies($0) }
             let backgroundProblems = theme.backgroundProblems.filter { $0.range == range }
             if !problems.isEmpty || !backgroundProblems.isEmpty {
-                Section("Kontrast") {
+                Section("Contrast") {
                     ForEach(Array(problems.enumerated()), id: \.offset) { _, pair in
-                        Label("\(TokenSchema.titleText(pair.foreground)) auf \(TokenSchema.titleText(pair.background)): \(String(format: "%.2f", contrast(pair))) : 1, nötig \(pair.minimum == 3 ? "3" : "4.5") : 1",
+                        Label("\(TokenSchema.titleText(pair.foreground)) on \(TokenSchema.titleText(pair.background)): \(String(format: "%.2f", contrast(pair))) : 1, \(pair.minimum == 3 ? "3" : "4.5") : 1 required",
                               systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
                     }
@@ -583,8 +583,8 @@ private struct DesignForm: View {
                 get: { theme.designValues[option.name] ?? option.defaultValue },
                 set: { theme.designValues[option.name] = $0 }))
                 .disabled(!active)
-                .help(active ? "Bis zu \(maxCharacter) Zeichen. {n} steht für die Zahl, z. B. No. {n} oder // {n}; ohne {n} ein festes Zeichen wie → ▸ ●. Wird nicht vorgelesen."
-                            : "Wähle bei „Zählweise“ „Eigenes Format“.")
+                .help(active ? "Up to \(maxCharacter) characters. {n} stands for the number, e.g. No. {n} or // {n}; without {n} a fixed character such as → ▸ ●. Not read aloud."
+                            : "Choose “Custom format” under “Numbering”.")
         } else {
             let selection = Binding(get: { theme.design(option.name) },
                                   set: { theme.designValues[option.name] = $0 })
@@ -596,7 +596,7 @@ private struct DesignForm: View {
                 }
                 .pickerStyle(.segmented)
                 .disabled(locked)
-                .help(locked ? String(localized: "Wähle bei „Richtung“ „Waagerecht“.") : "")
+                .help(locked ? String(localized: "Choose “Horizontal” under “Direction”.") : "")
             } else {
                 Picker(option.title, selection: selection) {
                     ForEach(option.selection, id: \.value) { Text($0.title).tag($0.value) }

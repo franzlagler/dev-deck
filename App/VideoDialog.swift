@@ -30,52 +30,52 @@ struct VideoDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Video einfügen").font(.title3.bold())
+            Text("Insert Video").font(.title3.bold())
             if videos.isEmpty {
                 ContentUnavailableView {
-                    Label("Noch keine Videos", systemImage: "play.rectangle")
+                    Label("No videos yet", systemImage: "play.rectangle")
                 } description: {
-                    Text("Füge zuerst im Medien-Bereich ein Video hinzu (MP4, MOV oder M4V).")
+                    Text("First add a video in the media sidebar (MP4, MOV or M4V).")
                 } actions: {
-                    Button("Medien öffnen") { close(); openMedia() }
+                    Button("Open Media") { close(); openMedia() }
                 }
             } else {
                 Form {
                     Picker("Video", selection: $medium) {
-                        Text("Bitte wählen").tag(String?.none)
+                        Text("Please choose").tag(String?.none)
                         ForEach(videos, id: \.self) { Text($0).tag(Optional($0)) }
                     }
-                    Picker("Ton", selection: $withTone) {
-                        Text("Mit Ton").tag(true)
-                        Text("Ohne Ton").tag(false)
+                    Picker("Sound", selection: $withTone) {
+                        Text("With sound").tag(true)
+                        Text("Without sound").tag(false)
                     }
                     .pickerStyle(.radioGroup)
                     .horizontalRadioGroupLayout()
                     if withTone {
-                        Picker("Untertitel", selection: $subtitle) {
-                            Text("Bitte wählen").tag(String?.none)
+                        Picker("Captions", selection: $subtitle) {
+                            Text("Please choose").tag(String?.none)
                             ForEach(subtitleFiles, id: \.self) { Text($0).tag(Optional($0)) }
                         }
                         if medium != nil {
                             LabeledContent("") {
-                                Button("Untertitel hinzufügen …") { subtitleIngest = true }
+                                Button("Add Captions …") { subtitleIngest = true }
                             }
                         }
                         if medium != nil && subtitleFiles.isEmpty {
-                            Text("Ein Video mit Ton braucht Untertitel als WebVTT-Datei (.vtt).")
+                            Text("A video with sound needs captions as a WebVTT file (.vtt).")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
-                        Picker("Audiodeskription", selection: $audioDescription) {
-                            Text("Bitte wählen").tag(AudioDescription?.none)
-                            Text("Nicht nötig – das Bild zeigt nichts, was man nicht hört").tag(AudioDescription?.some(.notNecessary))
-                            Text("Im Ton enthalten").tag(AudioDescription?.some(.inTone))
+                        Picker("Audio description", selection: $audioDescription) {
+                            Text("Please choose").tag(AudioDescription?.none)
+                            Text("Not needed – the picture shows nothing you cannot hear").tag(AudioDescription?.some(.notNecessary))
+                            Text("Included in the sound").tag(AudioDescription?.some(.inTone))
                         }
-                        TextField("Beschreibung (optional)", text: $description, axis: .vertical)
+                        TextField("Description (optional)", text: $description, axis: .vertical)
                             .lineLimit(1...3)
                     } else {
-                        TextField("Beschreibung: Was ist zu sehen?", text: $description, axis: .vertical)
+                        TextField("Description: what is shown?", text: $description, axis: .vertical)
                             .lineLimit(2...4)
-                        Text("Ein Video ohne Ton braucht eine Beschreibung; sie steht als Bildunterschrift darunter.")
+                        Text("A video without sound needs a description; it appears as a caption below.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -83,8 +83,8 @@ struct VideoDialog: View {
             }
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { close() }.keyboardShortcut(.cancelAction)
-                Button("Einfügen") { addA() }.keyboardShortcut(.defaultAction).disabled(!ready)
+                Button("Cancel", role: .cancel) { close() }.keyboardShortcut(.cancelAction)
+                Button("Insert") { addA() }.keyboardShortcut(.defaultAction).disabled(!ready)
             }
         }
         .padding(20)

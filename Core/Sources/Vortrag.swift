@@ -54,14 +54,14 @@ public struct Talk: Equatable, Sendable {
     /// Announcement for VoiceOver on change.
     public var announcement: String {
         // Announcement by the app for the presenter: in the app language.
-        guard let current = currentSlide else { return L("Keine Folien") }
+        guard let current = currentSlide else { return L("No slides") }
         if step > 0 {
             let steps = CodeSteps.steps(in: current)
             let lines = CodeSteps.description(steps[step - 1].lines, language: Localization.language)
-            return L("Schritt \(String(step)) von \(String(steps.count)): \(lines)")
+            return L("Step \(String(step)) of \(String(steps.count)): \(lines)")
         }
         let title = current.slideTitle.map { ": \($0)" } ?? ""
-        return L("Folie \(String(slide + 1)) von \(String(deck.slides.count))") + title
+        return L("Slide \(String(slide + 1)) of \(String(deck.slides.count))") + title
     }
 
     /// Violations, reference errors and step errors – for the warning before the start. „Hinweis“ does not warn (ADR 0031).

@@ -25,21 +25,21 @@ struct MediaRange: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Medien").font(.headline)
+                Text("Media").font(.headline)
                 Spacer()
-                Button("Medium hinzufügen", systemImage: "plus") { imported = true }
+                Button("Add Media", systemImage: "plus") { imported = true }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
-                    .help("Bilder, Videos und Untertitel ins Deck übernehmen")
+                    .help("Add images, videos and captions to the deck")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
 
             if names.isEmpty {
                 ContentUnavailableView {
-                    Label("Keine Medien", systemImage: "photo.on.rectangle")
+                    Label("No media", systemImage: "photo.on.rectangle")
                 } description: {
-                    Text("Bilder, Videos oder Untertitel hierher ziehen oder mit + hinzufügen.")
+                    Text("Drag images, videos or captions here or add them with +.")
                 }
                 .frame(maxHeight: .infinity)
             } else {
@@ -86,21 +86,21 @@ struct MediaRange: View {
                       allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { _ = ingest(urls) }
         }
-        .alert("Medium umbenennen", isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } })) {
+        .alert("Rename media item", isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } })) {
             TextField("Name", text: $newName)
-            Button("Umbenennen") { renameFor() }
-            Button("Abbrechen", role: .cancel) {}
+            Button("Rename") { renameFor() }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Die Endung bleibt. Folien, die das Medium unter dem alten Namen verwenden, zeigen danach einen Verweisfehler.")
+            Text("The file extension stays. Slides that use the media item under its old name will then show a broken reference.")
         }
-        .confirmationDialog("Medium löschen?", isPresented: Binding(get: { deleteConfirm != nil }, set: { if !$0 { deleteConfirm = nil } })) {
-            Button("Löschen", role: .destructive) { if let name = deleteConfirm { remove(name) } }
+        .confirmationDialog("Delete media item?", isPresented: Binding(get: { deleteConfirm != nil }, set: { if !$0 { deleteConfirm = nil } })) {
+            Button("Delete", role: .destructive) { if let name = deleteConfirm { remove(name) } }
         } message: {
             let count = deleteConfirm.map { deck.usages(ofMedium: $0).count } ?? 0
-            Text(count == 1 ? "Eine Folie verwendet das Medium noch und zeigt danach einen Verweisfehler."
-                             : "\(count) Folien verwenden das Medium noch und zeigen danach einen Verweisfehler.")
+            Text(count == 1 ? "One slide still uses this media item and will then show a broken reference."
+                             : "\(count) slides still use this media item and will then show a broken reference.")
         }
-        .alert("Medien", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+        .alert("Media", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") {}
         } message: {
             Text(message ?? "")
@@ -110,14 +110,14 @@ struct MediaRange: View {
     @ViewBuilder
     private func actions(`for` name: String) -> some View {
         if Deck.kind(ofMedium: name) == .image {
-            Button("Bild-HTML kopieren") { copyImage(name) }
+            Button("Copy Image HTML") { copyImage(name) }
         }
-        Button("Umbenennen …") { beginRename(name) }
+        Button("Rename …") { beginRename(name) }
         if Deck.kind(ofMedium: name) == .image {
-            Button("Ersetzen …") { replace(name) }
+            Button("Replace …") { replace(name) }
         }
         Divider()
-        Button("Löschen …", role: .destructive) { delete(name) }
+        Button("Delete …", role: .destructive) { delete(name) }
     }
 
     // MARK: Actions
@@ -125,7 +125,7 @@ struct MediaRange: View {
     private func copyImage(_ name: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(deck.imageHTML(forMedium: name), forType: .string)
-        AccessibilityNotification.Announcement(String(localized: "Bild-HTML kopiert")).post()
+        AccessibilityNotification.Announcement(String(localized: "Image HTML copied")).post()
     }
 
     /// Replaces the image with another file; name, text alternative and references (including backgrounds) are kept.
@@ -135,17 +135,17 @@ struct MediaRange: View {
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         panel.allowedContentTypes = (ending.lowercased() == "jpg" ? ["jpg", "jpeg"] : [ending]).compactMap { UTType(filenameExtension: $0) }
-        panel.message = String(localized: "Neue Datei für „\(name)“ wählen. Name, Textalternative und Verweise bleiben.")
+        panel.message = String(localized: "Choose a new file for “\(name)”. Name, text alternative and references stay.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard let data = try? Data(contentsOf: url) else {
-            message = String(localized: "Die Datei „\(url.lastPathComponent)“ konnte nicht gelesen werden.")
+            message = String(localized: "The file “\(url.lastPathComponent)” could not be read.")
             return
         }
         do {
             var new = deck
             try new.replaceMedium(name, through: data, fileName: url.lastPathComponent)
             deck = new
-            AccessibilityNotification.Announcement(String(localized: "Medium ersetzt")).post()
+            AccessibilityNotification.Announcement(String(localized: "Media item replaced")).post()
         } catch {
             message = error.localizedDescription
         }
@@ -211,10 +211,10 @@ struct MediaRange: View {
         if let last { selection = last }
         if !rejected.isEmpty {
             let extensions = Deck.mediaExtensions.sorted().joined(separator: ", ")
-            message = String(localized: "Nur Bilder, Videos und Untertitel (\(extensions)) können Medien sein: \(rejected.joined(separator: ", "))")
+            message = String(localized: "Only images, videos and captions (\(extensions)) can be media: \(rejected.joined(separator: ", "))")
         }
         if !withoutVideo.isEmpty {
-            message = String(localized: "Untertitel gehören zu einem Video. Wähle das Video aus und füge sie dort mit „Untertitel hinzufügen …“ hinzu: \(withoutVideo.joined(separator: ", "))")
+            message = String(localized: "Captions belong to a video. Select the video and add them there with “Add Captions …”: \(withoutVideo.joined(separator: ", "))")
         }
         return rejected.count + withoutVideo.count < urls.count
     }
@@ -249,15 +249,15 @@ private struct MediaLine: View {
     }
 
     private var hint: String {
-        [usages == 0 ? String(localized: "unbenutzt") : nil,
-         withoutTextAlternative ? String(localized: "ohne Textalternative") : nil].compactMap { $0 }.joined(separator: " · ")
+        [usages == 0 ? String(localized: "unused") : nil,
+         withoutTextAlternative ? String(localized: "no text alternative") : nil].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var description: String {
-        var parts = [String(localized: "Medium \(name)")]
-        parts.append(usages == 0 ? String(localized: "unbenutzt")
-                     : usages == 1 ? String(localized: "in einer Folie") : String(localized: "in \(usages) Folien"))
-        if withoutTextAlternative { parts.append(String(localized: "ohne Textalternative")) }
+        var parts = [String(localized: "Media item \(name)")]
+        parts.append(usages == 0 ? String(localized: "unused")
+                     : usages == 1 ? String(localized: "in one slide") : String(localized: "in \(usages) slides"))
+        if withoutTextAlternative { parts.append(String(localized: "no text alternative")) }
         return parts.joined(separator: ", ")
     }
 
@@ -311,8 +311,8 @@ private struct MediaDetails: View {
 
             if Deck.kind(ofMedium: name) == .video {
                 VideoAccessoriesDetails(deck: $deck, video: name)
-                HStack { Button("Umbenennen …", action: renameFor) }
-                Text("Einfügen über Einfügen ▸ Video.")
+                HStack { Button("Rename …", action: renameFor) }
+                Text("Insert via Insert ▸ Video.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
                 imageDetails
@@ -324,24 +324,24 @@ private struct MediaDetails: View {
     @ViewBuilder
     private var imageDetails: some View {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Textalternative").font(.subheadline.weight(.semibold))
-                TextField("Was zeigt das Bild?", text: alternative.text, axis: .vertical)
+                Text("Text alternative").font(.subheadline.weight(.semibold))
+                TextField("What does the image show?", text: alternative.text, axis: .vertical)
                     .lineLimit(2...5)
                     .disabled(alternative.wrappedValue.decorative)
-                    .accessibilityLabel("Textalternative für \(name)")
-                Toggle("Rein dekorativ", isOn: alternative.decorative)
+                    .accessibilityLabel("Text alternative for \(name)")
+                Toggle("Purely decorative", isOn: alternative.decorative)
                     .help("Das Bild trägt keine Information: alt=\"\"")
-                Text("Vorgabe für das alt beim Einfügen. Bereits eingefügte Bilder ändern sich nicht.")
+                Text("Default alt text when inserting. Images already inserted do not change.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             HStack {
-                Button("Bild-HTML kopieren", systemImage: "doc.on.doc", action: copy)
-                    .help("Kopiert <img src=… alt=…> zum Einfügen ins HTML einer Slide")
-                Button("Umbenennen …", action: renameFor)
-                Button("Ersetzen …", action: replace)
-                    .help("Tauscht das Bild gegen eine andere Datei aus; Name, Textalternative und Verweise bleiben.")
+                Button("Copy Image HTML", systemImage: "doc.on.doc", action: copy)
+                    .help("Copies <img src=… alt=…> for pasting into a slide’s HTML")
+                Button("Rename …", action: renameFor)
+                Button("Replace …", action: replace)
+                    .help("Replaces the image with another file; name, text alternative and references stay.")
             }
     }
 }
@@ -408,29 +408,29 @@ private struct VideoAccessoriesDetails: View {
             defer { generates = false }
             guard let image = await StillImage.generate(from: data, ending: (video as NSString).pathExtension) else { return }
             deck.addStillImageAdd(image, toVideo: video)
-            AccessibilityNotification.Announcement(String(localized: "Standbild ersetzt")).post()
+            AccessibilityNotification.Announcement(String(localized: "Poster frame replaced")).post()
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Standbild").font(.subheadline.weight(.semibold))
+            Text("Poster frame").font(.subheadline.weight(.semibold))
             if let stillImage = accessories.stillImage, let data = deck.media[stillImage], let image = NSImage(data: data) {
                 Image(nsImage: image).resizable().scaledToFit().frame(maxHeight: 60)
                     .clipShape(.rect(cornerRadius: 4))
                     .accessibilityHidden(true)
-                Text("Steht im PDF und solange das Video nicht läuft.")
+                Text("Shown in the PDF and while the video is not playing.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Wird erzeugt …").font(.caption).foregroundStyle(.secondary)
+                Text("Generating …").font(.caption).foregroundStyle(.secondary)
             }
             HStack {
-                Button("Bild wählen …") { imageChoose = true }
-                    .help("Ein eigenes Bild als Standbild verwenden")
-                Button("Erstes Bild verwenden") { firstImage() }
+                Button("Choose Image …") { imageChoose = true }
+                    .help("Use your own image as poster frame")
+                Button("Use First Frame") { firstImage() }
                     .disabled(generates)
-                    .help("Das Standbild wieder aus dem ersten Bild des Videos erzeugen")
+                    .help("Generate the poster frame from the video’s first frame again")
             }
             .controlSize(.small)
             .background {
@@ -441,15 +441,15 @@ private struct VideoAccessoriesDetails: View {
                     defer { if access { url.stopAccessingSecurityScopedResource() } }
                     if let data = try? Data(contentsOf: url), let jpeg = StillImage.jpeg(from: data) {
                         deck.addStillImageAdd(jpeg, toVideo: video)
-                        AccessibilityNotification.Announcement(String(localized: "Standbild ersetzt")).post()
+                        AccessibilityNotification.Announcement(String(localized: "Poster frame replaced")).post()
                     }
                 }
             }
         }
         VStack(alignment: .leading, spacing: 6) {
-            Text("Untertitel").font(.subheadline.weight(.semibold))
+            Text("Captions").font(.subheadline.weight(.semibold))
             if accessories.subtitle.isEmpty {
-                Text("Keine – ein Video mit Ton braucht Untertitel als WebVTT-Datei (.vtt).")
+                Text("None – a video with sound needs captions as a WebVTT file (.vtt).")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -457,14 +457,14 @@ private struct VideoAccessoriesDetails: View {
                 HStack {
                     Label(file, systemImage: "captions.bubble").lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    Button("Entfernen", systemImage: "minus.circle") { deck.removeSubtitle(file, ofVideo: video) }
+                    Button("Remove", systemImage: "minus.circle") { deck.removeSubtitle(file, ofVideo: video) }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
-                        .help("Untertitel entfernen")
-                        .accessibilityLabel("Untertitel \(file) entfernen")
+                        .help("Remove captions")
+                        .accessibilityLabel("Remove captions \(file)")
                 }
             }
-            Button("Untertitel hinzufügen …", systemImage: "plus") { ingest = true }
+            Button("Add Captions …", systemImage: "plus") { ingest = true }
                 .buttonStyle(.borderless)
         }
         .fileImporter(isPresented: $ingest, allowedContentTypes: [UTType(filenameExtension: "vtt") ?? .plainText],

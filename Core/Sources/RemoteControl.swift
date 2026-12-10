@@ -236,17 +236,17 @@ public enum RemoteControl {
         [
             "position": L("Folie \("{1}") from \("{2}")"),
             "elapsed": L("\("{1}") elapsed"),
-            "remaining": L("\("{1}") übrig"),
-            "overdue": L("\("{1}") überzogen"),
-            "disconnected": L("Verbindung getrennt – wird wiederhergestellt …"),
-            "wrongPin": L("Falsche PIN. Bitte noch einmal."),
-            "locked": L("Zu viele falsche PINs. Starte den Vortrag neu, um es erneut zu versuchen."),
-            "pairAgain": L("Der Vortrag wurde beendet oder neu gestartet. Gib die PIN erneut ein."),
-            "next": L("Weiter"),
-            "endShort": L("Beenden"),
-            "endTitle": L("Vortrag endet in \("{1}")"),
-            "endAnnouncement": L("Vortrag endet in \("{1}") Sekunden. Abbrechen oder jetzt beenden."),
-            "finished": L("Vortrag beendet."),
+            "remaining": L("\("{1}") left"),
+            "overdue": L("\("{1}") over"),
+            "disconnected": L("Connection lost – reconnecting …"),
+            "wrongPin": L("Wrong PIN. Please try again."),
+            "locked": L("Too many wrong PINs. Restart the presentation to try again."),
+            "pairAgain": L("The presentation ended or was restarted. Enter the PIN again."),
+            "next": L("Next"),
+            "endShort": L("End"),
+            "endTitle": L("Presentation ends in \("{1}")"),
+            "endAnnouncement": L("Presentation ends in \("{1}") seconds. Cancel or end now."),
+            "finished": L("Presentation ended."),
         ]
     }
 

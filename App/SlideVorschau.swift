@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
-private let logger = Logger(subsystem: "com.example.devdeck", category: "Vorschau")
+private let logger = Logger(subsystem: "com.example.devdeck", category: "Preview")
 
 /// Renders the document scaffold of a slide. JavaScript is not needed yet and is therefore off.
 /// WebKit loads relative references such as `medien/logo.png` directly from the deck through its own URL scheme.

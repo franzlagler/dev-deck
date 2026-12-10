@@ -11,9 +11,9 @@ struct NotesEditor: View {
     /// Identifier of the slide, to detect a change.
     let identifier: String
     /// Hint in the empty field.
-    var placeholder: LocalizedStringKey = "Notizen für den Vortrag – nur in der Presenter-Ansicht sichtbar."
+    var placeholder: LocalizedStringKey = "Notes for the talk – only visible in the presenter view."
     /// Name of the field for VoiceOver.
-    var label = String(localized: "Speaker Notes, nur für den Vortragenden")
+    var label = String(localized: "Speaker notes, only for the presenter")
     /// Highlight stage directions like [Pause] – only in notes, not e.g. in the text of a callout.
     var withDirection = true
     /// Padding around the editor; 12 in the inspector, 0 in dialogs.
@@ -25,11 +25,11 @@ struct NotesEditor: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 2) {
-                button("Fett (⌘B)", "bold") { controls.feature(.bold) }
-                button("Kursiv (⌘I)", "italic") { controls.feature(.italic) }
+                button("Bold (⌘B)", "bold") { controls.feature(.bold) }
+                button("Italic (⌘I)", "italic") { controls.feature(.italic) }
                 Divider().frame(height: 16).padding(.horizontal, 4)
-                button("Liste", "list.bullet") { controls.list(numbered: false) }
-                button("Nummerierte Liste", "list.number") { controls.list(numbered: true) }
+                button("List", "list.bullet") { controls.list(numbered: false) }
+                button("Numbered list", "list.number") { controls.list(numbered: true) }
                 Spacer()
             }
             .padding(.horizontal, 6)
@@ -105,7 +105,7 @@ struct NotesTextField: NSViewRepresentable {
     @Binding var text: String
     let identifier: String
     let controls: NotesControls
-    var label = String(localized: "Speaker Notes, nur für den Vortragenden")
+    var label = String(localized: "Speaker notes, only for the presenter")
     var withDirection = true
     var focused = false
 
@@ -134,8 +134,8 @@ struct NotesTextField: NSViewRepresentable {
         textView.typingAttributes = Coordinator.baseAttributes
         textView.setAccessibilityLabel(label)
         textView.setAccessibilityHelp(withDirection
-            ? String(localized: "⌘B fett, ⌘I kursiv. „- “ oder „1. “ am Zeilenanfang beginnt eine Liste, Return setzt sie fort, Tab rückt ein. Regieanweisungen wie [Pause] in eckigen Klammern.")
-            : String(localized: "⌘B fett, ⌘I kursiv. „- “ oder „1. “ am Zeilenanfang beginnt eine Liste, Return setzt sie fort, Tab rückt ein."))
+            ? String(localized: "⌘B bold, ⌘I italic. “- ” or “1. ” at the start of a line starts a list, Return continues it, Tab indents. Stage directions like [Pause] go in square brackets.")
+            : String(localized: "⌘B bold, ⌘I italic. “- ” or “1. ” at the start of a line begins a list, Return continues it, Tab indents."))
         textView.textStorage?.setAttributedString(NotesRichText.text(from: text))
         textView.keyboardShortcut = { [weak coordinator = context.coordinator, weak textView] character in
             guard let coordinator, let textView else { return false }

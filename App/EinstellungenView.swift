@@ -73,21 +73,21 @@ struct ThemeManagement: View {
         .focused($focus)
         .onAppear { focus = true }
         .onExitCommand { if opened != nil { opened = nil } else { close() } }
-        .confirmationDialog("„\(delete?.name ?? "")“ aus der Bibliothek löschen?",
+        .confirmationDialog("Delete “\(delete?.name ?? "")” from the library?",
                             isPresented: Binding(get: { delete != nil }, set: { if !$0 { delete = nil } })) {
-            Button("Löschen", role: .destructive) {
+            Button("Delete", role: .destructive) {
                 guard let theme = delete else { return }
                 storage.change { try $0.delete(theme.identifier) }
                 if opened == theme.identifier { opened = nil }
                 delete = nil
             }
         } message: {
-            Text("Decks, die dieses Theme verwenden, behalten ihre Theme-Kopie und können sie wieder in die Bibliothek übernehmen.")
+            Text("Decks using this theme keep their copy of it and can add it back to the library.")
         }
-        .alert("Theme umbenennen", isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } })) {
+        .alert("Rename theme", isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } })) {
             TextField("Name", text: $newName)
-            Button("Umbenennen") { renameFor() }
-            Button("Abbrechen", role: .cancel) { rename = nil }
+            Button("Rename") { renameFor() }
+            Button("Cancel", role: .cancel) { rename = nil }
         }
     }
 
@@ -109,16 +109,16 @@ struct ThemeManagement: View {
     /// Developer mode (ADR 0060): The bundled Theme is editable; the changes remain even if the mode is switched off.
     private func developerBar(_ theme: Theme) -> some View {
         HStack(spacing: 12) {
-            Label("Entwicklermodus: Änderungen gelten für dieses mitgelieferte Theme", systemImage: "hammer")
+            Label("Developer mode: changes apply to this bundled theme", systemImage: "hammer")
                 .font(.callout)
             Spacer()
-            Button("Änderungen kopieren") {
+            Button("Copy changes") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(ThemeOverrides.current.copyText(), forType: .string)
-                AccessibilityNotification.Announcement(String(localized: "Kopiert")).post()
+                AccessibilityNotification.Announcement(String(localized: "Copied")).post()
             }
             .disabled(ThemeOverrides.current.byIdentifier.isEmpty)
-            Button("Auf Original zurücksetzen") { storage.setFixedBack(theme.identifier) }
+            Button("Reset to original") { storage.setFixedBack(theme.identifier) }
                 .disabled(ThemeOverrides.current.byIdentifier[theme.identifier] == nil)
         }
         .padding(.horizontal, 16)
@@ -136,13 +136,13 @@ struct ThemeManagement: View {
                 if theme != nil {
                     Button { opened = nil } label: { Label("Themes", systemImage: "chevron.left") }
                         .buttonStyle(.borderless)
-                        .help("Zurück zur Übersicht (Esc)")
+                        .help("Back to overview (Esc)")
                 }
                 Spacer()
-                Button("Schließen", systemImage: "xmark") { close() }
+                Button("Close", systemImage: "xmark") { close() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
-                    .help("Schließen")
+                    .help("Close")
             }
         }
         .padding(.horizontal, 16)
@@ -193,8 +193,8 @@ private struct ThemeGalleryPage: View {
         let all = storage.library.all
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                section("Mitgeliefert", all.filter { ThemeLibrary.isFixed($0.identifier) }, withNew: false)
-                section("Eigene", all.filter { !ThemeLibrary.isFixed($0.identifier) }, withNew: true)
+                section("Built-in", all.filter { ThemeLibrary.isFixed($0.identifier) }, withNew: false)
+                section("Your themes", all.filter { !ThemeLibrary.isFixed($0.identifier) }, withNew: true)
             }
             .padding(24)
         }
@@ -213,7 +213,7 @@ private struct ThemeGalleryPage: View {
 
     private func card(_ theme: Theme) -> some View {
         let fixed = ThemeLibrary.isFixed(theme.identifier)
-        let kind = theme.isDark ? String(localized: "Dunkel") : String(localized: "Hell")
+        let kind = theme.isDark ? String(localized: "Dark") : String(localized: "Light")
         return Button { open(theme) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 ThemePreview(theme: theme, slide: Theme.gallerySlide, media: [:], margin: 0, lowercase: true)
@@ -228,21 +228,21 @@ private struct ThemeGalleryPage: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(theme.displayName), \(kind)")
-        .accessibilityHint(fixed ? String(localized: "Mitgeliefert. Öffnet das Theme zum Ansehen und Duplizieren.")
-                                : String(localized: "Öffnet das Theme zum Bearbeiten."))
+        .accessibilityHint(fixed ? String(localized: "Built-in. Opens the theme to view and duplicate it.")
+                                : String(localized: "Opens the theme for editing."))
         .accessibilityAddTraits(.isButton)
         .contextMenu {
-            Button("Öffnen") { open(theme) }
-            Button("Umbenennen …") { rename(theme) }.disabled(fixed)
-            Button("Duplizieren") { duplicate(theme) }
+            Button("Open") { open(theme) }
+            Button("Rename …") { rename(theme) }.disabled(fixed)
+            Button("Duplicate") { duplicate(theme) }
             Divider()
-            Button("Löschen …", role: .destructive) { delete(theme) }.disabled(fixed)
+            Button("Delete …", role: .destructive) { delete(theme) }.disabled(fixed)
         }
     }
 
     private var newCard: some View {
         Button {
-            if let theme = storage.change({ $0.new(name: String(localized: "Neues Theme")) }) { open(theme) }
+            if let theme = storage.change({ $0.new(name: String(localized: "New Theme")) }) { open(theme) }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 RoundedRectangle(cornerRadius: 8)
@@ -250,13 +250,13 @@ private struct ThemeGalleryPage: View {
                     .foregroundStyle(.tertiary)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .overlay { Image(systemName: "plus").font(.title2).foregroundStyle(.secondary) }
-                Text("Neues Theme").font(.body.weight(.medium)).foregroundStyle(.secondary)
+                Text("New Theme").font(.body.weight(.medium)).foregroundStyle(.secondary)
                 Text(verbatim: " ").font(.caption).accessibilityHidden(true)
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Neues Theme")
+        .accessibilityLabel("New Theme")
     }
 }
 
@@ -266,7 +266,7 @@ struct ThemesManageCommand: View {
     @FocusedValue(\.deckActions) private var actions
 
     var body: some View {
-        Button("Themes verwalten …") {
+        Button("Manage Themes …") {
             if let actions { actions.themesManage() } else { openWindow(id: ThemeManagement.windowID) }
         }
         .keyboardShortcut("t", modifiers: [.command, .option])

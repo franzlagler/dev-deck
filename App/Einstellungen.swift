@@ -86,8 +86,8 @@ struct SettingsView: View {
 
     var body: some View {
         TabView(selection: $target.page) {
-            Tab("Allgemein", systemImage: "gearshape", value: SettingsPage.general) { GeneralSettings() }
-            Tab("Präsentieren", systemImage: "play.rectangle", value: SettingsPage.present) { PresentSettings() }
+            Tab("General", systemImage: "gearshape", value: SettingsPage.general) { GeneralSettings() }
+            Tab("Present", systemImage: "play.rectangle", value: SettingsPage.present) { PresentSettings() }
             Tab("Agent", systemImage: "sparkles", value: SettingsPage.agent) { AgentSettings() }
         }
         // Same height for all tabs: The window does not jump when switching.
@@ -106,31 +106,31 @@ private struct GeneralSettings: View {
     var body: some View {
         Form {
             Section("Decks") {
-                TextField("Autorenname", text: $author, prompt: Text("z. B. Vor- und Nachname"))
-                    .help("Steht in den Metadaten von HTML- und PDF-Exporten.")
-                Picker("Theme neuer Decks", selection: $theme) {
+                TextField("Author name", text: $author, prompt: Text("e.g. first and last name"))
+                    .help("Appears in the metadata of HTML and PDF exports.")
+                Picker("Theme of new decks", selection: $theme) {
                     ForEach(storage.library.all, id: \.identifier) { Text($0.name).tag($0.identifier) }
                 }
             }
             Section("Editor") {
                 VStack(alignment: .leading, spacing: 6) {
                     Slider(value: $size, in: 11...24, step: 1) {
-                        Text("Schriftgröße")
+                        Text("Font size")
                     } minimumValueLabel: {
                         Text("11")
                     } maximumValueLabel: {
                         Text("24")
                     }
-                    .accessibilityValue("\(Int(size)) Punkt")
-                    Text("<h2>Schriftgröße \(Int(size)) pt</h2>")
+                    .accessibilityValue("\(Int(size)) points")
+                    Text("<h2>Font size \(Int(size)) pt</h2>")
                         .font(.system(size: size, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
                 Toggle("Klassenvorschläge in class=\"…\"", isOn: $suggestions)
-                    .help("Beim Tippen in einem class-Attribut erscheint eine Liste der Klassen.")
-                Toggle("HTML beim Verlassen der Folie einrücken", isOn: $indent)
-                    .help("Rückt das HTML nach seiner Verschachtelung ein, sobald du zu einer anderen Folie wechselst. Ändert sonst nichts.")
+                    .help("While typing in a class attribute, a list of classes appears.")
+                Toggle("Indent HTML when leaving the slide", isOn: $indent)
+                    .help("Indents the HTML by its nesting as soon as you switch to another slide. Changes nothing else.")
             }
         }
         .formStyle(.grouped)
@@ -145,22 +145,22 @@ private struct PresentSettings: View {
 
     var body: some View {
         Form {
-            Section("Presenter-Ansicht") {
+            Section("Presenter view") {
                 VStack(alignment: .leading, spacing: 4) {
-                    Picker("Folie fürs Publikum auf", selection: $screen) {
-                        Text("Automatisch (externer Bildschirm)").tag("")
+                    Picker("Audience slide on", selection: $screen) {
+                        Text("Automatic (external display)").tag("")
                         ForEach(NSScreen.screens, id: \.localizedName) { Text($0.localizedName).tag($0.localizedName) }
                     }
-                    Text("Mit einem Bildschirm zeigt P die Presenter-Ansicht, mit zweien S die Bildschirme getauscht.")
+                    Text("With one display, P shows the presenter view; with two, S swaps the displays.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Stepper(targetTime == 0 ? "Zielzeit: keine" : "Zielzeit: \(targetTime) min", value: $targetTime, in: 0...240, step: 5)
-                    Text("Die Presenter-Ansicht zeigt dann die verbleibende Zeit und meldet, wenn sie überschritten ist.")
+                    Stepper(targetTime == 0 ? "Target time: none" : "Target time: \(targetTime) min", value: $targetTime, in: 0...240, step: 5)
+                    Text("The presenter view then shows the remaining time and tells you when it is exceeded.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Toggle("Uhrzeit anzeigen", isOn: $clock)
-                Stepper("Schriftgröße der Notizen: \(Int(notes)) pt", value: $notes, in: 16...48, step: 2)
+                Toggle("Show the time", isOn: $clock)
+                Stepper("Notes font size: \(Int(notes)) pt", value: $notes, in: 16...48, step: 2)
             }
             RemoteControlSettings()
         }
@@ -177,11 +177,11 @@ private struct RemoteControlSettings: View {
 
     var body: some View {
         Section {
-            Toggle("iPhone als Fernbedienung", isOn: $allowed)
+            Toggle("iPhone as remote control", isOn: $allowed)
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("PIN")
-                    Text("Auf dem iPhone einzugeben").font(.callout).foregroundStyle(.secondary)
+                    Text("Enter on the iPhone").font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Text(pin)
@@ -190,18 +190,18 @@ private struct RemoteControlSettings: View {
                     .accessibilityLabel("PIN \(spoken)")
                 Button {
                     pin = RemoteControlPIN.renew()
-                    AccessibilityNotification.Announcement(String(localized: "Neue PIN \(spoken)")).post()
+                    AccessibilityNotification.Announcement(String(localized: "New PIN \(spoken)")).post()
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
                 .buttonStyle(.borderless)
-                .help("Neue PIN erzeugen")
-                .accessibilityLabel("Neue PIN erzeugen")
+                .help("Generate new PIN")
+                .accessibilityLabel("Generate new PIN")
             }
         } header: {
-            Text("Fernbedienung")
+            Text("Remote control")
         } footer: {
-            Text("Während des Präsentierens zeigt die Presenter-Ansicht einen QR-Code. Das iPhone muss im selben Netz sein – im fremden WLAN den Mac mit dem persönlichen Hotspot des iPhones verbinden. Steuern darf nur, wer die PIN eingibt.")
+            Text("While presenting, the presenter view shows a QR code. The iPhone must be on the same network – on someone else's Wi-Fi, connect the Mac to the iPhone's Personal Hotspot. Only someone who enters the PIN can control the presentation.")
         }
         .onAppear { pin = RemoteControlPIN.current }
     }

@@ -36,10 +36,10 @@ struct CalloutDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Callout einfügen").font(.title3.weight(.semibold))
+            Text("Insert callout").font(.title3.weight(.semibold))
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Variante").font(.subheadline).foregroundStyle(.secondary)
+                Text("Variant").font(.subheadline).foregroundStyle(.secondary)
                 HStack(spacing: 10) {
                     ForEach(Array(CalloutVariant.allCases.enumerated()), id: \.element) { index, v in
                         tile(v, key: Character(String(index + 1)))
@@ -50,22 +50,22 @@ struct CalloutDialog: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Text").font(.subheadline).foregroundStyle(.secondary)
                 // The same editor as for the notes: bold, italic, lists; about three lines tall, then it scrolls.
-                NotesEditor(notes: $text, identifier: "callout", placeholder: "Text des Hinweises",
-                              label: String(localized: "Text des Callouts"), withDirection: false, margin: 0, focused: true)
+                NotesEditor(notes: $text, identifier: "callout", placeholder: "Text of the callout",
+                              label: String(localized: "Callout text"), withDirection: false, margin: 0, focused: true)
                     .frame(height: 112)
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Vorschau").font(.subheadline).foregroundStyle(.secondary)
+                Text("Preview").font(.subheadline).foregroundStyle(.secondary)
                 preview
             }
 
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { close() }
+                Button("Cancel", role: .cancel) { close() }
                     .keyboardShortcut(.cancelAction)
                 // ↩ belongs to the editor (new line, continue list); insertion is done with ⌘↩.
-                Button("Einfügen", action: insertAndClose)
+                Button("Insert", action: insertAndClose)
                     .keyboardShortcut(.return, modifiers: .command)
                     .buttonStyle(.borderedProminent)
             }
@@ -84,7 +84,7 @@ struct CalloutDialog: View {
         let active = v == variant
         return Button {
             selected = v.rawValue
-            AccessibilityNotification.Announcement(String(localized: "\(v.name) ausgewählt")).post()
+            AccessibilityNotification.Announcement(String(localized: "\(v.name) selected")).post()
         } label: {
             VStack(spacing: 8) {
                 Image(systemName: Self.symbol(v))
@@ -119,6 +119,6 @@ struct CalloutDialog: View {
             .clipShape(.rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Vorschau: \(variant.name), \(text.isEmpty ? String(localized: "Text ofThe Hint") : NotesRichText.text(from: text).string)"))
+            .accessibilityLabel(Text("Preview: \(variant.name), \(text.isEmpty ? String(localized: "Text ofThe Hint") : NotesRichText.text(from: text).string)"))
     }
 }

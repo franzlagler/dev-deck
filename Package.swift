@@ -3,8 +3,8 @@ import PackageDescription
 
 let package = Package(
     name: "DevDeckCore",
-    // German is the source language, English the translation (ADR 0013).
-    defaultLocalization: "de",
+    // English is the source language, German the translation (ADR 0080).
+    defaultLocalization: "en",
     platforms: [.macOS(.v26)],
     products: [
         .library(name: "DevDeckCore", targets: ["DevDeckCore"]),
@@ -15,7 +15,7 @@ let package = Package(
             name: "DevDeckCore",
             path: "Core/Sources",
             // highlight.js 11.11.1 (BSD-3-Clause) for syntax highlighting via JavaScriptCore.
-            resources: [.copy("Resources/highlightjs"), .copy("Resources/theme-images"), .copy("Resources/fonts"), .process("Resources/en.lproj")]
+            resources: [.copy("Resources/highlightjs"), .copy("Resources/theme-images"), .copy("Resources/fonts"), .process("Resources/de.lproj")]
         ),
         .executableTarget(
             name: "devdeck-mcp",

@@ -7,12 +7,12 @@ public enum TokenGroup: String, CaseIterable, Sendable {
 
     public var name: String {
         let name = switch self {
-        case .colors: "Farben"
-        case .font: "Schrift"
-        case .sizes: "Größen"
-        case .spacing: "Abstände"
-        case .boxes: "Kästen"
-        case .charts: "Diagramme und Tabellen"
+        case .colors: "Colors"
+        case .font: "Font"
+        case .sizes: "Sizes"
+        case .spacing: "Spacing"
+        case .boxes: "Boxes"
+        case .charts: "Charts and tables"
         case .code: "Code"
         }
         return Localization.display(name)
@@ -26,14 +26,14 @@ public enum TokenGroup: String, CaseIterable, Sendable {
             func section(_ title: String, _ names: [String]) -> TokenSection {
                 TokenSection(title: Localization.display(title), tokens: tokens.filter { names.contains($0.name) }, footnote: nil)
             }
-            return [section("Schriften", ["font-body", "font-heading", "font-code"]),
-                    section("Überschriften", ["font-weight-heading", "letter-spacing-heading", "line-height-heading"]),
+            return [section("Fonts", ["font-body", "font-heading", "font-code"]),
+                    section("Headings", ["font-weight-heading", "letter-spacing-heading", "line-height-heading"]),
                     section("Text", ["line-height-text"])]
         }
         if self == .charts {
             let isTable: (TokenDefinition) -> Bool = { $0.name.hasPrefix("table-") }
             return [TokenSection(title: nil, tokens: tokens.filter { !isTable($0) }, footnote: nil),
-                    TokenSection(title: Localization.display("Tabellen"), tokens: tokens.filter(isTable), footnote: nil)]
+                    TokenSection(title: Localization.display("Tables"), tokens: tokens.filter(isTable), footnote: nil)]
         }
         guard self == .boxes else { return [TokenSection(title: nil, tokens: tokens, footnote: nil)] }
         let isCallout: (TokenDefinition) -> Bool = { t in
@@ -41,7 +41,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         }
         return [TokenSection(title: nil, tokens: tokens.filter { !isCallout($0) }, footnote: nil),
                 TokenSection(title: Localization.display("Callouts"), tokens: tokens.filter(isCallout),
-                               footnote: Localization.display("Farbe: Streifen oder Rahmen und Symbol. Fläche: getönter Hintergrund."))]
+                               footnote: Localization.display("Color: stripe or border and icon. Surface: tinted background."))]
     }
 
     /// The group's Tokens in schema order.
@@ -141,13 +141,13 @@ public enum TokenGroup: String, CaseIterable, Sendable {
     /// The steps from top to bottom, from largest to smallest: step, usage on the left, and sample texts from long to short.
     /// Which text is used is decided by the width: for a large step only a short one fits.
     private static let sizesLines: [(step: SizeStep, role: String, heading: Bool, texts: [String])] = [
-        (.xxxxl, "Große Zahl", true, ["42 % weniger", "42 %"]),
-        (.xxxl, "Titelfolie", true, ["Barrierefreie Folien", "Barrierefrei", "Async"]),
-        (.xxl, "Folientitel", true, ["Strukturierte Nebenläufigkeit", "Strukturierte Tasks", "Tasks"]),
-        (.xl, "Überschrift", true, ["Klarer Lebenszyklus", "Lebenszyklus"]),
-        (.lg, "Untertitel", false, ["Swift Concurrency ohne Callback-Chaos in der Praxis", "Swift Concurrency in der Praxis", "Concurrency"]),
-        (.md, "Text", false, ["Wird der übergeordnete Task abgebrochen, enden auch alle seine Kinder.", "Kinder enden mit dem Eltern-Task."]),
-        (.sm, "Quelle", false, ["Quelle: Swift Evolution, SE-0296, Structured Concurrency", "Quelle: SE-0296"]),
+        (.xxxxl, "Big number", true, ["42% fewer", "42 %"]),
+        (.xxxl, "Title slide", true, ["Accessible slides", "Accessible", "Async"]),
+        (.xxl, "Slide title", true, ["Structured concurrency", "Structured tasks", "Tasks"]),
+        (.xl, "Heading", true, ["Clear lifecycle", "Lifecycle"]),
+        (.lg, "Subtitle", false, ["Swift concurrency without callback chaos in practice", "Swift concurrency in practice", "Concurrency"]),
+        (.md, "Text", false, ["If the parent task is cancelled, all its children end too.", "Children end with the parent task."]),
+        (.sm, "Source", false, ["Source: Swift Evolution, SE-0296, Structured Concurrency", "Source: SE-0296"]),
     ]
     private static let lineSpacing = 18.0
     /// Left column: step above the usage, right-aligned; plus the gap to the sample text.
@@ -217,7 +217,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         case .colors:
             // All colors in one real slide: title and subtitle, text with link and source, below it surface and accent.
             let link = #"<a href="https://www.swift.org/documentation/">\#(w("the Swift-Documentation"))</a>"#
-            return [slide("colors", title: "Farben", visible: true, """
+            return [slide("colors", title: "Colors", visible: true, """
             <hgroup>
               <h2>\(w("Async/Await in the Practice"))</h2>
               <p>\(w("Swift Concurrency without Callback-Chaos"))</p>
@@ -236,7 +236,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
             let bold = "<strong>\(w("clear Lifecycle"))</strong>"
             let link = #"<a href="https://www.swift.org/documentation/">\#(w("the Swift-Documentation"))</a>"#
             let group = "<code>withTaskGroup</code>"
-            return [slide("font", title: "Schrift", visible: true, """
+            return [slide("font", title: "Font", visible: true, """
             <hgroup>
               <h2>\(w("Why structured Concurrencyäfrequency Failure früher visible makes"))</h2>
               <p>\(w("Swift Concurrency without Callback-Chaos"))</p>
@@ -255,9 +255,9 @@ public enum TokenGroup: String, CaseIterable, Sendable {
             return []
         case .boxes:
             let actor = "<code>@MainActor</code>"
-            let texts = [CalloutVariant.info: w("Verfügbar ab Swift 5.5"), .success: w("Alle Tests laufen parallel durch"),
-                         .warning: w("Data Races sind ab Swift 6 Fehler"), .error: w("Typ ist nicht Sendable")]
-            return [slide("boxes", title: "Kästen", """
+            let texts = [CalloutVariant.info: w("Available from Swift 5.5"), .success: w("All tests pass in parallel"),
+                         .warning: w("Data races are errors from Swift 6"), .error: w("Type is not Sendable")]
+            return [slide("boxes", title: "Boxes", """
             <ol class="flow-horizontal">
               <li>Build</li>
               <li><mark>Test</mark></li>
@@ -284,7 +284,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
                 "  <tr>\n    <th scope=\"row\">\(q)</th>\n    <td>\(a)</td>\n    <td>\(b)</td>\n  </tr>\n"
             }
             let table = "<table>\n  <caption>\(w("Revenue je Quarter"))</caption>\n" + header + row("Q1", 30, 22) + row("Q2", 50, 31) + row("Q3", 38, 40) + "</table>"
-            return [slide("charts-bar", title: "Diagramme", bar), slide("charts-donut", title: "Donutdiagramm", donut), slide("charts-table", title: "Tabelle", table)]
+            return [slide("charts-bar", title: "Charts", bar), slide("charts-donut", title: "Donut chart", donut), slide("charts-table", title: "Table", table)]
         case .code:
             return [slide("code", title: "Code", """
             <pre><code class="language-swift">// \(w("Lädt all Presentäge parallel"))

@@ -132,44 +132,44 @@ extension Classes {
     /// All classes that slides use (ADR 0016, 0018, 0019) – ordered by groups. The wrappers of the Folienart
     /// (`title-slide`, `section`, `statement`) are not included; the app sets them itself.
     public static var catalog: [ClassesEntry] {
-        let arrangement = "Anordnung", areas = "Flächen", buildingBlocks = "Bausteine", text = "Text", sizes = "Größen"
+        let arrangement = "Arrangement", areas = "Surfaces", buildingBlocks = "Building blocks", text = "Text", sizes = "Sizes"
         let tokenGroups: [String: TokenGroup] = [arrangement: .spacing, areas: .boxes, buildingBlocks: .boxes,
                                                    text: .font, sizes: .sizes]
         var entries: [(String, String, String)] = [
-            ("columns", arrangement, "Inhalt in gleich breiten Spalten nebeneinander; bricht bei wenig Platz um. Jedes direkte Kind ist eine Spalte."),
-            ("columns-2-1", arrangement, "Zwei Spalten im Verhältnis 2 zu 1, die linke doppelt so breit. Jedes direkte Kind ist eine Spalte."),
-            ("columns-1-2", arrangement, "Zwei Spalten im Verhältnis 1 zu 2, die rechte doppelt so breit. Jedes direkte Kind ist eine Spalte."),
-            ("push-bottom", arrangement, "Schiebt das Element und alles danach an den unteren Rand der Folie oder Spalte. Nur die Optik, die Lesereihenfolge bleibt. An der <caption>: Beschriftung unter der Tabelle."),
-            ("push-right", arrangement, "Schiebt das Element an den rechten Rand, mit push-bottom unten rechts; es wird so breit wie sein Inhalt. An der <caption>: Beschriftung rechts."),
-            ("push-left", arrangement, "Schiebt das Element an den linken Rand; es wird so breit wie sein Inhalt. An der <caption>: Beschriftung links (der Standard)."),
-            ("push-center", arrangement, "Schiebt das Element waagerecht in die Mitte; es wird so breit wie sein Inhalt. An der <caption>: Beschriftung mittig."),
-            ("push-middle", arrangement, "Setzt das Element in die senkrechte Mitte des Raums unter dem Titel, zum Beispiel einen Ablauf samt Text in einem <div>. Nur die Optik, die Lesereihenfolge bleibt."),
-            ("box", areas, "Kasten mit Fläche, Rahmen und Rundung aus dem Theme, zum Hervorheben oder Gruppieren."),
-            ("callout-info", areas, "Zusatzinformation, die hilft, aber nicht nötig ist. Alle Callouts haben ein Symbol; die App nennt die Variante auch Screenreadern."),
-            ("callout-success", areas, "Bestätigt, dass etwas gelungen ist."),
-            ("callout-warning", areas, "Macht auf etwas aufmerksam, das man beachten sollte."),
-            ("callout-error", areas, "Zeigt, was nicht geht oder schiefgelaufen ist."),
-            ("flow-horizontal", buildingBlocks, "Schritte als Kästen mit Pfeilen nebeneinander, an <ol>. <mark> um den ganzen Text eines Eintrags hebt den Kasten hervor."),
-            ("flow-vertical", buildingBlocks, "Schritte als Kästen mit Pfeilen untereinander, an <ol>. <mark> um den ganzen Text eines Eintrags hebt den Kasten hervor."),
-            ("group-horizontal", buildingBlocks, "Kästen nebeneinander ohne Pfeile, an <ul>."),
-            ("group-vertical", buildingBlocks, "Kästen untereinander ohne Pfeile, an <ul>."),
-            ("hierarchy", buildingBlocks, "Baum an <ul>: Jede Unterliste ist eine Ebene."),
-            ("cycle", buildingBlocks, "Schritte als Kästen mit Pfeilen nebeneinander und einem Pfeil vom letzten Schritt zurück zum ersten, an <ol>."),
-            ("pyramid", buildingBlocks, "Ebenen als Kästen, die nach unten breiter werden, an <ol>: der erste Eintrag ist die Spitze."),
-            ("matrix", buildingBlocks, "Tabelle als 2×2-Raster aus Kästen; die Kopfzellen benennen die beiden Achsen."),
-            ("comparison", buildingBlocks, "Tabelle mit gleich breiten Spalten, die Optionen nach denselben Kriterien nebeneinanderstellt."),
-            ("chart-bar", buildingBlocks, "Balkendiagramm aus einer Tabelle mit <caption>, Kopfzellen und einer Zahl je Zelle. Die Tabelle bleibt für Screenreader, das SVG zeichnet die App."),
-            ("chart-bar-horizontal", buildingBlocks, "Waagerechtes Balkendiagramm aus einer Tabelle mit <caption>, Kopfzellen und einer Zahl je Zelle. Die Tabelle bleibt für Screenreader."),
-            ("chart-bar-stacked", buildingBlocks, "Gestapeltes Balkendiagramm aus einer Tabelle mit <caption>, Kopfzellen und einer Zahl je Zelle; alle Werte ab null. Die Tabelle bleibt für Screenreader."),
-            ("chart-donut", buildingBlocks, "Donutdiagramm aus einer Tabelle mit <caption>, Kopfzellen und einer Spalte; höchstens sechs Teile über null. Die Tabelle bleibt für Screenreader."),
-            ("muted", text, "Nebentext für Quellen und Anmerkungen, in gedämpfter Farbe mit geprüftem Kontrast."),
-            ("visually-hidden", text, "Nur für Screenreader, nicht sichtbar – z. B. ein unsichtbarer Folientitel; bleibt in Folienliste und Textfassung."),
+            ("columns", arrangement, "Content in equally wide columns side by side; wraps when there is little space. Each direct child is a column."),
+            ("columns-2-1", arrangement, "Two columns in a 2 to 1 ratio, the left one twice as wide. Each direct child is a column."),
+            ("columns-1-2", arrangement, "Two columns in a 1 to 2 ratio, the right one twice as wide. Each direct child is a column."),
+            ("push-bottom", arrangement, "Pushes the element and everything after it to the bottom edge of the slide or column. Visual only, the reading order stays. On the <caption>: caption below the table."),
+            ("push-right", arrangement, "Pushes the element to the right edge, with push-bottom to the bottom right; it becomes as wide as its content. On the <caption>: caption on the right."),
+            ("push-left", arrangement, "Pushes the element to the left edge; it becomes as wide as its content. On the <caption>: caption on the left (the default)."),
+            ("push-center", arrangement, "Pushes the element to the horizontal center; it becomes as wide as its content. On the <caption>: caption centered."),
+            ("push-middle", arrangement, "Places the element in the vertical middle of the space below the title, for example a flow with its text in a <div>. Visual only, the reading order stays."),
+            ("box", areas, "Box with surface, border and rounding from the theme, for highlighting or grouping."),
+            ("callout-info", areas, "Extra information that helps but is not required. All callouts have an icon; the app also tells screen readers the variant."),
+            ("callout-success", areas, "Confirms that something worked."),
+            ("callout-warning", areas, "Draws attention to something worth noting."),
+            ("callout-error", areas, "Shows what does not work or went wrong."),
+            ("flow-horizontal", buildingBlocks, "Steps as boxes with arrows side by side, on <ol>. <mark> around the whole text of an entry highlights the box."),
+            ("flow-vertical", buildingBlocks, "Steps as boxes with arrows one below the other, on <ol>. <mark> around the whole text of an entry highlights the box."),
+            ("group-horizontal", buildingBlocks, "Boxes side by side without arrows, on <ul>."),
+            ("group-vertical", buildingBlocks, "Boxes one below the other without arrows, on <ul>."),
+            ("hierarchy", buildingBlocks, "Tree on <ul>: each sublist is a level."),
+            ("cycle", buildingBlocks, "Steps as boxes with arrows side by side and an arrow from the last step back to the first, on <ol>."),
+            ("pyramid", buildingBlocks, "Levels as boxes that get wider towards the bottom, on <ol>: the first entry is the top."),
+            ("matrix", buildingBlocks, "Table as a 2×2 grid of boxes; the header cells name the two axes."),
+            ("comparison", buildingBlocks, "Table with equally wide columns that sets options side by side by the same criteria."),
+            ("chart-bar", buildingBlocks, "Bar chart from a table with <caption>, header cells and a number per cell. The table stays for screen readers, the app draws the SVG."),
+            ("chart-bar-horizontal", buildingBlocks, "Horizontal bar chart from a table with <caption>, header cells and a number per cell. The table stays for screen readers."),
+            ("chart-bar-stacked", buildingBlocks, "Stacked bar chart from a table with <caption>, header cells and a number per cell; all values from zero. The table stays for screen readers."),
+            ("chart-donut", buildingBlocks, "Donut chart from a table with <caption>, header cells and one column; at most six parts above zero. The table stays for screen readers."),
+            ("muted", text, "Secondary text for sources and notes, in a muted color with a checked contrast."),
+            ("visually-hidden", text, "Only for screen readers, not visible – e.g. a hidden slide title; stays in the slide list and text version."),
         ]
         let entrySize = SizeStep.allCases.map { ($0.className, sizes, "") }
         entries += entrySize
         return entries.map { name, group, description in
             let text = description.isEmpty
-                ? L("Schrift in Stufe \(SizeStep.allCases.first { $0.className == name }?.display ?? "") der Typo-Skala; ändert nur das Aussehen, nie die Struktur.")
+                ? L("Text in step \(SizeStep.allCases.first { $0.className == name }?.display ?? "") of the type scale; only changes the look, never the structure.")
                 : Localization.display(description)
             return ClassesEntry(name: name, group: Localization.display(group), description: text,
                                   tokenGroup: tokenGroups[group] ?? .boxes, example: example(for: name))

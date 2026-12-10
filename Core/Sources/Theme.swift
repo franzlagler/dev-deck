@@ -127,51 +127,51 @@ public struct TokenDefinition: Equatable, Sendable {
         let w = value.trimmingCharacters(in: .whitespaces)
         switch kind {
         case .color:
-            return Color(css: w) == nil ? L("„\(value)“ ist keine gültige Farbe. Erlaubt sind #rgb, #rrggbb und rgb(r, g, b).") : nil
+            return Color(css: w) == nil ? L("“\(value)” is not a valid color. Allowed are #rgb, #rrggbb and rgb(r, g, b).") : nil
         case .font:
-            if w.isEmpty { return L("Die Schriftangabe darf nicht leer sein.") }
-            if w.contains(where: { ";{}<>\n\r\\".contains($0) }) { return L("Die Schriftangabe enthält unzulässige Zeichen.") }
+            if w.isEmpty { return L("The font value must not be empty.") }
+            if w.contains(where: { ";{}<>\n\r\\".contains($0) }) { return L("The font value contains invalid characters.") }
             return nil
         case .ratio:
             return TypoScale.ratios.contains { $0.value == w } ? nil
-                : L("„\(value)“ ist kein Verhältnis der Typo-Skala. Erlaubt: \(TypoScale.ratios.map(\.value).joined(separator: ", ")).")
+                : L("“\(value)” is not a type scale ratio. Allowed: \(TypoScale.ratios.map(\.value).joined(separator: ", ")).")
         case .fontWeight:
             guard let z = Int(w), (100...900).contains(z), z % 100 == 0 else {
-                return L("„\(value)“ ist keine Schriftstärke. Erlaubt sind 100 bis 900 in Hunderterschritten.")
+                return L("“\(value)” is not a font weight. Allowed are 100 to 900 in steps of 100.")
             }
             return nil
         case .tracking:
             let number = w == "0" ? 0 : w.hasSuffix("em") ? Double(w.dropLast(2)) : nil
             guard let number, range.map({ $0.contains(number) }) ?? true else {
-                return L("„\(value)“ ist keine erlaubte Laufweite. Erlaubt sind Werte in em von \(Self.text(range?.lowerBound)) bis \(Self.text(range?.upperBound)), z. B. „-0.02em“.")
+                return L("“\(value)” is not an allowed letter spacing. Allowed are values in em from \(Self.text(range?.lowerBound)) to \(Self.text(range?.upperBound)), e.g. “-0.02em”.")
             }
             return nil
         case .number:
             guard let number = Double(w), range.map({ $0.contains(number) }) ?? true else {
-                return L("„\(value)“ ist keine Zahl von \(Self.text(range?.lowerBound)) bis \(Self.text(range?.upperBound)).")
+                return L("“\(value)” is not a number from \(Self.text(range?.lowerBound)) to \(Self.text(range?.upperBound)).")
             }
             return nil
         case .line:
             guard w.wholeMatch(of: /\d+(\.\d+)?px/) != nil, let px = Double(w.dropLast(2)),
                   range.map({ $0.contains(px) }) ?? true else {
-                return L("„\(value)“ ist keine Strichstärke von \(Self.text(range?.lowerBound))px bis \(Self.text(range?.upperBound))px.")
+                return L("“\(value)” is not a line width from \(Self.text(range?.lowerBound))px to \(Self.text(range?.upperBound))px.")
             }
             return nil
         case .calloutStyle:
             return CalloutStyle(rawValue: w) == nil
-                ? L("„\(value)“ ist kein Callout-Stil. Erlaubt: \(CalloutStyle.allCases.map(\.value).joined(separator: ", ")).") : nil
+                ? L("“\(value)” is not a callout style. Allowed: \(CalloutStyle.allCases.map(\.value).joined(separator: ", ")).") : nil
         case .selection:
             let allowed = TokenSchema.selection[name]?.map(\.value) ?? []
-            return allowed.contains(w) ? nil : L("„\(value)“ ist nicht erlaubt. Erlaubt: \(allowed.joined(separator: ", ")).")
+            return allowed.contains(w) ? nil : L("“\(value)” is not allowed. Allowed: \(allowed.joined(separator: ", ")).")
         case .size, .gap, .radius:
             guard w.wholeMatch(of: /\d+(\.\d+)?px/) != nil, let px = Double(w.dropLast(2)) else {
-                return L("„\(value)“ ist keine Pixelangabe wie „40px“.")
+                return L("“\(value)” is not a pixel value such as “40px”.")
             }
             if let minimum = minimumPx, px < minimum {
-                return L("Mindestens \(String(Int(minimum)))px, damit es auf der Folie lesbar bleibt.")
+                return L("At least \(String(Int(minimum)))px so it stays readable on the slide.")
             }
             if let range, px > range.upperBound {
-                return L("Höchstens \(Self.text(range.upperBound))px.")
+                return L("At most \(Self.text(range.upperBound))px.")
             }
             return nil
         }
@@ -193,9 +193,9 @@ public enum CalloutStyle: String, CaseIterable, Sendable {
 
     /// Name in the app language.
     public var name: String { let text = switch self {
-        case .stripe: "Streifen"
-        case .frame: "Rahmen"
-        case .without: "Ohne"
+        case .stripe: "Stripe"
+        case .frame: "Border"
+        case .without: "None"
         }
         return Localization.display(text) }
 }
@@ -207,7 +207,7 @@ public enum TablesLineWidth: String, CaseIterable, Sendable {
     public var value: String { rawValue }
 
     /// Name in the app language.
-    public var name: String { Localization.display(self == .header ? "Nur Kopf dick" : "Alle dick") }
+    public var name: String { Localization.display(self == .header ? "Thick header only" : "All thick") }
 }
 
 /// A pair of foreground and background Token that must keep a minimum contrast (rule „Kontrast im Theme“).
@@ -237,78 +237,78 @@ public enum TokenSchema {
     public static func titleText(_ name: String) -> String { token(name)?.titleText ?? name }
 
     public static let title: [String: String] = [
-        "color-background": "Hintergrund",
+        "color-background": "Background",
         "color-text": "Text",
-        "color-text-muted": "Nebentext",
-        "color-heading": "Überschriften",
+        "color-text-muted": "Secondary text",
+        "color-heading": "Headings",
         "color-link": "Hyperlinks",
-        "color-surface": "Fläche",
-        "color-accent": "Akzent",
-        "color-on-accent": "Text auf Akzent",
-        "color-border": "Linien",
-        "color-box-border": "Rahmen von Kästen",
-        "font-body": "Textschrift",
-        "font-heading": "Überschriftenschrift",
-        "font-code": "Code-Schrift",
-        "font-weight-heading": "Stärke der Überschriften",
-        "letter-spacing-heading": "Laufweite der Überschriften",
-        "line-height-text": "Zeilenhöhe Text",
-        "line-height-heading": "Zeilenhöhe Überschriften",
-        "size-base": "Grundgröße",
-        "size-scale": "Verhältnis",
-        "size-code": "Codegröße",
-        "space-slide": "Folienrand",
-        "space-block": "Blockabstand",
-        "space-gap": "Spaltenabstand",
-        "space-box-y": "Innenabstand der Kästen, oben und unten",
-        "space-box-x": "Innenabstand der Kästen, links und rechts",
-        "radius": "Großer Eckenradius",
-        "radius-small": "Kleiner Eckenradius",
-        "border-width": "Rahmenstärke",
-        "line-width": "Linienstärke",
-        "shadow-offset": "Schattenversatz",
-        "callout-style": "Callout-Stil",
-        "table-lines-weight": "Linienstärke der Tabellen",
-        "color-code-background": "Code-Hintergrund",
-        "color-code-text": "Code-Text",
-        "color-code-border": "Rahmen von Code-Blöcken",
-        "code-border-width": "Rahmenstärke von Code-Blöcken",
-        "syntax-keyword": "Schlüsselwörter",
-        "syntax-string": "Zeichenketten",
-        "syntax-number": "Zahlen und Konstanten",
-        "syntax-function": "Funktionen und Typen",
-        "syntax-comment": "Kommentare",
+        "color-surface": "Surface",
+        "color-accent": "Accent",
+        "color-on-accent": "Text on accent",
+        "color-border": "Lines",
+        "color-box-border": "Box border",
+        "font-body": "Text font",
+        "font-heading": "Heading font",
+        "font-code": "Code font",
+        "font-weight-heading": "Heading weight",
+        "letter-spacing-heading": "Heading letter spacing",
+        "line-height-text": "Text line height",
+        "line-height-heading": "Heading line height",
+        "size-base": "Base size",
+        "size-scale": "Ratio",
+        "size-code": "Code size",
+        "space-slide": "Slide padding",
+        "space-block": "Block spacing",
+        "space-gap": "Column gap",
+        "space-box-y": "Box padding, top and bottom",
+        "space-box-x": "Box padding, left and right",
+        "radius": "Large corner radius",
+        "radius-small": "Small corner radius",
+        "border-width": "Border width",
+        "line-width": "Line width",
+        "shadow-offset": "Shadow offset",
+        "callout-style": "Callout style",
+        "table-lines-weight": "Table line weight",
+        "color-code-background": "Code background",
+        "color-code-text": "Code text",
+        "color-code-border": "Code block border",
+        "code-border-width": "Code block border width",
+        "syntax-keyword": "Keywords",
+        "syntax-string": "Strings",
+        "syntax-number": "Numbers and constants",
+        "syntax-function": "Functions and types",
+        "syntax-comment": "Comments",
         "color-info": "Info",
-        "color-info-surface": "Info-Fläche",
-        "color-success": "Erfolg",
-        "color-success-surface": "Erfolgsfläche",
-        "color-warning": "Warnung",
-        "color-warning-surface": "Warnfläche",
-        "color-error": "Fehler",
-        "color-error-surface": "Fehlerfläche",
-        "color-chart-grid": "Diagramm · Hilfslinien",
-        "color-chart-border": "Diagramm · Rahmen und Achse",
-        "color-chart-1": "Diagramm · Reihe 1",
-        "color-chart-2": "Diagramm · Reihe 2",
-        "color-chart-3": "Diagramm · Reihe 3",
-        "color-chart-4": "Diagramm · Reihe 4",
-        "color-chart-5": "Diagramm · Reihe 5",
-        "color-chart-6": "Diagramm · Reihe 6",
+        "color-info-surface": "Info surface",
+        "color-success": "Success",
+        "color-success-surface": "Success surface",
+        "color-warning": "Warning",
+        "color-warning-surface": "Warning surface",
+        "color-error": "Error",
+        "color-error-surface": "Error surface",
+        "color-chart-grid": "Chart · Grid lines",
+        "color-chart-border": "Chart · Border and axis",
+        "color-chart-1": "Chart · Series 1",
+        "color-chart-2": "Chart · Series 2",
+        "color-chart-3": "Chart · Series 3",
+        "color-chart-4": "Chart · Series 4",
+        "color-chart-5": "Chart · Series 5",
+        "color-chart-6": "Chart · Series 6",
     ]
 
     /// Shorter titles in the Theme editor where the group says the rest (German source text).
     public static let shortTitle: [String: String] = [
-        "font-body": "Text", "font-heading": "Überschriften", "font-code": "Code",
-        "color-code-background": "Hintergrund", "color-code-text": "Text",
-        "color-code-border": "Rahmen", "code-border-width": "Rahmenstärke",
-        "color-box-border": "Rahmen", "callout-style": "Stil",
-        "table-lines-weight": "Tabellenlinien",
-        "space-box-y": "Innenabstand oben/unten", "space-box-x": "Innenabstand links/rechts",
-        "color-info-surface": "Info · Fläche", "color-success-surface": "Erfolg · Fläche",
-        "color-warning-surface": "Warnung · Fläche", "color-error-surface": "Fehler · Fläche",
-        "color-chart-grid": "Hilfslinien", "color-chart-border": "Rahmen und Achse",
-        "color-chart-1": "Reihe 1", "color-chart-2": "Reihe 2", "color-chart-3": "Reihe 3",
-        "color-chart-4": "Reihe 4", "color-chart-5": "Reihe 5", "color-chart-6": "Reihe 6",
+        "font-body": "Text", "font-heading": "Headings", "font-code": "Code",
+        "color-code-background": "Background", "color-code-text": "Text",
+        "color-code-border": "Border", "code-border-width": "Border width",
+        "color-box-border": "Border", "callout-style": "Style",
+        "table-lines-weight": "Table lines",
+        "space-box-y": "Padding top/bottom", "space-box-x": "Padding left/right",
+        "color-info-surface": "Info · Surface", "color-success-surface": "Success · Surface",
+        "color-warning-surface": "Warning · Surface", "color-error-surface": "Error · Surface",
+        "color-chart-grid": "Grid lines", "color-chart-border": "Border and axis",
+        "color-chart-1": "Series 1", "color-chart-2": "Series 2", "color-chart-3": "Series 3",
+        "color-chart-4": "Series 4", "color-chart-5": "Series 5", "color-chart-6": "Series 6",
     ]
 
     public static let version = 1
@@ -318,51 +318,51 @@ public enum TokenSchema {
 
     public static let tokens: [TokenDefinition] = [
         .init(name: "color-background", kind: .color, description: "", defaultValue: "#ffffff", minimumPx: nil),
-        .init(name: "color-text", kind: .color, description: "Fließtext, Listen und Tabellen", defaultValue: "#1b1b1f", minimumPx: nil),
-        .init(name: "color-text-muted", kind: .color, description: "Untertitel und Quellen", defaultValue: "#4a4a55", minimumPx: nil),
-        .init(name: "color-heading", kind: .color, description: "Folientitel und Zwischenüberschriften", defaultValue: "#0b2e59", minimumPx: nil),
+        .init(name: "color-text", kind: .color, description: "Body text, lists and tables", defaultValue: "#1b1b1f", minimumPx: nil),
+        .init(name: "color-text-muted", kind: .color, description: "Subtitles and sources", defaultValue: "#4a4a55", minimumPx: nil),
+        .init(name: "color-heading", kind: .color, description: "Slide titles and subheadings", defaultValue: "#0b2e59", minimumPx: nil),
         .init(name: "color-link", kind: .color, description: "", defaultValue: "#0a58ca", minimumPx: nil),
-        .init(name: "color-surface", kind: .color, description: "Kästen und Tabellenköpfe", defaultValue: "#f2f4f7", minimumPx: nil),
-        .init(name: "color-accent", kind: .color, description: "Titelfolie, Section, Statement und <mark>", defaultValue: "#0b5cad", minimumPx: nil),
+        .init(name: "color-surface", kind: .color, description: "Boxes and table headers", defaultValue: "#f2f4f7", minimumPx: nil),
+        .init(name: "color-accent", kind: .color, description: "Title slide, section, statement and <mark>", defaultValue: "#0b5cad", minimumPx: nil),
         .init(name: "color-on-accent", kind: .color, description: "", defaultValue: "#ffffff", minimumPx: nil),
-        .init(name: "color-border", kind: .color, description: "Pfeile in Abläufen und Linien der Hierarchie", defaultValue: "#4a4a55", minimumPx: nil,
+        .init(name: "color-border", kind: .color, description: "Arrows in flows and lines of hierarchies", defaultValue: "#4a4a55", minimumPx: nil,
               inheritsOf: "color-text-muted"),
-        .init(name: "color-box-border", kind: .color, description: "Kästen, Abläufe, Gruppen und Hierarchie", defaultValue: "#4a4a55", minimumPx: nil,
+        .init(name: "color-box-border", kind: .color, description: "Boxes, flows, groups and hierarchies", defaultValue: "#4a4a55", minimumPx: nil,
               inheritsOf: "color-border"),
         .init(name: "font-body", kind: .font, description: "", defaultValue: systemFont, minimumPx: nil),
         .init(name: "font-heading", kind: .font, description: "", defaultValue: systemFont, minimumPx: nil),
         .init(name: "font-code", kind: .font, description: "", defaultValue: "\"JetBrains Mono\", ui-monospace, Menlo, monospace", minimumPx: nil),
         .init(name: "font-weight-heading", kind: .fontWeight, description: "", defaultValue: "700", minimumPx: nil),
-        .init(name: "letter-spacing-heading", kind: .tracking, description: "Negativ rückt die Buchstaben enger", defaultValue: "0em", minimumPx: nil,
+        .init(name: "letter-spacing-heading", kind: .tracking, description: "Negative values move letters closer", defaultValue: "0em", minimumPx: nil,
               range: -0.1...0.2, step: 0.01),
         .init(name: "line-height-heading", kind: .number, description: "", defaultValue: "1.15", minimumPx: nil,
               range: 0.9...1.6, step: 0.05),
-        .init(name: "line-height-text", kind: .number, description: "Als Vielfaches der Schriftgröße", defaultValue: "1.4", minimumPx: nil,
+        .init(name: "line-height-text", kind: .number, description: "As a multiple of the font size", defaultValue: "1.4", minimumPx: nil,
               range: 1.2...2.0, step: 0.05),
-        .init(name: "size-base", kind: .size, description: "Fließtext (MD); alle Stufen bauen darauf auf", defaultValue: "40px", minimumPx: 24,
+        .init(name: "size-base", kind: .size, description: "Body text (MD); all levels build on it", defaultValue: "40px", minimumPx: 24,
               range: 24...72, step: 1),
-        .init(name: "size-scale", kind: .ratio, description: "Jede Stufe ist um diesen Faktor größer als die vorige", defaultValue: "1.333", minimumPx: nil),
-        .init(name: "size-code", kind: .number, description: "Im Verhältnis zum Text, nie unter 24 px", defaultValue: "1", minimumPx: nil,
+        .init(name: "size-scale", kind: .ratio, description: "Each level is larger than the previous one by this factor", defaultValue: "1.333", minimumPx: nil),
+        .init(name: "size-code", kind: .number, description: "Relative to the text, never below 24 px", defaultValue: "1", minimumPx: nil,
               range: 0.6...1.0, step: 0.05),
-        .init(name: "space-slide", kind: .gap, description: "An allen vier Seiten", defaultValue: "96px", minimumPx: 0,
+        .init(name: "space-slide", kind: .gap, description: "On all four sides", defaultValue: "96px", minimumPx: 0,
               range: 0...240, step: 4),
-        .init(name: "space-block", kind: .gap, description: "Zwischen Absätzen, Listen, Code und Tabellen", defaultValue: "32px", minimumPx: 0,
+        .init(name: "space-block", kind: .gap, description: "Between paragraphs, lists, code and tables", defaultValue: "32px", minimumPx: 0,
               range: 0...120, step: 4),
-        .init(name: "space-gap", kind: .gap, description: "Zwischen Spalten und den Kästen von Abläufen und Gruppen", defaultValue: "48px", minimumPx: 0,
+        .init(name: "space-gap", kind: .gap, description: "Between columns and the boxes of flows and groups", defaultValue: "48px", minimumPx: 0,
               range: 0...160, step: 4),
-        .init(name: "space-box-y", kind: .gap, description: "In Kästen von Abläufen, Gruppen, Hierarchien, Matrizen und Boxen", defaultValue: "16px", minimumPx: 0,
+        .init(name: "space-box-y", kind: .gap, description: "Inside the boxes of flows, groups, hierarchies, matrices and boxes", defaultValue: "16px", minimumPx: 0,
               range: 0...80, step: 2),
-        .init(name: "space-box-x", kind: .gap, description: "In Kästen von Abläufen, Gruppen, Hierarchien, Matrizen und Boxen", defaultValue: "32px", minimumPx: 0,
+        .init(name: "space-box-x", kind: .gap, description: "Inside the boxes of flows, groups, hierarchies, matrices and boxes", defaultValue: "32px", minimumPx: 0,
               range: 0...120, step: 2),
-        .init(name: "radius", kind: .radius, description: "Kästen, Callouts und Code-Blöcke", defaultValue: "12px", minimumPx: 0,
+        .init(name: "radius", kind: .radius, description: "Boxes, callouts and code blocks", defaultValue: "12px", minimumPx: 0,
               range: 0...64, step: 2),
-        .init(name: "radius-small", kind: .radius, description: "Inline-Code und <mark>", defaultValue: "6px", minimumPx: 0,
+        .init(name: "radius-small", kind: .radius, description: "Inline code and <mark>", defaultValue: "6px", minimumPx: 0,
               range: 0...32, step: 1),
-        .init(name: "border-width", kind: .line, description: "Kästen und Callouts; bei 0 grenzt nur die Fläche ab", defaultValue: "3px", minimumPx: nil,
+        .init(name: "border-width", kind: .line, description: "Boxes and callouts; at 0 only the surface sets them apart", defaultValue: "3px", minimumPx: nil,
               range: 0...10, step: 1),
-        .init(name: "line-width", kind: .line, description: "Mindestens 1 px, die Linien zeigen die Struktur", defaultValue: "3px", minimumPx: nil,
+        .init(name: "line-width", kind: .line, description: "At least 1 px, the lines show the structure", defaultValue: "3px", minimumPx: nil,
               range: 1...10, inheritsOf: "border-width", step: 1),
-        .init(name: "shadow-offset", kind: .gap, description: "Harter Schatten in der Rahmenfarbe unter Kästen, Abläufen, Gruppen und Callouts mit Rahmen; bei 0 ohne", defaultValue: "0px", minimumPx: 0,
+        .init(name: "shadow-offset", kind: .gap, description: "Hard shadow in the border colour under boxes, flows, groups and callouts with a border; none at 0", defaultValue: "0px", minimumPx: 0,
               range: 0...16, step: 1),
         .init(name: "color-code-background", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
               inheritsOf: "color-surface"),
@@ -370,13 +370,13 @@ public enum TokenSchema {
               inheritsOf: "color-text"),
         .init(name: "color-code-border", kind: .color, description: "", defaultValue: "#4a4a55", minimumPx: nil,
               inheritsOf: "color-box-border"),
-        .init(name: "code-border-width", kind: .line, description: "Bei 0 ohne Rahmen", defaultValue: "0px", minimumPx: nil,
+        .init(name: "code-border-width", kind: .line, description: "No border at 0", defaultValue: "0px", minimumPx: nil,
               range: 0...10, step: 1),
-        .init(name: "syntax-keyword", kind: .color, description: "z. B. let, func, return", defaultValue: "#7b2bb0", minimumPx: nil),
-        .init(name: "syntax-string", kind: .color, description: "Text in Anführungszeichen", defaultValue: "#1e6b30", minimumPx: nil),
-        .init(name: "syntax-number", kind: .color, description: "z. B. 42, true, nil", defaultValue: "#8a4b00", minimumPx: nil),
+        .init(name: "syntax-keyword", kind: .color, description: "e.g. let, func, return", defaultValue: "#7b2bb0", minimumPx: nil),
+        .init(name: "syntax-string", kind: .color, description: "Text in quotation marks", defaultValue: "#1e6b30", minimumPx: nil),
+        .init(name: "syntax-number", kind: .color, description: "e.g. 42, true, nil", defaultValue: "#8a4b00", minimumPx: nil),
         .init(name: "syntax-function", kind: .color, description: "", defaultValue: "#0b55a8", minimumPx: nil),
-        .init(name: "syntax-comment", kind: .color, description: "Zusätzlich kursiv", defaultValue: "#5b6270", minimumPx: nil),
+        .init(name: "syntax-comment", kind: .color, description: "Also italic", defaultValue: "#5b6270", minimumPx: nil),
         .init(name: "callout-style", kind: .calloutStyle, description: "", defaultValue: CalloutStyle.stripe.value, minimumPx: nil),
         .init(name: "color-info", kind: .color, description: "", defaultValue: "#1f6feb", minimumPx: nil),
         .init(name: "color-info-surface", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
@@ -391,11 +391,11 @@ public enum TokenSchema {
         .init(name: "color-error-surface", kind: .color, description: "", defaultValue: "#f2f4f7", minimumPx: nil,
               inheritsOf: "color-surface"),
         // Diagrams (ADR 0045): without their own value they look as before.
-        .init(name: "color-chart-grid", kind: .color, description: "Linien hinter den Werten und zwischen den Zeilen von Tabellen; die Form im Diagramm wählst du bei Vorlagen im Bereich Diagramme",
+        .init(name: "color-chart-grid", kind: .color, description: "Lines behind the values and between table rows; you choose their shape in charts under Layouts in the Charts area",
               defaultValue: "#4a4a55", minimumPx: nil, inheritsOf: "color-box-border"),
-        .init(name: "color-chart-border", kind: .color, description: "Balken, Segmente, Legende, Nulllinie und der Rahmen von Tabellen",
+        .init(name: "color-chart-border", kind: .color, description: "Bars, segments, legend, zero line and the border of tables",
               defaultValue: "#4a4a55", minimumPx: nil, inheritsOf: "color-box-border"),
-        .init(name: "color-chart-1", kind: .color, description: "Reihenfolge der Farben in jedem Diagramm, beim Donut je Teil",
+        .init(name: "color-chart-1", kind: .color, description: "Order of the colors in every chart, per part in a donut",
               defaultValue: "#0b5cad", minimumPx: nil, inheritsOf: "color-accent"),
         .init(name: "color-chart-2", kind: .color, description: "", defaultValue: "#1b1b1f", minimumPx: nil, inheritsOf: "color-text"),
         .init(name: "color-chart-3", kind: .color, description: "", defaultValue: "#1f6feb", minimumPx: nil, inheritsOf: "color-info"),
@@ -609,10 +609,10 @@ public enum TypoScale {
     /// Named by effect, not by musical intervals (ADR 0018).
     public static var ratios: [Ratio] {
         [
-            .init(value: "1.2", name: Localization.display("Dezent"), factor: 1.2),
-            .init(value: "1.25", name: Localization.display("Ausgewogen"), factor: 1.25),
-            .init(value: "1.333", name: Localization.display("Deutlich"), factor: 4.0 / 3.0),
-            .init(value: "1.5", name: Localization.display("Kräftig"), factor: 1.5),
+            .init(value: "1.2", name: Localization.display("Subtle"), factor: 1.2),
+            .init(value: "1.25", name: Localization.display("Balanced"), factor: 1.25),
+            .init(value: "1.333", name: Localization.display("Clear"), factor: 4.0 / 3.0),
+            .init(value: "1.5", name: Localization.display("Strong"), factor: 1.5),
         ]
     }
 

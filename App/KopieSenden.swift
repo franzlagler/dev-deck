@@ -19,8 +19,8 @@ struct ShareDialog: View {
         }
         var description: String {
             switch self {
-            case .html: String(localized: "Die barrierefreie Fassung: läuft offline in jedem Browser, mit Lese- und Vortragsmodus.")
-            case .pdf: String(localized: "Für Ausdruck und Weitergabe. Nicht barrierefrei – Screenreader finden darin keine Struktur. Gib die Textfassung mit.")
+            case .html: String(localized: "The accessible version: runs offline in any browser, with reading and presentation mode.")
+            case .pdf: String(localized: "For printing and sharing. Not accessible – screen readers find no structure in it. Include the text version.")
             }
         }
     }
@@ -46,7 +46,7 @@ struct ShareDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Teilen").font(.title2.bold())
+            Text("Share").font(.title2.bold())
 
             Picker("Format", selection: $format) {
                 ForEach(Format.allCases) { Text($0.name).tag($0) }
@@ -65,9 +65,9 @@ struct ShareDialog: View {
 
             // The language belongs to the deck and applies in both formats: `<html lang>` and the PDF's document language (WCAG 3.1.1).
             HStack {
-                Text("Sprache des Decks")
+                Text("Language of the deck")
                 Spacer()
-                Picker("Sprache des Decks", selection: $deck.language) {
+                Picker("Language of the deck", selection: $deck.language) {
                     ForEach(languages, id: \.code) { Text($0.name).tag($0.code) }
                 }
                 .labelsHidden()
@@ -82,14 +82,14 @@ struct ShareDialog: View {
                         .padding(.top, 4)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Der HTML-Export enthält alle Folien, Speaker Notes, Medien und die Werte des Themes – als Ordner, der ohne Internet läuft.")
+                        Text("The HTML export contains all slides, speaker notes, media and the theme values – as a folder that works without internet.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         // The <h1> of the page above the slides (ADR 0035); empty: title of the first slide.
-                        TextField("Titel der Seite", text: $deck.pageTitle,
+                        TextField("Page title", text: $deck.pageTitle,
                                   prompt: Text(verbatim: deck.slides.first?.slideTitle ?? DeckTexts(language: deck.language).presentation))
-                        Text("Der Titel wird die Überschrift der Seite (<h1>) über den Folien und der Titel des Browser-Tabs. Leer nimmt der Export den Titel der ersten Folie.")
+                        Text("The title becomes the heading of the page (<h1>) above the slides and the title of the browser tab. If empty, the export uses the title of the first slide.")
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -99,7 +99,7 @@ struct ShareDialog: View {
             .frame(height: 150, alignment: .top)
 
             if openProblems > 0 {
-                Label(openProblems == 1 ? "Das Deck hat ein offenes Problem (Befunde, Verweisfehler oder Schrittfehler)." : "Das Deck hat \(openProblems) offene Probleme (Befunde, Verweisfehler oder Schrittfehler).",
+                Label(openProblems == 1 ? "The deck has one open problem (issues, broken references or step errors)." : "The deck has \(openProblems) open problems (issues, broken references or step errors).",
                       systemImage: "exclamationmark.circle")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -111,19 +111,19 @@ struct ShareDialog: View {
             HStack {
                 if works {
                     ProgressView().controlSize(.small)
-                    Text("Wird vorbereitet …").foregroundStyle(.secondary)
+                    Text("Preparing …").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Abbrechen", role: .cancel) { close() }
+                Button("Cancel", role: .cancel) { close() }
                     .keyboardShortcut(.cancelAction)
-                Button("Sichern …") { Task { await safe() } }
+                Button("Save …") { Task { await safe() } }
                     .disabled(works)
-                    .help("Auf der Festplatte speichern")
-                Button("Senden …") { Task { await send() } }
+                    .help("Save to disk")
+                Button("Send …") { Task { await send() } }
                     .keyboardShortcut(.defaultAction)
                     .disabled(works)
                     .background(AnchorReader(storage: anchor))
-                    .help("Mail, Nachrichten, AirDrop und weitere Dienste von macOS")
+                    .help("Mail, Messages, AirDrop and other macOS services")
             }
         }
         .padding(24)
@@ -146,7 +146,7 @@ struct ShareDialog: View {
     private func closing(_ result: Result<URL, Error>) {
         switch result {
         case .success: close()
-        case .failure(let error): self.error = String(localized: "Speichern fehlgeschlagen: \(error.localizedDescription)")
+        case .failure(let error): self.error = String(localized: "Saving failed: \(error.localizedDescription)")
         }
     }
 
@@ -203,7 +203,7 @@ struct ShareDialog: View {
             guard let view = anchor.view else { return }
             NSSharingServicePicker(items: files).show(relativeTo: view.bounds, of: view, preferredEdge: .maxY)
         } catch {
-            error = String(localized: "Die Kopie konnte nicht vorbereitet werden: \(error.localizedDescription)")
+            error = String(localized: "The copy could not be prepared: \(error.localizedDescription)")
         }
     }
 }

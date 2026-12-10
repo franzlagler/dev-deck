@@ -101,9 +101,9 @@ public enum ImageTextColor: String, Codable, CaseIterable, Sendable {
 
     public var name: String {
         let name = switch self {
-        case .automatically: "Automatisch"
-        case .light: "Hell"
-        case .dark: "Dunkel"
+        case .automatically: "Automatic"
+        case .light: "Light"
+        case .dark: "Dark"
         }
         return Localization.display(name)
     }

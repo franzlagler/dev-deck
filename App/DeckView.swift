@@ -109,14 +109,14 @@ struct DeckView: View {
     /// Dialogs, exports and lifecycle – separated so that the compiler checks the structure in a reasonable time.
     private func withDialogs(_ content: some View) -> some View {
         content
-        .alert("Trotzdem präsentieren?", isPresented: $presentWarning) {
-            Button("Befunde zeigen") { showInspector(.findings) }
-            Button("Trotzdem präsentieren") { present() }
-            Button("Abbrechen", role: .cancel) {}
+        .alert("Present anyway?", isPresented: $presentWarning) {
+            Button("Show findings") { showInspector(.findings) }
+            Button("Present Anyway") { present() }
+            Button("Cancel", role: .cancel) {}
         } message: {
             let count = openProblemsOnStart
-            Text(count == 1 ? "Das Deck hat ein offenes Problem (Befunde, Verweisfehler oder Schrittfehler)."
-                             : "Das Deck hat \(count) offene Probleme (Befunde, Verweisfehler oder Schrittfehler).")
+            Text(count == 1 ? "The deck has one open problem (issues, broken references or step errors)."
+                             : "The deck has \(count) open problems (issues, broken references or step errors).")
         }
         .sheet(isPresented: $codeBlockDialog) {
             CodeBlockDialog { block in addA(block) }
@@ -195,10 +195,10 @@ struct DeckView: View {
                              mediumAdd: { showInspector(.media); mediaImport = true })
         default:
             ContentUnavailableView {
-                Label(deck.slides.isEmpty ? "Keine Slides" : "Nichts ausgewählt",
+                Label(deck.slides.isEmpty ? "No slides" : "Nothing selected",
                       systemImage: "rectangle.on.rectangle")
             } actions: {
-                Button("Neue Folie …") { newSlide(by: nil) }
+                Button("New Slide …") { newSlide(by: nil) }
             }
         }
     }
@@ -270,7 +270,7 @@ struct DeckView: View {
                                  showOverview: { findingsTotal = true },
                                  showBackground: { showInspector(.background) })
                 } else {
-                    ContentUnavailableView("Keine Folie ausgewählt", systemImage: "rectangle.dashed")
+                    ContentUnavailableView("No slide selected", systemImage: "rectangle.dashed")
                 }
             case .media:
                 MediaRange(deck: $deck, importRequest: $mediaImport)
@@ -284,7 +284,7 @@ struct DeckView: View {
                                       mediumAdd: { showInspector(.media); mediaImport = true })
                     }
                 } else {
-                    ContentUnavailableView("Keine Folie ausgewählt", systemImage: "rectangle.dashed")
+                    ContentUnavailableView("No slide selected", systemImage: "rectangle.dashed")
                 }
             }
         }
@@ -297,7 +297,7 @@ struct DeckView: View {
             new.display = before.display
         }
         deck.setBackground(new, for: id)
-        AccessibilityNotification.Announcement(String(localized: "Hintergrundbild \(new.medium ?? "") gesetzt")).post()
+        AccessibilityNotification.Announcement(String(localized: "Background image \(new.medium ?? "") set")).post()
     }
 
     /// Element from the gallery: insert directly or open the matching dialog.
@@ -335,10 +335,10 @@ struct DeckView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
-            Button("Neue Folie", systemImage: "plus.rectangle") {
+            Button("New Slide", systemImage: "plus.rectangle") {
                 newSlide(by: targetSlide)
             }
-            .help("Neue Folie aus einer Vorlage nach der ausgewählten (⌥⌘N)")
+            .help("New slide from a layout after the selected one (⌥⌘N)")
             .popover(isPresented: $layoutsGallery, arrowEdge: .bottom) {
                 LayoutsGallery(deck: deck) { layout in
                     layoutsGallery = false
@@ -353,11 +353,11 @@ struct DeckView: View {
 
         // Middle: everything for building, presenting and sharing.
         ToolbarItemGroup(placement: .principal) {
-            Button("Einfügen", systemImage: "plus.square.on.square") {
+            Button("Insert", systemImage: "plus.square.on.square") {
                 elementGallery = true
             }
             .disabled(targetSlide == nil)
-            .help("Element an der Cursorposition einfügen: Liste, Bild, Tabelle, Code-Block … (⌥⌘E, Code-Block direkt ⌥⌘K)")
+            .help("Insert an element at the cursor: list, image, table, code block … (⌥⌘E, code block directly ⌥⌘K)")
             .popover(isPresented: $elementGallery, arrowEdge: .bottom) {
                 ElementGallery(deck: deck) { element in
                     elementGallery = false
@@ -366,12 +366,12 @@ struct DeckView: View {
                 }
             }
             ThemeMenu(deck: $deck)
-            Button("Präsentieren", systemImage: "play.fill") { startTalk() }
+            Button("Present", systemImage: "play.fill") { startTalk() }
                 .disabled(deck.slides.isEmpty)
-                .help("Präsentieren ab der ausgewählten Folie (⌥⌘P)")
-            Button("Teilen", systemImage: "square.and.arrow.up") { copySend = true }
+                .help("Present from the selected slide (⌥⌘P)")
+            Button("Share", systemImage: "square.and.arrow.up") { copySend = true }
                 .disabled(deck.slides.isEmpty)
-                .help("Als HTML oder PDF sichern oder per Mail, Nachrichten, AirDrop senden")
+                .help("Save as HTML or PDF, or send via Mail, Messages, AirDrop")
         }
 
         // At the far right, as in Keynote: Each button shows its part in the inspector; clicking again hides it.
@@ -397,8 +397,8 @@ struct DeckView: View {
         // A red badge with all Befunde, as is usual for counters; the title (and the tab) name the levels in words.
         let count = violations + toCheck
         let parts = [
-            violations == 0 ? nil : (violations == 1 ? String(localized: "1 Verstoß") : String(localized: "\(violations) Verstöße")),
-            toCheck == 0 ? nil : (toCheck == 1 ? String(localized: "1 Hinweis") : String(localized: "\(toCheck) Hinweise")),
+            violations == 0 ? nil : (violations == 1 ? String(localized: "1 violation") : String(localized: "\(violations) violations")),
+            toCheck == 0 ? nil : (toCheck == 1 ? String(localized: "1 notice") : String(localized: "\(toCheck) notices")),
         ].compactMap { $0 }
         let title = parts.isEmpty ? InspectorPart.findings.name : parts.joined(separator: ", ")
         return Label {
@@ -482,11 +482,11 @@ private struct Sidebar: View {
                             .foregroundStyle(finding.step == .violation ? Color.red : Color.orange)
                             .font(.callout)
                             .selectionDisabled()
-                            .accessibilityLabel("Deck-Befund, \(finding.step.name), Regel \(finding.rule.info.title): \(finding.message)")
+                            .accessibilityLabel("Deck finding, \(finding.step.name), rule \(finding.rule.info.title): \(finding.message)")
                     }
                 }
             }
-            Section("Folien") {
+            Section("Slides") {
                 ForEach(Array(deck.slides.enumerated()), id: \.element.id) { index, slide in
                     SlidesLine(number: index + 1, slide: slide, deck: deck,
                                 violations: findings.violations.filter { $0.slideID == slide.id }.count,
@@ -494,14 +494,14 @@ private struct Sidebar: View {
                                 referenceErrorsCount: referenceErrors.filter { $0.slideID == slide.id }.count)
                         .tag(SidebarSelection.slide(slide.id))
                         .contextMenu {
-                            Button("Neue Folie danach …") { newSlide(slide.id) }
+                            Button("New Slide After …") { newSlide(slide.id) }
                             Divider()
-                            Button("Nach oben") { deck.advanceSlide(slide.id, for: -1) }
+                            Button("Move Up") { deck.advanceSlide(slide.id, for: -1) }
                                 .disabled(index == 0)
-                            Button("Nach unten") { deck.advanceSlide(slide.id, for: 1) }
+                            Button("Move Down") { deck.advanceSlide(slide.id, for: 1) }
                                 .disabled(index == deck.slides.count - 1)
                             Divider()
-                            Button("Löschen", role: .destructive) { deleteSlide(slide.id) }
+                            Button("Delete", role: .destructive) { deleteSlide(slide.id) }
                         }
                 }
                 .onMove { sources, target in deck.moveSlides(of: sources, by: target) }
@@ -509,7 +509,7 @@ private struct Sidebar: View {
         }
         .focused($listFocused)
         .onAppear { DispatchQueue.main.async { listFocused = true } }
-        .navigationTitle("Folien")
+        .navigationTitle("Slides")
         .onDeleteCommand {
             if case .slide(let id) = selection { deleteSlide(id) }
         }
@@ -581,15 +581,15 @@ private struct SlidesLine: View {
     }
 
     private var linesLabel: String {
-        var label = String(localized: "Folie \(number): \(slide.slideTitle ?? String(localized: "without SlideTitle"))")
+        var label = String(localized: "Slide \(number): \(slide.slideTitle ?? String(localized: "without SlideTitle"))")
         if violations > 0 {
-            label += ", " + (violations == 1 ? String(localized: "1 Verstoß") : String(localized: "\(violations) Verstöße"))
+            label += ", " + (violations == 1 ? String(localized: "1 violation") : String(localized: "\(violations) violations"))
         }
         if toCheck > 0 {
-            label += ", " + (toCheck == 1 ? String(localized: "1 Hinweis") : String(localized: "\(toCheck) Hinweise"))
+            label += ", " + (toCheck == 1 ? String(localized: "1 notice") : String(localized: "\(toCheck) notices"))
         }
         if referenceErrorsCount > 0 {
-            label += ", " + String(localized: "\(referenceErrorsCount) Verweisfehler")
+            label += ", " + String(localized: "\(referenceErrorsCount) broken references")
         }
         return label
     }
@@ -603,10 +603,10 @@ enum InspectorPart: String, CaseIterable {
 
     var name: String {
         switch self {
-        case .findings: String(localized: "Befunde")
-        case .notes: String(localized: "Notizen")
+        case .findings: String(localized: "Issues")
+        case .notes: String(localized: "Notes")
         case .background: String(localized: "Format")
-        case .media: String(localized: "Medien")
+        case .media: String(localized: "Media")
         }
     }
 
@@ -621,10 +621,10 @@ enum InspectorPart: String, CaseIterable {
 
     var help: String {
         switch self {
-        case .findings: String(localized: "Befunde der Folie rechts zeigen oder ausblenden (⌥⌘1)")
-        case .notes: String(localized: "Speaker Notes der Folie rechts zeigen oder ausblenden (⌥⌘2)")
-        case .background: String(localized: "Format der Folie rechts zeigen oder ausblenden (⌥⌘3)")
-        case .media: String(localized: "Medien des Decks rechts zeigen oder ausblenden (⌥⌘4)")
+        case .findings: String(localized: "Show or hide the findings of the slide on the right (⌥⌘1)")
+        case .notes: String(localized: "Show or hide the speaker notes of the slide on the right (⌥⌘2)")
+        case .background: String(localized: "Show or hide the slide format on the right (⌥⌘3)")
+        case .media: String(localized: "Show or hide the media of the deck on the right (⌥⌘4)")
         }
     }
 
@@ -675,7 +675,7 @@ private struct SlideEditing: View {
                             RoundedRectangle(cornerRadius: 4)
                                 .strokeBorder(Color.accentColor, lineWidth: 4)
                                 .overlay {
-                                    Label("Als Hintergrundbild setzen", systemImage: "photo.artframe")
+                                    Label("Set as background image", systemImage: "photo.artframe")
                                         .padding(8)
                                         .background(.regularMaterial, in: .capsule)
                                 }
@@ -698,12 +698,12 @@ private struct SlideEditing: View {
                 .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.separator) }
                 .overlay(alignment: .topTrailing) {
                     // Indents the HTML according to its nesting – changes nothing else (ADR 0036).
-                    Button("HTML einrücken", systemImage: "increase.indent") { editor.indentRequest = slide.id }
+                    Button("Indent HTML", systemImage: "increase.indent") { editor.indentRequest = slide.id }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                         .keyboardShortcut("i", modifiers: [.control, .command])
-                        .help("HTML einrücken (⌃⌘I)")
+                        .help("Indent HTML (⌃⌘I)")
                         .padding(.top, 6)
                         .padding(.trailing, 18)
                 }
@@ -717,28 +717,28 @@ private struct SlideEditing: View {
     /// Click through the steps of the code highlighting; each step is announced for VoiceOver.
     private var stepBar: some View {
         HStack {
-            Button("Vorheriger Schritt", systemImage: "chevron.left") { go(to: step - 1) }
+            Button("Previous Step", systemImage: "chevron.left") { go(to: step - 1) }
                 .disabled(step == 0)
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
-            Text(step == 0 ? "Code-Schritte: \(steps.count)" : "Schritt \(step) von \(steps.count)")
+            Text(step == 0 ? "Code steps: \(steps.count)" : "Step \(step) of \(steps.count)")
                 .monospacedDigit()
                 .frame(minWidth: 150)
-            Button("Nächster Schritt", systemImage: "chevron.right") { go(to: step + 1) }
+            Button("Next Step", systemImage: "chevron.right") { go(to: step + 1) }
                 .disabled(step >= steps.count)
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
         }
         .labelStyle(.iconOnly)
         .padding(.top, 8)
-        .help("Schritte der Code-Hervorhebung durchklicken (⌥⌘← / ⌥⌘→)")
+        .help("Step through the code highlighting (⌥⌘← / ⌥⌘→)")
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Code-Schritte")
+        .accessibilityLabel("Code steps")
     }
 
     private func go(to new: Int) {
         step = max(0, min(new, steps.count))
         let announcement = step == 0
-            ? String(localized: "Keine Hervorhebung")
-            : String(localized: "Schritt \(step) von \(steps.count): \(CodeSteps.description(steps[step - 1].lines, language: AppLanguage.code))")
+            ? String(localized: "No highlighting")
+            : String(localized: "Step \(step) of \(steps.count): \(CodeSteps.description(steps[step - 1].lines, language: AppLanguage.code))")
         AccessibilityNotification.Announcement(announcement).post()
     }
 }

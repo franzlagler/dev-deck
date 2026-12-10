@@ -21,7 +21,7 @@ struct CodeBlockDialog: View {
         ("swift", "Swift"), ("kotlin", "Kotlin"), ("typescript", "TypeScript"), ("javascript", "JavaScript"),
         ("python", "Python"), ("java", "Java"), ("go", "Go"), ("rust", "Rust"), ("csharp", "C#"),
         ("cpp", "C++"), ("sql", "SQL"), ("xml", "HTML / XML"), ("css", "CSS"), ("json", "JSON"),
-        ("yaml", "YAML"), ("diff", "Diff"), ("bash", "Shell"), ("markdown", "Markdown"), ("", "Ohne Hervorhebung"),
+        ("yaml", "YAML"), ("diff", "Diff"), ("bash", "Shell"), ("markdown", "Markdown"), ("", "No highlighting"),
     ]
 
     private var lines: [String] { code.components(separatedBy: "\n") }
@@ -31,20 +31,20 @@ struct CodeBlockDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Code-Block einfügen").font(.headline)
-            Picker("Sprache", selection: $language) {
+            Text("Insert Code Block").font(.headline)
+            Picker("Language", selection: $language) {
                 ForEach(Self.languages, id: \.0) { identifier, name in Text(LocalizedStringKey(name)).tag(identifier) }
             }
 
             HStack(alignment: .bottom, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Dateiname").font(.subheadline)
-                    TextField("Dateiname", text: $file, prompt: Text("z. B. Billing.swift"))
+                    Text("File name").font(.subheadline)
+                    TextField("File name", text: $file, prompt: Text("e.g. Billing.swift"))
                         .labelsHidden()
-                        .accessibilityLabel("Dateiname über dem Code")
+                        .accessibilityLabel("File name above the code")
                         .frame(width: 200)
                 }
-                Toggle("Zeilennummern anzeigen", isOn: $lineNumbers)
+                Toggle("Show line numbers", isOn: $lineNumbers)
                 Spacer()
             }
 
@@ -54,11 +54,11 @@ struct CodeBlockDialog: View {
                 .autocorrectionDisabled()
                 .frame(height: 170)
                 .border(.separator)
-                .accessibilityLabel("Code, wird unverändert übernommen")
+                .accessibilityLabel("Code, inserted as is")
 
             Divider()
-            Text("Schritte (optional)").font(.subheadline)
-            Text("Zeilen markieren (⇧ oder ⌘ für mehrere) und „Auswahl als Schritt“ wählen. Beim Präsentieren werden die Schritte nacheinander hervorgehoben.")
+            Text("Steps (optional)").font(.subheadline)
+            Text("Select lines (⇧ or ⌘ for several) and choose “Selection as Step”. When presenting, the steps are highlighted one after another.")
                 .font(.caption).foregroundStyle(.secondary)
 
             HStack(alignment: .top, spacing: 12) {
@@ -68,12 +68,12 @@ struct CodeBlockDialog: View {
             .frame(height: 210)
 
             HStack {
-                Text("Sonderzeichen wie < und & werden automatisch maskiert.")
+                Text("Special characters like < and & are escaped automatically.")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Abbrechen", role: .cancel) { close() }
+                Button("Cancel", role: .cancel) { close() }
                     .keyboardShortcut(.cancelAction)
-                Button("Einfügen") {
+                Button("Insert") {
                     insert(CodeBlock.html(code: code, language: language.isEmpty ? nil : language, steps: steps,
                                                 file: file.trimmingCharacters(in: .whitespaces).isEmpty ? nil : file.trimmingCharacters(in: .whitespaces),
                                                 lineNumbers: lineNumbers))
@@ -106,12 +106,12 @@ struct CodeBlockDialog: View {
                 .listRowBackground(belongsToMarkedStep(number) ? Color.accentColor.opacity(0.18) : nil)
                 .tag(number)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Zeile \(number): \(line.isEmpty ? "empty" : line)")
+                .accessibilityLabel("Line \(number): \(line.isEmpty ? "empty" : line)")
             }
         }
         .listStyle(.bordered)
         .frame(minWidth: 380)
-        .accessibilityLabel("Zeilen des Codes")
+        .accessibilityLabel("Lines of code")
     }
 
     private func belongsToMarkedStep(_ line: Int) -> Bool {
@@ -123,7 +123,7 @@ struct CodeBlockDialog: View {
 
     private var stepList: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Button("Auswahl als Schritt") {
+            Button("Selection as Step") {
                 steps.append(linesSelection.sorted())
                 linesSelection = []
             }
@@ -132,39 +132,39 @@ struct CodeBlockDialog: View {
             List {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, lines in
                     HStack {
-                        Text("Schritt \(index + 1): \(CodeSteps.description(lines, language: AppLanguage.code))")
+                        Text("Step \(index + 1): \(CodeSteps.description(lines, language: AppLanguage.code))")
                             .lineLimit(1)
                         Spacer()
-                        Button("Nach oben", systemImage: "chevron.up") { steps.swapAt(index, index - 1) }
+                        Button("Move Up", systemImage: "chevron.up") { steps.swapAt(index, index - 1) }
                             .disabled(index == 0)
-                        Button("Nach unten", systemImage: "chevron.down") { steps.swapAt(index, index + 1) }
+                        Button("Move Down", systemImage: "chevron.down") { steps.swapAt(index, index + 1) }
                             .disabled(index == steps.count - 1)
-                        Button("Entfernen", systemImage: "xmark") { steps.remove(at: index) }
+                        Button("Remove", systemImage: "xmark") { steps.remove(at: index) }
                     }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
                     .contentShape(.rect)
                     .onHover { inside in markedStep = inside ? index : (markedStep == index ? nil : markedStep) }
                     .accessibilityElement(children: .contain)
-                    .accessibilityLabel("Schritt \(index + 1): \(CodeSteps.description(lines, language: AppLanguage.code))")
+                    .accessibilityLabel("Step \(index + 1): \(CodeSteps.description(lines, language: AppLanguage.code))")
                 }
             }
             .listStyle(.bordered)
             .overlay {
                 if steps.isEmpty {
-                    Text("Noch keine Schritte").foregroundStyle(.secondary)
+                    Text("No steps yet").foregroundStyle(.secondary)
                 }
             }
 
-            TextField("Angabe", text: $specification, prompt: Text("z. B. 2 | 3-5 | 7, 9"))
+            TextField("Specification", text: $specification, prompt: Text("e.g. 2 | 3-5 | 7, 9"))
                 .font(.body.monospaced())
                 .onSubmit(adoptSpecification)
                 .onChange(of: specification) { _, _ in adoptSpecification() }
-                .accessibilityLabel("Schrittangabe als Text")
+                .accessibilityLabel("Steps as text")
             if let specificationError {
                 Text(specificationError).font(.caption).foregroundStyle(.red)
             } else if !stepsValid {
-                Text("Ein Schritt nennt eine Zeile, die es im Code nicht gibt.").font(.caption).foregroundStyle(.red)
+                Text("A step names a line that does not exist in the code.").font(.caption).foregroundStyle(.red)
             }
         }
         .frame(minWidth: 300)
@@ -178,7 +178,7 @@ struct CodeBlockDialog: View {
         } catch let error as CodeSteps.Failure {
             specificationError = error.message
         } catch {
-            specificationError = String(localized: "Ungültige Angabe.")
+            specificationError = String(localized: "Invalid specification.")
         }
     }
 }

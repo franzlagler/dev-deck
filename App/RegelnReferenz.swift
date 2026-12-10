@@ -40,7 +40,7 @@ struct RulesReference: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Label("Alle Regeln", systemImage: "list.bullet").badge(catalog.count).tag("all")
+                Label("All rules", systemImage: "list.bullet").badge(catalog.count).tag("all")
                 ForEach(RuleGroup.allCases, id: \.self) { g in
                     Label(g.name, systemImage: g.symbol).badge(catalog.filter { $0.group == g }.count).tag(g.rawValue)
                 }
@@ -64,17 +64,17 @@ struct RulesReference: View {
                 .onChange(of: target.rule) { _, _ in jump(reader) }
             }
         }
-        .searchable(text: $search, prompt: "Regeln durchsuchen")
+        .searchable(text: $search, prompt: "Search rules")
         .toolbar {
             ToolbarItem {
-                Picker("Prüfart", selection: $kind) {
-                    Text("Alle Prüfarten").tag(CheckType?.none)
+                Picker("Kind of check", selection: $kind) {
+                    Text("All kinds of check").tag(CheckType?.none)
                     ForEach([CheckType.automatically, .partially, .themselves], id: \.self) { Text($0.name).tag(CheckType?.some($0)) }
                 }
-                .help("Regeln nach Prüfart filtern")
+                .help("Filter rules by kind of check")
             }
         }
-        .navigationTitle("Regeln")
+        .navigationTitle("Rules")
     }
 
     /// Jumps to the rule that a Befund or link requests: choose the group, clear the filter, scroll there.
@@ -104,23 +104,23 @@ private struct RuleEntry: View {
                     Label(step.name, systemImage: step.symbol)
                         .foregroundStyle(step == .violation ? Color.red : Color.orange)
                         .help(step == .violation
-                              ? String(localized: "Nachgewiesen: Der Agent wird gesperrt, vor Präsentieren und Export erscheint eine Warnung.")
-                              : String(localized: "Die App kann es nicht sicher beurteilen: Du prüfst selbst. Keine Sperre, keine Warnung."))
+                              ? String(localized: "Proven: the agent is blocked, and a warning appears before presenting and export.")
+                              : String(localized: "The app cannot judge this reliably: you check it yourself. No block, no warning."))
                 }
             }
             .font(.callout).foregroundStyle(.secondary)
             Text(verbatim: info.check).fixedSize(horizontal: false, vertical: true)
-            (Text("So behebst du es:").foregroundStyle(.secondary) + Text(verbatim: " " + info.fix))
+            (Text("How to fix it:").foregroundStyle(.secondary) + Text(verbatim: " " + info.fix))
                 .fixedSize(horizontal: false, vertical: true)
             if info.criteria.isEmpty {
-                Text("Kein WCAG-Kriterium: Das ist eine Regel der App.").foregroundStyle(.secondary)
+                Text("No WCAG criterion: this is a rule of the app.").foregroundStyle(.secondary)
             }
             // Opens the W3C's explanation in the browser; the app itself does not connect.
             ForEach(info.criteria, id: \.number) { k in
                 Link(destination: k.url) {
-                    Label("\(k.number) \(k.name) (Stufe \(k.step))", systemImage: "arrow.up.right.square")
+                    Label("\(k.number) \(k.name) (level \(k.step))", systemImage: "arrow.up.right.square")
                 }
-                .help("Erläuterung beim W3C im Browser öffnen (englisch)")
+                .help("Open the explanation at the W3C in your browser")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -136,7 +136,7 @@ struct RulesReferenceCommand: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Regeln nachschlagen") {
+        Button("Look Up Rules") {
             RulesTarget.shared.rule = nil
             openWindow(id: RulesReference.windowID)
         }

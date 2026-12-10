@@ -47,89 +47,89 @@ public struct DesignOption: Equatable, Sendable {
 public enum DesignSchema {
     private static func w(_ value: String, _ name: String) -> DesignOption.Choice { .init(value: value, name: name) }
 
-    private static let background = [w("color", "Farbe"), w("gradient", "Verlauf"), w("image", "Bild")]
+    private static let background = [w("color", "Color"), w("gradient", "Gradient"), w("image", "Image")]
     /// Color and gradient exist for every slide type, an image only for Titelfolie and Section.
-    private static let backgroundWithoutImage = [w("color", "Farbe"), w("gradient", "Verlauf")]
-    private static let horizontal = [w("start", "Links"), w("center", "Mittig")]
-    private static let vertical = [w("top", "Oben"), w("middle", "Mitte"), w("bottom", "Unten")]
+    private static let backgroundWithoutImage = [w("color", "Color"), w("gradient", "Gradient")]
+    private static let horizontal = [w("start", "Left"), w("center", "Centered")]
+    private static let vertical = [w("top", "Top"), w("middle", "Middle"), w("bottom", "Bottom")]
     /// Title sizes as steps of the type scale (ADR 0018).
     private static let size = [SizeStep.xxl, .xxxl, .xxxxl].map { w($0.rawValue, $0.display) }
     /// Content Vorlagen: image with veil over the whole slide (ADR 0015).
-    private static let withoutImage = [w("none", "Ohne"), w("image", "Bild")]
+    private static let withoutImage = [w("none", "None"), w("image", "Image")]
 
     /// Weight of the title: „theme“ takes the weight of the headings from the Theme.
-    private static let strength = [w("theme", "Wie im Theme"), w("400", "Normal"), w("500", "Mittel"), w("600", "Halbfett"),
-                                  w("700", "Fett"), w("800", "Extrafett")]
+    private static let strength = [w("theme", "As in theme"), w("400", "Normal"), w("500", "Medium"), w("600", "Semibold"),
+                                  w("700", "Bold"), w("800", "Extra bold")]
 
     public static let options: [DesignOption] = [
-        .init(name: "title-background", range: "Titelfolie", label: "Hintergrund", selection: background, defaultValue: "color"),
-        .init(name: "title-align", range: "Titelfolie", label: "Ausrichtung", selection: horizontal, defaultValue: "center"),
-        .init(name: "title-valign", range: "Titelfolie", label: "Vertikale Lage", selection: vertical, defaultValue: "middle"),
-        .init(name: "title-size", range: "Titelfolie", label: "Titelgröße", selection: size, defaultValue: "3xl"),
-        .init(name: "title-weight", range: "Titelfolie", label: "Stärke des Titels", selection: strength, defaultValue: "theme"),
+        .init(name: "title-background", range: "Title slide", label: "Background", selection: background, defaultValue: "color"),
+        .init(name: "title-align", range: "Title slide", label: "Alignment", selection: horizontal, defaultValue: "center"),
+        .init(name: "title-valign", range: "Title slide", label: "Vertical position", selection: vertical, defaultValue: "middle"),
+        .init(name: "title-size", range: "Title slide", label: "Title size", selection: size, defaultValue: "3xl"),
+        .init(name: "title-weight", range: "Title slide", label: "Title weight", selection: strength, defaultValue: "theme"),
 
         // Free slides (Title + Content, Two Columns): fixed, no area in the Theme editor (ADR 0047).
-        .init(name: "content-title-align", range: "Titel + Inhalt", label: "Ausrichtung des Titels", selection: horizontal, defaultValue: "start", fixed: true),
-        .init(name: "content-title-size", range: "Titel + Inhalt", label: "Titelgröße", selection: size, defaultValue: "2xl", fixed: true),
-        .init(name: "content-background-image", range: "Titel + Inhalt", label: "Hintergrundbild", selection: withoutImage, defaultValue: "none", fixed: true),
-        .init(name: "nested-lists", range: "Titel + Inhalt", label: "Verschachtelte Listen",
-              selection: [w("same", "Gleich groß"), w("smaller", "Kleiner je Ebene")], defaultValue: "smaller", fixed: true),
-        .init(name: "split-gap", range: "Zwei Spalten", label: "Abstand", selection: [w("narrow", "Eng"), w("normal", "Normal"), w("wide", "Weit")], defaultValue: "normal", fixed: true),
-        .init(name: "split-background-image", range: "Zwei Spalten", label: "Hintergrundbild", selection: withoutImage, defaultValue: "none", fixed: true),
+        .init(name: "content-title-align", range: "Title + Content", label: "Title alignment", selection: horizontal, defaultValue: "start", fixed: true),
+        .init(name: "content-title-size", range: "Title + Content", label: "Title size", selection: size, defaultValue: "2xl", fixed: true),
+        .init(name: "content-background-image", range: "Title + Content", label: "Background image", selection: withoutImage, defaultValue: "none", fixed: true),
+        .init(name: "nested-lists", range: "Title + Content", label: "Nested lists",
+              selection: [w("same", "Same size"), w("smaller", "Smaller per level")], defaultValue: "smaller", fixed: true),
+        .init(name: "split-gap", range: "Two Columns", label: "Gap", selection: [w("narrow", "Narrow"), w("normal", "Normal"), w("wide", "Wide")], defaultValue: "normal", fixed: true),
+        .init(name: "split-background-image", range: "Two Columns", label: "Background image", selection: withoutImage, defaultValue: "none", fixed: true),
         // The subtitle of the Titelfolie is framed: its color is chosen by the Theme.
-        .init(name: "subtitle-color", range: "Titelfolie", label: "Farbe des Untertitels",
-              selection: [w("muted", "Nebentext"), w("text", "Text"), w("accent", "Akzent")], defaultValue: "muted"),
-        .init(name: "subtitle-font", range: "Titelfolie", label: "Schrift des Untertitels",
-              selection: [w("text", "Textschrift"), w("heading", "Überschriftenschrift"), w("code", "Code-Schrift")], defaultValue: "text"),
+        .init(name: "subtitle-color", range: "Title slide", label: "Subtitle color",
+              selection: [w("muted", "Secondary text"), w("text", "Text"), w("accent", "Accent")], defaultValue: "muted"),
+        .init(name: "subtitle-font", range: "Title slide", label: "Subtitle font",
+              selection: [w("text", "Text font"), w("heading", "Heading font"), w("code", "Code font")], defaultValue: "text"),
 
-        .init(name: "section-background", range: "Section", label: "Hintergrund", selection: background, defaultValue: "color"),
-        .init(name: "section-align", range: "Section", label: "Ausrichtung", selection: horizontal, defaultValue: "start"),
-        .init(name: "section-valign", range: "Section", label: "Vertikale Lage", selection: vertical, defaultValue: "middle"),
-        .init(name: "section-size", range: "Section", label: "Titelgröße", selection: size, defaultValue: "3xl"),
-        .init(name: "section-weight", range: "Section", label: "Stärke des Titels", selection: strength, defaultValue: "theme"),
-        .init(name: "section-kicker-color", range: "Section", label: "Farbe der Dachzeile",
-              selection: [w("text", "Text"), w("muted", "Nebentext"), w("accent", "Akzent")], defaultValue: "text"),
-        .init(name: "section-kicker-font", range: "Section", label: "Schrift der Dachzeile",
-              selection: [w("text", "Textschrift"), w("code", "Code-Schrift")], defaultValue: "text"),
+        .init(name: "section-background", range: "Section", label: "Background", selection: background, defaultValue: "color"),
+        .init(name: "section-align", range: "Section", label: "Alignment", selection: horizontal, defaultValue: "start"),
+        .init(name: "section-valign", range: "Section", label: "Vertical position", selection: vertical, defaultValue: "middle"),
+        .init(name: "section-size", range: "Section", label: "Title size", selection: size, defaultValue: "3xl"),
+        .init(name: "section-weight", range: "Section", label: "Title weight", selection: strength, defaultValue: "theme"),
+        .init(name: "section-kicker-color", range: "Section", label: "Kicker color",
+              selection: [w("text", "Text"), w("muted", "Secondary text"), w("accent", "Accent")], defaultValue: "text"),
+        .init(name: "section-kicker-font", range: "Section", label: "Kicker font",
+              selection: [w("text", "Text font"), w("code", "Code font")], defaultValue: "text"),
 
-        .init(name: "statement-background", range: "Statement", label: "Hintergrund", selection: backgroundWithoutImage, defaultValue: "color"),
-        .init(name: "statement-align", range: "Statement", label: "Ausrichtung", selection: horizontal, defaultValue: "center"),
-        .init(name: "statement-size", range: "Statement", label: "Titelgröße", selection: size, defaultValue: "3xl"),
+        .init(name: "statement-background", range: "Statement", label: "Background", selection: backgroundWithoutImage, defaultValue: "color"),
+        .init(name: "statement-align", range: "Statement", label: "Alignment", selection: horizontal, defaultValue: "center"),
+        .init(name: "statement-size", range: "Statement", label: "Title size", selection: size, defaultValue: "3xl"),
 
-        .init(name: "agenda-direction", range: "Agenda", label: "Richtung",
-              selection: [w("vertical", "Senkrecht"), w("horizontal", "Waagerecht")], defaultValue: "vertical"),
+        .init(name: "agenda-direction", range: "Agenda", label: "Direction",
+              selection: [w("vertical", "Vertical"), w("horizontal", "Horizontal")], defaultValue: "vertical"),
         // Only for direction „Waagerecht“: the number is to the left of title and subtitle, or above them.
-        .init(name: "agenda-horizontal-layout", range: "Agenda", label: "Aufbau",
-              selection: [w("side", "Zahl links"), w("top", "Zahl oben")], defaultValue: "side"),
+        .init(name: "agenda-horizontal-layout", range: "Agenda", label: "Layout",
+              selection: [w("side", "Number on the left"), w("top", "Number on top")], defaultValue: "side"),
         // Only for direction „Waagerecht“: each entry as wide as its text, or all as wide as the longest.
-        .init(name: "agenda-horizontal-width", range: "Agenda", label: "Breite",
-              selection: [w("content", "Nach Inhalt"), w("equal", "Gleich breit")], defaultValue: "content"),
-        .init(name: "agenda-numbers", range: "Agenda", label: "Zählweise",
+        .init(name: "agenda-horizontal-width", range: "Agenda", label: "Width",
+              selection: [w("content", "By content"), w("equal", "Equal width")], defaultValue: "content"),
+        .init(name: "agenda-numbers", range: "Agenda", label: "Numbering",
               selection: [w("decimal", "1."), w("leading-zero", "01"), w("alpha", "A."), w("dash", "–"),
-                        w("custom", "Eigenes Format")], defaultValue: "decimal"),
+                        w("custom", "Custom format")], defaultValue: "decimal"),
         // Custom format: {n} stands for the number, e.g. „No. {n}“ or „// {n}“; without {n} a fixed character.
-        .init(name: "agenda-marker", range: "Agenda", label: "Eigenes Format", selection: [], defaultValue: "→", maxCharacter: 12),
-        .init(name: "agenda-number-size", range: "Agenda", label: "Größe",
+        .init(name: "agenda-marker", range: "Agenda", label: "Custom format", selection: [], defaultValue: "→", maxCharacter: 12),
+        .init(name: "agenda-number-size", range: "Agenda", label: "Size",
               selection: [w("sm", "Sm"), w("md", "Md"), w("lg", "Lg"), w("xl", "XL")], defaultValue: "lg"),
-        .init(name: "agenda-number-color", range: "Agenda", label: "Farbe",
-              selection: [w("heading", "Überschrift"), w("text", "Text"), w("muted", "Nebentext"), w("accent", "Akzent")],
+        .init(name: "agenda-number-color", range: "Agenda", label: "Color",
+              selection: [w("heading", "Heading"), w("text", "Text"), w("muted", "Secondary text"), w("accent", "Accent")],
               defaultValue: "heading"),
-        .init(name: "agenda-number-font", range: "Agenda", label: "Schrift",
-              selection: [w("text", "Textschrift"), w("heading", "Überschriftenschrift"), w("code", "Code-Schrift")], defaultValue: "text"),
-        .init(name: "agenda-background", range: "Agenda", label: "Hintergrund", selection: backgroundWithoutImage, defaultValue: "color"),
+        .init(name: "agenda-number-font", range: "Agenda", label: "Font",
+              selection: [w("text", "Text font"), w("heading", "Heading font"), w("code", "Code font")], defaultValue: "text"),
+        .init(name: "agenda-background", range: "Agenda", label: "Background", selection: backgroundWithoutImage, defaultValue: "color"),
 
-        .init(name: "chart-grid", range: "Diagramme", label: "Hilfslinien",
-              selection: [w("none", "Keine"), w("dots", "Punkte"), w("dashes", "Striche"), w("solid", "Durchgezogen")], defaultValue: "dots"),
+        .init(name: "chart-grid", range: "Charts", label: "Grid lines",
+              selection: [w("none", "None"), w("dots", "Dots"), w("dashes", "Dashes"), w("solid", "Solid")], defaultValue: "dots"),
     ] + imageSettings
 
     /// Per area with background image: weaken image and text color on unchanged image (ADR 0029).
     private static var imageSettings: [DesignOption] {
-        [("title", "Titelfolie"), ("section", "Section"), ("statement", "Statement"),
-         ("content", "Titel + Inhalt"), ("split", "Zwei Spalten"), ("agenda", "Agenda")].flatMap { prefix, range in [
-            DesignOption(name: "\(prefix)-image-soften", range: range, label: "Bild abschwächen",
-                              selection: [w("on", "An"), w("off", "Aus")], defaultValue: "on", fixed: ["content", "split", "statement", "agenda"].contains(prefix)),
-            DesignOption(name: "\(prefix)-image-color", range: range, label: "Textfarbe auf Bild",
-                              selection: [w("auto", "Automatisch"), w("light", "Hell"), w("dark", "Dunkel")], defaultValue: "auto",
+        [("title", "Title slide"), ("section", "Section"), ("statement", "Statement"),
+         ("content", "Title + Content"), ("split", "Two Columns"), ("agenda", "Agenda")].flatMap { prefix, range in [
+            DesignOption(name: "\(prefix)-image-soften", range: range, label: "Soften image",
+                              selection: [w("on", "On"), w("off", "Off")], defaultValue: "on", fixed: ["content", "split", "statement", "agenda"].contains(prefix)),
+            DesignOption(name: "\(prefix)-image-color", range: range, label: "Text color on image",
+                              selection: [w("auto", "Automatic"), w("light", "Light"), w("dark", "Dark")], defaultValue: "auto",
                               fixed: ["content", "split", "statement", "agenda"].contains(prefix)),
         ] }
     }
@@ -147,7 +147,7 @@ public enum DesignSchema {
     /// Areas of the „Vorlagen“ tab in the Theme editor: the guide lines of the charts are in the „Diagramme und Tabellen“ tab.
     /// Only the framed slides (ADR 0047): areas consisting solely of fixed options are missing.
     public static var rangesInLayouts: [String] {
-        var list = ranges.filter { range in range != "Diagramme" && options(in: range).contains { !$0.fixed } }
+        var list = ranges.filter { range in range != "Charts" && options(in: range).contains { !$0.fixed } }
         // The Agenda directly follows the Titelfolie, as in the gallery of Vorlagen.
         if let agenda = list.firstIndex(of: "Agenda"), list.count > 1, agenda != 1 { list.insert(list.remove(at: agenda), at: 1) }
         return list
@@ -161,7 +161,7 @@ public enum DesignSchema {
     /// background including image settings – that is a property of the slide of its own.
     public static func overridable(`for` kind: SlideType) -> [DesignOption] {
         let range: String? = switch kind {
-        case .titleSlide: "Titelfolie"
+        case .titleSlide: "Title slide"
         case .section: "Section"
         case .statement: "Statement"
         case .agenda: "Agenda"
@@ -188,11 +188,11 @@ public enum DesignSchema {
         static func name(_ identifier: String) -> String {
             switch identifier {
             case "layout": "Layout"
-            case "arrangement": "Anordnung"
+            case "arrangement": "Arrangement"
             case "text": "Text"
-            case "character": "Aufzählungszeichen"
-            case "background": "Hintergrund"
-            default: "Weitere"
+            case "character": "Markers"
+            case "background": "Background"
+            default: "More"
             }
         }
     }
@@ -661,7 +661,7 @@ public enum Design {
     static func contrastPairs(`for` theme: Theme) -> [ContrastPair] {
         let g = theme.design
         var pairs: [ContrastPair] = []
-        for (prefix, range) in [("title", "Titelfolie"), ("section", "Section"), ("statement", "Statement"), ("agenda", "Agenda")] {
+        for (prefix, range) in [("title", "Title slide"), ("section", "Section"), ("statement", "Statement"), ("agenda", "Agenda")] {
             let f = Area.of(theme, prefix)
             // Custom backgrounds are checked by `Theme.hintergrundProbleme` at every spot.
             guard f.own == nil else { continue }
@@ -712,8 +712,8 @@ extension DesignSchema {
         // Agenda: „Gleich breit“ with entries of similar length, „Nach Inhalt“ with clearly different lengths (title, subtitle).
         func agendaHTML() -> String {
             let points: [(String, String?)] = agendaEqualWide
-                ? [("Async/Await", "Ohne Callbacks"), ("Task Groups", "Strukturiert"), ("Fehlerfälle", "Sauber beenden"), ("Diskussion", "Offene Punkte")]
-                : [("Async/Await", "Ohne Callbacks"), ("Tasks", "Parallel"), ("Fehlerbehandlung", "Sicher scheitern"), ("Fragen", nil)]
+                ? [("Async/await", "No callbacks"), ("Task groups", "Structured"), ("Error cases", "Clean shutdown"), ("Discussion", "Open points")]
+                : [("Async/await", "No callbacks"), ("Tasks", "Parallel"), ("Error handling", "Failing safely"), ("Questions", nil)]
             let list = points.map { title, subtitle in
                 "<li>\(w(title))" + (agendaWithSubtitle ? subtitle.map { "<p>\(w($0))</p>" } ?? "" : "") + "</li>"
             }.joined()
@@ -721,22 +721,22 @@ extension DesignSchema {
         }
         // Content as from a developer talk, matching the sample slides of the token groups.
         let html: String = switch range {
-        case "Titelfolie":
+        case "Title slide":
             "<hgroup>\n  <h2>\(w("Async/Await in der Praxis"))</h2>\n  <p>\(w("Swift Concurrency ohne Callback-Chaos"))</p>\n</hgroup>"
         case "Section":
             "<p>\(w("Teil 2"))</p><h2>\(w("Fehlerbehandlung mit Tasks"))</h2>"
         case "Statement":
             "<h2>\(w("Was passiert, wenn ein Task abgebrochen wird?"))</h2>\n<p>\(w("Spoiler: weniger, als man denkt."))</p>"
         case "Agenda": agendaHTML()
-        case "Diagramme":
+        case "Charts":
             "<h2>\(w("Anfragen pro Quartal"))</h2>\n<table class=\"chart-bar\">\n  <caption>\(w("Umsatz je Quartal"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Web"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q1</th>\n    <td>30</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q2</th>\n    <td>50</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q3</th>\n    <td>38</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q4</th>\n    <td>62</td>\n  </tr>\n</table>"
-        case "Titel + Inhalt":
+        case "Title + Content":
             "<hgroup>\n  <h2>\(w("Tasks im Überblick"))</h2>\n  <p>\(w("Was Swift für uns verwaltet"))</p>\n</hgroup>\n<ul>\n  <li>\(w("Jeder Task hat einen Besitzer"))</li>\n  <li>\(w("Abbruch wird weitergegeben"))</li>\n  <li>\(w("Prioritäten werden vererbt"))</li>\n</ul>"
         default:
             #"<h2>\#(w("Vorher und nachher"))</h2><div class="columns"><div><p>\#(w("Verschachtelte Callbacks, Fehlerbehandlung in jedem Zweig."))</p></div><div><p>\#(w("Linearer Code mit try await und einem einzigen catch."))</p></div></div>"#
         }
         let kind: SlideType = switch range {
-        case "Titelfolie": .titleSlide
+        case "Title slide": .titleSlide
         case "Section": .section
         case "Statement": .statement
         case "Agenda": .agenda

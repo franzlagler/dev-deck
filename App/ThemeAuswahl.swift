@@ -14,7 +14,7 @@ struct ThemeMenu: View {
             Label("Theme: \(deck.theme.displayName)", systemImage: "paintpalette")
         }
         .help("Theme: \(deck.theme.displayName)")
-        .accessibilityLabel("Theme wählen, aktuell \(deck.theme.displayName)")
+        .accessibilityLabel("Choose theme, current \(deck.theme.displayName)")
         .popover(isPresented: $open, arrowEdge: .bottom) {
             ThemeGallery(deck: $deck) { open = false }
         }
@@ -57,16 +57,16 @@ struct ThemeGallery: View {
             Divider()
             HStack {
                 if case .updateAvailable(let new) = status {
-                    Button("Theme-Update übernehmen") { deck.theme = new }
+                    Button("Apply Theme Update") { deck.theme = new }
                 }
                 if status == .notInLibrary {
-                    Button("In die Bibliothek übernehmen") {
+                    Button("Add to Library") {
                         let theme = deck.theme
                         storage.change { $0.adopt(theme) }
                     }
                 }
                 Spacer()
-                Button("Themes verwalten …") {
+                Button("Manage Themes …") {
                     close()
                     if let themesManage { themesManage() } else { openWindow(id: ThemeManagement.windowID) }
                 }
@@ -80,8 +80,8 @@ struct ThemeGallery: View {
         guard theme.identifier == deck.theme.identifier else { return nil }
         switch status {
         case .current: return nil
-        case .updateAvailable: return String(localized: "Update verfügbar")
-        case .notInLibrary: return String(localized: "Nicht in der Bibliothek")
+        case .updateAvailable: return String(localized: "Update available")
+        case .notInLibrary: return String(localized: "Not in library")
         }
     }
 }
@@ -137,19 +137,19 @@ struct ThemeHintBar: View {
         let status = storage.library.status(of: deck.theme)
         VStack(spacing: 0) {
             if case .updateAvailable(let new) = status {
-                line(String(localized: "Für das Theme „\(deck.theme.displayName)“ ist ein Update verfügbar."),
-                      symbol: "arrow.triangle.2.circlepath", button: String(localized: "Übernehmen")) { deck.theme = new }
+                line(String(localized: "An update is available for the theme “\(deck.theme.displayName)”."),
+                      symbol: "arrow.triangle.2.circlepath", button: String(localized: "Apply")) { deck.theme = new }
             }
             if status == .notInLibrary {
-                line(String(localized: "Das Theme „\(deck.theme.displayName)“ ist nicht in deiner Bibliothek."),
-                      symbol: "questionmark.folder", button: String(localized: "In die Bibliothek übernehmen")) {
+                line(String(localized: "The theme “\(deck.theme.displayName)” is not in your library."),
+                      symbol: "questionmark.folder", button: String(localized: "Add to Library")) {
                     let theme = deck.theme
                     storage.change { $0.adopt(theme) }
                 }
             }
             if !contrastFindings.isEmpty {
-                line(contrastFindings.count == 1 ? String(localized: "Das Theme hat ein Kontrastproblem.") : String(localized: "Das Theme hat \(contrastFindings.count) Kontrastprobleme."),
-                      symbol: "exclamationmark.triangle.fill", button: String(localized: "In den Themes beheben")) {
+                line(contrastFindings.count == 1 ? String(localized: "The theme has one contrast problem.") : String(localized: "The theme has \(contrastFindings.count) contrast problems."),
+                      symbol: "exclamationmark.triangle.fill", button: String(localized: "Fix in Themes")) {
                     if let themesManage { themesManage() } else { openWindow(id: ThemeManagement.windowID) }
                 }
                     .help(contrastFindings.map(\.message).joined(separator: "\n"))

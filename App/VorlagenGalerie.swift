@@ -16,7 +16,7 @@ struct LayoutsGallery: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Neue Slide").font(.headline)
+            Text("New Slide").font(.headline)
             LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                 ForEach(Array(Layout.allCases.enumerated()), id: \.element) { index, layout in
                     LayoutsCard(layout: layout, number: index + 1, deck: deck) { select(layout) }
@@ -25,7 +25,7 @@ struct LayoutsGallery: View {
             }
             .padding(10)
             .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: 10))
-            Text("Ziffer 1–\(Layout.allCases.count) wählt direkt · Pfeiltasten und Enter · Esc schließt")
+            Text("Digit 1–\(Layout.allCases.count) selects directly · Arrow keys and Return · Esc closes")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(16)
@@ -70,8 +70,8 @@ private struct LayoutsCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Vorlage \(layout.name)")
-        .accessibilityHint("Legt eine neue Slide aus dieser Vorlage an")
+        .accessibilityLabel("Layout \(layout.name)")
+        .accessibilityHint("Creates a new slide from this layout")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { select() }
     }

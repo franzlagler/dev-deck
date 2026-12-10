@@ -15,10 +15,10 @@ public struct Background: Codable, Equatable, Hashable, Sendable {
 
         public var name: String {
             let name = switch self {
-            case .byBottom: "Nach unten"
-            case .byRight: "Nach rechts"
+            case .byBottom: "Downward"
+            case .byRight: "To the right"
             case .diagonal: "Diagonal"
-            case .circle: "Kreisförmig"
+            case .circle: "Radial"
             }
             return Localization.display(name)
         }
@@ -28,7 +28,7 @@ public struct Background: Codable, Equatable, Hashable, Sendable {
         case fill = "cover"
         case fit = "contain"
 
-        public var name: String { Localization.display(self == .fill ? "Füllen" : "Einpassen") }
+        public var name: String { Localization.display(self == .fill ? "Fill" : "Fit") }
     }
 
     public var kind: Kind
@@ -326,8 +326,8 @@ public struct ColorSuggestion: Equatable, Hashable, Sendable {
 }
 
 extension Background {
-    private static let suggestionTokens = [("Hintergrund", "color-background"), ("Fläche", "color-surface"),
-                                           ("Akzent", "color-accent"), ("Überschrift", "color-heading"), ("Text", "color-text")]
+    private static let suggestionTokens = [("Background", "color-background"), ("Surface", "color-surface"),
+                                           ("Accent", "color-accent"), ("Heading", "color-heading"), ("Text", "color-text")]
 
     /// The colors of the Theme as suggestions; equal values only once, with combined names.
     public static func suggestions(`for` theme: Theme) -> [ColorSuggestion] {
@@ -367,7 +367,7 @@ public struct BackgroundProblem: Equatable, Sendable {
 }
 
 extension Theme {
-    static let layoutsBackgrounds = [("title", "Titelfolie", "title-slide"), ("section", "Section", "section"),
+    static let layoutsBackgrounds = [("title", "Title slide", "title-slide"), ("section", "Section", "section"),
                                         ("statement", "Statement", "statement"), ("agenda", "Agenda", "agenda")]
 
     /// Earlier selections that now count as a color with the corresponding token.
@@ -406,21 +406,21 @@ extension Theme {
         for (prefix, range, _) in Self.layoutsBackgrounds {
             guard let h = Design.Area.of(self, prefix).own else { continue }
             if !h.hasValidColors {
-                problems.append(.init(range: range, message: L("Der Hintergrund hat eine ungültige Farbe.")))
+                problems.append(.init(range: range, message: L("The background has an invalid color.")))
                 continue
             }
             if h.fontColors(for: self) == nil {
                 let atBest = h.contrast(for: self).map { String(format: "%.2f", $0) } ?? "–"
                 // No value for a gradient: the app only sees samples, not every spot.
                 problems.append(.init(range: range, message: h.kind == .gradient
-                    ? L("Der Text ist auf dem Verlauf womöglich nicht überall lesbar. Prüfe selbst, ob er gut lesbar ist, oder wähle hellere oder dunklere Farben.")
-                    : L("Auf dem Hintergrund erreicht keine Schriftfarbe genug Kontrast (bestenfalls \(atBest) : 1, nötig 4,5 : 1).")))
+                    ? L("The text may not be readable everywhere on the gradient. Check yourself whether it is easy to read, or choose lighter or darker colors.")
+                    : L("No text color has enough contrast on the background (at best \(atBest) : 1, 4.5 : 1 required).")))
             }
             if prefix == "section", design("section-kicker-color") == "accent", !h.accentSuffices(self) {
-                problems.append(.init(range: range, message: L("Die Dachzeile in Akzentfarbe hat auf dem Hintergrund zu wenig Kontrast (nötig 4,5 : 1).")))
+                problems.append(.init(range: range, message: L("The kicker in accent color has too little contrast on the background (4.5 : 1 required).")))
             }
             if prefix == "title", design("subtitle-color") == "accent", !h.accentSuffices(self) {
-                problems.append(.init(range: range, message: L("Der Untertitel in Akzentfarbe hat auf dem Hintergrund zu wenig Kontrast (nötig 4,5 : 1).")))
+                problems.append(.init(range: range, message: L("The subtitle in accent color has too little contrast on the background (4.5 : 1 required).")))
             }
         }
         return problems
@@ -435,9 +435,9 @@ extension Theme {
         }
         if kind == .agenda { return ("agenda-background", "Agenda") }
         let classes = Set(HTMLFragment(slide.html).allElements.flatMap { ($0.attribute("class") ?? "").split(separator: " ").map(String.init) })
-        if !classes.isDisjoint(with: Classes.columnsClasses) { return ("split-background-image", "Zwei Spalten") }
+        if !classes.isDisjoint(with: Classes.columnsClasses) { return ("split-background-image", "Two Columns") }
         if classes.contains("agenda") { return ("agenda-background", "Agenda") }
-        return ("content-background-image", "Titel + Inhalt")
+        return ("content-background-image", "Title + Content")
     }
 
     /// Area whose Theme image a slide without its own background shows – provided the Theme has chosen „Bild“
@@ -479,12 +479,12 @@ extension Theme {
     public func backgroundName(`for` slide: Slide) -> String {
         let (option, range) = backgroundOption(for: slide)
         if option.hasSuffix("-background-image"), backgroundChoice(option) != "image" {
-            return L("Farbe \(Background.name(of: "var(--color-background)", theme: self))")
+            return L("Color \(Background.name(of: "var(--color-background)", theme: self))")
         }
         let name: String = switch backgroundChoice(option) {
-        case "gradient": L("Verlauf")
-        case "image": L("Bild")
-        default: L("Farbe \(ownBackground(option).map { Background.name(of: $0.colors.first ?? "", theme: self) } ?? "")")
+        case "gradient": L("Gradient")
+        case "image": L("Image")
+        default: L("Color \(ownBackground(option).map { Background.name(of: $0.colors.first ?? "", theme: self) } ?? "")")
         }
         return "\(DesignSchema.rangeName(range)): \(name)"
     }

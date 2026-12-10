@@ -36,37 +36,37 @@ public enum Help {
 
     public static var chapter: [HelpChapter] {
         [
-            HelpChapter(id: "first-steps", title: t("Erste Schritte"), symbol: "sparkles", sections: [
-                section("Eine Folie anlegen",
-                          "Folie ▸ Neue Folie … (⌥⌘N) öffnet die Vorlagen: Titelfolie, Agenda, Section, Statement, Vollbild und Leer. Jede neue Folie hat einen Titel; er ist ihre Überschrift."),
-                section("Inhalt einfügen",
-                          "Einfügen ▸ Element … (⌥⌘E) setzt Listen, Bilder, Tabellen, Code-Blöcke, Diagramme und Bausteine in das HTML der Folie. Das HTML-Feld bleibt der Ort, an dem du alles bearbeitest."),
-                section("Ein Theme wählen",
-                          "Format ▸ Themes verwalten … (⌥⌘T). Ein Theme legt Farben, Schrift, Größen, Rahmen und das Layout der gerahmten Folien fest. In den Folien selbst stehen keine Farben."),
-                section("Befunde prüfen",
-                          "Der Inspektor „Befunde“ (⌥⌘1) zeigt, was für die Barrierefreiheit offen ist. Ein Verstoß ist nachgewiesen. Einen Hinweis kann die App nicht sicher beurteilen: Prüfe ihn selbst."),
-                section("Präsentieren und weitergeben",
-                          "Abspielen ▸ Präsentieren (⌥⌘P) startet den Vortrag. Unter Ablage ▸ Exportieren … (⇧⌘E) wählst du HTML oder PDF: HTML ist barrierefrei, PDF nicht."),
-                section("Tasten beim Präsentieren",
-                          "Weiter mit →, Bild ↓ oder der Leertaste, zurück mit ← oder Bild ↑. Pos1 springt zur ersten, Ende zur letzten Folie. Eine Zahl und dann die Eingabetaste springt zu dieser Folie. B schaltet das Bild schwarz, V startet oder hält Videos an, P zeigt die Presenter-Ansicht, bei zwei Bildschirmen tauscht S die Bildschirme. Esc beendet den Vortrag."),
-                section("Fernbedienung",
-                          "Unter Einstellungen ▸ Präsentieren schaltest du die Fernbedienung ein. Beim Präsentieren zeigt Dev Deck einen QR-Code und eine PIN; dein iPhone steuert dann weiter, zurück und das Beenden des Vortrags, das nach einem kurzen Countdown gilt."),
-                section("Mit Claude arbeiten",
-                          "Schalte unter Einstellungen ▸ Agent „Agent verwenden“ ein, wähle Claude Code oder Claude Desktop und folge den Schritten. Dort stellst du auch ein, was Claude darf: nur lesen, bearbeiten oder auch Folien löschen. Hilfe ▸ Agent einrichten … öffnet diese Seite der Einstellungen."),
+            HelpChapter(id: "first-steps", title: t("Getting started"), symbol: "sparkles", sections: [
+                section("Create a slide",
+                          "Slide ▸ New Slide … (⌥⌘N) opens the layouts: Title slide, Agenda, Section, Statement, Full screen and Blank. Every new slide has a title; it is the slide’s heading."),
+                section("Insert content",
+                          "Insert ▸ Element … (⌥⌘E) puts lists, images, tables, code blocks, charts and building blocks into the slide’s HTML. The HTML field stays the place where you edit everything."),
+                section("Choose a theme",
+                          "Format ▸ Manage Themes … (⌥⌘T). A theme sets colors, fonts, sizes, borders and the layout of the framed slides. The slides themselves contain no colors."),
+                section("Check findings",
+                          "The “Findings” inspector (⌥⌘1) shows what is still open for accessibility. A violation is proven. The app cannot judge a notice with certainty: check it yourself."),
+                section("Present and share",
+                          "Play ▸ Present (⌥⌘P) starts the talk. Under File ▸ Export … (⇧⌘E) you choose HTML or PDF: HTML is accessible, PDF is not."),
+                section("Keys while presenting",
+                          "Next with → , Page Down or the space bar, back with ← or Page Up. Home jumps to the first, End to the last slide. A number followed by the Return key jumps to that slide. B blacks out the screen, V plays or pauses videos, P shows the presenter view, and with two screens S swaps the screens. Esc ends the talk."),
+                section("Remote control",
+                          "Turn on the remote control under Settings ▸ Presenting. While presenting, Dev Deck shows a QR code and a PIN; your iPhone then controls next, back and ending the talk, which takes effect after a short countdown."),
+                section("Work with Claude",
+                          "Under Settings ▸ Agent turn on “Use the agent”, choose Claude Code or Claude Desktop and follow the steps. There you also set what Claude may do: read only, edit, or also delete slides. Help ▸ Set up agent… opens this page of the settings."),
             ]),
-            HelpChapter(id: "slideTypes", title: t("Folienarten"), symbol: "rectangle.on.rectangle", sections: [
-                section("Gerahmte Folien",
-                          "Titelfolie, Agenda, Section, Statement und Vollbild legt das Theme fest: Ausrichtung, Größe, Hintergrund und Nummern. Eine einzelne Folie weicht davon im Reiter „Format“ (⌥⌘3) ab; was vom Theme abweicht, ist markiert und lässt sich zurücksetzen. Das HTML enthält nur den Inhalt. Layoutklassen wie columns oder push-bottom wirken dort nicht."),
+            HelpChapter(id: "slideTypes", title: t("Slide types"), symbol: "rectangle.on.rectangle", sections: [
+                section("Framed slides",
+                          "The theme sets title slide, agenda, section, statement and full screen: alignment, size, background and numbers. A single slide can differ from this in the “Format” tab (⌥⌘3); whatever differs from the theme is marked and can be reset. The HTML contains only the content. Layout classes such as columns or push-bottom have no effect there."),
                 section("Agenda",
-                          "Jeder Punkt der Liste hat einen Haupttext und kann eine Unterzeile haben: <li>Haupttext<p>Unterzeile</p></li>. Die Vorlage legt jeden Punkt mit einer Unterzeile an. Lösche sie, wo du sie nicht brauchst; ohne Unterzeilen wird der Haupttext größer."),
-                section("Freie Folien",
-                          "Leer ist eine freie Folie. Du gestaltest sie mit Klassen: Spalten (columns), Verschieben (push-…), Bausteine und Diagramme. Das Theme liefert nur Farben, Rahmen und Größen."),
-                section("Die Folienart",
-                          "Sie ist eine Eigenschaft der Folie und steht nicht im HTML. Du legst sie beim Anlegen mit der Vorlage fest; ein Agent kann sie später ändern."),
-                section("Klassen und Regeln",
-                          "Hilfe ▸ Klassen nachschlagen zeigt jede Klasse mit einem Schema. Hilfe ▸ Regeln nachschlagen erklärt die Regeln der Barrierefreiheit."),
+                          "Each item in the list has a main text and can have a subline: <li>Main text<p>Subline</p></li>. The template creates every item with a subline. Delete it where you don't need it; without sublines the main text gets larger."),
+                section("Free slides",
+                          "Blank is a free slide. You design it with classes: columns (columns), pushing (push-…), building blocks and charts. The theme only provides colors, borders and sizes."),
+                section("The slide type",
+                          "It is a property of the slide and is not in the HTML. You set it when you create the slide with the layout; an agent can change it later."),
+                section("Classes and rules",
+                          "Help ▸ Look Up Classes shows every class with a diagram. Help ▸ Look Up Rules explains the accessibility rules."),
             ]),
-            HelpChapter(id: "shortcuts", title: t("Kurzbefehle"), symbol: "command", sections: []),
+            HelpChapter(id: "shortcuts", title: t("Keyboard shortcuts"), symbol: "command", sections: []),
         ]
     }
 
@@ -75,14 +75,14 @@ public enum Help {
             ShortcutGroup(name: t(name), commands: commands.map { Shortcut(name: t($0.0), keys: $0.1) })
         }
         return [
-            group("Folie", [("Neue Folie …", "⌥⌘N"), ("Folie nach oben", "⌥⌘↑"), ("Folie nach unten", "⌥⌘↓")]),
-            group("Einfügen", [("Element …", "⌥⌘E"), ("Code-Block", "⌥⌘K")]),
-            group("Inspektor", [("Befunde", "⌥⌘1"), ("Notizen", "⌥⌘2"), ("Format", "⌥⌘3"), ("Medien", "⌥⌘4")]),
-            group("Format", [("Themes verwalten …", "⌥⌘T")]),
-            group("Abspielen", [("Präsentieren", "⌥⌘P")]),
-            group("Exportieren", [("Exportieren …", "⇧⌘E")]),
-            group("Im HTML-Feld", [("HTML einrücken", "⌃⌘I"), ("Code-Schritt zurück", "⌥⌘←"), ("Code-Schritt vor", "⌥⌘→")]),
-            group("Hilfe", [("Dev Deck Hilfe", "⇧⌘/"), ("Klassen nachschlagen", "⌥⌘R")]),
+            group("Slide", [("New Slide …", "⌥⌘N"), ("Move slide up", "⌥⌘↑"), ("Move slide down", "⌥⌘↓")]),
+            group("Insert", [("Element …", "⌥⌘E"), ("Code block", "⌥⌘K")]),
+            group("Inspector", [("Findings", "⌥⌘1"), ("Notes", "⌥⌘2"), ("Format", "⌥⌘3"), ("Media", "⌥⌘4")]),
+            group("Format", [("Manage Themes …", "⌥⌘T")]),
+            group("Play", [("Present", "⌥⌘P")]),
+            group("Export", [("Export …", "⇧⌘E")]),
+            group("In the HTML field", [("Indent HTML", "⌃⌘I"), ("Code step back", "⌥⌘←"), ("Code step forward", "⌥⌘→")]),
+            group("Help", [("Dev Deck Help", "⇧⌘/"), ("Look Up Classes", "⌥⌘R")]),
         ]
     }
 }

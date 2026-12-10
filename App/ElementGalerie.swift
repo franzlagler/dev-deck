@@ -22,17 +22,17 @@ struct ElementGallery: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                TextField("Element suchen", text: $search)
+                TextField("Search elements", text: $search)
                     .textFieldStyle(.plain)
                     .font(.title3)
                     .focused($searchFieldActive)
                     .onSubmit { if let element = marks ?? hits.first { select(element) } }
                     .onKeyPress(.downArrow) { move(1); return .handled }
                     .onKeyPress(.upArrow) { move(-1); return .handled }
-                    .accessibilityLabel("Element suchen")
-                    .accessibilityHint("Pfeiltasten wählen, Enter fügt ein")
+                    .accessibilityLabel("Search elements")
+                    .accessibilityHint("Arrow keys select, Return inserts")
                 // Look up classes: to the right of the search field, where you search anyway.
-                Button("Klassen nachschlagen", systemImage: "book") { openWindow(id: ClassesReference.windowID) }
+                Button("Look Up Classes", systemImage: "book") { openWindow(id: ClassesReference.windowID) }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plain)
                     // Hover: a backdrop behind the symbol and a stronger color – so you can tell it is a button.
@@ -41,7 +41,7 @@ struct ElementGallery: View {
                     .background(classesHover ? AnyShapeStyle(.quaternary) : AnyShapeStyle(Color.clear), in: .rect(cornerRadius: 6))
                     .contentShape(.rect(cornerRadius: 6))
                     .onHover { classesHover = $0 }
-                    .help("Klassen nachschlagen (⌥⌘R)")
+                    .help("Look up classes (⌥⌘R)")
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
@@ -49,7 +49,7 @@ struct ElementGallery: View {
             Divider()
 
             if hits.isEmpty {
-                Text("Kein Element gefunden")
+                Text("No element found")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -89,7 +89,7 @@ struct ElementGallery: View {
             marks = hits.first
             scrollTarget = hits.first
             let count = hits.count
-            AccessibilityNotification.Announcement(count == 1 ? String(localized: "1 Element") : String(localized: "\(count) Elemente")).post()
+            AccessibilityNotification.Announcement(count == 1 ? String(localized: "1 element") : String(localized: "\(count) elements")).post()
         }
     }
 
@@ -149,7 +149,7 @@ private struct ElementLine: View {
         .help(element.hint ?? element.description)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(element.name), \(element.description)")
-        .accessibilityHint(element.needsDialog ? "Öffnet einen Dialog" : "Fügt an der Cursorposition ein")
+        .accessibilityHint(element.needsDialog ? "Opens a dialog" : "Inserts at the cursor")
         .accessibilityAddTraits(marks ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { select() }
     }
@@ -209,19 +209,19 @@ struct ImageDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(asFullscreen != nil ? "Vollbild anlegen" : withCaption ? "Bild mit Bildunterschrift einfügen" : "Bild einfügen")
+            Text(asFullscreen != nil ? "Create full-screen slide" : withCaption ? "Insert Image with Caption" : "Insert Image")
                 .font(.title3.bold())
             if names.isEmpty {
                 ContentUnavailableView {
-                    Label("Noch keine Medien", systemImage: "photo")
+                    Label("No media yet", systemImage: "photo")
                 } description: {
-                    Text("Füge zuerst im Medien-Bereich ein Bild hinzu.")
+                    Text("First add an image in the media sidebar.")
                 } actions: {
-                    Button("Medien öffnen") { close(); openMedia() }
+                    Button("Open Media") { close(); openMedia() }
                 }
             } else {
-                Picker("Medium", selection: $medium) {
-                    Text("Bitte wählen").tag(String?.none)
+                Picker("Media item", selection: $medium) {
+                    Text("Please choose").tag(String?.none)
                     ForEach(names, id: \.self) { Text($0).tag(Optional($0)) }
                 }
                 if let medium, let data = deck.media[medium], let image = NSImage(data: data) {
@@ -230,33 +230,33 @@ struct ImageDialog: View {
                 }
                 if medium != nil && !hasAlternative {
                     VStack(alignment: .leading, spacing: 6) {
-                        TextField("Textalternative: Was zeigt das Bild?", text: $alternative, axis: .vertical)
+                        TextField("Text alternative: what does the image show?", text: $alternative, axis: .vertical)
                             .lineLimit(2...4)
                             .disabled(decorative)
                         // With Vollbild the image is content, never decoration (ADR 0027).
-                        if asFullscreen == nil { Toggle("Rein dekorativ", isOn: $decorative) }
-                        Text("Wird beim Medium gespeichert und gilt künftig als Vorgabe.")
+                        if asFullscreen == nil { Toggle("Purely decorative", isOn: $decorative) }
+                        Text("Saved with the media item and used as the default from now on.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } else if let medium {
-                    Text("Textalternative: \(deck.textAlternative(ofMedium: medium).decorative ? "pure decorative" : deck.textAlternative(ofMedium: medium).text)")
+                    Text("Text alternative: \(deck.textAlternative(ofMedium: medium).decorative ? "pure decorative" : deck.textAlternative(ofMedium: medium).text)")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if asFullscreen != nil {
                     VStack(alignment: .leading, spacing: 6) {
-                        TextField("Titel der Folie", text: $title)
-                        Text("Nur für Screenreader und Folienliste – auf der Folie steht das Bild.")
+                        TextField("Slide title", text: $title)
+                        Text("Only for screen readers and the slide list – the slide shows the image.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 if withCaption {
-                    TextField(asFullscreen != nil ? "Bildunterschrift (optional)" : "Bildunterschrift", text: $caption)
+                    TextField(asFullscreen != nil ? "Caption (optional)" : "Caption", text: $caption)
                 }
             }
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { close() }.keyboardShortcut(.cancelAction)
-                Button(asFullscreen != nil ? "Anlegen" : "Einfügen") { addA() }.keyboardShortcut(.defaultAction).disabled(!ready)
+                Button("Cancel", role: .cancel) { close() }.keyboardShortcut(.cancelAction)
+                Button(asFullscreen != nil ? "Create" : "Insert") { addA() }.keyboardShortcut(.defaultAction).disabled(!ready)
             }
         }
         .padding(20)
@@ -296,25 +296,25 @@ struct TablesDialog: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Tabelle einfügen").font(.title3.bold())
+            Text("Insert Table").font(.title3.bold())
             Form {
-                Stepper("Zeilen: \(lines)", value: $lines, in: 1...20)
-                Stepper("Spalten: \(columns)", value: $columns, in: 1...10)
-                TextField("Beschriftung (optional)", text: $label)
-                Toggle("Kopfzeile", isOn: $headerRow)
-                Toggle("Kopfspalte", isOn: $headerColumn)
+                Stepper("Rows: \(lines)", value: $lines, in: 1...20)
+                Stepper("Columns: \(columns)", value: $columns, in: 1...10)
+                TextField("Caption (optional)", text: $label)
+                Toggle("Header row", isOn: $headerRow)
+                Toggle("Header column", isOn: $headerColumn)
             }
             .formStyle(.grouped)
             if !headerRow && !headerColumn {
-                Label("Eine Tabelle braucht Kopfzellen, damit Screenreader die Werte zuordnen können (Regel „Tabellenköpfe“).",
+                Label("A table needs header cells so screen readers can relate the values (rule “Table headers”).",
                       systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { close() }.keyboardShortcut(.cancelAction)
-                Button("Einfügen") {
+                Button("Cancel", role: .cancel) { close() }.keyboardShortcut(.cancelAction)
+                Button("Insert") {
                     let html = SlidesElement.table(lines: lines, columns: columns, label: label,
                                                      headerRow: headerRow, headerColumn: headerColumn, in: deck)
                     close()

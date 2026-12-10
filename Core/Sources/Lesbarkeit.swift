@@ -14,10 +14,10 @@ public enum Legibility: String, CaseIterable, Sendable {
 
     public var name: String {
         let name = switch self {
-        case .faded: "Abgeschwächt"
-        case .light: "Hell auf Bild"
-        case .dark: "Dunkel auf Bild"
-        case .box: "Im Kasten"
+        case .faded: "Softened"
+        case .light: "Light on image"
+        case .dark: "Dark on image"
+        case .box: "In a box"
         }
         return Localization.display(name)
     }
