@@ -30,12 +30,12 @@ struct RuleInfoTests {
         // The app still checks Bausteine, Folienart and motion, but they do not appear on the page (ADR 0038).
         let ids = catalog.map(\.identifier)
         #expect(!ids.contains(RuleID.buildingBlocks.rawValue) && !ids.contains(RuleID.slideType.rawValue))
-        #expect(RuleID.buildingBlocks.info.title == "Bausteine passend verwenden")
+        #expect(RuleID.buildingBlocks.info.title == "Use building blocks fittingly")
         #expect(!RuleCatalog.isListed(.buildingBlocks) && !RuleCatalog.isListed(.slideType))
         #expect(RuleCatalog.isListed(.textAlternative))
-        #expect(RuleGroup.allCases.map(\.name) == ["Struktur", "Bilder und Medien", "Farbe und Kontrast", "Sprache und Links"])
+        #expect(RuleGroup.allCases.map(\.name) == ["Structure", "Images and media", "Color and contrast", "Language and links"])
         #expect(!ids.contains(RuleID.motion.rawValue) && !ids.contains("flashing"))
-        #expect(RuleID.motion.info.title == "Bewegung")
+        #expect(RuleID.motion.info.title == "Motion")
     }
 
     @Test func groupsAreContiguous() {

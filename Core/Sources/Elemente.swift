@@ -306,55 +306,55 @@ private struct Placeholder {
     let german: Bool
     private func t(_ de: String, _ en: String) -> String { german ? de : en }
 
-    var point1: String { t("First item", "First point") }
-    var point2: String { t("Second item", "Second point") }
-    var step1: String { t("First step", "First step") }
-    var step2: String { t("Second step", "Second step") }
-    var step3: String { t("Third step", "Third step") }
+    var point1: String { t("Erster Punkt", "First point") }
+    var point2: String { t("Zweiter Punkt", "Second point") }
+    var step1: String { t("Erster Schritt", "First step") }
+    var step2: String { t("Zweiter Schritt", "Second step") }
+    var step3: String { t("Dritter Schritt", "Third step") }
     var term1: String { t("Erster Begriff", "First term") }
     var explanation1: String { t("Erklärung des ersten Begriffs", "Explanation of the first term") }
     var term2: String { t("Zweiter Begriff", "Second term") }
     var explanation2: String { t("Erklärung des zweiten Begriffs", "Explanation of the second term") }
-    var quote: String { t("Quote", "Quote") }
-    var source: String { t("Source", "Source") }
-    var box: String { t("Box content", "Box content") }
+    var quote: String { t("Zitat", "Quote") }
+    var source: String { t("Quelle", "Source") }
+    var box: String { t("Inhalt des Kastens", "Box content") }
     var info: String { t("Info", "Info") }
-    var success: String { t("Success", "Success") }
-    var warning: String { t("Warning", "Warning") }
-    var error: String { t("Error", "Error") }
-    var hintText: String { t("Text of the callout", "Text of the callout") }
-    var first: String { t("First", "First") }
-    var second: String { t("Second", "Second") }
-    var third: String { t("Third", "Third") }
-    var up: String { t("Top", "Top") }
+    var success: String { t("Erfolg", "Success") }
+    var warning: String { t("Warnung", "Warning") }
+    var error: String { t("Fehler", "Error") }
+    var hintText: String { t("Text des Hinweises", "Text of the callout") }
+    var first: String { t("Erstes", "First") }
+    var second: String { t("Zweites", "Second") }
+    var third: String { t("Drittes", "Third") }
+    var up: String { t("Oben", "Top") }
     var peak: String { t("Spitze", "Top") }
-    var center: String { t("Middle", "Middle") }
+    var center: String { t("Mitte", "Middle") }
     var basis: String { t("Basis", "Base") }
-    var matrixTitle: String { t("Effort and impact", "Effort and value") }
-    var littleEffort: String { t("Low effort", "Low effort") }
-    var highEffort: String { t("High effort", "High effort") }
-    var highUse: String { t("High value", "High value") }
-    var littleUse: String { t("Low value", "Low value") }
-    var fieldImmediately: String { t("Do now", "Do now") }
-    var fieldPlan: String { t("Plan", "Plan") }
-    var fieldAside: String { t("Fill-in", "Fill-in") }
-    var fieldAvoid: String { t("Avoid", "Avoid") }
-    var comparisonTitle: String { t("Comparison", "Comparison") }
+    var matrixTitle: String { t("Aufwand und Nutzen", "Effort and value") }
+    var littleEffort: String { t("Wenig Aufwand", "Low effort") }
+    var highEffort: String { t("Viel Aufwand", "High effort") }
+    var highUse: String { t("Hoher Nutzen", "High value") }
+    var littleUse: String { t("Geringer Nutzen", "Low value") }
+    var fieldImmediately: String { t("Sofort umsetzen", "Do now") }
+    var fieldPlan: String { t("Planen", "Plan") }
+    var fieldAside: String { t("Nebenbei", "Fill-in") }
+    var fieldAvoid: String { t("Vermeiden", "Avoid") }
+    var comparisonTitle: String { t("Vergleich", "Comparison") }
     var optionA: String { t("Option A", "Option A") }
     var optionB: String { t("Option B", "Option B") }
-    var criterion1: String { t("First criterion", "First criterion") }
+    var criterion1: String { t("Erstes Kriterium", "First criterion") }
     var criterion2: String { t("Zweites Kriterium", "Second criterion") }
-    var value: String { t("Value", "Value") }
-    var revenueTitle: String { t("Revenue per quarter", "Revenue per quarter") }
+    var value: String { t("Wert", "Value") }
+    var revenueTitle: String { t("Umsatz je Quartal", "Revenue per quarter") }
     var year: String { t("2025", "2025") }
-    var sharesTitle: String { t("Shares", "Shares") }
-    var share: String { t("Share", "Share") }
+    var sharesTitle: String { t("Anteile", "Shares") }
+    var share: String { t("Anteil", "Share") }
     var optionC: String { t("Option C", "Option C") }
-    var left: String { t("Left", "Left") }
-    var right: String { t("Right", "Right") }
+    var left: String { t("Links", "Left") }
+    var right: String { t("Rechts", "Right") }
     var column1: String { t("Erste Spalte", "First column") }
     var column2: String { t("Zweite Spalte", "Second column") }
-    var column: String { t("Column", "Column") }
+    var column: String { t("Spalte", "Column") }
     var line: String { t("Zeile", "Row") }
     var caption: String { t("Bildunterschrift", "Caption") }
 }

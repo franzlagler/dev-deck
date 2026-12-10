@@ -202,7 +202,7 @@ struct MotionRuleTests {
         // ADR 0040: during a talk the audience cannot turn off motion; prefers-reduced-motion only protects the export.
         let b = Rules.standard.check(Slide(id: "s", html: "<h2>T</h2><style>p { animation: puls 1s; }</style><p>x</p>"))
         #expect(b.map(\.step) == [.toCheck])
-        #expect(b[0].message.contains("5 Sekunden"))
+        #expect(b[0].message.contains("5 seconds"))
     }
 
     @Test func animationWithReducedMotionIsAnywayAHint() {

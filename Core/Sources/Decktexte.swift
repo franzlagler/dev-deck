@@ -21,18 +21,18 @@ public struct DeckTexts: Sendable {
     // MARK: Slides
 
     /// Value of `aria-roledescription`.
-    public var slide: String { t("Slide", "Slide") }
+    public var slide: String { t("Folie", "Slide") }
     public func slideOf(_ number: Int, _ count: Int) -> String {
-        t("Slide \(number) of \(count)", "Slide \(number) of \(count)")
+        t("Folie \(number) von \(count)", "Slide \(number) of \(count)")
     }
     public func slideNumber(_ number: Int) -> String { t("Folie \(number)", "Slide \(number)") }
     public var presentation: String { t("Präsentation", "Presentation") }
 
     // MARK: HTML export
 
-    public var back: String { t("Back", "Back") }
-    public var next: String { t("Next", "Next") }
-    public var notes: String { t("Notes", "Notes") }
+    public var back: String { t("Zurück", "Back") }
+    public var next: String { t("Weiter", "Next") }
+    public var notes: String { t("Notizen", "Notes") }
     public func notesToSlide(_ number: Int) -> String { t("Notizen zu Folie \(number)", "Notes for slide \(number)") }
     public var talkStart: String { t("Vortrag starten", "Start presentation") }
     public var readingMode: String { t("Lesemodus", "Reading mode") }

@@ -32,7 +32,7 @@ struct ChartTokensTests {
     @Test func titleAreUniqueAndTranslated() {
         let short = TokenGroup.charts.tokens.map(\.editorTitle).dropLast(1).map { $0 }
         #expect(Set(short).count == short.count)
-        #expect(short == ["Hilfslinien", "Rahmen und Achse", "Reihe 1", "Reihe 2", "Reihe 3", "Reihe 4", "Reihe 5", "Reihe 6"])
+        #expect(short == ["Grid lines", "Border and axis", "Series 1", "Series 2", "Series 3", "Series 4", "Series 5", "Series 6"])
         Localization.$overwritten.withValue("en") {
             #expect(TokenGroup.charts.name == "Charts and tables")
             #expect(TokenGroup.charts.tokens.map(\.editorTitle).dropLast(1) == ["Grid lines", "Border and axis", "Series 1", "Series 2", "Series 3", "Series 4", "Series 5", "Series 6"])

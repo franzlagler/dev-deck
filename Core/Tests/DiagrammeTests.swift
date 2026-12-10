@@ -190,11 +190,11 @@ struct ChartsTests {
             </table>
             """
         }
-        let html = Charts.prepare(source("Anteile"))
+        let html = Charts.prepare(source("Shares"))
         let ringCenter = try #require(number(html, by: #"class="sum" x=""#))
         let titleX = try #require(number(html, by: #"class="title" x=""#))
         let width = try #require(number(html, by: #"viewBox="0 0 "#))
-        let titleWidth = Charts.textWidth("Anteile", bold: true)
+        let titleWidth = Charts.textWidth("Shares", bold: true)
         #expect(abs(titleX - ringCenter) < 0.2, "mittig über dem Ring")
         #expect(titleX - titleWidth / 2 >= 0 && titleX + titleWidth / 2 <= width, "bleibt in der Zeichnung")
         #expect(html.contains(#"text-anchor="middle""#))
@@ -422,8 +422,8 @@ struct ChartsTests {
 
     @Test func elementsInTheGallery() {
         let new: [SlidesElement] = [.barChart, .donutChart]
-        #expect(new.map(\.name) == ["Balkendiagramm", "Donutdiagramm"])
-        for element in new { #expect(element.group == "Daten") }
+        #expect(new.map(\.name) == ["Bar chart", "Donut chart"])
+        for element in new { #expect(element.group == "Data") }
         let de = Deck(language: "de", slides: [])
         let en = Deck(language: "en", slides: [])
         for element in new {

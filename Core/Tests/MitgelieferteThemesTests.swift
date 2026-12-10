@@ -8,7 +8,7 @@ struct BundledThemesTests {
     @Test(arguments: ThemeLibrary.fixed)
     func withoutContrastFindings(_ theme: Theme) {
         var slides = DesignSchema.ranges.map { DesignSchema.sampleSlide(for: $0) }
-        slides += ["Titelfolie", "Section"].map { DesignSchema.sampleSlide(for: $0, withBackgroundImage: true) }
+        slides += ["Title slide", "Section"].map { DesignSchema.sampleSlide(for: $0, withBackgroundImage: true) }
         // The note „Prüfe selbst“ on an unchanged image (ADR 0029) belongs to the Theme's image: whether the text on it is
         // legible is checked by „Titelhintergründe der Themes“ against the image itself.
         let findings = Rules.standard.check(Deck(language: "de", slides: slides, theme: theme)).filter { $0.rule != .textOnImage }

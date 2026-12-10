@@ -72,7 +72,7 @@ struct ThemeBackgroundTests {
     @Test func accentEyebrowMustSuffice() {
         var t = theme("color", .color("#0b5cad"), range: "section")
         t.designValues["section-kicker-color"] = "accent"
-        #expect(problems(t).contains { $0.message.contains("Dachzeile") })
+        #expect(problems(t).contains { $0.message.contains("kicker") })
     }
 
     @Test func veilOnOwnGradient() {
@@ -81,9 +81,9 @@ struct ThemeBackgroundTests {
     }
 
     @Test func noTokenPairsForOwnBackgrounds() {
-        #expect(!theme("color", .color("#fff8e1")).contrastPairs.contains { $0.reason == "Titelfolie: Hintergrund" })
+        #expect(!theme("color", .color("#fff8e1")).contrastPairs.contains { $0.reason == "Title slide: Background" })
         // Theme colors like the surface keep their fixed pairs.
-        #expect(theme("color", .color("var(--color-surface)")).contrastPairs.contains { $0.reason == "Titelfolie: Hintergrund" })
+        #expect(theme("color", .color("var(--color-surface)")).contrastPairs.contains { $0.reason == "Title slide: Background" })
     }
 
     // MARK: Bild
@@ -123,11 +123,11 @@ struct ThemeBackgroundTests {
     // MARK: Name im Reiter
 
     @Test func slideNamesTheBackgroundOfTheThemes() {
-        #expect(theme("gradient").backgroundName(for: title) == "Titelfolie: Verlauf")
-        #expect(theme("image").backgroundName(for: title) == "Titelfolie: Bild")
-        #expect(theme("color", .color("#fff8e1")).backgroundName(for: title) == "Titelfolie: Farbe #fff8e1")
-        #expect(Theme.standard.backgroundName(for: title) == "Titelfolie: Farbe Hintergrund")
-        #expect(Theme.standard.backgroundName(for: Slide(id: "s", html: "<h2>S</h2>")) == "Farbe Hintergrund")
+        #expect(theme("gradient").backgroundName(for: title) == "Title slide: Gradient")
+        #expect(theme("image").backgroundName(for: title) == "Title slide: Image")
+        #expect(theme("color", .color("#fff8e1")).backgroundName(for: title) == "Title slide: Color #fff8e1")
+        #expect(Theme.standard.backgroundName(for: title) == "Title slide: Color Background")
+        #expect(Theme.standard.backgroundName(for: Slide(id: "s", html: "<h2>S</h2>")) == "Color Background")
     }
 }
 
@@ -135,7 +135,7 @@ struct ThemeBackgroundTests {
 struct ColorSuggestionsTests {
     @Test func themeColorsAsReference() {
         let suggestions = Background.suggestions(for: .standard)
-        #expect(suggestions.map(\.name) == ["Hintergrund", "Fläche", "Akzent", "Überschrift", "Text"])
+        #expect(suggestions.map(\.name) == ["Background", "Surface", "Accent", "Heading", "Text"])
         #expect(suggestions[2].value == "var(--color-accent)")
         #expect(suggestions[2].hex == Color(css: Theme.standard.value("color-accent"))!.hex)
     }
@@ -146,11 +146,11 @@ struct ColorSuggestionsTests {
         t.values["color-text"] = "#1b1b1f"
         let suggestions = Background.suggestions(for: t)
         #expect(suggestions.count == 4)
-        #expect(suggestions.last == .init(name: "Überschrift, Text", value: "var(--color-heading)", hex: "#1b1b1f"))
+        #expect(suggestions.last == .init(name: "Heading, Text", value: "var(--color-heading)", hex: "#1b1b1f"))
     }
 
     @Test func nameAValue() {
-        #expect(Background.name(of: "var(--color-accent)", theme: .standard) == "Akzent")
+        #expect(Background.name(of: "var(--color-accent)", theme: .standard) == "Accent")
         #expect(Background.name(of: "#123456", theme: .standard) == "#123456")
     }
 }

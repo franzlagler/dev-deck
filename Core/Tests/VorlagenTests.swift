@@ -8,7 +8,7 @@ struct LayoutsTests {
 
     @Test func orderAndNames() {
         #expect(Layout.allCases.map(\.name) == [
-            "Titelfolie", "Agenda", "Section", "Statement", "Vollbild", "Leer",
+            "Title slide", "Agenda", "Section", "Statement", "Full screen", "Blank",
         ])
     }
 
@@ -42,7 +42,7 @@ struct LayoutsTests {
 
     @Test func titlePlusContentExistsEsNotMore() {
         #expect(Layout(rawValue: "titleContent") == nil)
-        #expect(!Layout.allCases.map(\.name).contains("Titel + Inhalt"))
+        #expect(!Layout.allCases.map(\.name).contains("Title + Content"))
     }
 
     @Test func newDeckStartsWithATitleSlide() {
@@ -63,7 +63,7 @@ struct LayoutsTests {
     @Test func columnsExistsEsAsBuildingBlockNotAsLayout() {
         // Two columns is no longer a Vorlage (ADR 0049): Leer and the Baustein „Spalten“ from „Einfügen“ replace it.
         #expect(Layout(rawValue: "columns") == nil)
-        #expect(!Layout.allCases.map(\.name).contains("Zwei Spalten"))
+        #expect(!Layout.allCases.map(\.name).contains("Two Columns"))
         #expect(SlidesElement.columns.html(in: emptyDeck)?.hasPrefix(#"<div class="columns">"#) == true)
     }
 

@@ -6,7 +6,7 @@ import Testing
 struct DescriptionListTests {
     @Test func inCatalogBelowText() {
         #expect(SlidesElement.descriptionList.group == "Text")
-        #expect(SlidesElement.descriptionList.name == "Beschreibungsliste")
+        #expect(SlidesElement.descriptionList.name == "Description list")
         #expect(!SlidesElement.descriptionList.needsDialog)
         #expect(SlidesElement.search("dl").contains(.descriptionList))
         #expect(SlidesElement.search("glossar").contains(.descriptionList))

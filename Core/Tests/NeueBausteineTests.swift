@@ -10,9 +10,9 @@ struct NewBuildingBlocksTests {
     private let new: [SlidesElement] = [.cycle, .matrix, .pyramid, .comparison]
 
     @Test func inTheGalleryBelowBuildingBlocks() {
-        #expect(new.map(\.name) == ["Zyklus", "Matrix", "Pyramide", "Vergleich"])
-        for element in new { #expect(element.group == "Bausteine", "\(element.name)") }
-        #expect(SlidesElement.allCases.filter { $0.group == "Bausteine" }.count == 9)
+        #expect(new.map(\.name) == ["Cycle", "Matrix", "Pyramid", "Comparison"])
+        for element in new { #expect(element.group == "Building blocks", "\(element.name)") }
+        #expect(SlidesElement.allCases.filter { $0.group == "Building blocks" }.count == 9)
         #expect(new.allSatisfy { !$0.needsDialog })
     }
 
@@ -71,7 +71,7 @@ struct NewBuildingBlocksTests {
         let names = Classes.catalog.map(\.name)
         for className in ["cycle", "pyramid", "matrix", "comparison"] {
             #expect(names.contains(className), "\(className)")
-            #expect(Classes.catalog.first { $0.name == className }?.group == "Bausteine")
+            #expect(Classes.catalog.first { $0.name == className }?.group == "Building blocks")
         }
     }
 

@@ -137,19 +137,19 @@ public enum Layout: String, CaseIterable, Sendable {
 private struct Placeholder {
     let german: Bool
 
-    var title: String { german ? "Title" : "Title" }
-    var invisibleTitle: String { german ? "Hidden title" : "Hidden title" }
+    var title: String { german ? "Titel" : "Title" }
+    var invisibleTitle: String { german ? "Unsichtbarer Titel" : "Hidden title" }
     var sampleImage: String { german ? "Beispielbild: Berglandschaft" : "Sample image: mountain landscape" }
     var caption: String { german ? "Bildunterschrift" : "Caption" }
     var presentation: String { german ? "Titel der Präsentation" : "Presentation title" }
-    var subtitle: String { german ? "Subtitle" : "Subtitle" }
+    var subtitle: String { german ? "Untertitel" : "Subtitle" }
     /// Subline of an agenda item: every item has one from the start so that you can find and delete it.
-    var subline: String { german ? "Subline" : "Subline" }
+    var subline: String { german ? "Unterzeile" : "Subline" }
     var statement: String { german ? "Eine Aussage oder Frage" : "A statement or question" }
     var postscript: String { german ? "Optionaler Nachsatz" : "Optional follow-up" }
     var part: String { german ? "Teil" : "Part" }
     var section: String { german ? "Titel des Abschnitts" : "Section title" }
-    var sections: [String] { german ? ["First section", "Second section", "Dritter Abschnitt"] : ["First section", "Second section", "Third section"] }
+    var sections: [String] { german ? ["Erster Abschnitt", "Zweiter Abschnitt", "Dritter Abschnitt"] : ["First section", "Second section", "Third section"] }
 }
 
 extension Deck {

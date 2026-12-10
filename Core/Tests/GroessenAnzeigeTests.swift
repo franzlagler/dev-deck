@@ -47,13 +47,13 @@ struct SizesDisplayTests {
         let balanced = try #require(slides(theme()).first).html
         let strong = try #require(slides(theme(ratio: "1.5")).first).html
         // At 1.25 it says „42 % weniger“, at 1.5 only the number alone fits.
-        #expect(balanced.contains("42 % weniger"))
+        #expect(balanced.contains("42% fewer"))
         #expect(!strong.contains("fewer") && strong.contains("42 %"))
     }
 
     @Test func eachLineHasTheUsageLinks() throws {
         let html = try #require(slides(theme()).first).html
-        for role in ["Große Zahl", "Titelfolie", "Folientitel", "Überschrift", "Untertitel", "Text", "Quelle"] {
+        for role in ["Big number", "Title slide", "Slide title", "Heading", "Subtitle", "Text", "Source"] {
             #expect(html.contains(role), "\(role)")
         }
         // On the left the step sits above the use, right-aligned and centered on the row.

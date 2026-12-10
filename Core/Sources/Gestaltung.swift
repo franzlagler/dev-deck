@@ -665,25 +665,25 @@ public enum Design {
             let f = Area.of(theme, prefix)
             // Custom backgrounds are checked by `Theme.hintergrundProbleme` at every spot.
             guard f.own == nil else { continue }
-            let reason = "\(range): Hintergrund"
+            let reason = "\(range): Background"
             pairs.append(.init(foreground: f.heading, background: f.background, minimum: 3, reason: reason))
             pairs.append(.init(foreground: f.text, background: f.background, minimum: 4.5, reason: reason))
             pairs.append(.init(foreground: f.secondaryText, background: f.background, minimum: 4.5, reason: reason))
         }
         if g("section-kicker-color") == "accent", Area.of(theme, "section").own == nil {
             pairs.append(.init(foreground: "color-accent", background: Area.of(theme, "section").background,
-                               minimum: 4.5, reason: "Section: Dachzeile"))
+                               minimum: 4.5, reason: "Section: Kicker"))
         }
         if g("agenda-number-color") == "accent" {
             let af = Area.of(theme, "agenda")
             if af.own == nil {
-                pairs.append(.init(foreground: "color-accent", background: af.background, minimum: 4.5, reason: "Agenda: Aufzählungszeichen"))
+                pairs.append(.init(foreground: "color-accent", background: af.background, minimum: 4.5, reason: "Agenda: Markers"))
             }
         }
         if g("subtitle-color") == "accent" {
             if Area.of(theme, "title").own == nil {
                 pairs.append(.init(foreground: "color-accent", background: Area.of(theme, "title").background,
-                                   minimum: 4.5, reason: "Titelfolie: Farbe des Untertitels"))
+                                   minimum: 4.5, reason: "Title slide: Subtitle color"))
             }
         }
         return pairs
@@ -713,7 +713,7 @@ extension DesignSchema {
         func agendaHTML() -> String {
             let points: [(String, String?)] = agendaEqualWide
                 ? [("Async/await", "No callbacks"), ("Task groups", "Structured"), ("Error cases", "Clean shutdown"), ("Discussion", "Open points")]
-                : [("Async/await", "No callbacks"), ("Tasks", "Parallel"), ("Error handling", "Failing safely"), ("Questions", nil)]
+                : [("Async/await", "No callbacks"), ("Tasks", "Parallel"), ("Structured error handling", "Failing safely"), ("Questions", nil)]
             let list = points.map { title, subtitle in
                 "<li>\(w(title))" + (agendaWithSubtitle ? subtitle.map { "<p>\(w($0))</p>" } ?? "" : "") + "</li>"
             }.joined()
@@ -722,18 +722,18 @@ extension DesignSchema {
         // Content as from a developer talk, matching the sample slides of the token groups.
         let html: String = switch range {
         case "Title slide":
-            "<hgroup>\n  <h2>\(w("Async/Await in der Praxis"))</h2>\n  <p>\(w("Swift Concurrency ohne Callback-Chaos"))</p>\n</hgroup>"
+            "<hgroup>\n  <h2>\(w("Async/await in practice"))</h2>\n  <p>\(w("Swift concurrency without callback chaos"))</p>\n</hgroup>"
         case "Section":
-            "<p>\(w("Teil 2"))</p><h2>\(w("Fehlerbehandlung mit Tasks"))</h2>"
+            "<p>\(w("Part 2"))</p><h2>\(w("Error handling with tasks"))</h2>"
         case "Statement":
-            "<h2>\(w("Was passiert, wenn ein Task abgebrochen wird?"))</h2>\n<p>\(w("Spoiler: weniger, als man denkt."))</p>"
+            "<h2>\(w("What happens when a task is cancelled?"))</h2>\n<p>\(w("Spoiler: less than you think."))</p>"
         case "Agenda": agendaHTML()
         case "Charts":
-            "<h2>\(w("Anfragen pro Quartal"))</h2>\n<table class=\"chart-bar\">\n  <caption>\(w("Umsatz je Quartal"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Web"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q1</th>\n    <td>30</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q2</th>\n    <td>50</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q3</th>\n    <td>38</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q4</th>\n    <td>62</td>\n  </tr>\n</table>"
+            "<h2>\(w("Requests per quarter"))</h2>\n<table class=\"chart-bar\">\n  <caption>\(w("Revenue per quarter"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Web"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q1</th>\n    <td>30</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q2</th>\n    <td>50</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q3</th>\n    <td>38</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">Q4</th>\n    <td>62</td>\n  </tr>\n</table>"
         case "Title + Content":
-            "<hgroup>\n  <h2>\(w("Tasks im Überblick"))</h2>\n  <p>\(w("Was Swift für uns verwaltet"))</p>\n</hgroup>\n<ul>\n  <li>\(w("Jeder Task hat einen Besitzer"))</li>\n  <li>\(w("Abbruch wird weitergegeben"))</li>\n  <li>\(w("Prioritäten werden vererbt"))</li>\n</ul>"
+            "<hgroup>\n  <h2>\(w("Tasks at a glance"))</h2>\n  <p>\(w("What Swift manages for us"))</p>\n</hgroup>\n<ul>\n  <li>\(w("Every task has an owner"))</li>\n  <li>\(w("Cancellation is passed on"))</li>\n  <li>\(w("Priorities are inherited"))</li>\n</ul>"
         default:
-            #"<h2>\#(w("Vorher und nachher"))</h2><div class="columns"><div><p>\#(w("Verschachtelte Callbacks, Fehlerbehandlung in jedem Zweig."))</p></div><div><p>\#(w("Linearer Code mit try await und einem einzigen catch."))</p></div></div>"#
+            #"<h2>\#(w("Before and after"))</h2><div class="columns"><div><p>\#(w("Nested callbacks, error handling in every branch."))</p></div><div><p>\#(w("Linear code with try await and a single catch."))</p></div></div>"#
         }
         let kind: SlideType = switch range {
         case "Title slide": .titleSlide

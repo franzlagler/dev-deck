@@ -19,10 +19,10 @@ struct ThemeEditorTextsTests {
         // Within the group „Text“ suffices; messages outside it (contrast) still use the unambiguous title.
         #expect(TokenSchema.token("font-body")?.editorTitle == "Text")
         #expect(TokenSchema.token("font-code")?.editorTitle == "Code")
-        #expect(TokenSchema.token("color-code-background")?.editorTitle == "Hintergrund")
-        #expect(TokenSchema.token("color-code-background")?.titleText == "Code-Hintergrund")
-        #expect(TokenSchema.token("color-box-border")?.editorTitle == "Rahmen")
-        #expect(TokenSchema.token("color-info-surface")?.editorTitle == "Info · Fläche")
+        #expect(TokenSchema.token("color-code-background")?.editorTitle == "Background")
+        #expect(TokenSchema.token("color-code-background")?.titleText == "Code background")
+        #expect(TokenSchema.token("color-box-border")?.editorTitle == "Border")
+        #expect(TokenSchema.token("color-info-surface")?.editorTitle == "Info · Surface")
         // „Links“ in German is also the direction (English „Left“) – hence „Hyperlinks“.
         #expect(TokenSchema.token("color-link")?.titleText == "Hyperlinks")
         for group in TokenGroup.allCases {
@@ -35,7 +35,7 @@ struct ThemeEditorTextsTests {
         for name in ["color-background", "color-link", "color-on-accent", "font-body", "font-weight-heading", "color-code-text", "syntax-function"] {
             #expect(TokenSchema.token(name)?.description == "", "\(name)")
         }
-        #expect(TokenSchema.token("space-gap")?.description == "Zwischen Spalten und den Kästen von Abläufen und Gruppen")
+        #expect(TokenSchema.token("space-gap")?.description == "Between columns and the boxes of flows and groups")
     }
 
     @Test func calloutsHaveAOwnSection() throws {
@@ -45,11 +45,11 @@ struct ThemeEditorTextsTests {
         #expect(callouts.title == "Callouts")
         #expect(callouts.tokens.map(\.name) == ["callout-style", "color-info", "color-info-surface", "color-success", "color-success-surface",
                                                 "color-warning", "color-warning-surface", "color-error", "color-error-surface"])
-        #expect(callouts.footnote == "Farbe: Streifen oder Rahmen und Symbol. Fläche: getönter Hintergrund.")
+        #expect(callouts.footnote == "Color: stripe or border and icon. Surface: tinted background.")
         for token in callouts.tokens where token.kind == .color { #expect(token.description == "", "\(token.name)") }
         // The tables sit with the charts, in a section of their own below the chart tokens.
         let charts = TokenGroup.charts.sections
-        #expect(charts.map(\.title) == [nil, "Tabellen"])
+        #expect(charts.map(\.title) == [nil, "Tables"])
         #expect(charts[1].tokens.map(\.name) == ["table-lines-weight"])
         #expect(charts.flatMap(\.tokens) == TokenGroup.charts.tokens)
         // All other groups: one section with all tokens; the font has three (Schriften, Überschriften, Text), which together contain all of them.
@@ -116,8 +116,9 @@ struct ValueRangesTests {
     }
 
     @Test func maximumWithMessage() {
-        let message = TokenSchema.token("space-slide")!.check("300px")
-        #expect(message == "Höchstens 240px.")
+        Localization.$overwritten.withValue("de") {
+            #expect(TokenSchema.token("space-slide")!.check("300px") == "Höchstens 240px.")
+        }
         Localization.$overwritten.withValue("en") {
             #expect(TokenSchema.token("space-slide")!.check("300px") == "At most 240px.")
         }

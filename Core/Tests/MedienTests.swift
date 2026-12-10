@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DevDeckCore
 
-@Suite("Medien")
+@Suite("Media")
 struct MediaTests {
     private let png = Data([0x89, 0x50, 0x4E, 0x47])
 

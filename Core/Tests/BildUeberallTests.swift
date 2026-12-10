@@ -31,7 +31,7 @@ struct ImageEverywhereTests {
         // Free slides have no image in the Theme (ADR 0047): even stored values of older Themes show nothing.
         let alt = Theme(name: "T", design: ["content-background-image": "image", "split-background-image": "image"])
         #expect(!alt.providesImageBefore(for: content) && !alt.providesImageBefore(for: split))
-        #expect(t.backgroundName(for: agenda).hasPrefix("Agenda: Farbe"))
+        #expect(t.backgroundName(for: agenda).hasPrefix("Agenda: Color"))
     }
 
     @Test func noPlaceholderImageOnTheAgenda() {
@@ -61,9 +61,9 @@ struct ImageEverywhereTests {
     }
 
     @Test(arguments: [Theme.standard,
-                      Theme(name: "Dunkel", values: ["color-background": "#0e1116", "color-text": "#e6edf3", "color-text-muted": "#a2adb9",
+                      Theme(name: "Dark", values: ["color-background": "#0e1116", "color-text": "#e6edf3", "color-text-muted": "#a2adb9",
                                                     "color-heading": "#ffffff", "color-link": "#7cc4ff", "color-surface": "#1a1f27"]),
-                      Theme(name: "Akzent", design: ["agenda-number-color": "accent"])])
+                      Theme(name: "Accent", design: ["agenda-number-color": "accent"])])
     func veilHoldsInWorstCase(_ theme: Theme) {
         let a = Double(Design.contentVeilOpacity(for: theme))!
         let reason = Color(css: theme.value("color-background"))!

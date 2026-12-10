@@ -50,7 +50,7 @@ struct SubtitleDesignTests {
 
     @Test func fontOfTheSubtitleIsSelectable() {
         let option = DesignSchema.option("subtitle-font")
-        #expect(option?.range == "Titelfolie" && option?.label == "Schrift des Untertitels")
+        #expect(option?.range == "Title slide" && option?.label == "Subtitle font")
         #expect(option?.defaultValue == "text")
         #expect(option?.selection.map(\.value) == ["text", "heading", "code"])
         #expect(css().contains(".title-slide hgroup > p { font-family: inherit; }"))
@@ -67,8 +67,8 @@ struct SubtitleDesignTests {
         #expect(css(["subtitle-color": "accent"]).contains(".title-slide hgroup > p { color: var(--color-accent); }"))
         #expect(css(["subtitle-color": "accent"]).contains("hgroup > p { color: var(--color-text-muted); }"))
         let option = DesignSchema.option("subtitle-color")
-        #expect(option?.range == "Titelfolie")
-        #expect(option?.label == "Farbe des Untertitels")
+        #expect(option?.range == "Title slide")
+        #expect(option?.label == "Subtitle color")
         #expect(DesignSchema.option("subtitle-size") == nil)
     }
 
@@ -79,12 +79,12 @@ struct SubtitleDesignTests {
 
     @Test func subtitleInAccentIsChecked() {
         let pairs = Theme(name: "T", design: ["subtitle-color": "accent", "title-background": "surface"]).contrastPairs
-        #expect(pairs.contains { $0.foreground == "color-accent" && $0.background == "color-surface" && $0.reason == "Titelfolie: Farbe des Untertitels" })
+        #expect(pairs.contains { $0.foreground == "color-accent" && $0.background == "color-surface" && $0.reason == "Title slide: Subtitle color" })
         // On free slides the subtitle is never in accent: no pair against the background.
-        #expect(!pairs.contains { $0.foreground == "color-accent" && $0.background == "color-background" && ($0.reason ?? "").contains("Untertitel") })
+        #expect(!pairs.contains { $0.foreground == "color-accent" && $0.background == "color-background" && ($0.reason ?? "").contains("Subtitle") })
         let theme = Theme(name: "T", design: ["subtitle-color": "accent", "title-background": "accent"])
         let findings = Rules.standard.check(Deck(language: "de", slides: [], theme: theme)).filter { $0.rule == .contrast }
-        #expect(findings.contains { $0.message.contains("Untertitel") })
+        #expect(findings.contains { $0.message.contains("Subtitle") })
     }
 
     @Test func slideTitleFreeSlidesIsFixed() {

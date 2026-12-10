@@ -222,7 +222,7 @@
 "Equal width" = "Gleich breit";
 "Error" = "Fehler";
 "Error cases" = "Fehlerfälle";
-"Error handling" = "Fehlerbehandlung";
+"Structured error handling" = "Strukturierte Fehlerbehandlung";
 "Error handling with tasks" = "Fehlerbehandlung mit Tasks";
 "Error surface" = "Fehlerfläche";
 "Error · Surface" = "Fehler · Fläche";

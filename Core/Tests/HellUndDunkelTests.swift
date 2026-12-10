@@ -7,7 +7,7 @@ import Testing
 struct LightAndDarkTests {
     @Test func replaceStandardAndEditor() {
         let library = ThemeLibrary()
-        #expect(Array(library.all.map(\.name).prefix(2)) == ["Hell", "Dunkel"])
+        #expect(Array(library.all.map(\.name).prefix(2)) == ["Light", "Dark"])
         #expect(Array(library.all.map(\.identifier).prefix(2)) == [ThemeLibrary.standardIdentifier, "editor"])
         #expect(ThemeLibrary.light.version == 1 && ThemeLibrary.dark.version == 1)
     }
@@ -60,7 +60,7 @@ struct LightAndDarkTests {
             #expect(ThemeLibrary.light.displayName == "Light")
             #expect(ThemeLibrary.dark.displayName == "Dark")
             // Custom Themes are named as they were called.
-            #expect(Theme(name: "Hell").displayName == "Hell")
+            #expect(Theme(name: "Light").displayName == "Light")
         }
     }
 }

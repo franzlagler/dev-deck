@@ -7,7 +7,7 @@ import Testing
 struct UseCaseAndTerminalTests {
     @Test func inTheLibrary() {
         #expect(Array(ThemeLibrary.fixed.map(\.identifier).prefix(4)) == [ThemeLibrary.standardIdentifier, "editor", "usecase", "terminal"])
-        #expect(Array(ThemeLibrary.fixed.map(\.name).prefix(4)) == ["Hell", "Dunkel", "Use Case", "Terminal"])
+        #expect(Array(ThemeLibrary.fixed.map(\.name).prefix(4)) == ["Light", "Dark", "Use Case", "Terminal"])
         for identifier in ["usecase", "terminal"] { #expect(ThemeLibrary.isFixed(identifier)) }
         // Papier is replaced by Use Case.
         #expect(!ThemeLibrary.isFixed("papier"))

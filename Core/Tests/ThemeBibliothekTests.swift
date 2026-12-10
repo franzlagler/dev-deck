@@ -20,7 +20,7 @@ struct ThemeLibraryTests {
         let t = b.new(name: "Firma")
         #expect(t.version == 1)
         #expect(t.identifier != ThemeLibrary.standardIdentifier)
-        #expect(b.all.map(\.name) == ["Hell"] + ThemeLibrary.bundled.map(\.name) + ["Firma"])
+        #expect(b.all.map(\.name) == ["Light"] + ThemeLibrary.bundled.map(\.name) + ["Firma"])
     }
 
     @Test func saveIncreasesVersion() throws {

@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Vollbild: an image across the whole slide, as content with a text alternative (ADR 0027).
-@Suite("Vollbild")
+@Suite("Full screen")
 struct FullscreenTests {
     private func deck(language: String = "de") -> Deck {
         var d = Deck(language: language, slides: [], media: ["moodboard.png": Data([0x89, 0x50, 0x4e, 0x47])])
@@ -13,7 +13,7 @@ struct FullscreenTests {
 
     @Test func layoutInTheGallery() {
         #expect(Layout.allCases.suffix(2) == [.fullscreen, .empty])
-        #expect(Layout.fullscreen.name == "Vollbild")
+        #expect(Layout.fullscreen.name == "Full screen")
         #expect(Layout.fullscreen.slideType == .fullscreen)
         #expect(Layout.fullscreen.needsImage)
         #expect(!Layout.empty.needsImage)
@@ -112,6 +112,6 @@ struct FullscreenTests {
         #expect(Layout.fullscreen.slideType == .fullscreen)
         #expect(Layout.fullscreen.framed)
         #expect(SlideType.fullscreen.className == nil)
-        #expect(SlideType.fullscreen.name == "Vollbild")
+        #expect(SlideType.fullscreen.name == "Full screen")
     }
 }

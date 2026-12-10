@@ -73,7 +73,7 @@ struct BackgroundTests {
         let found = findings(deck(h))
         #expect(found.count == 1)
         #expect(found.first?.slideID == "s")
-        #expect(found.first?.message.contains("Kontrast") == true)
+        #expect(found.first?.message.contains("contrast") == true)
     }
 
     @Test func gradientIsAnEveryPlaceChecked() {

@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// The Folienart is a property of the slide, not a class in the HTML (ADR 0016).
-@Suite("Folienart")
+@Suite("Slide type")
 struct SlideTypeTests {
     @Test func kindsAndClasses() {
         #expect(SlideType.allCases == [.standard, .titleSlide, .agenda, .section, .statement, .fullscreen])
@@ -11,7 +11,7 @@ struct SlideTypeTests {
         #expect(SlideType.section.className == "section")
         #expect(SlideType.statement.className == "statement")
         #expect(SlideType.standard.className == nil)
-        #expect(SlideType.titleSlide.name == "Titelfolie")
+        #expect(SlideType.titleSlide.name == "Title slide")
     }
 
     @Test func scaffoldWrapsTheContentA() {

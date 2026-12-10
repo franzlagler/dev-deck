@@ -31,8 +31,8 @@ struct ClassesCatalogTests {
 
     @Test func groupsAndOrder() {
         #expect(Classes.catalog.first?.name == "columns")
-        #expect(Classes.catalog.first { $0.name == "push-right" }?.group == "Anordnung")
-        #expect(Classes.catalog.first { $0.name == "size-xl" }?.group == "Größen")
+        #expect(Classes.catalog.first { $0.name == "push-right" }?.group == "Arrangement")
+        #expect(Classes.catalog.first { $0.name == "size-xl" }?.group == "Sizes")
     }
 
     private func suggestions(_ s: String) -> (prefix: String, names: [String])? {

@@ -105,7 +105,7 @@ struct LegibilityTests {
     // MARK: Namen
 
     @Test func namesTranslated() {
-        #expect(Legibility.allCases.map(\.name) == ["Abgeschwächt", "Hell auf Bild", "Dunkel auf Bild", "Im Kasten"])
+        #expect(Legibility.allCases.map(\.name) == ["Softened", "Light on image", "Dark on image", "In a box"])
         let en = Localization.$overwritten.withValue("en") { Legibility.allCases.map(\.name) }
         #expect(en == ["Softened", "Light on image", "Dark on image", "In a box"])
     }

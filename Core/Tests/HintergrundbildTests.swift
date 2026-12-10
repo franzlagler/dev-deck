@@ -35,7 +35,7 @@ struct BackgroundImageTests {
     @Test func inHTMLIsEsAFinding() {
         let found = findings(slide(image + #"<div class="section"><h2>S</h2></div>"#, nil))
         #expect(found.count == 1)
-        #expect(found.first?.message.contains("Reiter „Hintergrund“") == true)
+        #expect(found.first?.message.contains("“Background” tab") == true)
         #expect(found.first?.message.contains("background_set") == true)
     }
 
@@ -113,7 +113,7 @@ struct TextOnBackgroundImageTests {
     }
 
     @Test func sampleSlideWithSampleImage() {
-        for range in ["Titelfolie", "Section"] {
+        for range in ["Title slide", "Section"] {
             let slide = DesignSchema.sampleSlide(for: range, withBackgroundImage: true)
             #expect(slide.background?.kind == .image, "\(range)")
             #expect(!slide.html.contains("background"), "\(range)")

@@ -13,7 +13,7 @@ struct AgendaSlideTests {
         #expect(SlideType.agenda.className == nil)
         #expect(SlideType.agenda.name == "Agenda")
         // „Standard“ is called „Frei“ in the UI: there the HTML decides (ADR 0047).
-        #expect(SlideType.standard.name == "Frei")
+        #expect(SlideType.standard.name == "Free")
         Localization.$overwritten.withValue("en") { #expect(SlideType.standard.name == "Free") }
     }
 
@@ -213,12 +213,12 @@ struct AgendaSlideTests {
 
     @Test func guidesBelongInTheTabCharts() {
         #expect(DesignSchema.option("chart-grid") != nil)
-        #expect(!DesignSchema.rangesInLayouts.contains("Diagramme"))
+        #expect(!DesignSchema.rangesInLayouts.contains("Charts"))
         #expect(DesignSchema.rangesInLayouts.contains("Agenda"))
     }
 
     @Test func agendaStandsInPickerAnSecondPlace() {
-        #expect(DesignSchema.rangesInLayouts.first == "Titelfolie")
+        #expect(DesignSchema.rangesInLayouts.first == "Title slide")
         #expect(DesignSchema.rangesInLayouts.dropFirst().first == "Agenda")
     }
 

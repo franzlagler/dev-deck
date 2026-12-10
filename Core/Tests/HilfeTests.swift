@@ -7,7 +7,7 @@ import Testing
 struct HelpTests {
     @Test func threeChapterInThisOrder() {
         #expect(Help.chapter.map(\.id) == ["first-steps", "slideTypes", "shortcuts"])
-        #expect(Help.chapter.map(\.title) == ["Erste Schritte", "Folienarten", "Kurzbefehle"])
+        #expect(Help.chapter.map(\.title) == ["Getting started", "Slide types", "Keyboard shortcuts"])
         #expect(Set(Help.chapter.map(\.symbol)).count == 3)
     }
 
@@ -25,22 +25,22 @@ struct HelpTests {
     @Test func theLanguageOfTechnicalLanguage() {
         // Glossary: never „Template“, „Master“, „Folientyp“ and the other words under _Avoid_.
         let text = Help.chapter.flatMap { [$0.title] + $0.sections.flatMap { [$0.heading, $0.text] } }.joined(separator: " ")
-        for forbidden in ["Template", "Master", "SlideType", "Warnung", "Zu prüfen"] {
+        for forbidden in ["Template", "Master", "SlideType", "Warning", "Zu prüfen"] {
             #expect(!text.contains(forbidden), "\(forbidden)")
         }
         // Terms of the glossary are included.
-        for term in ["Theme", "Befunde", "Hinweis", "Verstoß", "framed", "Folienart"] { #expect(text.contains(term), "\(term)") }
+        for term in ["Theme", "Findings", "Notice", "Violation", "framed", "Slide type"] { #expect(text.contains(term), "\(term)") }
     }
 
     @Test func exportHasAShortcutLikeInMenu() {
         // The menu has „Exportieren …“ (⇧⌘E); you choose format and kind in the window, not with two shortcuts.
-        let export = Help.shortcuts.first { $0.name == "Exportieren" }
-        #expect(export?.commands.map(\.name) == ["Exportieren …"])
+        let export = Help.shortcuts.first { $0.name == "Export" }
+        #expect(export?.commands.map(\.name) == ["Export …"])
         #expect(export?.commands.map(\.keys) == ["⇧⌘E"])
     }
 
     @Test func theKeysOnPresentStandInTheHelp() {
-        let section = Help.chapter.flatMap(\.sections).first { $0.heading == "Tasten beim Präsentieren" }
+        let section = Help.chapter.flatMap(\.sections).first { $0.heading == "Keys while presenting" }
         let text = section?.text ?? ""
         for key in ["SpaceBar", "Pos1", "End", "Esc", "B schaltet", "V startet", "P zeigt", "S die", "Eingabetaste"] {
             #expect(text.contains(key), "\(key)")
@@ -49,13 +49,13 @@ struct HelpTests {
 
     @Test func theRemoteControlStandsInTheHelp() {
         let text = Help.chapter.flatMap { $0.sections.map(\.text) }.joined(separator: " ")
-        #expect(text.contains("Fernbedienung") && text.contains("iPhone"))
+        #expect(text.contains("Remote control") && text.contains("iPhone"))
         #expect(text.contains("Exportieren … (⇧⌘E)"))
     }
 
     @Test func shortcutsAreUniqueAndCompletely() {
         let groups = Help.shortcuts
-        #expect(groups.map(\.name) == ["Folie", "Einfügen", "Inspektor", "Format", "Abspielen", "Exportieren", "Im HTML-Feld", "Hilfe"])
+        #expect(groups.map(\.name) == ["Slide", "Insert", "Inspector", "Format", "Play", "Export", "In the HTML field", "Help"])
         let all = groups.flatMap(\.commands)
         #expect(Set(all.map(\.name)).count == all.count)
         #expect(Set(all.map(\.keys)).count == all.count, "Ein Kurzbefehl gehört nur einer Aktion")
@@ -63,12 +63,12 @@ struct HelpTests {
             #expect(command.keys.contains("⌘") || command.keys.contains("⌃"), "\(command.name)")
         }
         let by = Dictionary(uniqueKeysWithValues: all.map { ($0.name, $0.keys) })
-        #expect(by["Neue Folie …"] == "⌥⌘N")
+        #expect(by["New Slide …"] == "⌥⌘N")
         #expect(by["Element …"] == "⌥⌘E")
-        #expect(by["Präsentieren"] == "⌥⌘P")
-        #expect(by["Exportieren …"] == "⇧⌘E")
-        #expect(by["Klassen nachschlagen"] == "⌥⌘R")
-        #expect(by["Dev Deck Hilfe"] == "⇧⌘/")
+        #expect(by["Present"] == "⌥⌘P")
+        #expect(by["Export …"] == "⇧⌘E")
+        #expect(by["Look Up Classes"] == "⌥⌘R")
+        #expect(by["Dev Deck Help"] == "⇧⌘/")
     }
 
     @Test func english() {

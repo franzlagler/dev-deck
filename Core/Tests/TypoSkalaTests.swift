@@ -11,7 +11,7 @@ struct TypoScaleTests {
         for valid in ["1.2", "1.25", "1.333", "1.5"] { #expect(scale.check(valid) == nil, "\(valid)") }
         for invalid in ["1.3", "2", "1", "x", ""] { #expect(scale.check(invalid) != nil, "\(invalid)") }
         // Named after the effect, not after musical intervals (ADR 0018).
-        #expect(TypoScale.ratios.map(\.name) == ["Dezent", "Ausgewogen", "Deutlich", "Kräftig"])
+        #expect(TypoScale.ratios.map(\.name) == ["Subtle", "Balanced", "Clear", "Strong"])
     }
 
     @Test func stepsInTShirtSizes() {

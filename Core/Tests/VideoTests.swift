@@ -19,7 +19,7 @@ struct VideoRuleTests {
     @Test func withToneWithoutSubtitle() {
         let found = findings(#"<video src="media/demo.mp4" controls data-audio-description="not-needed"></video>"#)
         #expect(found.count == 1)
-        #expect(found.first?.message.contains("Untertitel") == true)
+        #expect(found.first?.message.contains("captions") == true)
         // Subtitles of another kind (e.g. subtitles) are not enough.
         #expect(findings(#"<video src="media/demo.mp4" controls data-audio-description="not-needed"><track kind="subtitles" src="media/demo.vtt"></video>"#).count == 1)
     }
@@ -39,7 +39,7 @@ struct VideoRuleTests {
     @Test func withoutToneWithoutDescription() {
         let found = findings(#"<video src="media/demo.mp4" controls muted></video>"#)
         #expect(found.count == 1)
-        #expect(found.first?.message.contains("Beschreibung") == true)
+        #expect(found.first?.message.contains("description") == true)
         #expect(findings(#"<figure><video src="media/demo.mp4" controls muted></video><figcaption> </figcaption></figure>"#).count == 1)
     }
 
@@ -134,7 +134,7 @@ struct VideoElementTests {
     }
 
     @Test func elementInTheGallery() {
-        #expect(SlidesElement.video.group == "Medien")
+        #expect(SlidesElement.video.group == "Media")
         #expect(SlidesElement.video.needsDialog)
         #expect(SlidesElement.video.name == "Video")
     }

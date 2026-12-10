@@ -4,16 +4,17 @@ import Testing
 
 @Suite("Lokalisierung der Fachlogik")
 struct LocalizationTests {
-    @Test func standardIsGerman() {
-        #expect(Localization.text("Folie", language: "de") == "Folie")
+    @Test func germanIsTheTranslation() {
+        #expect(Localization.text("Slide", language: "de") == "Folie")
+        #expect(Localization.text("Slide", language: "de-at") == "Folie")
     }
 
-    @Test func english() {
-        #expect(Localization.text("Folie", language: "en") == "Slide")
-        #expect(Localization.text("Folie", language: "en-gb") == "Slide")
+    @Test func englishIsTheSourceLanguage() {
+        #expect(Localization.text("Slide", language: "en") == "Slide")
+        #expect(Localization.text("Slide", language: "en-gb") == "Slide")
     }
 
-    @Test func unknownLanguageStaysGerman() {
-        #expect(Localization.text("Folie", language: "fr") == "Folie")
+    @Test func unknownLanguageStaysEnglish() {
+        #expect(Localization.text("Slide", language: "fr") == "Slide")
     }
 }

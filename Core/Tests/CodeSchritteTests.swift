@@ -58,7 +58,7 @@ struct CodeStepsTests {
         #expect(error.count == 2)
         #expect(error[0].message.contains("12"))
         #expect(error[0].message.contains("2 Zeilen"))
-        #expect(error[1].message.contains("„x“"))
+        #expect(error[1].message.contains("“x”"))
         #expect(error.allSatisfy { $0.slideID == "s" })
     }
 

@@ -101,7 +101,7 @@ struct ThemeChangesTests {
             $0.designValues["title-align"] = "center"
         }, original: light)
         let text = a.copyText()
-        #expect(text.contains("Hell"))
+        #expect(text.contains("Light"))
         #expect(text.contains("\"color-accent\": \"#0050a0\""))
         #expect(text.contains("\"title-align\": \"center\""))
         #expect(ThemeChanges().copyText().isEmpty)

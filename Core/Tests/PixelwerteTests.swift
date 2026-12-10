@@ -39,14 +39,14 @@ struct PixelValuesTests {
 struct FrameAndLinesTests {
     @Test func borderWidthOfNullToTen() throws {
         let token = try #require(TokenSchema.token("border-width"))
-        #expect(token.titleText == "Rahmenstärke")
+        #expect(token.titleText == "Border width")
         for value in ["0px", "1px", "2.5px", "10px"] { #expect(token.check(value) == nil, "\(value)") }
         for value in ["11px", "-1px"] { #expect(token.check(value) != nil, "\(value)") }
     }
 
     @Test func lineWidthOfOneToTen() throws {
         let token = try #require(TokenSchema.token("line-width"))
-        #expect(token.titleText == "Linienstärke")
+        #expect(token.titleText == "Line width")
         #expect(token.group == .boxes)
         #expect(token.inheritsOf == "border-width")
         for value in ["1px", "10px"] { #expect(token.check(value) == nil, "\(value)") }

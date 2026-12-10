@@ -18,11 +18,11 @@ struct ChartsDesignTests {
 
     @Test func optionInSchema() {
         let option = DesignSchema.option("chart-grid")
-        #expect(option?.range == "Diagramme")
-        #expect(option?.label == "Hilfslinien")
+        #expect(option?.range == "Charts")
+        #expect(option?.label == "Grid lines")
         #expect(option?.selection.map(\.value) == ["none", "dots", "dashes", "solid"])
         #expect(option?.defaultValue == "dots")
-        #expect(DesignSchema.ranges.last == "Diagramme")
+        #expect(DesignSchema.ranges.last == "Charts")
     }
 
     @Test func pointsAreRoundAtRadius() {
@@ -44,7 +44,7 @@ struct ChartsDesignTests {
     }
 
     @Test func sampleSlideShowsAChart() {
-        let slide = DesignSchema.sampleSlide(for: "Diagramme")
+        let slide = DesignSchema.sampleSlide(for: "Charts")
         #expect(slide.html.contains("chart-bar"))
         #expect(Rules.standard.check(slide).isEmpty)
         #expect(SlidesScaffold.content(for: slide, step: nil, language: "de").contains("<svg"))
@@ -52,7 +52,7 @@ struct ChartsDesignTests {
 
     @Test func englishNames() {
         Localization.$overwritten.withValue("en") {
-            #expect(DesignSchema.rangeName("Diagramme") == "Charts")
+            #expect(DesignSchema.rangeName("Charts") == "Charts")
             #expect(DesignSchema.option("chart-grid")?.title == "Grid lines")
             #expect(DesignSchema.option("chart-grid")?.selection.map(\.title) == ["None", "Dots", "Dashes", "Solid"])
         }

@@ -7,10 +7,10 @@ struct ElementsTests {
     private let deck = Deck(language: "de", slides: [])
 
     @Test func catalogInGroups() {
-        #expect(SlidesElement.groups == ["Text", "Medien", "Daten", "Bausteine", "Anordnung"])
+        #expect(SlidesElement.groups == ["Text", "Media", "Data", "Building blocks", "Arrangement"])
         #expect(SlidesElement.allCases.map(\.name) == [
-            "Liste", "Nummerierte Liste", "Beschreibungsliste", "Zitat", "Bild", "Bild mit Bildunterschrift", "Video", "Tabelle", "Code-Block",
-            "Balkendiagramm", "Donutdiagramm", "Kasten", "Callout", "Ablauf", "Gruppe", "Hierarchie", "Zyklus", "Matrix", "Pyramide", "Vergleich", "Spalten",
+            "List", "Numbered list", "Description list", "Quote", "Image", "Image with caption", "Video", "Table", "Code block",
+            "Bar chart", "Donut chart", "Box", "Callout", "Flow", "Group", "Hierarchy", "Cycle", "Matrix", "Pyramid", "Comparison", "Columns",
         ])
         #expect(SlidesElement.allCases.filter(\.needsDialog) == [.image, .imageWithCaption, .video, .table, .codeBlock, .callout])
     }
@@ -52,7 +52,7 @@ struct ElementsTests {
     @Test func search() {
         #expect(SlidesElement.search("tab") == [.table])
         #expect(SlidesElement.search("table") == [.table])
-        #expect(SlidesElement.search("Bild") == [.image, .imageWithCaption])
+        #expect(SlidesElement.search("Image") == [.image, .imageWithCaption])
         #expect(SlidesElement.search("code") == [.codeBlock])
         #expect(SlidesElement.search("") == SlidesElement.allCases)
         #expect(SlidesElement.search("  ") == SlidesElement.allCases)

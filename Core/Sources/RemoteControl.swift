@@ -234,7 +234,7 @@ public enum RemoteControl {
     /// Texts of the page in the app language; `{1}` and `{2}` are filled in by the script.
     public static var texts: [String: String] {
         [
-            "position": L("Folie \("{1}") from \("{2}")"),
+            "position": L("Slide \("{1}") of \("{2}")"),
             "elapsed": L("\("{1}") elapsed"),
             "remaining": L("\("{1}") left"),
             "overdue": L("\("{1}") over"),
@@ -269,17 +269,17 @@ public enum RemoteControl {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="color-scheme" content="light dark">
-        <title>\(m(L("Fernbedienung"))) – \(m(Product.name))</title>
+        <title>\(m(L("Remote control"))) – \(m(Product.name))</title>
         <link rel="stylesheet" href="remote.css">
         </head>
         <body>
         <script type="application/json" id="texts">\(textsJSON)</script>
         <main>
         <section id="pairing" hidden aria-labelledby="pairing-title">
-        <h1 id="pairing-title">\(m(L("Mit dem Mac verbinden")))</h1>
+        <h1 id="pairing-title">\(m(L("Connect to the Mac")))</h1>
         <form id="pairing-form">
         <label for="pin">PIN</label>
-        <p id="pin-hint" class="hint">\(m(L("Steht in Dev Deck unter Einstellungen ▸ Präsentieren.")))</p>
+        <p id="pin-hint" class="hint">\(m(L("Shown in Dev Deck under Settings ▸ Presenting.")))</p>
         <div class="pin-field">
         <input id="pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="pin-hint pairing-error" required>
         <div class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -288,27 +288,27 @@ public enum RemoteControl {
         </form>
         </section>
         <section id="controls" hidden aria-labelledby="position">
-        <h1 class="visually-hidden">\(m(L("Fernbedienung")))</h1>
+        <h1 class="visually-hidden">\(m(L("Remote control")))</h1>
         <p id="status" class="status" role="status"></p>
         <div class="display">
         <p id="position" class="position"><span id="counter" class="counter" aria-hidden="true"></span><span id="position-text" class="visually-hidden"></span></p>
         <p class="times"><span id="elapsed"></span><span id="rest"></span></p>
         </div>
         <div class="buttons">
-        <button type="button" class="round back" data-command="back">\(arrow("M15 5l-7 7 7 7"))<span class="visually-hidden">\(m(L("Zurück")))</span></button>
-        <button type="button" class="round next" data-command="next">\(arrow("M9 5l7 7-7 7"))\(arrow("M6 6l12 12M18 6L6 18"))<span id="next-text" class="visually-hidden">\(m(L("Weiter")))</span></button>
+        <button type="button" class="round back" data-command="back">\(arrow("M15 5l-7 7 7 7"))<span class="visually-hidden">\(m(L("Back")))</span></button>
+        <button type="button" class="round next" data-command="next">\(arrow("M9 5l7 7-7 7"))\(arrow("M6 6l12 12M18 6L6 18"))<span id="next-text" class="visually-hidden">\(m(L("Next")))</span></button>
         </div>
-        <button type="button" class="end" id="end-open">\(m(L("Vortrag beenden")))</button>
+        <button type="button" class="end" id="end-open">\(m(L("End presentation")))</button>
         </section>
         <section id="finished" hidden aria-labelledby="finished-title">
-        <h1 id="finished-title">\(m(L("Vortrag beendet.")))</h1>
+        <h1 id="finished-title">\(m(L("Presentation ended.")))</h1>
         </section>
         <div id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
         <div id="drawer-bar" class="bar" aria-hidden="true"><span></span></div>
         <p id="drawer-title" class="drawer-title"></p>
         <div class="drawer-buttons">
-        <button type="button" class="primary" id="drawer-cancel">\(m(L("Abbrechen")))</button>
-        <button type="button" id="drawer-now">\(m(L("Jetzt beenden")))</button>
+        <button type="button" class="primary" id="drawer-cancel">\(m(L("Cancel")))</button>
+        <button type="button" id="drawer-now">\(m(L("End now")))</button>
         </div>
         </div>
         <div id="announcement" class="visually-hidden" aria-live="polite"></div>

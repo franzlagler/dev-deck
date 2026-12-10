@@ -15,7 +15,7 @@ struct ContrastRuleTests {
         let b = findings(["color-text": "#999999"])
         #expect(b.map(\.rule) == [.contrast, .contrast])  // on background and on surface
         #expect(b.allSatisfy { $0.concernsDeck })
-        #expect(b.first?.message.hasPrefix("Theme: Text auf ") == true)
+        #expect(b.first?.message.hasPrefix("Theme: Text on ") == true)
         #expect(b.first?.message.contains("4.5") == true)
     }
 

@@ -16,7 +16,7 @@ struct DesignSchemaTests {
     }
 
     @Test func rangesInFixedOrder() {
-        #expect(DesignSchema.ranges == ["Titelfolie", "Titel + Inhalt", "Zwei Spalten", "Section", "Statement", "Agenda", "Diagramme"])
+        #expect(DesignSchema.ranges == ["Title slide", "Title + Content", "Two Columns", "Section", "Statement", "Agenda", "Charts"])
         for range in DesignSchema.ranges {
             #expect(!DesignSchema.options(in: range).isEmpty, "\(range)")
         }
@@ -100,8 +100,8 @@ struct DesignCSSTests {
             .contains(".section > p:first-child, .section > .box > p:first-child { color: var(--color-accent); font-family: var(--font-code); }"))
         #expect(css(["section-kicker-color": "muted", "section-background": "surface"])
             .contains(".section > p:first-child, .section > .box > p:first-child { color: var(--color-text-muted);"))
-        #expect(DesignSchema.option("section-kicker-color")?.label == "Farbe der Dachzeile")
-        #expect(DesignSchema.option("section-kicker-font")?.label == "Schrift der Dachzeile")
+        #expect(DesignSchema.option("section-kicker-color")?.label == "Kicker color")
+        #expect(DesignSchema.option("section-kicker-font")?.label == "Kicker font")
     }
 
     @Test func oldEyebrowsOptionIsAdopted() throws {
@@ -155,8 +155,8 @@ struct DesignCSSTests {
     @Test func colorTheBullet() {
         #expect(css(["agenda-number-color": "text"]).contains(".agenda > li::before { content: counter(agenda) \".\" / \"\"; color: var(--color-text);"))
         #expect(css(["agenda-number-color": "muted"]).contains("color: var(--color-text-muted); font-family"))
-        #expect(DesignSchema.option("agenda-number-color")?.label == "Farbe")
-        #expect(DesignSchema.option("agenda-numbers")?.label == "Zählweise")
+        #expect(DesignSchema.option("agenda-number-color")?.label == "Color")
+        #expect(DesignSchema.option("agenda-numbers")?.label == "Numbering")
     }
 
     @Test func onlyTokensNoFixedColorsOrTransform() {
@@ -254,8 +254,8 @@ struct DesignMasterSlidesTests {
         #expect(DesignSchema.sampleSlide(for: "Section").slideType == .section)
         #expect(DesignSchema.sampleSlide(for: "Agenda").slideType == .agenda)
         #expect(DesignSchema.sampleSlide(for: "Agenda").html.contains("<ol>") && DesignSchema.sampleSlide(for: "Agenda").html.contains("<p>"))
-        #expect(DesignSchema.sampleSlide(for: "Titel + Inhalt").html.contains("<hgroup>"))
-        #expect(DesignSchema.sampleSlide(for: "Titel + Inhalt").html.contains("<ul>"))
-        #expect(DesignSchema.sampleSlide(for: "Zwei Spalten").html.contains(#"class="columns""#))
+        #expect(DesignSchema.sampleSlide(for: "Title + Content").html.contains("<hgroup>"))
+        #expect(DesignSchema.sampleSlide(for: "Title + Content").html.contains("<ul>"))
+        #expect(DesignSchema.sampleSlide(for: "Two Columns").html.contains(#"class="columns""#))
     }
 }

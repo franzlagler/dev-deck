@@ -19,13 +19,13 @@ struct CalloutVariantsTests {
     @Test func aElementWithDialog() {
         // One entry „Callout“; the variant is chosen in the dialog (as with the code block).
         #expect(SlidesElement.callout.name == "Callout")
-        #expect(SlidesElement.callout.group == "Bausteine")
+        #expect(SlidesElement.callout.group == "Building blocks")
         #expect(SlidesElement.callout.needsDialog)
         #expect(SlidesElement.callout.html(in: Deck(language: "de", slides: [])) == nil)
         for search in ["callout", "hinweis", "warnung", "fehler", "info", "achtung"] {
             #expect(SlidesElement.search(search) == [.callout], "\(search)")
         }
-        #expect(CalloutVariant.allCases.map(\.name) == ["Info", "Erfolg", "Warnung", "Fehler"])
+        #expect(CalloutVariant.allCases.map(\.name) == ["Info", "Success", "Warning", "Error"])
         #expect(CalloutVariant.allCases.map(\.rawValue) == ["info", "success", "warning", "error"])
     }
 

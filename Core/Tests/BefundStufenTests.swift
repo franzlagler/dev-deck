@@ -29,8 +29,8 @@ struct FindingStepsTests {
     }
 
     @Test func nameAndIdentifierTheSteps() {
-        #expect(Finding.Step.violation.name == "Verstoß")
-        #expect(Finding.Step.toCheck.name == "Hinweis")
+        #expect(Finding.Step.violation.name == "Violation")
+        #expect(Finding.Step.toCheck.name == "Notice")
         #expect(Finding.Step.toCheck.symbol == "exclamationmark.triangle.fill")
         #expect(Finding.Step.violation.symbol == "xmark.octagon.fill")
         let en = Localization.$overwritten.withValue("en") { Finding.Step.allCases.map(\.name) }

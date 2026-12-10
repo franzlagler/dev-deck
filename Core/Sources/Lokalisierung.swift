@@ -9,7 +9,7 @@ public enum Localization {
         set { set = newValue }
     }
 
-    nonisolated(unsafe) private static var set = "de"
+    nonisolated(unsafe) private static var set = "en"
     /// For tests: language only within a task, without disturbing other tests running in parallel.
     @TaskLocal static var overwritten: String?
 

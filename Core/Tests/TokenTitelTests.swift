@@ -18,7 +18,7 @@ struct TokenTitleTests {
     @Test func contrastFindingNamesTitle() {
         let theme = Theme(name: "T", values: ["color-text": "#bbbbbb"])
         let messages = Rules.standard.check(Deck(language: "de", slides: [], theme: theme)).map(\.message)
-        #expect(messages.contains { $0.hasPrefix("Theme: Text auf Hintergrund hat nur") })
+        #expect(messages.contains { $0.hasPrefix("Theme: Text on Background has only") })
         #expect(!messages.contains { $0.contains("--") })
     }
 

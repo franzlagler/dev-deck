@@ -137,13 +137,13 @@ struct ImageAndTextTests {
         // Calm dark image, light text: enough contrast – still a notice, without a number.
         let calm = findings(deck(s, image: Self.image(links: 0.05, right: 0.05)))
         #expect(calm.count == 1 && calm.first?.step == .toCheck)
-        #expect(calm.first?.message.contains("selbst") == true)
-        #expect(calm.first?.message.contains("Bild abschwächen") == true)
+        #expect(calm.first?.message.contains("yourself") == true)
+        #expect(calm.first?.message.contains("Soften image") == true)
         #expect(calm.first?.message.contains(" : 1") == false)
         // Mixed image: the same notice, here too without a value.
         let mixed = findings(deck(s, image: Self.image(links: 0.0, right: 1.0))).first?.message ?? ""
         #expect(!mixed.contains(" : 1"))
-        #expect(mixed.contains("selbst") && mixed.contains("Bild abschwächen"))
+        #expect(mixed.contains("yourself") && mixed.contains("Soften image"))
     }
 
     @Test func weakenedImageNeedsNoHint() {
@@ -159,7 +159,7 @@ struct ImageAndTextTests {
         let found = findings(deck(s, image: Self.image(links: 0.05, right: 0.05)))
         #expect(found.count == 1)
         #expect(found.first?.message.contains(" : 1") == false)
-        #expect(found.first?.message.contains("Bild abschwächen") == true)
+        #expect(found.first?.message.contains("Soften image") == true)
         // Half black, half white under the title (bottom left to the middle): no color suffices.
         s.imageTextColor = nil
         #expect(findings(deck(s, image: Self.image(links: 0.0, right: 1.0))).count == 1)

@@ -9,10 +9,10 @@ struct CalloutStyleTests {
         let token = try #require(TokenSchema.token("callout-style"))
         #expect(token.kind == .calloutStyle)
         #expect(token.defaultValue == CalloutStyle.stripe.value)
-        #expect(token.editorTitle == "Stil")
-        #expect(token.titleText == "Callout-Stil")
+        #expect(token.editorTitle == "Style")
+        #expect(token.titleText == "Callout style")
         #expect(CalloutStyle.allCases.map(\.value) == ["stripe", "border", "none"])
-        #expect(CalloutStyle.allCases.map(\.name) == ["Streifen", "Rahmen", "Ohne"])
+        #expect(CalloutStyle.allCases.map(\.name) == ["Stripe", "Border", "None"])
         #expect(token.check("border") == nil && token.check("dotted") != nil)
         #expect(TokenGroup.boxes.sections[1].tokens.first?.name == "callout-style")
     }

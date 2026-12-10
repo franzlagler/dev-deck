@@ -41,7 +41,7 @@ struct StructureRulesTests {
             let b = findings(html, rule: .paragraphs)
             #expect(b.count == 1 && b[0].step == .toCheck, "\(html)")
         }
-        #expect(findings("Lose Zeile", rule: .paragraphs)[0].message.contains("außerhalb"))
+        #expect(findings("Lose Zeile", rule: .paragraphs)[0].message.contains("outside"))
     }
 
     @Test func textInTextElementsIsInOrder() {

@@ -3,7 +3,7 @@ import Testing
 @testable import DevDeckCore
 
 /// Hard shadow below boxes (ADR 0074): an offset in the border color, off by default.
-@Suite("Schattenversatz")
+@Suite("Shadow offset")
 struct ShadowTests {
     @Test func tokenInTheGroupBoxes() throws {
         let t = try #require(TokenSchema.token("shadow-offset"))
@@ -12,7 +12,7 @@ struct ShadowTests {
         #expect(t.inheritsOf == nil)
         #expect(t.range == 0...16 && t.step == 1)
         #expect(t.inPixels)
-        #expect(t.editorTitle == "Schattenversatz")
+        #expect(t.editorTitle == "Shadow offset")
         #expect(Theme.standard.value("shadow-offset") == "0px")
     }
 

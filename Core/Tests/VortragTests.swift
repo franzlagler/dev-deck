@@ -83,11 +83,11 @@ struct TalkFlowTests {
 
     @Test func announce() {
         var v = Talk(deck: deck)
-        #expect(v.announcement == "Folie 1 von 3: Start")
+        #expect(v.announcement == "Slide 1 of 3: Start")
         v.next(); v.next()
-        #expect(v.announcement == "Schritt 1 von 2: Zeile 1")
+        #expect(v.announcement == "Step 1 of 2: Line 1")
         v.next(); v.next()
-        #expect(v.announcement == "Folie 3 von 3: Ende")
+        #expect(v.announcement == "Slide 3 of 3: Ende")
     }
 
     @Test func nextSlide() {
@@ -101,7 +101,7 @@ struct TalkFlowTests {
         var v = Talk(deck: Deck(language: "de", slides: []))
         v.next(); v.back()
         #expect(v.slide == 0)
-        #expect(v.announcement == "Keine Folien")
+        #expect(v.announcement == "No slides")
     }
 
     @Test func openProblemsBeforeTheStart() {

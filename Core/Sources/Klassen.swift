@@ -180,52 +180,52 @@ extension Classes {
     static func example(`for` name: String) -> String {
         func w(_ text: String) -> String { Localization.display(text) }
         func columns(_ className: String) -> String {
-            "<div class=\"\(className)\">\n  <div>\n    <p>\(w("Linke Spalte"))</p>\n  </div>\n  <div>\n    <p>\(w("Rechte Spalte"))</p>\n  </div>\n</div>"
+            "<div class=\"\(className)\">\n  <div>\n    <p>\(w("Left column"))</p>\n  </div>\n  <div>\n    <p>\(w("Right column"))</p>\n  </div>\n</div>"
         }
         func steps(_ className: String) -> String {
-            "<ol class=\"\(className)\">\n  <li>\(w("Erster Schritt"))</li>\n  <li>\(w("Zweiter Schritt"))</li>\n  <li>\(w("Dritter Schritt"))</li>\n</ol>"
+            "<ol class=\"\(className)\">\n  <li>\(w("First step"))</li>\n  <li>\(w("Second step"))</li>\n  <li>\(w("Third step"))</li>\n</ol>"
         }
         func hint(_ variant: CalloutVariant) -> String {
-            "<div class=\"callout-\(variant.rawValue)\">\n  <p>\(w("Text des Hinweises"))</p>\n</div>"
+            "<div class=\"callout-\(variant.rawValue)\">\n  <p>\(w("Text of the callout"))</p>\n</div>"
         }
         if let step = SizeStep.allCases.first(where: { $0.className == name }) {
-            return "<p class=\"\(name)\">\(L("Größe \(step.display)"))</p>"
+            return "<p class=\"\(name)\">\(L("Size \(step.display)"))</p>"
         }
         switch name {
         case "columns", "columns-2-1", "columns-1-2":
             return columns(name)
         case "push-bottom", "push-right", "push-left", "push-center", "push-middle":
-            return "<p class=\"\(name) muted\">\(w("Quelle: Beispielstudie"))</p>"
+            return "<p class=\"\(name) muted\">\(w("Source: example study"))</p>"
         case "box":
-            return "<div class=\"box\">\n  <p>\(w("Inhalt des Kastens"))</p>\n</div>"
+            return "<div class=\"box\">\n  <p>\(w("Box content"))</p>\n</div>"
         case "callout-info": return hint(.info)
         case "callout-success": return hint(.success)
         case "callout-warning": return hint(.warning)
         case "callout-error": return hint(.error)
         case "flow-horizontal":
-            return "<ol class=\"flow-horizontal\">\n  <li>\(w("Erster Schritt"))</li>\n  <li><mark>\(w("Zweiter Schritt"))</mark></li>\n  <li>\(w("Dritter Schritt"))</li>\n</ol>"
+            return "<ol class=\"flow-horizontal\">\n  <li>\(w("First step"))</li>\n  <li><mark>\(w("Second step"))</mark></li>\n  <li>\(w("Third step"))</li>\n</ol>"
         case "flow-vertical": return steps("flow-vertical")
         case "group-horizontal", "group-vertical":
-            return "<ul class=\"\(name)\">\n  <li>\(w("Erstes"))</li>\n  <li>\(w("Zweites"))</li>\n  <li>\(w("Drittes"))</li>\n</ul>"
+            return "<ul class=\"\(name)\">\n  <li>\(w("First"))</li>\n  <li>\(w("Second"))</li>\n  <li>\(w("Third"))</li>\n</ul>"
         case "hierarchy":
-            return "<ul class=\"hierarchy\">\n  <li>\(w("Oben"))\n    <ul>\n      <li>\(w("Links"))</li>\n      <li>\(w("Rechts"))</li>\n    </ul>\n  </li>\n</ul>"
+            return "<ul class=\"hierarchy\">\n  <li>\(w("Top"))\n    <ul>\n      <li>\(w("Left"))</li>\n      <li>\(w("Right"))</li>\n    </ul>\n  </li>\n</ul>"
         case "cycle", "pyramid":
-            return "<ol class=\"\(name)\">\n  <li>\(w("Erster Schritt"))</li>\n  <li><mark>\(w("Zweiter Schritt"))</mark></li>\n  <li>\(w("Dritter Schritt"))</li>\n</ol>"
+            return "<ol class=\"\(name)\">\n  <li>\(w("First step"))</li>\n  <li><mark>\(w("Second step"))</mark></li>\n  <li>\(w("Third step"))</li>\n</ol>"
         case "matrix":
-            return "<table class=\"matrix\">\n  <caption>\(w("Aufwand und Nutzen"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Wenig Aufwand"))</th>\n    <th scope=\"col\">\(w("Viel Aufwand"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">\(w("Hoher Nutzen"))</th>\n    <td>\(w("Sofort umsetzen"))</td>\n    <td>\(w("Planen"))</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">\(w("Geringer Nutzen"))</th>\n    <td>\(w("Nebenbei"))</td>\n    <td>\(w("Vermeiden"))</td>\n  </tr>\n</table>"
+            return "<table class=\"matrix\">\n  <caption>\(w("Effort and impact"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Low effort"))</th>\n    <th scope=\"col\">\(w("High effort"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">\(w("High value"))</th>\n    <td>\(w("Do now"))</td>\n    <td>\(w("Plan"))</td>\n  </tr>\n  <tr>\n    <th scope=\"row\">\(w("Low value"))</th>\n    <td>\(w("Fill-in"))</td>\n    <td>\(w("Avoid"))</td>\n  </tr>\n</table>"
         case "comparison":
-            return "<table class=\"comparison\">\n  <caption>\(w("Optionen im Vergleich"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Option A"))</th>\n    <th scope=\"col\">\(w("Option B"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">\(w("Erstes Kriterium"))</th>\n    <td>\(w("Wert"))</td>\n    <td>\(w("Wert"))</td>\n  </tr>\n</table>"
+            return "<table class=\"comparison\">\n  <caption>\(w("Options compared"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Option A"))</th>\n    <th scope=\"col\">\(w("Option B"))</th>\n  </tr>\n  <tr>\n    <th scope=\"row\">\(w("First criterion"))</th>\n    <td>\(w("Value"))</td>\n    <td>\(w("Value"))</td>\n  </tr>\n</table>"
         case "chart-bar", "chart-bar-horizontal", "chart-bar-stacked", "chart-donut":
             let twoColumns = name == "chart-bar-stacked"
-            return "<table class=\"\(name)\">\n  <caption>\(w("Umsatz je Quartal"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Web"))</th>\n"
+            return "<table class=\"\(name)\">\n  <caption>\(w("Revenue per quarter"))</caption>\n  <tr>\n    <td></td>\n    <th scope=\"col\">\(w("Web"))</th>\n"
                 + (twoColumns ? "    <th scope=\"col\">\(w("App"))</th>\n" : "") + "  </tr>\n"
                 + ["Q1": (30, 12), "Q2": (50, 20), "Q3": (38, 31)].sorted { $0.key < $1.key }.map { line, value in
                     "  <tr>\n    <th scope=\"row\">\(line)</th>\n    <td>\(value.0)</td>\n" + (twoColumns ? "    <td>\(value.1)</td>\n" : "") + "  </tr>\n"
                 }.joined() + "</table>"
         case "muted":
-            return "<p class=\"muted\">\(w("Nebentext, z. B. eine Quelle"))</p>"
+            return "<p class=\"muted\">\(w("Secondary text, e.g. a source"))</p>"
         case "visually-hidden":
-            return "<h2 class=\"visually-hidden\">\(w("Unsichtbarer Titel"))</h2>\n<p>\(w("Nur der Inhalt ist zu sehen."))</p>"
+            return "<h2 class=\"visually-hidden\">\(w("Hidden title"))</h2>\n<p>\(w("Only the content is visible."))</p>"
         default:
             return "<p class=\"\(name)\">\(name)</p>"
         }
