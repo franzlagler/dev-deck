@@ -50,5 +50,5 @@ xcodebuild -scheme DevDeck build
 
 ## Grenzen
 
-- Das Repo bleibt lokal: keinen Remote anlegen, nie pushen.
+- Das Repo liegt auf GitHub (`franzlagler/dev-deck`, privat, Lizenz siehe `LICENSE`). Gepusht wird nur auf ausdrücklichen Wunsch der Person, nie von allein. In Commits steht ausschließlich die GitHub-noreply-Adresse, keine andere Mailadresse.
 - Keine Netzwerkzugriffe nach außen; die App ruft keine KI-API selbst auf. Einzige Ausnahme: Während des Präsentierens lauscht die App auf Wunsch im lokalen Netz für die Fernbedienung (ADR 0020) – sie verbindet sich nie selbst. Auf der Regelseite öffnen Links zum W3C nur auf Klick im Browser des Nutzers; die App selbst lädt nichts (ADR 0032). Der Agent kommt ausschließlich über die lokale MCP-Anbindung. Syntax-Highlighting ist gebündelt, Präsentieren funktioniert offline.
