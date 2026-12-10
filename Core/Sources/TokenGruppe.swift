@@ -200,7 +200,7 @@ public enum TokenGroup: String, CaseIterable, Sendable {
         let all = sizesLines[...]
         let need = sizesLines.map { lineHeight($0, theme) }.reduce(0, +)
         guard need > available else { return [slide("sizes", all)] }
-        return [slide("sizes-upper", all.prefix(2)), slide("sizes-lowercase", all.dropFirst(2))]
+        return [slide("sizes-large", all.prefix(2)), slide("sizes-small", all.dropFirst(2))]
     }
 
     /// Sample slides of the preview; several if a single one would get too full. Each without Befunde. Kept calm:

@@ -238,7 +238,7 @@ enum EditorColors {
         "string": (0xc41a16, 0xfc6a5d, 0x9a1411, 0xff9a90),     // Attribute values, text
         "number": (0x1c00cf, 0xd0bf69, 0x150099, 0xe6d78e),     // Numbers, entities
         "comment": (0x5d6c79, 0x8d9ba7, 0x45515c, 0xb2bec8),    // Comments
-        "satz": (0x6c6c70, 0x9a9aa0, 0x4f4f54, 0xc0c0c6),       // angle brackets, doctype
+        "brackets": (0x6c6c70, 0x9a9aa0, 0x4f4f54, 0xc0c0c6),       // angle brackets, doctype
     ]
 
     private static let mapping: [String: String] = [
@@ -249,7 +249,7 @@ enum EditorColors {
         "hljs-variable": "attr", "hljs-selector-id": "attr", "hljs-selector-pseudo": "name",
         "hljs-number": "number", "hljs-symbol": "number", "hljs-literal": "number",
         "hljs-comment": "comment",
-        "hljs-tag": "satz", "hljs-meta": "satz",
+        "hljs-tag": "brackets", "hljs-meta": "brackets",
     ]
 
     static func color(`for` className: String) -> NSColor? {

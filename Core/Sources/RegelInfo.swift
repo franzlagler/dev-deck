@@ -125,13 +125,13 @@ public enum RuleCatalog {
     private static let symbols: [String: String] = [
         "slideTitle": "textformat", "headings": "list.bullet.indent", "paragraphs": "paragraphsign",
         "buildingBlocks": "square.stack.3d.up", "tables": "tablecells", "tables-names": "tablecells.badge.ellipsis", "empty-elements": "rectangle.dashed", "charts": "chart.bar", "empty-headings": "textformat.size",
-        "readingOrder": "arrow.up.arrow.down", "beschreibende-title": "text.badge.checkmark",
+        "readingOrder": "arrow.up.arrow.down", "descriptive-titles": "text.badge.checkmark",
         "textAlternative": "photo", "text-alternative-quality": "text.below.photo",
-        "chart-langbeschreibung": "chart.bar.doc.horizontal", "images-with-text": "textformat.abc", "video": "video",
+        "chart-long-description": "chart.bar.doc.horizontal", "images-with-text": "textformat.abc", "video": "video",
         "contrast": "circle.lefthalf.filled", "token-colors": "paintpalette", "background": "photo.artframe",
-        "text-on-image": "circle.lefthalf.striped.horizontal", "color-not-allein": "drop", "language": "globe",
-        "links": "link", "motion": "figure.run", "blitzen": "bolt",
-        "slideType": "rectangle.3.group", "datenvisualisierung": "chart.bar.xaxis",
+        "text-on-image": "circle.lefthalf.striped.horizontal", "color-not-alone": "drop", "language": "globe",
+        "links": "link", "motion": "figure.run", "flashing": "bolt",
+        "slideType": "rectangle.3.group", "data-visualization": "chart.bar.xaxis",
     ]
 
     /// Also the internal rules, so that every Befund has its title.
@@ -190,13 +190,13 @@ public enum RuleCatalog {
         checked(.emptyElements, .structure, L("Leere Absätze"),
                  L("Jeder Absatz enthält Text oder ein Bild. Absatzelemente werden nicht für visuelle Abstände verwendet. Das ist kein expliziter Verstoß gegen WCAG, aber eine Empfehlung der Barrierefreiheit (Best Practice)."),
                  L("Entferne den leeren Absatz. Für Abstand sorgen die Klassen und Abstände des Themes."), ["1.3.1"], steps: [.toCheck]),
-        themselves("datenvisualisierung", .structure, L("Datenvisualisierungen als Tabelle"),
+        themselves("data-visualization", .structure, L("Datenvisualisierungen als Tabelle"),
                  L("Datenvisualisierungen (Diagramm, Matrix, Vergleich) lassen sich semantisch am besten als Tabellen darstellen; die Klasse legt dann nur die Darstellung fest. So bleiben die Daten für Screenreader eine Struktur. Das ist kein WCAG-Erfordernis, aber eine Empfehlung der Barrierefreiheit (Best Practice)."),
                  L("Schreibe die Daten als Tabelle mit <caption> und Kopfzellen und wähle die Darstellung mit einer Klasse, zum Beispiel chart-bar oder matrix."), ["1.3.1"]),
         partially(.readingOrder, .structure, L("Lesereihenfolge"),
                  L("Die Reihenfolge im HTML ist die Lesereihenfolge. Die App meldet CSS, das Inhalte optisch verschiebt, zum Beispiel position: absolute oder order; ob die Reihenfolge dann noch stimmt, kann sie nicht beurteilen, darum gibt es dafür einen Hinweis. Die Klassen push-… ändern nur die Optik, die Reihenfolge im HTML bleibt die Lesereihenfolge."),
                  L("Schreibe das HTML in der Reihenfolge, in der man lesen soll, und verschiebe nichts per CSS."), ["1.3.2"], steps: [.toCheck]),
-        themselves("beschreibende-title", .structure, L("Beschreibende Titel"),
+        themselves("descriptive-titles", .structure, L("Beschreibende Titel"),
                L("Der Folientitel sagt, worum es auf der Folie geht. Wer mit dem Screenreader durch die Folien navigiert, entscheidet am Titel, ob er weiterliest."),
                L("Formuliere den Titel als Aussage oder Thema, zum Beispiel „Weniger Callbacks mit async/await“ statt „Folie 3“ oder „Weiter“."), ["2.4.6"]),
         // Images and media
@@ -206,7 +206,7 @@ public enum RuleCatalog {
         partially(.textAlternativeQuality, .imagesAndMedia, L("Gute Alternativtexte"),
                  L("Ein guter Alternativtext beschreibt, was das Bild zeigt und wozu es da ist. Die App meldet einen Text, der mit einer Floskel wie „Bild von“ beginnt, ein Dateiname ist oder länger als 125 Zeichen ist; Längeres gehört in eine Langbeschreibung. Ob der Text das Bild wirklich gut beschreibt, kann sie nicht beurteilen, darum gibt es dafür einen Hinweis."),
                  L("Schreibe kurz, was das Bild zeigt und wozu es da ist, ohne „Bild von“ davor."), ["1.1.1"], steps: [.toCheck]),
-        themselves("chart-langbeschreibung", .imagesAndMedia, L("Komplexe Bilder"),
+        themselves("chart-long-description", .imagesAndMedia, L("Komplexe Bilder"),
                L("Ein Bild mit viel Information, etwa eine Infografik, ein Schema oder ein Diagramm als Bild, braucht neben dem kurzen Alternativtext eine ausführliche Beschreibung in Worten, die seinen Inhalt vollständig wiedergibt."),
                L("Beschreibe die Aussage des Bildes, seine Teile und die wichtigsten Werte als Text, zum Beispiel in der Bildunterschrift (<figcaption>) oder im Text der Folie."), ["1.1.1"]),
         themselves("images-with-text", .imagesAndMedia, L("Text als Text, nicht als Bild"),
@@ -228,7 +228,7 @@ public enum RuleCatalog {
         `internal`(partially(.textOnImage, .colorAndContrast, L("Text auf Bild"),
                  L("Ein Hintergrundbild ohne Abschwächen und ohne Kasten bekommt immer einen Hinweis, den Kontrast des Textes selbst zu prüfen. Der Hinweis nennt keinen Wert."),
                  L("Wähle Bild abschwächen, Titel im Kasten oder eine andere Textfarbe auf Bild."), ["1.4.3"], steps: [.toCheck])),
-        themselves("color-not-allein", .colorAndContrast, L("Farbe und Lage nicht als einziges Mittel"),
+        themselves("color-not-alone", .colorAndContrast, L("Farbe und Lage nicht als einziges Mittel"),
                L("Informationen, Anweisungen und Verweise hängen nicht nur an Farbe, Form oder Lage („siehe die rote Spalte“, „im Kasten rechts“). Callouts und Diagramme der App haben dafür ein zweites Merkmal, ein Symbol oder die Beschriftung der Werte."),
                L("Nenne den Namen oder den Inhalt statt Farbe oder Lage und ergänze zur Farbe Text, ein Symbol oder ein Muster."), ["1.3.3", "1.4.1"]),
         // Language and links
@@ -242,7 +242,7 @@ public enum RuleCatalog {
         `internal`(checked(.motion, .structure, L("Bewegung"),
                  L("Eine Folie mit animation, transition oder @keyframes bekommt einen Hinweis: Im Vortrag kann das Publikum die Bewegung nicht abschalten. Nichts bewegt sich von selbst länger als 5 Sekunden, nichts blitzt öfter als dreimal pro Sekunde, und was sich bewegt, steht auch ohne Bewegung lesbar da. Laufschrift (<marquee>) und <blink> sind ein Verstoß. Im HTML-Export schaltet die App Bewegung ab, wenn das System „Bewegung reduzieren“ meldet."),
                  L("Halte die Bewegung kurz und ruhig oder nimm statischen Text."), ["2.2.2", "2.3.3"], steps: [.violation, .toCheck])),
-        `internal`(themselves("blitzen", .structure, L("Nichts blitzt"),
+        `internal`(themselves("flashing", .structure, L("Nichts blitzt"),
                L("Nichts blitzt öfter als dreimal pro Sekunde, auch nicht in Videos oder GIFs."),
                L("Entferne schnelle Hell-Dunkel-Wechsel."), ["2.3.1"])),
         // Internal, not on the rules page (ADR 0038): motion (the Theme has no concept for it yet), app structure and diagrams (a limit of the presentation, not an accessibility issue: the table remains)

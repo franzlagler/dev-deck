@@ -180,7 +180,7 @@ struct ShareDialog: View {
         defer { works = false }
         do {
             let folder = FileManager.default.temporaryDirectory
-                .appending(path: "DevDeck-Senden/\(UUID().uuidString)", directoryHint: .isDirectory)
+                .appending(path: "DevDeck-Send/\(UUID().uuidString)", directoryHint: .isDirectory)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             var files: [URL] = []
             switch format {

@@ -25,7 +25,7 @@ struct SizesDisplayTests {
 
     @Test func strongFitsNotAndSplitsItselfOnTwoSlides() {
         let f = slides(theme(ratio: "1.5"))
-        #expect(f.map(\.id) == ["sizes-upper", "sizes-lowercase"])
+        #expect(f.map(\.id) == ["sizes-large", "sizes-small"])
         #expect(f[0].html.contains("size-4xl") && f[0].html.contains("size-3xl") && !f[0].html.contains("size-md"))
         for step in [SizeStep.xxl, .xl, .lg, .md, .sm] { #expect(f[1].html.contains(step.className), "\(step)") }
         #expect(!f[1].html.contains("size-4xl"))

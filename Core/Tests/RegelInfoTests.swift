@@ -34,7 +34,7 @@ struct RuleInfoTests {
         #expect(!RuleCatalog.isListed(.buildingBlocks) && !RuleCatalog.isListed(.slideType))
         #expect(RuleCatalog.isListed(.textAlternative))
         #expect(RuleGroup.allCases.map(\.name) == ["Struktur", "Bilder und Medien", "Farbe und Kontrast", "Sprache und Links"])
-        #expect(!ids.contains(RuleID.motion.rawValue) && !ids.contains("blitzen"))
+        #expect(!ids.contains(RuleID.motion.rawValue) && !ids.contains("flashing"))
         #expect(RuleID.motion.info.title == "Bewegung")
     }
 
@@ -74,7 +74,7 @@ struct RuleInfoTests {
         #expect(numbers(.textAlternative) == ["1.1.1"])
         #expect(numbers(.slideTitle) == ["2.4.6", "1.3.1"])
         #expect(numbers(.readingOrder) == ["1.3.2"])
-        #expect(RuleCatalog.info(identifier: "color-not-allein")?.criteria.map(\.number) == ["1.3.3", "1.4.1"])
+        #expect(RuleCatalog.info(identifier: "color-not-alone")?.criteria.map(\.number) == ["1.3.3", "1.4.1"])
         #expect(RuleID.slideType.info.criteria.isEmpty)
     }
 

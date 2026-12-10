@@ -31,8 +31,8 @@ public final class SyntaxHighlighting: @unchecked Sendable {
     public func knows(_ language: String) -> Bool {
         withLock {
             guard let context else { return false }
-            context.setObject(language, forKeyedSubscript: "__sprache" as NSString)
-            return context.evaluateScript("!!hljs.getLanguage(__sprache)")?.toBool() ?? false
+            context.setObject(language, forKeyedSubscript: "__language" as NSString)
+            return context.evaluateScript("!!hljs.getLanguage(__language)")?.toBool() ?? false
         }
     }
 
@@ -40,11 +40,11 @@ public final class SyntaxHighlighting: @unchecked Sendable {
     public func html(`for` code: String, language: String) -> String? {
         withLock {
             guard let context else { return nil }
-            context.setObject(language, forKeyedSubscript: "__sprache" as NSString)
-            guard context.evaluateScript("!!hljs.getLanguage(__sprache)")?.toBool() == true else { return nil }
+            context.setObject(language, forKeyedSubscript: "__language" as NSString)
+            guard context.evaluateScript("!!hljs.getLanguage(__language)")?.toBool() == true else { return nil }
             context.setObject(code, forKeyedSubscript: "__code" as NSString)
             let result = context.evaluateScript(
-                "hljs.highlight(__code, { language: __sprache, ignoreIllegals: true }).value")
+                "hljs.highlight(__code, { language: __language, ignoreIllegals: true }).value")
             return result?.isString == true ? result?.toString() : nil
         }
     }
