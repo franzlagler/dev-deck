@@ -1,265 +1,267 @@
 # Dev Deck
 
-Dev Deck („HTML slides. Accessibility first.“, ADR 0017) ist eine native macOS-App, mit der Developer barrierefreie Präsentationen erstellen – manuell oder gemeinsam mit einem KI-Agent.
+Dev Deck ("HTML slides. Accessibility first.", ADR 0017) is a native macOS app for developers to build accessible presentations, by hand or together with an AI agent.
+
+The terms below are the canonical names in code, tests, commits and agent prompts, and they stay German (for example "Folientitel", "Befund"). The descriptions are in English. The English words of the user interface are in the table at the end.
 
 ## Language
 
-### Präsentation
+### Präsentation (presentation)
 
 **Deck**:
-Eine Präsentation: eine geordnete Folge von Slides mit einer Sprache, ihren Medien und der Kopie genau eines Themes. In sich vollständig, also ohne Theme-Bibliothek auf jedem Rechner nutzbar.
+A presentation: an ordered sequence of slides with a language, its media and the copy of exactly one theme. Self-contained, so it works on any machine without the theme library.
 _Avoid_: Präsentationsdatei, Projekt
 
 **Slide**:
-Eine einzelne Folie eines Decks mit genau einem Folientitel und optionalen Speaker Notes.
-_Avoid_: Seite, Folie (im Code und in Prompts)
+A single slide of a deck with exactly one slide title and optional speaker notes.
+_Avoid_: Seite, Folie (in code and in prompts)
 
-**Folientitel**:
-Die eine Überschrift der Ebene 2 (`<h2>`) einer Slide, unter der sie in der Folienübersicht und für Screenreader erscheint. Die `<h1>` gehört der Seite, die der HTML-Export um die Folien legt (**Seitentitel**, ADR 0035).
+**Folientitel** (slide title):
+The one level-2 heading (`<h2>`) of a slide, under which it appears in the slide overview and for screen readers. The `<h1>` belongs to the page the HTML export wraps around the slides (**Seitentitel**, ADR 0035).
 _Avoid_: Slide-Name, Überschrift
 
-**Unsichtbarer Folientitel**:
-Ein Folientitel mit der Klasse `visually-hidden`: auf der Folie nicht zu sehen, für Screenreader, Folienliste, HTML-Export und Textfassung aber vorhanden. Für Folien ohne sichtbare Überschrift, etwa ein Zitat oder ein großes Bild; er erfüllt Regel „Folientitel“ wie jeder andere Folientitel.
+**Unsichtbarer Folientitel** (hidden slide title):
+A slide title with the class `visually-hidden`: not visible on the slide, but present for screen readers, the slide list, the HTML export and the text version. For slides without a visible heading, such as a quote or a large image. It satisfies the rule "Folientitel" like any other slide title.
 _Avoid_: versteckter Titel, sr-only
 
 **Speaker Notes**:
-Notizen zu einer Slide, die nur der Vortragende sieht.
+Notes on a slide that only the presenter sees.
 _Avoid_: Kommentare, Notizen
 
-**Regieanweisung**:
-Kurzer Hinweis in eckigen Klammern in den Speaker Notes, etwa `[Pause]`, `[Demo]` oder `[Klick]`. Erscheint im Editor und in der Presenter-Ansicht als farbige Marke, im Export als gewöhnlicher Text. Ein Markdown-Link `[Text](Adresse)` ist keine Regieanweisung.
+**Regieanweisung** (stage direction):
+A short hint in square brackets in the speaker notes, such as `[Pause]`, `[Demo]` or `[Klick]`. It appears in the editor and in the presenter view as a colored tag, and as plain text in the export. A Markdown link `[Text](address)` is not a stage direction.
 _Avoid_: Cue, Marker, Tag
 
-**Medium**:
-Eine Datei, etwa ein Bild, die im Deck liegt und auf die Slides verweisen. Medien werden im Medien-Bereich rechts hinzugefügt, umbenannt und gelöscht; Umbenennen passt Verweise in Slides nicht an.
+**Medium** (media item):
+A file, for example an image, that lives in the deck and that slides refer to. Media are added, renamed and deleted in the media area on the right; renaming does not update references in slides.
 _Avoid_: Asset, Anhang, Ressource
 
-**Bild-HTML**:
-Das fertige `<img>` eines Mediums mit `src` und der Textalternative des Mediums als `alt` (dekorativ: `alt=""`; ohne Textalternative fehlt `alt`, damit Regel „Textalternativen“ sie einfordert), zum Kopieren ins HTML einer Slide.
+**Bild-HTML** (image HTML):
+The finished `<img>` of a media item with `src` and the media item's text alternative as `alt` (decorative: `alt=""`; without a text alternative `alt` is missing, so the rule "Textalternativen" asks for it), to copy into a slide's HTML.
 _Avoid_: Snippet, Embed-Code
 
-**Aktives Deck**:
-Das Deck im vordersten Fenster von Dev Deck, wenn der Agent ein Werkzeug aufruft.
+**Aktives Deck** (active deck):
+The deck in the frontmost Dev Deck window when the agent calls a tool.
 _Avoid_: aktuelles Dokument
 
-### Erscheinungsbild
+### Erscheinungsbild (appearance)
 
 **Theme**:
-Das gemeinsame Erscheinungsbild eines Decks: ein vollständiger Satz von Werten für das Token-Schema. Wird nur in der Theme-Bibliothek angelegt und bearbeitet; ein Deck wählt eines aus.
+The shared appearance of a deck: a complete set of values for the token schema. It is created and edited only in the theme library; a deck picks one.
 _Avoid_: Template, Vorlage, Design
 
 **Token**:
-Ein benannter Designwert eines Themes, etwa eine Text-, Hintergrund-, Syntax- oder Diagrammfarbe. Intern: Slides gestalten über Klassen, nicht über Tokens (ADR 0019); der Theme-Editor zeigt Titel und Beschreibung.
+A named design value of a theme, such as a text, background, syntax or chart color. Internal: slides are styled through classes, not tokens (ADR 0019); the theme editor shows title and description.
 _Avoid_: Variable, Stilwert
 
-**Typo-Skala**:
-Die Schriftgrößen eines Themes aus Grundgröße (`--size-base`, Folienpixel) und Verhältnis (`--size-scale`): Daraus ergeben sich die Größenstufen (ADR 0018). Ändert sich die Grundgröße, wächst alles mit.
+**Typo-Skala** (type scale):
+A theme's font sizes from a base size (`--size-base`, slide pixels) and a ratio (`--size-scale`); they give the size steps (ADR 0018). When the base size changes, everything grows with it.
 _Avoid_: Schriftgrößen-Tokens (einzeln), Type Scale
 
-**Größenstufe**:
-Eine Stufe der Typo-Skala in T-Shirt-Größe: `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`. In Slides als Klasse `size-xl`, intern als Token `--size-xl`. Gehört zu keinem HTML-Element; welche Stufe Text und Überschriften bekommen, legt das Gerüst fest. Ändert nur das Aussehen, nie die Struktur.
+**Größenstufe** (size step):
+One step of the type scale in T-shirt sizes: `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`. In slides as the class `size-xl`, internally as the token `--size-xl`. Belongs to no HTML element; the scaffold decides which step text and headings get. Changes only the look, never the structure.
 _Avoid_: Überschriftengröße, `size-h1` … `size-text`, `s`/`m`/`l`
 
-**Gestaltungsoption**:
-Eine Auswahl aus wenigen Möglichkeiten, mit der ein Theme das Aussehen einer Vorlage oder eines Bausteins festlegt, etwa Hintergrund, Ausrichtung oder Stil der Nummern. Nutzt nur Tokens; kein eigenes CSS (ADR 0009). Fehlt sie im Theme, gilt ihr Standardwert.
+**Gestaltungsoption** (design option):
+A choice among a few possibilities with which a theme sets the look of a layout or a building block, such as background, alignment or the style of the numbers. Uses only tokens; no CSS of its own (ADR 0009). If a theme lacks it, its default value applies.
 _Avoid_: Master, Folienmaster, Layout, Stil (allein)
 
-**Untertitel**:
-Kurze Ergänzung zum Folientitel, mit ihm in einer Gruppe: `<hgroup><h2>…</h2><p>…</p></hgroup>`. Jeder Absatz in der Gruppe ist ein Untertitel, vor oder nach dem Titel; er ergibt sich aus der Struktur, ohne Klasse (ADR 0022, 0072). Semantisch ein Absatz, keine Überschrift.
+**Untertitel** (subtitle):
+A short addition to the slide title, in a group with it: `<hgroup><h2>…</h2><p>…</p></hgroup>`. Every paragraph in the group is a subtitle, before or after the title; it follows from the structure, without a class (ADR 0022, 0072). Semantically a paragraph, not a heading.
 _Avoid_: Subheadline, Unterüberschrift, h2 als Untertitel
 
-**Dachzeile**:
-Kurze Zeile über dem Folientitel, etwa „Teil 2“ auf einer Section-Slide. Semantisch ein Absatz, keine Überschrift – sie bricht die Überschriftenreihenfolge nicht.
+**Dachzeile** (kicker):
+A short line above the slide title, such as "Part 2" on a section slide. Semantically a paragraph, not a heading, so it does not break the heading order.
 _Avoid_: Oberzeile, Unterüberschrift, Kicker, Eyebrow
 
-**Geschützter Export**:
-Ein HTML-Export, eine Textfassung oder ein PDF mit Passwort (ADR 0011). HTML und Textfassung sind dann je eine verschlüsselte HTML-Datei, die sich im Browser nach Eingabe des Passworts entschlüsselt; das PDF hat nur ein Passwort zum Öffnen, keine Rechte-Einschränkungen.
+**Geschützter Export** (protected export):
+An HTML export, a text version or a PDF with a password (ADR 0011). HTML and text version are then each one encrypted HTML file that decrypts in the browser after the password is entered; the PDF has only a password to open, no usage restrictions.
 _Avoid_: Passwort-ZIP, gesperrter Export
 
-**Hintergrund**:
-Wie eine Folie hinterlegt ist: im Theme je Vorlage (Farbe, Verlauf oder Bild) und auf der einzelnen Folie als Ausnahme im Reiter „Hintergrund“ (Wie im Theme, Farbe, Verlauf oder Bild). Eine Farbe ist eine Theme-Farbe (Verweis auf den Token) oder eine eigene Farbe; die Schriftfarben wählt die App automatisch und prüft den Kontrast an jeder Stelle (ADR 0012).
+**Hintergrund** (background):
+How a slide is backed: in the theme per layout (color, gradient or image) and on the single slide as an exception in the tab "Hintergrund" (like the theme, color, gradient or image). A color is a theme color (a reference to the token) or a custom color; the app chooses the text colors automatically and checks the contrast everywhere (ADR 0012).
 _Avoid_: Folienhintergrund (für die Hintergrundfarbe des Themes), Background-CSS
 
-**Hintergrundbild**:
-Ein Hintergrund der Art Bild: ein dekoratives Medium, randlos hinter dem Inhalt einer Folie, wahlweise Füllen oder Einpassen – auf jeder Folienart (ADR 0015). Das Theme kann je Vorlage ein Bild mitbringen; eine Folie mit „Wie im Theme“ zeigt es, ein eigenes Bild der Folie hat Vorrang (ADR 0028). Das Gerüst setzt es als `<img class="background" alt="">` ein. Den Kontrast sichert „Bild abschwächen“ (ein Schleier mit für den schlimmsten Fall berechneter Deckkraft, Vorgabe je Bereich im Theme, pro Folie überschreibbar) oder auf Titelfolie, Section und Statement der Titel im Kasten (Klasse `box`); ohne beides prüft die App den Text gegen das Bild (Regel „Text auf Bild“, ADR 0029).
+**Hintergrundbild** (background image):
+A background of the kind image: a decorative media item, edge to edge behind a slide's content, either filling or fitting, on every slide type (ADR 0015). The theme can bring an image per layout; a slide set to "like the theme" shows it, and a slide's own image takes precedence (ADR 0028). The scaffold inserts it as `<img class="background" alt="">`. Contrast is secured by "soften image" (a veil with an opacity computed for the worst case, a default per area in the theme, overridable per slide) or, on title slide, section and statement, by the title in a box (class `box`); with neither, the app checks the text against the image (rule "Text auf Bild", ADR 0029).
 _Avoid_: Wallpaper
 
 **Video**:
-Ein Medium (MP4, MOV, M4V), als Element im Inhalt einer Folie eingefügt – nie als Hintergrund. Mit Ton braucht es Untertitel und eine Angabe zur Audiodeskription, ohne Ton (`muted`) eine Beschreibung (Regel „Videos“, ADR 0014).
+A media item (MP4, MOV, M4V) inserted as an element in a slide's content, never as a background. With sound it needs captions and a statement about audio description; without sound (`muted`) a description (rule "Videos", ADR 0014).
 _Avoid_: Clip, Film
 
-**Untertitel-Datei**:
-WebVTT-Datei (`.vtt`), die einem Video mit Ton seine Untertitel gibt (`<track kind="captions">`). Gehört zu ihrem Video und erscheint nur in dessen Details. Nicht zu verwechseln mit dem Untertitel einer Folie.
+**Untertitel-Datei** (captions file):
+A WebVTT file (`.vtt`) that gives a video with sound its captions (`<track kind="captions">`). Belongs to its video and appears only in its details. Not to be confused with a slide's subtitle.
 _Avoid_: Subtitle-Datei, Caption-Datei
 
-**Audiodeskription**:
-Gesprochene Beschreibung dessen, was im Video zu sehen, aber nicht zu hören ist (WCAG 1.2.5). Die Folie gibt an, ob sie nicht nötig oder im Ton enthalten ist (`data-audio-description`).
+**Audiodeskription** (audio description):
+A spoken description of what is visible in the video but not audible (WCAG 1.2.5). The slide states whether it is not needed or is contained in the sound (`data-audio-description`).
 
-**Standbild**:
-Das erste Bild eines Videos, das die App beim Hinzufügen erzeugt (`poster`); gehört zu seinem Video, steht im PDF und solange das Video nicht läuft.
+**Standbild** (poster frame):
+The first frame of a video, which the app creates when the video is added (`poster`). Belongs to its video and appears in the PDF and while the video is not playing.
 
-**Platzhalterbild**:
-Graues Bild mit Bildsymbol, das die App beim Bearbeiten zeigt, wenn das Theme für eine Vorlage ein Bild vorsieht, die Folie aber noch keines gewählt hat. Erscheint nie in Präsentation oder Export.
+**Platzhalterbild** (placeholder image):
+A gray image with an image symbol that the app shows while editing when the theme provides an image for a layout but the slide has not chosen one yet. Never appears in presenting or export.
 _Avoid_: Dummy-Bild
 
-**Token-Schema**:
-Die von der App fest vorgegebene, vom Nutzer nicht erweiterbare Menge an Token-Namen samt Standardwerten, einschließlich der Zuordnung, welche Vordergrund-Tokens auf welchen Hintergrund-Tokens liegen. Wächst mit neuen App-Versionen; fehlt einem Theme ein Token, gilt sein Standardwert.
-Ein Token kann von einem anderen **erben**: Ohne eigenen Wert gilt dessen Wert (z. B. `color-border` von `color-text-muted`), so bleibt das Aussehen bestehender Themes gleich, wenn neue Tokens dazukommen.
+**Token-Schema** (token schema):
+The set of token names, fixed by the app and not extensible by the user, with their default values, including which foreground tokens sit on which background tokens. Grows with new app versions; if a theme lacks a token, its default value applies.
+A token can **inherit** from another: without its own value, the other's value applies (for example `color-border` from `color-text-muted`), so existing themes keep their look when new tokens are added.
 _Avoid_: Theme-Struktur
 
-**Standardwert**:
-Der Wert, den das Token-Schema für einen Token vorgibt und der gilt, solange ein Theme ihn nicht selbst setzt.
+**Standardwert** (default value):
+The value the token schema gives a token, which applies as long as a theme does not set it itself.
 _Avoid_: Fallback, Default (im UI)
 
-**Theme-Bibliothek**:
-Die App-weite Sammlung aller Themes eines Nutzers, bearbeitet in den Einstellungen. Enthält immer die festen Themes „Hell“ und „Dunkel“ (ADR 0025) sowie „Papier“, „Terminal“, „Studio“ und „Weich“; sie lassen sich duplizieren, aber nicht ändern.
+**Theme-Bibliothek** (theme library):
+The app-wide collection of all of a user's themes, edited in Settings. It always contains the fixed themes "Hell" and "Dunkel" (ADR 0025) as well as "Use Case", "Terminal", "Studio", "Weich" and "Signal" (ADR 0075, 0079); they can be duplicated but not changed.
 _Avoid_: Theme-Galerie
 
-**Theme-Kopie**:
-Die unveränderte Fassung eines Bibliotheks-Themes, die ein Deck in sich trägt, samt Herkunft (welches Theme, welche Version). Macht das Deck ohne Bibliothek nutzbar.
+**Theme-Kopie** (theme copy):
+The unchanged version of a library theme that a deck carries in itself, with its origin (which theme, which version). Makes the deck usable without the library.
 _Avoid_: lokales Theme, Deck-Theme
 
 **Theme-Update**:
-Das ausdrückliche Ersetzen der Theme-Kopie eines Decks durch die neuere Version aus der Bibliothek.
+The explicit replacement of a deck's theme copy with the newer version from the library.
 _Avoid_: Sync
 
-### Developer-Inhalte
+### Developer-Inhalte (developer content)
 
-**Code-Block**:
-Quelltext auf einer Slide, als Text mit Syntaxhervorhebung in Theme-Farben.
+**Code-Block** (code block):
+Source code on a slide, as text with syntax highlighting in theme colors.
 _Avoid_: Snippet, Codebild
 
-**Code-Hervorhebung**:
-Das schrittweise Hervorheben bestimmter Zeilen eines Code-Blocks während des Vortrags. Nicht hervorgehobene Zeilen behalten ihren vollen Kontrast.
+**Code-Hervorhebung** (code highlighting):
+Highlighting certain lines of a code block step by step during the talk. Lines that are not highlighted keep their full contrast.
 _Avoid_: Line-Highlighting, Code-Animation
 
-**Schritt**:
-Ein Zustand der Code-Hervorhebung: die Zeilen eines Code-Blocks, die gemeinsam hervorgehoben sind. Die Schritte einer Slide folgen über alle ihre Code-Blöcke hinweg aufeinander.
+**Schritt** (step):
+One state of the code highlighting: the lines of a code block that are highlighted together. The steps of a slide follow one another across all its code blocks.
 _Avoid_: Fragment, Build
 
-**Schrittfehler**:
-Eine Schrittangabe, die sich nicht lesen lässt oder auf eine Zeile zeigt, die der Code-Block nicht hat. Kein Befund, sperrt aber Agent-Änderungen.
+**Schrittfehler** (step error):
+A step specification that cannot be read or points to a line the code block does not have. Not a finding, but blocks agent changes.
 _Avoid_: Fehler (allein)
 
 **Element**:
-Ein Stück HTML, das man über „Einfügen“ an der Cursorposition einer Slide einsetzt – etwa Liste, Bild, Tabelle, Code-Block, Kasten oder Spalten –, mit barrierefreiem Markup und Platzhaltern. Nach dem Einfügen gewöhnliches HTML. Anders als eine Vorlage füllt es keine ganze Slide.
+A piece of HTML that you insert at the cursor position of a slide via "Insert", such as a list, image, table, code block, box or columns, with accessible markup and placeholders. After insertion it is ordinary HTML. Unlike a layout it does not fill a whole slide.
 _Avoid_: Snippet, Komponente, Insert
 
-**Hervorhebung**:
-Eine Stelle oder ein Eintrag, den `<mark>` hervorhebt: im Text als Markierung, direkt in einem Eintrag eines Bausteins als hervorgehobener Kasten. Screenreader sagen sie an (ADR 0024).
+**Hervorhebung** (highlight):
+A spot or an entry that `<mark>` highlights: in text as a marking, directly in an entry of a building block as a highlighted box. Screen readers announce it (ADR 0024).
 _Avoid_: Akzent (als Klasse), Highlight-Klasse
 
-**Baustein**:
-Eine vorgegebene grafische Darstellung einer Liste oder eines Abschnitts, ausgewählt per Klasse: Ablauf (`flow-horizontal`, `flow-vertical`, Kästen mit Pfeilen), Gruppe (`group-horizontal`, `group-vertical`, Kästen ohne Pfeile), Hierarchie (`hierarchy`, Baum), Zyklus (`cycle`, Kreislauf), Pyramide (`pyramid`, Ebenen), Matrix (`matrix`, 2×2-Tabelle), Vergleich (`comparison`, Tabelle) oder Kasten (`box`); `<mark>` direkt im Eintrag hebt ihn hervor (ADR 0024, 0041). Klassennamen sind englisch, die Fachbegriffe bleiben deutsch. Der Inhalt bleibt Text und ist dadurch ohne Textalternative barrierefrei. Ob `ol` oder `ul` sagt, ob die Reihenfolge zählt; das Aussehen bestimmt allein die Klasse.
+**Baustein** (building block):
+A predefined graphical presentation of a list or a section, selected by class: flow (`flow-horizontal`, `flow-vertical`, boxes with arrows), group (`group-horizontal`, `group-vertical`, boxes without arrows), hierarchy (`hierarchy`, tree), cycle (`cycle`), pyramid (`pyramid`, levels), matrix (`matrix`, 2×2 table), comparison (`comparison`, table) or box (`box`); `<mark>` directly in an entry highlights it (ADR 0024, 0041). Class names are English, the domain terms stay German. The content remains text and is therefore accessible without a text alternative. Whether `ol` or `ul` says whether the order matters; the look is determined by the class alone.
 _Avoid_: SmartArt, Form, Shape
 
-**Diagramm**:
-Balken- oder Donutdiagramm, geschrieben als Tabelle mit `<caption>` und Kopfzellen und einer Klasse (`chart-bar`, `chart-bar-horizontal`, `chart-bar-stacked`, `chart-donut`). Das Gerüst zeichnet daraus das SVG in Theme-Farben und lässt die Tabelle für Screenreader stehen (ADR 0042). Ein Donut zeigt in der Mitte einen Gesamtwert, wenn die Tabelle eine `<tfoot>`-Zeile hat (ADR 0056).
+**Diagramm** (chart):
+A bar or donut chart, written as a table with `<caption>` and header cells and a class (`chart-bar`, `chart-bar-horizontal`, `chart-bar-stacked`, `chart-donut`). The scaffold draws the SVG from it in theme colors and leaves the table for screen readers (ADR 0042). A donut shows a total in the middle if the table has a `<tfoot>` row (ADR 0056).
 _Avoid_: Chart, Grafik, Bild
 
-**Vorlage**:
-Das Gerüst einer ganzen neuen Slide – Folienart und Inhalt mit Platzhaltertext –, aus dem jede neue Slide entsteht, in der Reihenfolge der Galerie: Titelfolie, Agenda, Section, Statement, Vollbild (ADR 0027) und Leer, nur Titel und Untertitel (ADR 0037, 0049). Jede neue Slide hat Titel und Untertitel, wo die Vorlage einen vorsieht. Nach dem Einfügen ist der Inhalt gewöhnliches HTML; eine Vorlage wird nie auf eine bestehende Slide angewendet – die Folienart lässt sich aber wechseln.
+**Vorlage** (layout):
+The scaffold of a whole new slide, slide type and content with placeholder text, from which every new slide arises, in the order of the gallery: title slide, agenda, section, statement, full image (ADR 0027) and blank, only title and subtitle (ADR 0037, 0049). Every new slide has title and subtitle where the layout provides one. After insertion the content is ordinary HTML; a layout is never applied to an existing slide, but the slide type can be switched.
 _Avoid_: Template, Master, Folienmaster
 
-**Vollbild**:
-Gerahmte Folie (Folienart) mit einem Bild, das die ganze Folie füllt (`<figure>` ohne Klasse; das Gerüst markiert sie, ADR 0050). Das Bild ist Inhalt mit Textalternative, der Titel nur für Screenreader; eine Bildunterschrift steht im Kasten (ADR 0027).
+**Vollbild** (full image):
+A framed slide (slide type) with an image that fills the whole slide (`<figure>` without a class; the scaffold marks it, ADR 0050). The image is content with a text alternative, the title only for screen readers; a caption goes in the box (ADR 0027).
 _Avoid_: Hintergrundbild (das ist immer Dekor), Full-Bleed
 
-**Folienart**:
-Eigenschaft einer Folie: Frei (intern `standard`), Titelfolie, Agenda, Section oder Statement (ADR 0016, 0047). Bestimmt, wie das Gerüst den Inhalt einhüllt und welche Gestaltung des Themes gilt; steht nicht im HTML. Wechseln, ohne das HTML zu ändern.
+**Folienart** (slide type):
+A property of a slide: free (internally `standard`), title slide, agenda, section or statement (ADR 0016, 0047). Determines how the scaffold wraps the content and which design of the theme applies; it is not in the HTML. Can be switched without changing the HTML.
 _Avoid_: Folientyp, Layout, Master
 
-**Gerahmte Folie**:
-Eine Folie der Folienart Titelfolie, Agenda, Section oder Statement. Ihr Layout – Ausrichtung, Senkrecht, Größe, Nummern – legt allein das Theme fest; Layoutklassen im HTML haben dort keine Wirkung (ADR 0047).
+**Gerahmte Folie** (framed slide):
+A slide of the slide type title slide, agenda, section or statement. Its layout (alignment, vertical position, size, numbers) is set by the theme alone; layout classes in the HTML have no effect there (ADR 0047).
 _Avoid_: Fester Folientyp
 
-**Freie Folie**:
-Eine Folie der Folienart Frei. Dort entscheidet das HTML mit Klassen (`columns`, `push-…`) über die Anordnung; das Theme liefert nur Tokens (ADR 0047).
+**Freie Folie** (free slide):
+A slide of the slide type free. There the HTML decides the arrangement with classes (`columns`, `push-…`); the theme supplies only tokens (ADR 0047).
 _Avoid_: Standardfolie, Leerfolie
 
 **Agenda**:
-Gerahmte Folie: `<h2>Agenda</h2>` und eine gewöhnliche Liste, in der jeder Punkt einen Haupttext und optional eine Unterzeile (`<li>Haupttext<p>Unterzeile</p></li>`) hat. Die Vorlage legt jeden Punkt mit einer Unterzeile an, damit man sie findet; man löscht sie, wo man sie nicht braucht. Hat kein Punkt eine Unterzeile, wird der Haupttext größer. Das Theme wählt Richtung (senkrecht oder waagerecht), bei waagerecht Aufbau (Zahl links oder oben) und Breite (nach Inhalt oder gleich breit), Zählweise, ein freies Zahlenformat mit `{n}`, Größe, Farbe und Schrift der Zahl und einen Hintergrund aus Farbe oder Verlauf (ADR 0047, 0053).
+A framed slide: `<h2>Agenda</h2>` and an ordinary list in which each item has a main text and optionally a sub line (`<li>Main text<p>Sub line</p></li>`). The layout creates every item with a sub line so you find it; you delete it where you do not need it. If no item has a sub line, the main text gets larger. The theme chooses direction (vertical or horizontal), for horizontal the structure (number left or above) and width (by content or equal), counting style, a free number format with `{n}`, size, color and font of the number, and a background of color or gradient (ADR 0047, 0053).
 _Avoid_: Inhaltsverzeichnis
 
-**Spalten**:
-Inhalte nebeneinander: `columns` in gleich breiten Spalten (bricht bei vielen Elementen um), `columns-2-1` und `columns-1-2` mit festen Anteilen – jede Ziffer eine Spalte (ADR 0024). Direkt unter dem Titel füllen sie die Höhe.
+**Spalten** (columns):
+Content side by side: `columns` in equally wide columns (wraps when there are many elements), `columns-2-1` and `columns-1-2` with fixed proportions, each digit one column (ADR 0024). Directly under the title they fill the height.
 _Avoid_: Raster, Grid, Split, Kacheln
 
-**Hinweis**:
-Getönter Kasten für Info, Erfolg, Warnung oder Fehler (`<div class="callout-warning">`): Fläche und Streifen oder Rahmen in der Farbe der Variante, Text in der Textfarbe. Davor setzt die App ein Symbol, das die Variante auch für Screenreader nennt (ADR 0026); der Text selbst trägt keine Bezeichnung.
+**Hinweis** (callout):
+A tinted box for info, success, warning or error (`<div class="callout-warning">`): surface and stripe or border in the variant's color, text in the text color. The app puts a symbol in front that names the variant for screen readers too (ADR 0026); the text itself carries no label.
 _Avoid_: Alert, Admonition, Akzentbox
 
-**Textalternative**:
-Die sprachliche Entsprechung eines Bildes: eine Kurzbeschreibung im alt-Attribut. Ein Medium kann eine Textalternative als Vorgabe mitbringen; sie geht über das Bild-HTML ins alt ein und ist danach unabhängig – spätere Änderungen am Medium ändern keine Slide.
+**Textalternative** (text alternative):
+The verbal equivalent of an image: a short description in the alt attribute. A media item can bring a text alternative as a default; it goes into `alt` through the image HTML and is independent afterwards, so later changes to the media item change no slide.
 _Avoid_: Alt-Text (nur für die Kurzbeschreibung eines Bildes), Bildunterschrift
 
-### Barrierefreiheit
+### Barrierefreiheit (accessibility)
 
-**Regelwerk**:
-Die Regeln, gegen die jede Slide geprüft wird: der automatisch prüfbare Teil von WCAG 2.1 AA (EN 301 549), gleichermaßen für manuelle und Agent-Änderungen. Die Regeln haben Titel und eine stabile Kennung, keine Nummern, und stehen in Themengruppen (ADR 0034). Jede hat eine **Prüfart**: automatisch, teilweise oder selbst zu prüfen. Davon getrennt sind **Schreibhilfen**: Anleitungen nur für den Agent, ohne Befund.
+**Regelwerk** (rule set):
+The rules every slide is checked against: the automatically checkable part of WCAG 2.1 AA (EN 301 549), equally for manual and agent changes. The rules have titles and a stable identifier, no numbers, and are grouped by topic (ADR 0034). Each has a **Prüfart** (type of check): automatic, partial or to be checked by yourself. Separate from them are **Schreibhilfen** (writing aids): guidance for the agent only, without a finding.
 _Avoid_: Linter, Checkliste
 
-**Befund**:
-Ein konkreter Verstoß einer Slide oder des Decks als Ganzes gegen eine Regel des Regelwerks. Er hat eine Stufe: **Verstoß** (nachgewiesen; sperrt den Agent und warnt vor Präsentieren und Export) oder **Hinweis** (die App kann es nicht sicher beurteilen, der Nutzer entscheidet; weder Sperre noch Warnung), ADR 0031, 0039. Nicht zu verwechseln mit dem Hinweisbalken im Theme.
+**Befund** (finding):
+A concrete violation of a rule of the rule set by a slide or by the deck as a whole. It has a level: **Verstoß** (violation; proven, blocks the agent and warns before presenting and export) or **Hinweis** (note; the app cannot judge it reliably, the user decides; neither block nor warning), ADR 0031, 0039. Not to be confused with the notice bar in the theme.
 _Avoid_: Fehler, Warnung, Issue
 
-**Verweisfehler**:
-Ein Verweis in einer Slide auf ein Medium, das es im Deck nicht gibt. Kein Befund, weil er keine Regel des Regelwerks verletzt, sperrt aber ebenso Agent-Änderungen.
+**Verweisfehler** (broken reference):
+A reference in a slide to a media item that does not exist in the deck. Not a finding, because it breaks no rule of the rule set, but it blocks agent changes likewise.
 _Avoid_: kaputter Link, Broken Link
 
-### KI-Unterstützung
+### KI-Unterstützung (AI support)
 
 **Agent**:
-Claude in Claude Desktop oder Claude Code, das über die Werkzeuge von Dev Deck das aktive Deck liest und verändert und keine Änderung mit Befund übernehmen kann.
+Claude in Claude Desktop or Claude Code, which reads and changes the active deck through Dev Deck's tools and cannot apply a change that has a finding.
 _Avoid_: Bot, Copilot, KI
 
 **Chat**:
-Ein Gespräch mit dem Agent in Claude Desktop oder Claude Code. Gehört zu keinem Deck und liegt nicht in Dev Deck.
+A conversation with the agent in Claude Desktop or Claude Code. Belongs to no deck and does not live in Dev Deck.
 _Avoid_: Session, Konversation
 
-**Agent-Auftrag**:
-Eine Chat-Nachricht samt aller Änderungen, die der Agent daraufhin an genau einem Deck vornimmt; jede Änderung wird sofort angewendet, während das Deck weiter bearbeitbar bleibt.
+**Agent-Auftrag** (agent task):
+A chat message together with all the changes the agent then makes to exactly one deck; every change is applied immediately while the deck stays editable.
 _Avoid_: Prompt, Anfrage
 
-**Schreibkonflikt**:
-Ein Schreibversuch des Agents auf eine Slide, die sich seit seinem letzten Lesen verändert hat, oder auf eine Textstelle, die es so nicht mehr gibt. Wird abgelehnt; der Agent liest neu und versucht es erneut.
+**Schreibkonflikt** (write conflict):
+An attempt by the agent to write to a slide that has changed since it last read it, or to a text passage that no longer exists. It is rejected; the agent reads again and retries.
 _Avoid_: Merge-Konflikt, Kollision
 
-### Vorführen und Weitergeben
+### Vorführen und Weitergeben (presenting and sharing)
 
-**Präsentieren**:
-Das Vorführen eines Decks im Vollbild innerhalb der App.
+**Präsentieren** (present):
+Showing a deck full screen within the app.
 _Avoid_: Abspielen, Slideshow
 
-**Presenter-Ansicht**:
-Die Ansicht des Vortragenden mit aktueller und nächster Slide, Speaker Notes, Zeit und Position; bei zwei Bildschirmen auf dem eigenen, sonst umschaltbar.
+**Presenter-Ansicht** (presenter view):
+The presenter's view with current and next slide, speaker notes, time and position; with two screens on their own, otherwise switchable.
 _Avoid_: Referentenansicht
 
-**Fernbedienung**:
-Eine kompakte Seite im lokalen Netz, mit der ein iPhone oder ein anderes Gerät während des Präsentierens weiter- und zurückschaltet, den Vortrag nach einem kurzen Countdown beendet und Position und Zeit sieht (ADR 0020, 0064). Der QR-Code öffnet nur die Seite; steuern darf erst, wer die PIN der Fernbedienung eingibt. Die PIN erzeugt die App.
+**Fernbedienung** (remote control):
+A compact page on the local network with which an iPhone or another device moves forward and back while presenting, ends the talk after a short countdown and shows position and time (ADR 0020, 0064). The QR code only opens the page; only someone who enters the remote's PIN may control. The app generates the PIN.
 _Avoid_: Remote, Clicker
 
-**Publikumsansicht**:
-Die aktuelle Slide im Vollbild für das Publikum, im aktuellen Schritt der Code-Hervorhebung.
+**Publikumsansicht** (audience view):
+The current slide full screen for the audience, in the current step of the code highlighting.
 _Avoid_: Beamer-Ansicht, Slideshow
 
-**HTML-Export**:
-Die barrierefreie, im Browser abspielbare Fassung eines Decks mit allen Theme-Werten.
+**HTML-Export** (HTML export):
+The accessible version of a deck that plays in the browser, with all theme values.
 _Avoid_: Web-Export, Quellcode-Export
 
-**Visueller Export**:
-Ein Export als PDF, ausdrücklich nicht barrierefrei und standardmäßig zusammen mit einer Textfassung.
+**Visueller Export** (visual export):
+An export as PDF, explicitly not accessible and by default together with a text version.
 _Avoid_: Druckversion, PNG-Export
 
-**Textfassung**:
-Der barrierefreie Begleittext zu einem visuellen Export: eine einzelne HTML-Datei ohne Gestaltung mit allen Folientiteln, Inhalten und Textalternativen in Lesereihenfolge; Bilder stehen als ihre Textalternative darin. Speaker Notes enthält sie genau dann, wenn sie auch im PDF stehen.
+**Textfassung** (text version):
+The accessible companion text to a visual export: a single HTML file without styling with all slide titles, contents and text alternatives in reading order; images appear in it as their text alternative. It contains speaker notes exactly when they are also in the PDF.
 _Avoid_: Transkript, Handout
 
-## Englische Oberfläche
+## English user interface
 
-Begriffe der englischen Oberfläche (ADR 0013). Code und Glossar bleiben deutsch; nur die Oberfläche nutzt diese Wörter.
+Terms of the English interface (ADR 0013). Code and glossary terms stay German; only the interface uses these words.
 
-| Deutsch | Englisch |
+| German | English |
 |---|---|
 | Deck | Deck |
 | Slide / Folie | Slide |

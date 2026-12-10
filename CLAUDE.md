@@ -6,7 +6,7 @@ This project is built entirely with AI. The following rules are binding.
 
 ## Read before any work
 
-- `CONTEXT.md` – the glossary (in German). Use its terms exactly, in code, tests, commits, UI texts and agent prompts. Do not use words listed under `_Avoid_` (for example never "Template", always "Theme").
+- `CONTEXT.md` – the glossary (English descriptions, German canonical terms). Use its terms exactly, in code, tests, commits, UI texts and agent prompts. Do not use words listed under `_Avoid_` (for example never "Template", always "Theme").
 - `docs/adr/` – the architecture decisions made so far (in German). Do not deviate from them silently. Whoever wants to change an ADR asks first and writes a new ADR that supersedes the old one.
 
 If a new domain term appears or an existing one gets blurry, clarify it first and update `CONTEXT.md`, then implement.
