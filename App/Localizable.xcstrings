@@ -1,0 +1,5577 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "Neu …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New…"
+          }
+        }
+      }
+    },
+    "Benutzte Präsentationen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Recent"
+          }
+        }
+      }
+    },
+    "Menü löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Menu"
+          }
+        }
+      }
+    },
+    "Öffnen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open…"
+          }
+        }
+      }
+    },
+    "Neue Präsentation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Presentation"
+          }
+        }
+      }
+    },
+    "Wähle ein Theme für die neue Präsentation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a theme for the new presentation."
+          }
+        }
+      }
+    },
+    "Unter %lld px: Beamer können den Rand abschneiden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below %lld px: projectors may cut off the margin."
+          }
+        }
+      }
+    },
+    "Ergibt %lld px im Fließtext": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gives %lld px in body text"
+          }
+        }
+      }
+    },
+    "Untergrenze: %lld px im Fließtext": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower limit: %lld px in body text"
+          }
+        }
+      }
+    },
+    "Claude kommt über Claude Code oder Claude Desktop und liest und bearbeitet das vorderste Deck. Dev Deck selbst ruft keine KI auf.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude comes through Claude Code or Claude Desktop and reads and edits the frontmost deck. Dev Deck itself calls no AI."
+          }
+        }
+      }
+    },
+    "Aus: Es läuft keine Verbindung, und kein Programm kommt an Dev Deck heran. Schalte es ein, wenn Claude mit deinen Decks arbeiten soll.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: no connection runs, and no program can reach Dev Deck. Turn it on when Claude should work with your decks."
+          }
+        }
+      }
+    },
+    "Wähle claude_desktop_config.json oder den Ordner „Claude“. Dev Deck ergänzt nur seinen eigenen Eintrag.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose claude_desktop_config.json or the “Claude” folder. Dev Deck only adds its own entry."
+          }
+        }
+      }
+    },
+    "Was Claude darf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Claude may do"
+          }
+        }
+      }
+    },
+    "Verbindung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection"
+          }
+        }
+      }
+    },
+    "Veraltet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out of date"
+          }
+        }
+      }
+    },
+    "Uhrzeit anzeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the time"
+          }
+        }
+      }
+    },
+    "Theme neuer Decks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme of new decks"
+          }
+        }
+      }
+    },
+    "Starte Claude danach neu; es lädt die Werkzeuge beim Start.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart Claude afterwards; it loads the tools when it starts."
+          }
+        }
+      }
+    },
+    "Schriftgröße der Notizen: %lld pt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes font size: %lld pt"
+          }
+        }
+      }
+    },
+    "Rückt das HTML nach seiner Verschachtelung ein, sobald du zu einer anderen Folie wechselst. Ändert sonst nichts.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indents the HTML by its nesting as soon as you switch to another slide. Changes nothing else."
+          }
+        }
+      }
+    },
+    "Rechte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permissions"
+          }
+        }
+      }
+    },
+    "Prüfen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check"
+          }
+        }
+      }
+    },
+    "Programm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Program"
+          }
+        }
+      }
+    },
+    "Presenter-Ansicht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presenter view"
+          }
+        }
+      }
+    },
+    "Nicht installiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not installed"
+          }
+        }
+      }
+    },
+    "Löschen von Folien ist standardmäßig aus. Wer etwas nicht darf, bekommt eine Meldung und fragt dich.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting slides is off by default. Whatever Claude may not do returns a message, and it asks you."
+          }
+        }
+      }
+    },
+    "Klassenvorschläge in class=\"…\"": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Class suggestions in class=\"…\""
+          }
+        }
+      }
+    },
+    "In ~/Library/Application Support/Claude/claude_desktop_config.json unter „mcpServers“ einfügen, Claude Desktop beenden (⌘Q) und neu starten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add it to ~/Library/Application Support/Claude/claude_desktop_config.json under “mcpServers”, quit Claude Desktop (⌘Q) and start it again."
+          }
+        }
+      }
+    },
+    "In dieser App nicht gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found in this app"
+          }
+        }
+      }
+    },
+    "In Claude Desktop eintragen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Claude Desktop…"
+          }
+        }
+      }
+    },
+    "Hilfsprogramm: vorhanden und aktuell": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper: present and up to date"
+          }
+        }
+      }
+    },
+    "Hilfsprogramm: %@ – installiere es oben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper: %@ – install it above"
+          }
+        }
+      }
+    },
+    "Hilfsprogramm installieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install helper"
+          }
+        }
+      }
+    },
+    "Hilfsprogramm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper"
+          }
+        }
+      }
+    },
+    "HTML beim Verlassen der Folie einrücken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indent HTML when leaving the slide"
+          }
+        }
+      }
+    },
+    "Eintragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "Eintrag selbst einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the entry yourself"
+          }
+        }
+      }
+    },
+    "Einrichten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up"
+          }
+        }
+      }
+    },
+    "Einmal im Terminal ausführen:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run once in the terminal:"
+          }
+        }
+      }
+    },
+    "Eingetragen. Beende Claude Desktop (⌘Q) und starte es neu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added. Quit Claude Desktop (⌘Q) and start it again."
+          }
+        }
+      }
+    },
+    "Eingetragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        }
+      }
+    },
+    "Decks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decks"
+          }
+        }
+      }
+    },
+    "Das Hilfsprogramm ließ sich nicht installieren: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The helper could not be installed: %@"
+          }
+        }
+      }
+    },
+    "Das Eintragen schlug fehl: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adding the entry failed: %@"
+          }
+        }
+      }
+    },
+    "Claude startet es von diesem festen Ort, nicht aus der App: So bleibt die Verbindung, wenn du die App verschiebst oder aktualisierst.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude starts it from this fixed place, not from the app, so the connection survives when you move or update the app."
+          }
+        }
+      }
+    },
+    "Beim Tippen in einem class-Attribut erscheint eine Liste der Klassen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While typing in a class attribute, a list of classes appears."
+          }
+        }
+      }
+    },
+    "Anbindung: läuft nicht – schalte „Agent verwenden“ aus und wieder ein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection: not running – turn “Use the agent” off and on again"
+          }
+        }
+      }
+    },
+    "Anbindung: läuft": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection: running"
+          }
+        }
+      }
+    },
+    "Agent verwenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the agent"
+          }
+        }
+      }
+    },
+    "Screenreader wählen danach die Aussprache. Fremdsprachige Ausdrücke bekommen ein <span lang=\"…\">.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen readers choose the pronunciation from it. Expressions in another language get a <span lang=\"…\">."
+          }
+        }
+      }
+    },
+    "Sprache des Decks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language of the deck"
+          }
+        }
+      }
+    },
+    "Klassen nachschlagen (⌥⌘R)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look up classes (⌥⌘R)"
+          }
+        }
+      }
+    },
+    "Füllung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill"
+          }
+        }
+      }
+    },
+    "Wähle bei „Zählweise“ „Eigenes Format“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Custom format” under “Numbering”."
+          }
+        }
+      }
+    },
+    "Bis zu 12 Zeichen. {n} steht für die Zahl, z. B. No. {n}; ohne {n} ein festes Zeichen wie → ▸ ●.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to 12 characters. {n} stands for the number, e.g. No. {n}; without {n} a fixed character such as → ▸ ●."
+          }
+        }
+      }
+    },
+    "weicht vom Theme ab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "differs from the theme"
+          }
+        }
+      }
+    },
+    "Alle Abweichungen vom Theme entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove all differences from the theme"
+          }
+        }
+      }
+    },
+    "Alle zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all"
+          }
+        }
+      }
+    },
+    "Format der Folie rechts zeigen oder ausblenden (⌥⌘3)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide the slide format on the right (⌥⌘3)"
+          }
+        }
+      }
+    },
+    "Nur die Vorschau: Eine Agenda ohne Unterzeilen zeigt größere Haupttexte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview only: an agenda without sublines shows larger main texts."
+          }
+        }
+      }
+    },
+    "Ohne Unterzeile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without subline"
+          }
+        }
+      }
+    },
+    "Mit Unterzeile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With subline"
+          }
+        }
+      }
+    },
+    "Beispiel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example"
+          }
+        }
+      }
+    },
+    "„Gleich breit“ passt nur, wenn die Einträge ungefähr gleich lang sind. Sonst wähle „Nach Inhalt“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Equal width” only fits when the entries are about the same length. Otherwise choose “By content”."
+          }
+        }
+      }
+    },
+    "Wähle bei „Richtung“ „Waagerecht“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Horizontal” under “Direction”."
+          }
+        }
+      }
+    },
+    "Prüfe selbst, ob der Text überall gut lesbar ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check yourself whether the text is easy to read everywhere."
+          }
+        }
+      }
+    },
+    "Bei einem Verlauf kann die App nicht jede Stelle sicher beurteilen. Wähle im Zweifel hellere oder dunklere Farben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app cannot reliably judge every spot of a gradient. If in doubt, choose lighter or darker colors."
+          }
+        }
+      }
+    },
+    "": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ""
+          }
+        }
+      }
+    },
+    "%@ %@ (Stufe %@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ %2$@ (Stufe %3$@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ (level %3$@)"
+          }
+        }
+      }
+    },
+    "%@ (⌘%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (⌘%2$@)"
+          }
+        }
+      }
+    },
+    "%@ : 1 · Schrift wie auf Akzent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : 1 · Text as on accent"
+          }
+        }
+      }
+    },
+    "%@ : 1 · Schrift wie im Theme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : 1 · Text as in theme"
+          }
+        }
+      }
+    },
+    "%@ Es gilt der Standardwert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ The default value applies."
+          }
+        }
+      }
+    },
+    "%@ auf %@: %@ : 1, nötig %@ : 1": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ auf %2$@: %3$@ : 1, nötig %4$@ : 1"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ on %2$@: %3$@ : 1, %4$@ : 1 required"
+          }
+        }
+      }
+    },
+    "%@ ausgewählt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ selected"
+          }
+        }
+      }
+    },
+    "%@ eingefügt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ inserted"
+          }
+        }
+      }
+    },
+    "%@ in Pixeln": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ in pixels"
+          }
+        }
+      }
+    },
+    "%@ – %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ – %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ – %@"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "%@, %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld"
+          }
+        }
+      }
+    },
+    "%@: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld Elemente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld elements"
+          }
+        }
+      }
+    },
+    "%lld Folien verwenden das Medium noch und zeigen danach einen Verweisfehler.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld slides still use this media item and will then show a broken reference."
+          }
+        }
+      }
+    },
+    "%lld Geräte verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld devices connected"
+          }
+        }
+      }
+    },
+    "%lld Hinweise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld notices"
+          }
+        }
+      }
+    },
+    "%lld Kontrastprobleme – die betroffenen Tokens sind markiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld contrast problems – the affected tokens are marked."
+          }
+        }
+      }
+    },
+    "%lld Punkt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld points"
+          }
+        }
+      }
+    },
+    "%lld Verstöße": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld violations"
+          }
+        }
+      }
+    },
+    "%lld Verweisfehler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld broken references"
+          }
+        }
+      }
+    },
+    "%lld Vorschläge. Pfeiltasten wählen, Return übernimmt, Esc schließt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld suggestions. Arrow keys to choose, Return to accept, Esc to close."
+          }
+        }
+      }
+    },
+    "1 Element": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 element"
+          }
+        }
+      }
+    },
+    "1 Hinweis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 notice"
+          }
+        }
+      }
+    },
+    "1 Kontrastproblem – das betroffene Token ist markiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 contrast problem – the affected token is marked."
+          }
+        }
+      }
+    },
+    "1 Verstoß": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 violation"
+          }
+        }
+      }
+    },
+    "11": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "11"
+          }
+        }
+      }
+    },
+    "24": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24"
+          }
+        }
+      }
+    },
+    "<h2>Schriftgröße %lld pt</h2>": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "<h2>Font size %lld pt</h2>"
+          }
+        }
+      }
+    },
+    "Abbrechen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Abgeschwächt – Text überall lesbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Softened – text readable everywhere"
+          }
+        }
+      }
+    },
+    "Abspielen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        }
+      }
+    },
+    "Adresse: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address: %@"
+          }
+        }
+      }
+    },
+    "Agent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent"
+          }
+        }
+      }
+    },
+    "Agent einrichten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Up Agent …"
+          }
+        }
+      }
+    },
+    "Aktuell": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current"
+          }
+        }
+      }
+    },
+    "Alle Klassen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All classes"
+          }
+        }
+      }
+    },
+    "Alle Klassen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All classes…"
+          }
+        }
+      }
+    },
+    "Alle Prüfarten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All kinds of check"
+          }
+        }
+      }
+    },
+    "Alle Regeln": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All rules"
+          }
+        }
+      }
+    },
+    "Alle Regeln …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All rules …"
+          }
+        }
+      }
+    },
+    "Allgemein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
+    "Als HTML oder PDF sichern oder per Mail, Nachrichten, AirDrop senden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as HTML or PDF, or send via Mail, Messages, AirDrop"
+          }
+        }
+      }
+    },
+    "Als Hintergrundbild setzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set as background image"
+          }
+        }
+      }
+    },
+    "Als Nächstes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up Next"
+          }
+        }
+      }
+    },
+    "Als PDF exportieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export as PDF"
+          }
+        }
+      }
+    },
+    "Angabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specification"
+          }
+        }
+      }
+    },
+    "Anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "Audiodeskription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio description"
+          }
+        }
+      }
+    },
+    "Auf dem iPhone einzugeben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter on the iPhone"
+          }
+        }
+      }
+    },
+    "Auf den Standardwert %@ zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to default value %@"
+          }
+        }
+      }
+    },
+    "Auf der Festplatte speichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to disk"
+          }
+        }
+      }
+    },
+    "Aus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "Auswahl als Schritt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection as Step"
+          }
+        }
+      }
+    },
+    "Automatisch (externer Bildschirm)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic (external display)"
+          }
+        }
+      }
+    },
+    "Autorenname": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Author name"
+          }
+        }
+      }
+    },
+    "Barrierefreie Textfassung (HTML) beilegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include accessible text version (HTML)"
+          }
+        }
+      }
+    },
+    "Befehl kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Command"
+          }
+        }
+      }
+    },
+    "Befunde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issues"
+          }
+        }
+      }
+    },
+    "Befunde der Folie rechts zeigen oder ausblenden (⌥⌘1)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide the findings of the slide on the right (⌥⌘1)"
+          }
+        }
+      }
+    },
+    "Befunde im Deck": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Findings in deck"
+          }
+        }
+      }
+    },
+    "Befunde zeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show findings"
+          }
+        }
+      }
+    },
+    "Beispiel kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy example"
+          }
+        }
+      }
+    },
+    "Beispiel kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example copied"
+          }
+        }
+      }
+    },
+    "Beispiel: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example: %@"
+          }
+        }
+      }
+    },
+    "Bereich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area"
+          }
+        }
+      }
+    },
+    "Bereit, nur auf diesem Mac (Port %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready, on this Mac only (port %@)"
+          }
+        }
+      }
+    },
+    "Beschreibung (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description (optional)"
+          }
+        }
+      }
+    },
+    "Beschreibung: Was ist zu sehen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description: what is shown?"
+          }
+        }
+      }
+    },
+    "Beschriftung (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caption (optional)"
+          }
+        }
+      }
+    },
+    "Bestimmt, wie die Linien hinter den Werten in Balken- und Donutdiagrammen aussehen: keine, gepunktet, gestrichelt oder durchgezogen. Die Linien in Tabellen sind immer durchgezogen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sets how the lines behind the values in bar and donut charts look: none, dotted, dashed or solid. Lines in tables are always solid."
+          }
+        }
+      }
+    },
+    "Bild": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
+          }
+        }
+      }
+    },
+    "Bild abschwächen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soften image"
+          }
+        }
+      }
+    },
+    "Bild des Themes für %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme image for %@"
+          }
+        }
+      }
+    },
+    "Bild einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert Image"
+          }
+        }
+      }
+    },
+    "Bild für %@ übernommen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image for %@ applied"
+          }
+        }
+      }
+    },
+    "Bild mit Bildunterschrift einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert Image with Caption"
+          }
+        }
+      }
+    },
+    "Bild wählen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Image …"
+          }
+        }
+      }
+    },
+    "Bild-HTML kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Image HTML"
+          }
+        }
+      }
+    },
+    "Bild-HTML kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image HTML copied"
+          }
+        }
+      }
+    },
+    "Bilder, Videos oder Untertitel hierher ziehen oder mit + hinzufügen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag images, videos or captions here or add them with +."
+          }
+        }
+      }
+    },
+    "Bilder, Videos und Untertitel ins Deck übernehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add images, videos and captions to the deck"
+          }
+        }
+      }
+    },
+    "Bildschirm schwarz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen black"
+          }
+        }
+      }
+    },
+    "Bildunterschrift": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caption"
+          }
+        }
+      }
+    },
+    "Bildunterschrift (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caption (optional)"
+          }
+        }
+      }
+    },
+    "Bis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        }
+      }
+    },
+    "Bis dahin ein Platzhalter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placeholder until then"
+          }
+        }
+      }
+    },
+    "Bis zu %lld Zeichen. {n} steht für die Zahl, z. B. No. {n} oder // {n}; ohne {n} ein festes Zeichen wie → ▸ ●. Wird nicht vorgelesen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %lld characters. {n} stands for the number, e.g. No. {n} or // {n}; without {n} a fixed character such as → ▸ ●. Not read aloud."
+          }
+        }
+      }
+    },
+    "Bitte wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please choose"
+          }
+        }
+      }
+    },
+    "Callout einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert callout"
+          }
+        }
+      }
+    },
+    "Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code"
+          }
+        }
+      }
+    },
+    "Claude Desktop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Desktop"
+          }
+        }
+      }
+    },
+    "Claude Desktop beenden (⌘Q), dann in ~/Library/Application Support/Claude/claude_desktop_config.json unter „mcpServers“ einfügen und Claude Desktop neu starten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Claude Desktop (⌘Q), then add this under “mcpServers” in ~/Library/Application Support/Claude/claude_desktop_config.json and restart Claude Desktop."
+          }
+        }
+      }
+    },
+    "Claude darf das vorderste Deck lesen und bearbeiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude may read and edit the frontmost deck"
+          }
+        }
+      }
+    },
+    "Claude: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude: %@"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        }
+      }
+    },
+    "Code, wird unverändert übernommen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code, inserted as is"
+          }
+        }
+      }
+    },
+    "Code-Block einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert Code Block"
+          }
+        }
+      }
+    },
+    "Code-Schritte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code steps"
+          }
+        }
+      }
+    },
+    "Code-Schritte: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code steps: %@"
+          }
+        }
+      }
+    },
+    "Code-Schritte: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code steps: %lld"
+          }
+        }
+      }
+    },
+    "Darstellung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display"
+          }
+        }
+      }
+    },
+    "Das Bild ist immer dekorativ. Den Kontrast zum Text sichert die App: auf Titelfolie, Section und Statement mit Kasten oder Schleier, auf allen anderen Folien mit einem Schleier über die ganze Folie. Ein Medium lässt sich auch auf die Vorschau ziehen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image is always decorative. The app ensures contrast with the text: with a box or scrim on title slides, sections and statements, and with a scrim over the whole slide on all other slides. You can also drag a media item onto the preview."
+          }
+        }
+      }
+    },
+    "Das Bild trägt keine Information: alt=\"\"": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image carries no information: alt=\"\""
+          }
+        }
+      }
+    },
+    "Das Deck hat %lld offene Probleme (Befunde, Verweisfehler oder Schrittfehler).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The deck has %lld open problems (issues, broken references or step errors)."
+          }
+        }
+      }
+    },
+    "Das Deck hat ein offenes Problem (Befunde, Verweisfehler oder Schrittfehler).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The deck has one open problem (issues, broken references or step errors)."
+          }
+        }
+      }
+    },
+    "Das Deck hat keine Code-Schritte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The deck has no code steps."
+          }
+        }
+      }
+    },
+    "Das HTML ist schon eingerückt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HTML is already indented"
+          }
+        }
+      }
+    },
+    "Das PDF ist **nicht barrierefrei**: Screenreader finden darin keine Überschriften, Listen oder Textalternativen. Gib die Textfassung mit oder nutze den HTML-Export als barrierefreie Fassung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PDF is **not accessible**: screen readers find no headings, lists or text alternatives in it. Include the text version or use the HTML export as the accessible version."
+          }
+        }
+      }
+    },
+    "Das Standbild wieder aus dem ersten Bild des Videos erzeugen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate the poster frame from the video’s first frame again"
+          }
+        }
+      }
+    },
+    "Das Theme hat %lld Kontrastprobleme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The theme has %lld contrast problems."
+          }
+        }
+      }
+    },
+    "Das Theme hat ein Kontrastproblem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The theme has one contrast problem."
+          }
+        }
+      }
+    },
+    "Das Theme sieht hier ein Hintergrundbild vor, hat aber keines. Bis du eines wählst, zeigt die Bearbeitung einen Platzhalter; in Präsentation und Export steht die Hintergrundfarbe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The theme expects a background image here but has none. Until you pick one, editing shows a placeholder; presentation and export show the background color."
+          }
+        }
+      }
+    },
+    "Das Theme „%@“ ist nicht in deiner Bibliothek.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The theme “%@” is not in your library."
+          }
+        }
+      }
+    },
+    "Deck": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deck"
+          }
+        }
+      }
+    },
+    "Deck-Befund, %@, Regel %@: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deck finding, %@, rule %@: %@"
+          }
+        }
+      }
+    },
+    "Decks, die dieses Theme verwenden, behalten ihre Theme-Kopie und können sie wieder in die Bibliothek übernehmen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decks using this theme keep their copy of it and can add it back to the library."
+          }
+        }
+      }
+    },
+    "Der HTML-Export enthält alle Folien, Speaker Notes, Medien und die Werte des Themes – als Ordner, der ohne Internet läuft.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HTML export contains all slides, speaker notes, media and the theme values – as a folder that works without internet."
+          }
+        }
+      }
+    },
+    "Der Titel wird die Überschrift der Seite (<h1>) über den Folien und der Titel des Browser-Tabs. Leer nimmt der Export den Titel der ersten Folie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The title becomes the heading of the page (<h1>) above the slides and the title of the browser tab. If empty, the export uses the title of the first slide."
+          }
+        }
+      }
+    },
+    "Dev Deck Hilfe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dev Deck Help"
+          }
+        }
+      }
+    },
+    "Die App kann es nicht sicher beurteilen: Du prüfst selbst. Keine Sperre, keine Warnung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app cannot judge this reliably: you check it yourself. No block, no warning."
+          }
+        }
+      }
+    },
+    "Die Endung bleibt. Folien, die das Medium unter dem alten Namen verwenden, zeigen danach einen Verweisfehler.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file extension stays. Slides that use the media item under its old name will then show a broken reference."
+          }
+        }
+      }
+    },
+    "Die Folie zeigt das Hintergrundbild aus dem Theme. Ein eigenes Bild hat Vorrang; mit „Wie im Theme“ kehrt die Folie zum Bild des Themes zurück.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The slide shows the theme’s background image. Its own image takes precedence; “As in theme” returns to the theme image."
+          }
+        }
+      }
+    },
+    "Die Kopie konnte nicht vorbereitet werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The copy could not be prepared: %@"
+          }
+        }
+      }
+    },
+    "Die Presenter-Ansicht zeigt dann die verbleibende Zeit und meldet, wenn sie überschritten ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The presenter view then shows the remaining time and tells you when it is exceeded."
+          }
+        }
+      }
+    },
+    "Die barrierefreie Fassung: läuft offline in jedem Browser, mit Lese- und Vortragsmodus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The accessible version: runs offline in any browser, with reading and presentation mode."
+          }
+        }
+      }
+    },
+    "Dunkel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        }
+      }
+    },
+    "Duplizieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate"
+          }
+        }
+      }
+    },
+    "Editor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor"
+          }
+        }
+      }
+    },
+    "Eigene": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your themes"
+          }
+        }
+      }
+    },
+    "Eigene Farbe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom color"
+          }
+        }
+      }
+    },
+    "Eigene Farbe wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a custom color"
+          }
+        }
+      }
+    },
+    "Eigenes Bild wählen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose own image …"
+          }
+        }
+      }
+    },
+    "Ein Schleier in der Hintergrundfarbe – berechnet so, dass Text auf jedem Bild lesbar bleibt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A scrim in the background color – calculated so text stays readable on any image."
+          }
+        }
+      }
+    },
+    "Ein Schritt nennt eine Zeile, die es im Code nicht gibt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A step names a line that does not exist in the code."
+          }
+        }
+      }
+    },
+    "Ein Theme legt hier nur fest, wie die Vorlagen aussehen – nie den Inhalt einer Folie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here a theme only defines how layouts look – never the content of a slide."
+          }
+        }
+      }
+    },
+    "Ein Video mit Ton braucht Untertitel als WebVTT-Datei (.vtt).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A video with sound needs captions as a WebVTT file (.vtt)."
+          }
+        }
+      }
+    },
+    "Ein Video ohne Ton braucht eine Beschreibung; sie steht als Bildunterschrift darunter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A video without sound needs a description; it appears as a caption below."
+          }
+        }
+      }
+    },
+    "Ein eigenes Bild als Standbild verwenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your own image as poster frame"
+          }
+        }
+      }
+    },
+    "Eine Folie verwendet das Medium noch und zeigt danach einen Verweisfehler.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One slide still uses this media item and will then show a broken reference."
+          }
+        }
+      }
+    },
+    "Eine HTML-Datei mit allen Inhalten und Textalternativen, ohne Gestaltung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An HTML file with all content and text alternatives, without styling."
+          }
+        }
+      }
+    },
+    "Eine Tabelle braucht Kopfzellen, damit Screenreader die Werte zuordnen können (Regel „Tabellenköpfe“).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A table needs header cells so screen readers can relate the values (rule “Table headers”)."
+          }
+        }
+      }
+    },
+    "Einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert"
+          }
+        }
+      }
+    },
+    "Einfügen über Einfügen ▸ Video.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert via Insert ▸ Video."
+          }
+        }
+      }
+    },
+    "Eintrag kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Entry"
+          }
+        }
+      }
+    },
+    "Element an der Cursorposition einfügen: Liste, Bild, Tabelle, Code-Block … (⌥⌘E, Code-Block direkt ⌥⌘K)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert an element at the cursor: list, image, table, code block … (⌥⌘E, code block directly ⌥⌘K)"
+          }
+        }
+      }
+    },
+    "Element suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search elements"
+          }
+        }
+      }
+    },
+    "Element …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Element …"
+          }
+        }
+      }
+    },
+    "Ende des Vortrags": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of presentation"
+          }
+        }
+      }
+    },
+    "Entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Ergibt: %@ px": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result: %@ px"
+          }
+        }
+      }
+    },
+    "Erläuterung beim W3C im Browser öffnen (englisch)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the explanation at the W3C in your browser"
+          }
+        }
+      }
+    },
+    "Ersetzen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace …"
+          }
+        }
+      }
+    },
+    "Tauscht das Bild gegen eine andere Datei aus; Name, Textalternative und Verweise bleiben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaces the image with another file; name, text alternative and references stay."
+          }
+        }
+      }
+    },
+    "Neue Datei für „%@“ wählen. Name, Textalternative und Verweise bleiben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a new file for “%@”. Name, text alternative and references stay."
+          }
+        }
+      }
+    },
+    "Die Datei „%@“ konnte nicht gelesen werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file “%@” could not be read."
+          }
+        }
+      }
+    },
+    "Medium ersetzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media item replaced"
+          }
+        }
+      }
+    },
+    "Erstes Bild verwenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use First Frame"
+          }
+        }
+      }
+    },
+    "Exportieren …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export …"
+          }
+        }
+      }
+    },
+    "Farbe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "Farbe wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose color"
+          }
+        }
+      }
+    },
+    "Farben tauschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap colors"
+          }
+        }
+      }
+    },
+    "Fenster markieren, wenn Claude arbeitet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight the window while Claude is working"
+          }
+        }
+      }
+    },
+    "Fernbedienung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote control"
+          }
+        }
+      }
+    },
+    "Fett (⌘B)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bold (⌘B)"
+          }
+        }
+      }
+    },
+    "Folie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide"
+          }
+        }
+      }
+    },
+    "Folie %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide %lld"
+          }
+        }
+      }
+    },
+    "Folie %lld von %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Folie %1$lld von %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide %lld of %lld"
+          }
+        }
+      }
+    },
+    "Folie %lld, %@, %lld Verstöße, %lld Hinweise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Folie %1$lld, %2$@, %3$lld Verstöße, %4$lld Hinweise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide %1$lld, %2$@, %3$lld violations, %4$lld notices"
+          }
+        }
+      }
+    },
+    "Folie %lld: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Folie %1$lld: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide %lld: %@"
+          }
+        }
+      }
+    },
+    "Folie fürs Publikum auf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audience slide on"
+          }
+        }
+      }
+    },
+    "Folie löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Slide"
+          }
+        }
+      }
+    },
+    "Folie nach oben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Slide Up"
+          }
+        }
+      }
+    },
+    "Folie nach unten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Slide Down"
+          }
+        }
+      }
+    },
+    "Folie wieder sichtbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide visible again"
+          }
+        }
+      }
+    },
+    "Folien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slides"
+          }
+        }
+      }
+    },
+    "Folien mit Befunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slides with findings"
+          }
+        }
+      }
+    },
+    "Folien mit „Wie im Theme“ zeigen dieses Bild; eine Folie kann ein eigenes wählen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slides set to “As in theme” show this image; a slide can pick its own."
+          }
+        }
+      }
+    },
+    "Form der Hilfslinien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape of the grid lines"
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        }
+      }
+    },
+    "Füge zuerst im Medien-Bereich ein Bild hinzu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First add an image in the media sidebar."
+          }
+        }
+      }
+    },
+    "Füge zuerst im Medien-Bereich ein Video hinzu (MP4, MOV oder M4V).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First add a video in the media sidebar (MP4, MOV or M4V)."
+          }
+        }
+      }
+    },
+    "Fügt an der Cursorposition ein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserts at the cursor"
+          }
+        }
+      }
+    },
+    "Für Ausdruck und Weitergabe. Nicht barrierefrei – Screenreader finden darin keine Struktur. Gib die Textfassung mit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For printing and sharing. Not accessible – screen readers find no structure in it. Include the text version."
+          }
+        }
+      }
+    },
+    "Für das Theme „%@“ ist ein Update verfügbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An update is available for the theme “%@”."
+          }
+        }
+      }
+    },
+    "Gesamtübersicht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
+          }
+        }
+      }
+    },
+    "HTML eingerückt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTML indented"
+          }
+        }
+      }
+    },
+    "HTML einrücken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indent HTML"
+          }
+        }
+      }
+    },
+    "HTML einrücken (⌃⌘I)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indent HTML (⌃⌘I)"
+          }
+        }
+      }
+    },
+    "HTML-Feld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTML field"
+          }
+        }
+      }
+    },
+    "Hell": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "Hintergrund": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background"
+          }
+        }
+      }
+    },
+    "Hintergrund der Folie rechts zeigen oder ausblenden (⌥⌘3)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide the background of the slide on the right (⌥⌘3)"
+          }
+        }
+      }
+    },
+    "Hintergrundbild": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background image"
+          }
+        }
+      }
+    },
+    "Hintergrundbild %@ gesetzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background image %@ set"
+          }
+        }
+      }
+    },
+    "Hintergrundbild für „%@“ wählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose background image for “%@”"
+          }
+        }
+      }
+    },
+    "Hinweis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notice"
+          }
+        }
+      }
+    },
+    "Im PDF unter jeder Folie (A4 hochkant) und in der Textfassung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the PDF below each slide (A4 portrait) and in the text version."
+          }
+        }
+      }
+    },
+    "Im Ton enthalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included in the sound"
+          }
+        }
+      }
+    },
+    "Im ganzen Deck": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the whole deck"
+          }
+        }
+      }
+    },
+    "Immer dekorativ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always decorative"
+          }
+        }
+      }
+    },
+    "In den Themes beheben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix in Themes"
+          }
+        }
+      }
+    },
+    "In die Bibliothek übernehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to Library"
+          }
+        }
+      }
+    },
+    "Inspektor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspector"
+          }
+        }
+      }
+    },
+    "Jeden Code-Schritt als eigene Seite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each code step as its own page"
+          }
+        }
+      }
+    },
+    "Kein Bild im Theme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No image in the theme"
+          }
+        }
+      }
+    },
+    "Kein Element gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No element found"
+          }
+        }
+      }
+    },
+    "Kein WCAG-Kriterium: Das ist eine Regel der App.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No WCAG criterion: this is a rule of the app."
+          }
+        }
+      }
+    },
+    "Keine Befunde auf dieser Folie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No findings on this slide"
+          }
+        }
+      }
+    },
+    "Keine Befunde im Deck": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No findings in deck"
+          }
+        }
+      }
+    },
+    "Keine Folie ausgewählt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No slide selected"
+          }
+        }
+      }
+    },
+    "Keine Hervorhebung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No highlighting"
+          }
+        }
+      }
+    },
+    "Keine Medien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No media"
+          }
+        }
+      }
+    },
+    "Keine Schriftfarbe des Themes erreicht 4,5 : 1. Wähle eine hellere oder dunklere Farbe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No text color of the theme reaches 4.5 : 1. Choose a lighter or darker color."
+          }
+        }
+      }
+    },
+    "Keine Schriftfarbe des Themes erreicht an jeder Stelle des Verlaufs 4,5 : 1. Wähle hellere oder dunklere Farben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No text color of the theme reaches 4.5 : 1 everywhere on the gradient. Choose lighter or darker colors."
+          }
+        }
+      }
+    },
+    "Keine Slides": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No slides"
+          }
+        }
+      }
+    },
+    "Keine – ein Video mit Ton braucht Untertitel als WebVTT-Datei (.vtt).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None – a video with sound needs captions as a WebVTT file (.vtt)."
+          }
+        }
+      }
+    },
+    "Keines": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Klasse oder Beschreibung suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search classes or descriptions"
+          }
+        }
+      }
+    },
+    "Klassen nachschlagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look Up Classes"
+          }
+        }
+      }
+    },
+    "Klassen-Referenz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Class reference"
+          }
+        }
+      }
+    },
+    "Kontrast": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrast"
+          }
+        }
+      }
+    },
+    "Kontrastproblem": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrast problem"
+          }
+        }
+      }
+    },
+    "Kopfspalte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Header column"
+          }
+        }
+      }
+    },
+    "Kopfzeile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Header row"
+          }
+        }
+      }
+    },
+    "Kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "Kopiert <img src=… alt=…> zum Einfügen ins HTML einer Slide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies <img src=… alt=…> for pasting into a slide’s HTML"
+          }
+        }
+      }
+    },
+    "Kursiv (⌘I)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Italic (⌘I)"
+          }
+        }
+      }
+    },
+    "Legt eine neue Slide aus dieser Vorlage an": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creates a new slide from this layout"
+          }
+        }
+      }
+    },
+    "Lesbarkeit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readability"
+          }
+        }
+      }
+    },
+    "Lesbarkeit wie im Theme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readability as in the theme"
+          }
+        }
+      }
+    },
+    "Lesbarkeit öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open readability"
+          }
+        }
+      }
+    },
+    "Liste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        }
+      }
+    },
+    "Löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Löschen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete …"
+          }
+        }
+      }
+    },
+    "Mail, Nachrichten, AirDrop und weitere Dienste von macOS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mail, Messages, AirDrop and other macOS services"
+          }
+        }
+      }
+    },
+    "Medien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media"
+          }
+        }
+      }
+    },
+    "Medien des Decks rechts zeigen oder ausblenden (⌥⌘4)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide the media of the deck on the right (⌥⌘4)"
+          }
+        }
+      }
+    },
+    "Medien öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Media"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media item"
+          }
+        }
+      }
+    },
+    "Medium %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media item %@"
+          }
+        }
+      }
+    },
+    "Medium hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Media"
+          }
+        }
+      }
+    },
+    "Medium hinzufügen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Media …"
+          }
+        }
+      }
+    },
+    "Medium löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete media item?"
+          }
+        }
+      }
+    },
+    "Medium umbenennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename media item"
+          }
+        }
+      }
+    },
+    "Mit Ton": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With sound"
+          }
+        }
+      }
+    },
+    "Mit der Kamera scannen, dann die PIN eingeben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan with the camera, then enter the PIN."
+          }
+        }
+      }
+    },
+    "Mit einem Bildschirm zeigt P die Presenter-Ansicht, mit zweien S die Bildschirme getauscht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With one display, P shows the presenter view; with two, S swaps the displays."
+          }
+        }
+      }
+    },
+    "Mit „%@“: %@ : 1, nötig %@ : 1": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Mit „%1$@“: %2$@ : 1, nötig %3$@ : 1"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With “%1$@”: %2$@ : 1, %3$@ : 1 required"
+          }
+        }
+      }
+    },
+    "Mitgeliefert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in"
+          }
+        }
+      }
+    },
+    "Mitgeliefert. Öffnet das Theme zum Ansehen und Duplizieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in. Opens the theme to view and duplicate it."
+          }
+        }
+      }
+    },
+    "Musterfolie %lld von %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Musterfolie %1$lld von %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample slide %lld of %lld"
+          }
+        }
+      }
+    },
+    "Nach oben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Up"
+          }
+        }
+      }
+    },
+    "Nach unten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Down"
+          }
+        }
+      }
+    },
+    "Nachgewiesen: Der Agent wird gesperrt, vor Präsentieren und Export erscheint eine Warnung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proven: the agent is blocked, and a warning appears before presenting and export."
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Neue Decks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New decks"
+          }
+        }
+      }
+    },
+    "Neue Folie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Slide"
+          }
+        }
+      }
+    },
+    "Neue Folie aus einer Vorlage nach der ausgewählten (⌥⌘N)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New slide from a layout after the selected one (⌥⌘N)"
+          }
+        }
+      }
+    },
+    "Neue Folie danach …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Slide After …"
+          }
+        }
+      }
+    },
+    "Neue Folie …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Slide …"
+          }
+        }
+      }
+    },
+    "Neue PIN %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New PIN %@"
+          }
+        }
+      }
+    },
+    "Neue PIN erzeugen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generate new PIN"
+          }
+        }
+      }
+    },
+    "Neue Slide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Slide"
+          }
+        }
+      }
+    },
+    "Neues Theme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Theme"
+          }
+        }
+      }
+    },
+    "Nicht in der Bibliothek": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in library"
+          }
+        }
+      }
+    },
+    "Nicht nötig – das Bild zeigt nichts, was man nicht hört": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not needed – the picture shows nothing you cannot hear"
+          }
+        }
+      }
+    },
+    "Nicht verfügbar – der Mac ist in keinem lokalen Netz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available – the Mac is not on a local network."
+          }
+        }
+      }
+    },
+    "Nichts ausgewählt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing selected"
+          }
+        }
+      }
+    },
+    "Noch keine Medien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No media yet"
+          }
+        }
+      }
+    },
+    "Noch keine Medien im Deck.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No media in the deck yet."
+          }
+        }
+      }
+    },
+    "Noch keine Schritte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No steps yet"
+          }
+        }
+      }
+    },
+    "Noch keine Videos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No videos yet"
+          }
+        }
+      }
+    },
+    "Notizen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        }
+      }
+    },
+    "Notizen für den Vortrag – nur in der Presenter-Ansicht sichtbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes for the talk – only visible in the presenter view."
+          }
+        }
+      }
+    },
+    "Nummerierte Liste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numbered list"
+          }
+        }
+      }
+    },
+    "Nur Bilder, Videos und Untertitel (%@) können Medien sein: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Nur Bilder, Videos und Untertitel (%1$@) können Medien sein: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only images, videos and captions (%@) can be media: %@"
+          }
+        }
+      }
+    },
+    "Nur für Screenreader und Folienliste – auf der Folie steht das Bild.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only for screen readers and the slide list – the slide shows the image."
+          }
+        }
+      }
+    },
+    "Nächste Musterfolie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next sample slide"
+          }
+        }
+      }
+    },
+    "Nächster Schritt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Step"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Ohne Abschwächen prüfst du die Lesbarkeit auf jeder Folie selbst.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without softening, you check readability on each slide yourself."
+          }
+        }
+      }
+    },
+    "Ohne Bild wählt jede Folie ihr eigenes; bis dahin ein Platzhalter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without an image, each slide picks its own; until then a placeholder."
+          }
+        }
+      }
+    },
+    "Ohne Erlaubnis läuft keine Verbindung. Claude kommt über Claude Code oder Claude Desktop, Dev Deck selbst ruft keine KI auf.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without permission there is no connection. Claude connects through Claude Code or Claude Desktop; Dev Deck itself never calls an AI."
+          }
+        }
+      }
+    },
+    "Ohne Titel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untitled"
+          }
+        }
+      }
+    },
+    "Ohne Ton": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without sound"
+          }
+        }
+      }
+    },
+    "PDF wird erzeugt …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creating PDF …"
+          }
+        }
+      }
+    },
+    "PIN": {
+      "shouldTranslate": false
+    },
+    "PIN %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN %@"
+          }
+        }
+      }
+    },
+    "Pfeiltasten wählen, Enter fügt ein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrow keys select, Return inserts"
+          }
+        }
+      }
+    },
+    "Präsentieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Present"
+          }
+        }
+      }
+    },
+    "Präsentieren ab der ausgewählten Folie (⌥⌘P)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Present from the selected slide (⌥⌘P)"
+          }
+        }
+      }
+    },
+    "Prüfart": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kind of check"
+          }
+        }
+      }
+    },
+    "Prüfe selbst, ob der Text auf dem Bild gut lesbar ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for yourself that the text on the image is easy to read."
+          }
+        }
+      }
+    },
+    "Prüfe selbst, ob der Text auf dem Bild gut lesbar ist. Die App kann das nicht sicher beurteilen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for yourself that the text on the image is easy to read. The app cannot judge this reliably."
+          }
+        }
+      }
+    },
+    "QR-Code mit der Adresse der Fernbedienung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code with the remote control address"
+          }
+        }
+      }
+    },
+    "Regel in der Regelseite zeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the rule on the rules page"
+          }
+        }
+      }
+    },
+    "Regel: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule: %@"
+          }
+        }
+      }
+    },
+    "Regeln": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rules"
+          }
+        }
+      }
+    },
+    "Regeln durchsuchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search rules"
+          }
+        }
+      }
+    },
+    "Regeln nach Prüfart filtern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter rules by kind of check"
+          }
+        }
+      }
+    },
+    "Regeln nachschlagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look Up Rules"
+          }
+        }
+      }
+    },
+    "Rein dekorativ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purely decorative"
+          }
+        }
+      }
+    },
+    "Richtung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction"
+          }
+        }
+      }
+    },
+    "Schema von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagram of %@"
+          }
+        }
+      }
+    },
+    "Schließen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Schriftgröße": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font size"
+          }
+        }
+      }
+    },
+    "Schriftstärke der Überschriften": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font weight of headings"
+          }
+        }
+      }
+    },
+    "Schritt %lld von %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Schritt %1$lld von %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld of %lld"
+          }
+        }
+      }
+    },
+    "Schritt %lld von %lld: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Schritt %1$lld von %2$lld: %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld of %lld: %@"
+          }
+        }
+      }
+    },
+    "Schritt %lld: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Schritt %1$lld: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld: %@"
+          }
+        }
+      }
+    },
+    "Schrittangabe als Text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps as text"
+          }
+        }
+      }
+    },
+    "Schritte (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps (optional)"
+          }
+        }
+      }
+    },
+    "Schritte der Code-Hervorhebung durchklicken (⌥⌘← / ⌥⌘→)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step through the code highlighting (⌥⌘← / ⌥⌘→)"
+          }
+        }
+      }
+    },
+    "Senden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send …"
+          }
+        }
+      }
+    },
+    "Sichern …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save …"
+          }
+        }
+      }
+    },
+    "So behebst du es:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to fix it:"
+          }
+        }
+      }
+    },
+    "Sonderzeichen wie < und & werden automatisch maskiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Special characters like < and & are escaped automatically."
+          }
+        }
+      }
+    },
+    "Spalten: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columns: %lld"
+          }
+        }
+      }
+    },
+    "Speaker Notes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaker Notes"
+          }
+        }
+      }
+    },
+    "Speaker Notes der Folie rechts zeigen oder ausblenden (⌥⌘2)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide the speaker notes of the slide on the right (⌥⌘2)"
+          }
+        }
+      }
+    },
+    "Speaker Notes einschließen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include speaker notes"
+          }
+        }
+      }
+    },
+    "Speaker Notes, nur für den Vortragenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaker notes, only for the presenter"
+          }
+        }
+      }
+    },
+    "Speichern fehlgeschlagen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving failed: %@"
+          }
+        }
+      }
+    },
+    "Sprache": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
+    "Sprache neuer Decks – wichtig für Screenreader und Regel „Sprache“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language of new decks – important for screen readers and the rule “Language”."
+          }
+        }
+      }
+    },
+    "Springe zu Folie %@ …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump to slide %@ …"
+          }
+        }
+      }
+    },
+    "Standard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        }
+      }
+    },
+    "Standbild": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poster frame"
+          }
+        }
+      }
+    },
+    "Standbild ersetzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poster frame replaced"
+          }
+        }
+      }
+    },
+    "Startet nicht – siehe Protokoll": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Does not start – see log"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "Steht im PDF und solange das Video nicht läuft.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown in the PDF and while the video is not playing."
+          }
+        }
+      }
+    },
+    "Steht in den Metadaten von HTML- und PDF-Exporten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appears in the metadata of HTML and PDF exports."
+          }
+        }
+      }
+    },
+    "Systemsprache": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System language"
+          }
+        }
+      }
+    },
+    "Tab rückt ein, Umschalt-Tab rückt aus. Ctrl-Tab verlässt das Feld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab indents, Shift-Tab outdents. Control-Tab leaves the field."
+          }
+        }
+      }
+    },
+    "Tabelle einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert Table"
+          }
+        }
+      }
+    },
+    "Tauschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap"
+          }
+        }
+      }
+    },
+    "Teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        }
+      }
+    },
+    "Text des Callouts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Callout text"
+          }
+        }
+      }
+    },
+    "Text des Hinweises": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text of the callout"
+          }
+        }
+      }
+    },
+    "Textalternative": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text alternative"
+          }
+        }
+      }
+    },
+    "Textalternative für %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text alternative for %@"
+          }
+        }
+      }
+    },
+    "Textalternative: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text alternative: %@"
+          }
+        }
+      }
+    },
+    "Textalternative: Was zeigt das Bild?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text alternative: what does the image show?"
+          }
+        }
+      }
+    },
+    "Textfarbe auf Bild": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text color on image"
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        }
+      }
+    },
+    "Theme %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme %@"
+          }
+        }
+      }
+    },
+    "Theme umbenennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename theme"
+          }
+        }
+      }
+    },
+    "Theme wählen, aktuell %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose theme, current %@"
+          }
+        }
+      }
+    },
+    "Theme-Farbe %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme color %@"
+          }
+        }
+      }
+    },
+    "Theme-Farbe %@ – zieht mit dem Theme mit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme color %@ – follows the theme"
+          }
+        }
+      }
+    },
+    "Theme-Update übernehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply Theme Update"
+          }
+        }
+      }
+    },
+    "Theme: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme: %@"
+          }
+        }
+      }
+    },
+    "Themes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themes"
+          }
+        }
+      }
+    },
+    "Themes verwalten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Themes …"
+          }
+        }
+      }
+    },
+    "Titel der Folie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide title"
+          }
+        }
+      }
+    },
+    "Titel der Seite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page title"
+          }
+        }
+      }
+    },
+    "Ton": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
+          }
+        }
+      }
+    },
+    "Trotzdem exportieren …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Anyway …"
+          }
+        }
+      }
+    },
+    "Trotzdem präsentieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Present Anyway"
+          }
+        }
+      }
+    },
+    "Trotzdem präsentieren?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Present anyway?"
+          }
+        }
+      }
+    },
+    "Uhrzeit %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time %@"
+          }
+        }
+      }
+    },
+    "Umbenennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
+          }
+        }
+      }
+    },
+    "Umbenennen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename …"
+          }
+        }
+      }
+    },
+    "Ungültige Angabe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid specification."
+          }
+        }
+      }
+    },
+    "Untertitel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captions"
+          }
+        }
+      }
+    },
+    "Untertitel %@ entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove captions %@"
+          }
+        }
+      }
+    },
+    "Untertitel entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove captions"
+          }
+        }
+      }
+    },
+    "Untertitel gehören zu einem Video. Wähle das Video aus und füge sie dort mit „Untertitel hinzufügen …“ hinzu: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captions belong to a video. Select the video and add them there with “Add Captions …”: %@"
+          }
+        }
+      }
+    },
+    "Untertitel hinzufügen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Captions …"
+          }
+        }
+      }
+    },
+    "Update verfügbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update available"
+          }
+        }
+      }
+    },
+    "Variante": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variant"
+          }
+        }
+      }
+    },
+    "Verhältnis der Typo-Skala": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type scale ratio"
+          }
+        }
+      }
+    },
+    "Verlauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gradient"
+          }
+        }
+      }
+    },
+    "Verstöße": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Violations"
+          }
+        }
+      }
+    },
+    "Verweise und Schritte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "References and steps"
+          }
+        }
+      }
+    },
+    "Verweisfehler: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Broken reference: %@"
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
+    "Video angehalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video paused"
+          }
+        }
+      }
+    },
+    "Video einfügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insert Video"
+          }
+        }
+      }
+    },
+    "Video läuft": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video playing"
+          }
+        }
+      }
+    },
+    "Vollbild anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create full-screen slide"
+          }
+        }
+      }
+    },
+    "Von": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        }
+      }
+    },
+    "Von- und Bis-Farbe tauschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap the from and to colors"
+          }
+        }
+      }
+    },
+    "Vorgabe für das alt beim Einfügen. Bereits eingefügte Bilder ändern sich nicht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default alt text when inserting. Images already inserted do not change."
+          }
+        }
+      }
+    },
+    "Vorheriger Schritt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous Step"
+          }
+        }
+      }
+    },
+    "Vorige Musterfolie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous sample slide"
+          }
+        }
+      }
+    },
+    "Vorlage %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout %@"
+          }
+        }
+      }
+    },
+    "Vorlagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layouts"
+          }
+        }
+      }
+    },
+    "Vorschau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        }
+      }
+    },
+    "Vorschau mit dem Theme %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview with the theme %@"
+          }
+        }
+      }
+    },
+    "Vorschau von %@ im Theme %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Vorschau von %1$@ im Theme %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview of %1$@ in the theme %2$@"
+          }
+        }
+      }
+    },
+    "Vorschau: %@, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Vortrag beendet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presentation ended"
+          }
+        }
+      }
+    },
+    "Was zeigt das Bild?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What does the image show?"
+          }
+        }
+      }
+    },
+    "Weicht vom Theme ab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Differs from the theme"
+          }
+        }
+      }
+    },
+    "Wie beim Präsentieren: erst ohne Hervorhebung, dann jeder Schritt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As when presenting: first without highlighting, then each step."
+          }
+        }
+      }
+    },
+    "Wie im Theme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As in Theme"
+          }
+        }
+      }
+    },
+    "Wie im Theme zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to the theme"
+          }
+        }
+      }
+    },
+    "Wieder wie „%@“": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as “%@” again"
+          }
+        }
+      }
+    },
+    "Wird beim Medium gespeichert und gilt künftig als Vorgabe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved with the media item and used as the default from now on."
+          }
+        }
+      }
+    },
+    "Wird erzeugt …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generating …"
+          }
+        }
+      }
+    },
+    "Wird vorbereitet …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing …"
+          }
+        }
+      }
+    },
+    "Wähle bei „Aufzählungszeichen“ „Eigenes Format“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Custom format” under “Bullets”."
+          }
+        }
+      }
+    },
+    "Wählen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose …"
+          }
+        }
+      }
+    },
+    "Während des Präsentierens zeigt die Presenter-Ansicht einen QR-Code. Das iPhone muss im selben Netz sein – im fremden WLAN den Mac mit dem persönlichen Hotspot des iPhones verbinden. Steuern darf nur, wer die PIN eingibt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While presenting, the presenter view shows a QR code. The iPhone must be on the same network – on someone else's Wi-Fi, connect the Mac to the iPhone's Personal Hotspot. Only someone who enters the PIN can control the presentation."
+          }
+        }
+      }
+    },
+    "Zeigt das Bild des Themes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the theme image"
+          }
+        }
+      }
+    },
+    "Zeile %lld: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Zeile %1$lld: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line %lld: %@"
+          }
+        }
+      }
+    },
+    "Zeilen des Codes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lines of code"
+          }
+        }
+      }
+    },
+    "Zeilen markieren (⇧ oder ⌘ für mehrere) und „Auswahl als Schritt“ wählen. Beim Präsentieren werden die Schritte nacheinander hervorgehoben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select lines (⇧ or ⌘ for several) and choose “Selection as Step”. When presenting, the steps are highlighted one after another."
+          }
+        }
+      }
+    },
+    "Zeilen: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rows: %lld"
+          }
+        }
+      }
+    },
+    "Zielzeit: %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target time: %lld min"
+          }
+        }
+      }
+    },
+    "Zielzeit: keine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target time: none"
+          }
+        }
+      }
+    },
+    "Ziffer 1–%lld wählt direkt · Pfeiltasten und Enter · Esc schließt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digit 1–%lld selects directly · Arrow keys and Return · Esc closes"
+          }
+        }
+      }
+    },
+    "Zu wenig (bestenfalls %@ : 1)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too low (at best %@ : 1)"
+          }
+        }
+      }
+    },
+    "Zu wenig Kontrast (bestenfalls %@ : 1)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough contrast (at best %@ : 1)"
+          }
+        }
+      }
+    },
+    "Zurück zur Übersicht (Esc)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to overview (Esc)"
+          }
+        }
+      }
+    },
+    "iPhone als Fernbedienung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone as remote control"
+          }
+        }
+      }
+    },
+    "iPhone verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone connected"
+          }
+        }
+      }
+    },
+    "in %lld Folien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %lld slides"
+          }
+        }
+      }
+    },
+    "in einer Folie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in one slide"
+          }
+        }
+      }
+    },
+    "ohne Folientitel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no slide title"
+          }
+        }
+      }
+    },
+    "ohne Textalternative": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no text alternative"
+          }
+        }
+      }
+    },
+    "unbenutzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unused"
+          }
+        }
+      }
+    },
+    "von %lld Folien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %lld slides"
+          }
+        }
+      }
+    },
+    "z. B. 2 | 3-5 | 7, 9": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 2 | 3-5 | 7, 9"
+          }
+        }
+      }
+    },
+    "z. B. Vor- und Nachname": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. first and last name"
+          }
+        }
+      }
+    },
+    "Ändern …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change …"
+          }
+        }
+      }
+    },
+    "Öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        }
+      }
+    },
+    "Öffnet das Theme zum Bearbeiten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the theme for editing."
+          }
+        }
+      }
+    },
+    "Öffnet einen Dialog": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens a dialog"
+          }
+        }
+      }
+    },
+    "Über %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %@"
+          }
+        }
+      }
+    },
+    "Übernehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        }
+      }
+    },
+    "Überzogen um %lld:%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Überzogen um %1$lld:%2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over by %lld:%@"
+          }
+        }
+      }
+    },
+    "„%@“ aus der Bibliothek löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@” from the library?"
+          }
+        }
+      }
+    },
+    "„%@“ gehört fest zur App. Dupliziere es, um ein eigenes Theme daraus zu machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is built into the app. Duplicate it to make your own theme."
+          }
+        }
+      }
+    },
+    "…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "…"
+          }
+        }
+      }
+    },
+    "→ Leertaste weiter · ← zurück · Zahl + Enter springen · B schwarz · V Video · P Folie zeigen · Esc beenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "→ Space next · ← back · number + Return jump · B black · V video · P show slide · Esc end"
+          }
+        }
+      }
+    },
+    "→ Leertaste weiter · ← zurück · Zahl + Enter springen · B schwarz · V Video · S Bildschirme tauschen · Esc beenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "→ Space next · ← back · number + Return jump · B black · V video · S swap displays · Esc end"
+          }
+        }
+      }
+    },
+    "⌘B fett, ⌘I kursiv. „- “ oder „1. “ am Zeilenanfang beginnt eine Liste, Return setzt sie fort, Tab rückt ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘B bold, ⌘I italic. “- ” or “1. ” at the start of a line begins a list, Return continues it, Tab indents."
+          }
+        }
+      }
+    },
+    "⌘B fett, ⌘I kursiv. „- “ oder „1. “ am Zeilenanfang beginnt eine Liste, Return setzt sie fort, Tab rückt ein. Regieanweisungen wie [Pause] in eckigen Klammern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘B bold, ⌘I italic. “- ” or “1. ” at the start of a line starts a list, Return continues it, Tab indents. Stage directions like [Pause] go in square brackets."
+          }
+        }
+      }
+    },
+    "Der Ordner ~/.devdeck wird gelöscht und neu angelegt. Einträge in Claude Code oder Claude Desktop bleiben bestehen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ~/.devdeck folder is deleted and created again. Entries in Claude Code or Claude Desktop stay."
+          }
+        }
+      }
+    },
+    "Erneut prüfen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check again"
+          }
+        }
+      }
+    },
+    "Freigeben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        }
+      }
+    },
+    "Hilfsprogramm bereit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper ready"
+          }
+        }
+      }
+    },
+    "Hilfsprogramm zurücksetzen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset helper?"
+          }
+        }
+      }
+    },
+    "Hilfsprogramm: von macOS gesperrt – führe den Befehl unter „Freigeben“ aus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper: blocked by macOS – run the command under “Allow”"
+          }
+        }
+      }
+    },
+    "Löscht ~/.devdeck und installiert das Hilfsprogramm neu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletes ~/.devdeck and installs the helper again."
+          }
+        }
+      }
+    },
+    "Mit Claude verbinden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to Claude"
+          }
+        }
+      }
+    },
+    "Von macOS gesperrt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocked by macOS"
+          }
+        }
+      }
+    },
+    "Zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "Zurücksetzen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset …"
+          }
+        }
+      }
+    },
+    "macOS hält die kopierte Datei zurück, weil sie aus der Sandbox der App stammt. Führe einmal im Terminal aus:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS holds back the copied file because it comes from the app's sandbox. Run this once in Terminal:"
+          }
+        }
+      }
+    },
+    "Verbindung installiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connection installed"
+          }
+        }
+      }
+    },
+    "Verbindung installieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install connection"
+          }
+        }
+      }
+    },
+    "Mit Claude verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected to Claude"
+          }
+        }
+      }
+    },
+    "Schon erledigt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already done"
+          }
+        }
+      }
+    },
+    "%@ ist verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is connected"
+          }
+        }
+      }
+    },
+    "%@ sind verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ are connected"
+          }
+        }
+      }
+    },
+    "%@ fehlt noch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is still missing."
+          }
+        }
+      }
+    },
+    "verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connected"
+          }
+        }
+      }
+    },
+    "nicht eingerichtet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not set up"
+          }
+        }
+      }
+    },
+    "noch nicht eingerichtet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not set up yet"
+          }
+        }
+      }
+    },
+    "als erledigt markiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "marked as done"
+          }
+        }
+      }
+    },
+    "zuletzt gesehen %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last seen %@"
+          }
+        }
+      }
+    },
+    "Dev Deck, Verbindung, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dev Deck, connection, %@"
+          }
+        }
+      }
+    },
+    "eingetragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "set up"
+          }
+        }
+      }
+    },
+    "Entwicklermodus: Änderungen gelten für dieses mitgelieferte Theme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer mode: changes apply to this bundled theme"
+          }
+        }
+      }
+    },
+    "Änderungen kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy changes"
+          }
+        }
+      }
+    },
+    "Auf Original zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to original"
+          }
+        }
+      }
+    },
+    "Dateiname (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name (optional)"
+          }
+        }
+      }
+    },
+    "z. B. Billing.swift": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Billing.swift"
+          }
+        }
+      }
+    },
+    "Zeilennummern anzeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show line numbers"
+          }
+        }
+      }
+    },
+    "Dateiname über dem Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name above the code"
+          }
+        }
+      }
+    },
+    "Dateiname": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name"
+          }
+        }
+      }
+    },
+    "Ohne Hervorhebung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No highlighting"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

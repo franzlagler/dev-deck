@@ -1,0 +1,7 @@
+<h1>Code-Beispiel</h1>
+<p class="muted">Eingefärbt wird beim Anzeigen; die Schritte heben nacheinander Zeile 2, 3 und 4 hervor.</p>
+<pre><code class="language-swift" data-steps="2 | 3 | 4">// Liest ein Deck und zählt seine Slides
+func zaehle(_ datei: FileWrapper) throws -&gt; Int {
+    let deck = try Deck(package: datei)
+    return deck.slides.count &gt; 0 ? deck.slides.count : 0
+}</code></pre>

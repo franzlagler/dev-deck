@@ -1,0 +1,113 @@
+{
+  "gestaltung" : {
+    "agenda-direction" : "vertical",
+    "agenda-number-color" : "accent",
+    "agenda-number-font" : "text",
+    "agenda-number-size" : "sm",
+    "agenda-numbers" : "decimal",
+    "chart-grid" : "dots",
+    "content-title-align" : "start",
+    "content-title-size" : "2xl",
+    "nested-lists" : "smaller",
+    "section-align" : "start",
+    "section-background" : "color",
+    "section-kicker-color" : "muted",
+    "section-kicker-font" : "text",
+    "section-size" : "2xl",
+    "section-valign" : "bottom",
+    "split-gap" : "normal",
+    "statement-align" : "center",
+    "statement-background" : "color",
+    "statement-size" : "2xl",
+    "subtitle-color" : "muted",
+    "title-align" : "start",
+    "title-background" : "color",
+    "title-size" : "3xl",
+    "title-valign" : "bottom"
+  },
+  "hintergruende" : {
+    "section-background" : {
+      "art" : "farbe",
+      "darstellung" : "cover",
+      "farben" : [
+        "var(--color-code-background)"
+      ],
+      "richtung" : "to-bottom"
+    },
+    "statement-background" : {
+      "art" : "farbe",
+      "darstellung" : "cover",
+      "farben" : [
+        "var(--color-background)"
+      ],
+      "richtung" : "to-bottom"
+    },
+    "title-background" : {
+      "art" : "farbe",
+      "darstellung" : "cover",
+      "farben" : [
+        "var(--color-background)"
+      ],
+      "richtung" : "to-bottom"
+    }
+  },
+  "kennung" : "standard",
+  "name" : "Hell",
+  "schemaVersion" : 1,
+  "version" : 1,
+  "werte" : {
+    "border-width" : "0px",
+    "callout-style" : "stripe",
+    "code-border-width" : "0px",
+    "color-accent" : "#0064d2",
+    "color-background" : "#ffffff",
+    "color-border" : "#8e8e93",
+    "color-box-border" : "#c7c7cc",
+    "color-chart-2" : "#a95f1e",
+    "color-chart-3" : "#0f5236",
+    "color-chart-4" : "#b21f81",
+    "color-chart-5" : "#52450f",
+    "color-chart-6" : "#16647e",
+    "color-code-background" : "#f5f5f7",
+    "color-code-text" : "#1d1d1f",
+    "color-error" : "#d70015",
+    "color-error-surface" : "#fff2f2",
+    "color-heading" : "#1d1d1f",
+    "color-info" : "#0064d2",
+    "color-info-surface" : "#f2f7ff",
+    "color-link" : "#0064d2",
+    "color-on-accent" : "#ffffff",
+    "color-success" : "#248a3d",
+    "color-success-surface" : "#f0f9f2",
+    "color-surface" : "#f5f5f7",
+    "color-text" : "#1d1d1f",
+    "color-text-muted" : "#6e6e73",
+    "color-warning" : "#a85f00",
+    "color-warning-surface" : "#fff8eb",
+    "font-body" : "\"SF Pro Text\", -apple-system, system-ui, sans-serif",
+    "font-code" : "\"SF Mono\", ui-monospace, Menlo, monospace",
+    "font-heading" : "\"SF Pro Display\", -apple-system, system-ui, sans-serif",
+    "font-weight-heading" : "700",
+    "letter-spacing-heading" : "-0.01em",
+    "line-height-heading" : "1.15",
+    "line-height-text" : "1.45",
+    "line-width" : "2px",
+    "radius" : "12px",
+    "radius-small" : "6px",
+    "size-base" : "40px",
+    "size-code" : "0.8",
+    "size-scale" : "1.25",
+    "space-block" : "32px",
+    "space-box-x" : "32px",
+    "space-box-y" : "16px",
+    "space-gap" : "48px",
+    "space-slide" : "96px",
+    "syntax-comment" : "#5d6c79",
+    "syntax-function" : "#326d74",
+    "syntax-keyword" : "#9b2393",
+    "syntax-number" : "#1c00cf",
+    "syntax-string" : "#c41a16",
+    "table-lines-vertical" : "off",
+    "table-lines-weight" : "header"
+  }
+}

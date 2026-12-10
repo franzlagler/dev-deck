@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200">
+  <rect width="640" height="200" fill="#f4f4f6"/>
+  <g font-family="-apple-system, sans-serif" font-size="22" text-anchor="middle">
+    <rect x="20" y="60" width="160" height="80" rx="10" fill="#1f4e8c"/>
+    <text x="100" y="107" fill="#ffffff">Deck</text>
+    <rect x="240" y="60" width="160" height="80" rx="10" fill="#1f4e8c"/>
+    <text x="320" y="107" fill="#ffffff">Regelwerk</text>
+    <rect x="460" y="60" width="160" height="80" rx="10" fill="#1f4e8c"/>
+    <text x="540" y="107" fill="#ffffff">Agent</text>
+  </g>
+  <g stroke="#333" stroke-width="3" marker-end="url(#pfeil)">
+    <line x1="180" y1="100" x2="234" y2="100"/>
+    <line x1="460" y1="100" x2="406" y2="100"/>
+  </g>
+  <defs><marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+</svg>

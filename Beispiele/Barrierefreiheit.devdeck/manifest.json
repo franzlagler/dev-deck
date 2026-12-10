@@ -1,0 +1,31 @@
+{
+  "bildAbschwaechen" : {
+    "titel" : false
+  },
+  "bildTextfarben" : {
+    "titel" : "dark"
+  },
+  "folienarten" : {
+    "agenda" : "agenda",
+    "teil-checks" : "section",
+    "teil-diagramme" : "section",
+    "teil-kontrast" : "section",
+    "titel" : "titelfolie"
+  },
+  "gestaltung" : {
+    "agenda" : {
+      "agenda-number-size" : "lg"
+    }
+  },
+  "slides" : [
+    "titel",
+    "agenda",
+    "teil-kontrast",
+    "kontrast",
+    "teil-diagramme",
+    "diagramm",
+    "teil-checks",
+    "befunde"
+  ],
+  "sprache" : "en"
+}

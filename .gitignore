@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Xcode – Projekt wird von XcodeGen aus project.yml erzeugt (siehe docs/adr/0004)
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Secrets
+*.env
+
+# Von XcodeGen erzeugt
+App/Info.plist
+
+# Von XcodeGen erzeugt
+App/DevDeck.entitlements
+build/
+
+# JetBrains-Entwicklungsumgebung
+.idea/

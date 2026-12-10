@@ -1,0 +1,92 @@
+name: DevDeck
+options:
+  bundleIdPrefix: com.example
+  # Deutsch ist Ausgangssprache, Englisch Übersetzung (ADR 0013).
+  developmentLanguage: de
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+
+packages:
+  DevDeckCore:
+    path: .
+
+targets:
+  DevDeck:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+    dependencies:
+      - package: DevDeckCore
+        product: DevDeckCore
+      # MCP-Hilfsprogramm für Claude Desktop / Claude Code, liegt neben der App in Contents/MacOS (ADR 0005).
+      - target: devdeck-mcp
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
+    entitlements:
+      path: App/DevDeck.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+        # WKWebView braucht in der Sandbox ausgehende Verbindungen, sonst stürzt der
+        # WebKit-Prozess ab (schwarze Vorschau).
+        com.apple.security.network.client: true
+        # Unix-Socket für devdeck-mcp – nur dieser eine Ordner (ADR 0005).
+        com.apple.security.temporary-exception.files.home-relative-path.read-write:
+          - /.devdeck/
+        # Nur lesend: Ob Claude Code und Claude Desktop Dev Deck eingetragen haben (ADR 0059). Die App liest dort nur den Eintrag „dev-deck“.
+        com.apple.security.temporary-exception.files.home-relative-path.read-only:
+          - /.claude.json
+          - /Library/Application Support/Claude/claude_desktop_config.json
+        # Die Sandbox verlangt sie auch für das Lauschen auf einem Unix-Socket; die App öffnet keinen Netzwerk-Port.
+        com.apple.security.network.server: true
+    settings:
+      base:
+        # Bleibt trotz neuem Namen: Eine neue Bundle-ID bekäme einen neuen, leeren Sandbox-Container (ADR 0017).
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.devdeck
+        MARKETING_VERSION: "0.9.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        SWIFT_EMIT_LOC_STRINGS: YES
+        # App-Icon aus Icon Composer (App/AppIcon.icon).
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Dev Deck
+        # Fernbedienung im lokalen Netz (ADR 0020); macOS fragt beim ersten Start des Servers.
+        NSLocalNetworkUsageDescription: Dev Deck stellt während des Präsentierens eine Fernbedienung fürs iPhone im lokalen Netz bereit, wenn du sie in den Einstellungen einschaltest.
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Dev Deck
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSTypeIsPackage: true
+            LSItemContentTypes: [com.example.devdeck.deck]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.example.devdeck.deck
+            UTTypeDescription: Dev Deck
+            UTTypeConformsTo: [com.apple.package]
+            UTTypeTagSpecification:
+              public.filename-extension: [devdeck]
+
+  devdeck-mcp:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Helfer
+    dependencies:
+      - package: DevDeckCore
+        product: DevDeckCore
+    settings:
+      base:
+        PRODUCT_NAME: devdeck-mcp
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_IDENTITY: "-"

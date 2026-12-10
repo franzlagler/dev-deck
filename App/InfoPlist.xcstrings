@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Fernbedienung im lokalen Netz (ADR 0020)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dev Deck stellt während des Präsentierens eine Fernbedienung fürs iPhone im lokalen Netz bereit, wenn du sie in den Einstellungen einschaltest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While presenting, Dev Deck offers a remote control for your iPhone on the local network if you turn it on in Settings."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
