@@ -113,8 +113,8 @@ struct GallerySlideTests {
         var theme = ThemeLibrary.light
         theme.designValues["section-background"] = "image"
         theme.images["section-background"] = Data([0xff, 0xd8, 0xff])
-        let slide = Slide(id: "g", html: "<p>Teil 1</p><h2>Grundlagen</h2>", slideType: .section)
+        let slide = Slide(id: "g", html: "<p>Part 1</p><h2>Grundlagen</h2>", slideType: .section)
         let html = SlidesScaffold.document(for: slide, in: Deck(language: "de", slides: [slide], theme: theme), placeholder: true)
-        #expect(html.contains(#"src="theme-bilder/section-background.jpg""#))
+        #expect(html.contains(#"src="theme-images/section-background.jpg""#))
     }
 }

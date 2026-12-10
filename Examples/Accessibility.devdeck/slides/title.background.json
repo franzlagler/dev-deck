@@ -1,0 +1,9 @@
+{
+  "kind" : "image",
+  "display" : "cover",
+  "colors" : [
+
+  ],
+  "medium" : "contrast-title-background.png",
+  "direction" : "to-bottom"
+}
