@@ -1,59 +1,35 @@
 # Dev Deck
 
-![A title slide: Accessible slides for developers](docs/images/hero.png)
+![Dev Deck: slide list, live preview and HTML editor](docs/images/hero.png)
 
-**Dev Deck** is a native macOS app for building presentations that puts accessibility and convenience first. You write them in a language you already know: HTML and CSS. Build slides by hand or together with an AI agent over MCP, strictly opt-in. Set up for Claude Desktop and Claude Code.
+**Accessible slides, written in HTML.** Dev Deck is a native macOS app for presentations that feel like coding. You write plain HTML and CSS, on top of a framework that does the heavy lifting: ready-made elements, a class vocabulary, themes made of design tokens, and a rule set that keeps every slide accessible.
 
-## Why
+- **A framework, not a blank page.** Pick elements from a gallery, style them with classes, and shape the whole look in a theme editor. Code stays text, charts are tables, and nothing is a screenshot.
+- **Accessibility while you write.** A rule set based on WCAG 2.1 AA checks every change, so problems show up while you type, not after the talk.
+- **Works with Claude, but only if you want it to.** Build slides together with an AI agent over MCP (Claude Desktop and Claude Code). Off by default, and a violation means the agent's change is rejected.
 
-Most presentation tools make you pick. The familiar ones are convenient but closed: code often ends up as a screenshot, and accessibility is an afterthought. The code-based ones are open but unopinionated: every decision is yours, and nothing guides you.
+## Findings while you write
 
-Dev Deck takes the best of both: the convenience of a live preview and a gallery of ready-made elements, and the openness of real HTML and a theme editor you shape yourself. And it guides you where it matters.
+Forget the alt text, pick a pale color, or put text on a busy image: the app tells you right away, with the reason and a way to fix it.
 
-## Accessibility is built in
+![A finding while you write: the app asks you to check text on an image](docs/images/findings.png)
 
-The built-in elements come with the right semantics, and the app checks everything else.
+## Themes you shape yourself
 
-A chart is a table with a caption and header cells: the app draws the picture, a screen reader reads the data.
+Every deck starts from a theme: colors, type, spacing and chart colors as plain CSS tokens, with a live preview. Seven are built in (Light, Dark, Use Case, Terminal, Studio, Soft, Signal), and Inter and JetBrains Mono ship with the app, so every machine and every export looks the same. HTML export is accessible; PDF export is not.
 
-![The markup of a chart: a table with caption and header cells](docs/images/chart-markup.png)
-
-![The same table, drawn as a bar chart](docs/images/chart-result.png)
-
-A flow is an ordered list, a hierarchy is nested lists, and code stays text, colored by your theme.
-
-Pick a text color that's too pale and the theme editor shows you the contrast ratio before you ever use it. Forget the alt text on an image and you get a finding while you write, not a complaint after the talk. A rule set based on WCAG 2.1 AA checks every change, and when an AI agent writes the slide, a violation means the change is rejected.
-
-## Make it yours
-
-Every deck starts from a theme. Themes are plain CSS tokens (colors, type, spacing, chart colors), and the theme editor lets you change them with a live preview. The seven built-in themes (Light, Dark, Use Case, Terminal, Studio, Soft, Signal) are a starting point, not a cage. Inter and JetBrains Mono ship with the app, so every install and every export looks the same.
-
-![The same chart slide in several themes](docs/images/themes.png)
-
-## Export
-
-HTML export is accessible. PDF export is not: a PDF made from slides loses the structure the rest of this page is about.
+![The theme editor with a live preview](docs/images/theme-editor.png)
 
 ## Install
 
-Requires macOS 26 on Apple silicon, Xcode and XcodeGen. The app is built from source, so macOS doesn't block it as an unsigned download:
+Requires macOS 26 or higher on Apple silicon, plus Xcode and XcodeGen. It is built from source, so macOS doesn't block it as an unsigned download:
 
 ```bash
 brew install xcodegen
 scripts/install.sh
 ```
 
-The script builds a release version and installs it to `~/Applications`. To work on the code in Xcode instead, run `xcodegen generate` and open `DevDeck.xcodeproj`.
-
-The core logic lives in a Swift package, `Core`, and is tested with Swift Testing:
-
-```bash
-cd Core && swift test
-```
-
-## Connect an agent
-
-Off by default. In Settings ▸ Agent, allow access; the app then installs a small helper to `~/.devdeck/devdeck-mcp`. macOS marks files an app writes from its sandbox as quarantined and refuses to start them, so Settings shows one `xattr` command to run once in the Terminal. Setup for Claude Desktop and Claude Code: [docs/agent-setup.md](docs/agent-setup.md).
+To connect an agent, see [docs/agent-setup.md](docs/agent-setup.md).
 
 ## Status
 
@@ -61,8 +37,8 @@ Private beta, version 0.9.0. Known gaps: [docs/beta-0.9-known-gaps.md](docs/beta
 
 ## Privacy
 
-Dev Deck makes no outbound network connections. The only listeners are the local remote control and the local MCP server, and both are off unless you turn them on.
+No outbound network connections. The only listeners are the local remote control and the local MCP server, both off unless you turn them on.
 
 ## License
 
-Free to use for everyone, but not for sale: [Apache License 2.0 with the Commons Clause](LICENSE). You may use, read and change the code, including at work, but you may not sell it or a service built on it. This is source-available, not open source in the OSI sense. Bundled fonts and libraries keep their own licenses: see [THIRD-PARTY.md](THIRD-PARTY.md).
+Free to use, not for sale: [Apache 2.0 with the Commons Clause](LICENSE), source-available. Third-party licenses: [THIRD-PARTY.md](THIRD-PARTY.md).
