@@ -25,7 +25,7 @@ struct SlideTypeTests {
     @Test func backgroundImageStandsBeforeTheShell() {
         let slide = Slide(id: "s", html: "<h2>T</h2>", background: .image("welle.png"), slideType: .titleSlide)
         let html = SlidesScaffold.document(for: slide, in: Deck(language: "de", slides: [slide]))
-        #expect(html.contains("<img class=\"background\" src=\"medien/welle.png\" alt=\"\">\n<div class=\"title-slide\">\n<h2>T</h2>\n</div>"))
+        #expect(html.contains("<img class=\"background\" src=\"media/welle.png\" alt=\"\">\n<div class=\"title-slide\">\n<h2>T</h2>\n</div>"))
     }
 
     @Test func isInPackageStored() throws {
@@ -79,11 +79,11 @@ struct SlideTypeTests {
     @Test func agentSetsTheSlideType() {
         var d = Deck(language: "de", slides: [Slide(id: "a", html: "<h2>A</h2>")])
         var w = AgentTools()
-        let e = w.runFrom(name: "slide_type_set", input: ["slide_id": "a", "slideType": "section"], deck: &d)
+        let e = w.runFrom(name: "slide_type_set", input: ["slide_id": "a", "slide_type": "section"], deck: &d)
         #expect(!e.isError)
         #expect(d.slides[0].slideType == .section)
-        #expect(w.runFrom(name: "slide_read", input: ["slide_id": "a"], deck: &d).content["slideType"]?.text == "section")
-        #expect(w.runFrom(name: "slide_type_set", input: ["slide_id": "a", "slideType": "poster"], deck: &d).isError)
+        #expect(w.runFrom(name: "slide_read", input: ["slide_id": "a"], deck: &d).content["slide_type"]?.text == "section")
+        #expect(w.runFrom(name: "slide_type_set", input: ["slide_id": "a", "slide_type": "poster"], deck: &d).isError)
         #expect(AgentTools.definitions.contains { $0["name"]?.text == "slide_type_set" })
         #expect(!AgentContext.systemPrompt.contains(#"<div class="title-slide">"#))
     }

@@ -46,7 +46,7 @@ struct ThemeImagesTests {
         var deck = Deck(language: "de", slides: [titleSlide(.image("eigenes.jpg"))], theme: themeWithImage())
         deck.media["eigenes.jpg"] = jpeg
         let html = SlidesScaffold.document(for: deck.slides[0], in: deck)
-        #expect(html.contains(#"src="medien/eigenes.jpg""#))
+        #expect(html.contains(#"src="media/eigenes.jpg""#))
         #expect(!html.contains("theme-bilder/"))
         let withColor = Slide(id: "f", html: "<h2>T</h2>", background: .color("#123456"), slideType: .titleSlide)
         #expect(!SlidesScaffold.document(for: withColor, in: Deck(language: "de", slides: [withColor], theme: themeWithImage())).contains("theme-bilder/"))

@@ -1,7 +1,7 @@
 // devdeck-mcp – MCP server for Claude Desktop and Claude Code (ADR 0005).
 //
 // Speaks MCP over stdio (one JSON-RPC message per line) and forwards every tool call
-// over the local connection (127.0.0.1, port and secret from ~/.devdeck/verbindung.json)
+// over the local connection (127.0.0.1, port and secret from ~/.devdeck/connection.json)
 // to the running Dev Deck app. stdout belongs exclusively
 // to the protocol; messages go to stderr.
 
@@ -37,9 +37,9 @@ final class AppRunner: MCPToolRunner, @unchecked Sendable {
         do {
             return try ConnectionLog.readResponse(try sendWithStart(request))
         } catch {
-            report("Werkzeugaufruf fehlgeschlagen: \(error)")
-            return .error("app_not_erreichbar",
-                           "Dev Deck läuft nicht oder ist nicht erreichbar. Bitte den Nutzer, Dev Deck zu öffnen und ein Deck zu laden.")
+            report("tool call failed: \(error)")
+            return .error("app_unreachable",
+                           "Dev Deck is not running or not reachable. Ask the user to open Dev Deck and load a deck.")
         }
     }
 
@@ -47,7 +47,7 @@ final class AppRunner: MCPToolRunner, @unchecked Sendable {
         do {
             return try client.send(request)
         } catch SocketError.noConnection {
-            report("App nicht erreichbar – starte Dev Deck")
+            report("app not reachable – starting Dev Deck")
             startApp()
             for _ in 0..<20 {
                 Thread.sleep(forTimeInterval: 0.5)

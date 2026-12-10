@@ -31,7 +31,7 @@ struct BackgroundTests {
     }
 
     @Test func oldBackgroundImageInHTMLIsAdopted() throws {
-        let alt = "<img class=\"background\" src=\"medien/welle.png\" alt=\"\" role=\"presentation\">\n" + title
+        let alt = "<img class=\"background\" src=\"media/welle.png\" alt=\"\" role=\"presentation\">\n" + title
         let package = try Deck(language: "de", slides: [Slide(id: "s", html: alt)]).package()
         let loaded = try Deck(package: package)
         #expect(loaded.slides[0].html == title)
@@ -187,7 +187,7 @@ struct BackgroundTests {
         let index = String(decoding: try #require(files["index.html"]), as: UTF8.self)
         let style = String(decoding: try #require(files["stil.css"]), as: UTF8.self)
         #expect(index.contains(#"data-background="1""#))
-        #expect(index.contains(#"<img class="background" src="medien/welle.png" alt="">"#))
+        #expect(index.contains(#"<img class="background" src="media/welle.png" alt="">"#))
         #expect(style.contains(#"section[data-background="1"] { background: #fff8e1; }"#))
     }
 

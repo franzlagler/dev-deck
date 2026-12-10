@@ -23,7 +23,7 @@ struct MediaMetricTests {
 @Suite("Medium ersetzen")
 struct MediaReplaceTests {
     private func deck() -> Deck {
-        var deck = Deck(language: "de", slides: [Slide(id: "s", html: #"<h2>T</h2><img src="medien/logo.png" alt="Logo">"#)])
+        var deck = Deck(language: "de", slides: [Slide(id: "s", html: #"<h2>T</h2><img src="media/logo.png" alt="Logo">"#)])
         deck.addMediumAdd(fileName: "logo.png", data: Data([1, 2, 3]))
         deck.setTextAlternative(TextAlternative(text: "Das Logo"), forMedium: "logo.png")
         return deck

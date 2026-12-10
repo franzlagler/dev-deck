@@ -43,14 +43,14 @@ struct EnglishTextsTests {
             Slide(id: "c", html: #"<h2>T</h2><h4>x</h4><img src="a.png"><img src="b.png" alt=" "><svg></svg><p lang="??">x</p>"#),
             Slide(id: "d", html: #"<h2>T</h2><a href="x"></a><a href="x">hier</a><a href="https://a.b">https://a.b</a><table><tr><td>1</td></tr></table>"#),
             Slide(id: "e", html: #"<h2>T</h2><marquee>x</marquee><style>@keyframes a {}</style><p style="animation: a 1s">x</p><p style="color: #ff0000">x</p>"#),
-            Slide(id: "f", html: #"<img class="background" src="medien/a.png" alt=""><h2>T</h2>"#, background: .image("a.png")),
+            Slide(id: "f", html: #"<img class="background" src="media/a.png" alt=""><h2>T</h2>"#, background: .image("a.png")),
             Slide(id: "g", html: "<h2>T</h2>", background: .color("blue")),
             Slide(id: "h", html: "<h2>T</h2>", background: .color("#777777")),
             Slide(id: "i", html: "<h2>T</h2>", background: .gradient("#ffffff", "#000000")),
             Slide(id: "k", html: #"<h2>T</h2><div class="callout-warning"><p>ohne</p></div>"#),
             Slide(id: "l", html: #"<div class="section"><h2>T</h2></div>"#),
             Slide(id: "m", html: "<h2>T</h2><div>Text im Div</div>Lose Zeile<p>a<br><br>b</p>"),
-            Slide(id: "j", html: #"<h2>T</h2><video src="medien/a.mp4" autoplay></video><video src="medien/b.mp4" controls muted></video>"#),
+            Slide(id: "j", html: #"<h2>T</h2><video src="media/a.mp4" autoplay></video><video src="media/b.mp4" controls muted></video>"#),
         ]
         check {
             Rules.standard.check(Deck(language: "de", slides: slides)).map(\.message)
@@ -74,7 +74,7 @@ struct EnglishTextsTests {
 
     @Test func referencesMediaAndSteps() {
         check {
-            [ReferenceErrors(slideID: "a", reference: "medien/x.png").message,
+            [ReferenceErrors(slideID: "a", reference: "media/x.png").message,
              MediaError.nameEmpty.localizedDescription, MediaError.nameAssigned("a.png").localizedDescription]
                 + ["1 | | 2", "x", "3-1", "1-2-3"].compactMap { specification in
                     do { _ = try CodeSteps.read(specification); return nil } catch let f as CodeSteps.Failure { return f.message } catch { return nil }

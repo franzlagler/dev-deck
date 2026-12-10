@@ -7,7 +7,7 @@ import Testing
 struct DeckTextsTests {
     private func deck(_ language: String, notes: String = "") -> Deck {
         Deck(language: language, slides: [
-            Slide(id: "a", html: #"<h2>Hello</h2><img src="medien/x.png" alt="Logo"><pre><code class="language-swift" data-steps="1 | 2-3">a&#10;b&#10;c</code></pre>"#, notes: notes),
+            Slide(id: "a", html: #"<h2>Hello</h2><img src="media/x.png" alt="Logo"><pre><code class="language-swift" data-steps="1 | 2-3">a&#10;b&#10;c</code></pre>"#, notes: notes),
             Slide(id: "b", html: "<h2>Second</h2>"),
         ])
     }

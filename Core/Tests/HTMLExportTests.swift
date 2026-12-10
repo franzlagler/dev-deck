@@ -33,7 +33,7 @@ struct HTMLExportTests {
         var d = Deck(language: "de", slides: [
             Slide(id: "a", html: "<h2>Willkommen</h2><p>Hallo</p>", notes: "Begrüßen"),
             Slide(id: "b", html: #"<h2>Code</h2><pre><code class="language-swift" data-steps="1 | 2">let x = 1"# + "\n" + "let y = 2</code></pre>"),
-            Slide(id: "c", html: #"<h2>Bild</h2><img src="medien/logo.png" alt="Logo">"#),
+            Slide(id: "c", html: #"<h2>Bild</h2><img src="media/logo.png" alt="Logo">"#),
         ], theme: Theme(name: "Firma", values: ["color-accent": "#004488"]))
         d.media["logo.png"] = Data([1, 2, 3])
         return d
@@ -52,8 +52,8 @@ struct HTMLExportTests {
 
     @Test func filesInFolder() {
         let files = HTMLExport.files(for: deck)
-        #expect(Set(files.keys) == Set(["index.html", "stil.css", "steuerung.js", "medien/logo.png"]).union(Fonts.all.keys))
-        #expect(files["medien/logo.png"] == Data([1, 2, 3]))
+        #expect(Set(files.keys) == Set(["index.html", "stil.css", "steuerung.js", "media/logo.png"]).union(Fonts.all.keys))
+        #expect(files["media/logo.png"] == Data([1, 2, 3]))
     }
 
     @Test func documentHeader() {

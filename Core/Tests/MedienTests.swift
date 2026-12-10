@@ -11,7 +11,7 @@ struct MediaTests {
         let name = deck.addMediumAdd(fileName: "Architektur.png", data: png)
         #expect(name == "architektur.png")
         #expect(deck.media[name] == png)
-        #expect(Deck.reference(onMedium: name) == "medien/architektur.png")
+        #expect(Deck.reference(onMedium: name) == "media/architektur.png")
     }
 
     @Test func fileNamesAreUnified() {
@@ -51,9 +51,9 @@ struct MediaTests {
 
     @Test func usagesAMedium() {
         var deck = Deck(language: "de", slides: [
-            Slide(id: "a", html: #"<img src="medien/logo.png" alt="Logo">"#),
+            Slide(id: "a", html: #"<img src="media/logo.png" alt="Logo">"#),
             Slide(id: "b", html: "<p>ohne Bild</p>"),
-            Slide(id: "c", html: #"<img src="medien/logo.png" alt="Logo"><img src="medien/logo.png" alt="">"#),
+            Slide(id: "c", html: #"<img src="media/logo.png" alt="Logo"><img src="media/logo.png" alt="">"#),
         ])
         let name = deck.addMediumAdd(fileName: "logo.png", data: png)
         #expect(deck.usages(ofMedium: name) == ["a", "c"])
@@ -77,12 +77,12 @@ struct ReferenceErrorsTests {
     }
 
     @Test func existingMediumIsOk() {
-        #expect(ReferenceCheck.check(deck(#"<img src="medien/a.png" alt="A">"#, media: ["a.png"])).isEmpty)
+        #expect(ReferenceCheck.check(deck(#"<img src="media/a.png" alt="A">"#, media: ["a.png"])).isEmpty)
     }
 
     @Test func missingMediumIsReferenceErrors() {
-        let error = ReferenceCheck.check(deck(#"<img src="medien/fehlt.png" alt="A">"#))
-        #expect(error == [ReferenceErrors(slideID: "s", reference: "medien/fehlt.png")])
+        let error = ReferenceCheck.check(deck(#"<img src="media/fehlt.png" alt="A">"#))
+        #expect(error == [ReferenceErrors(slideID: "s", reference: "media/fehlt.png")])
     }
 
     @Test func relativeReferenceOutsideTheMediaIsReferenceErrors() {
@@ -98,12 +98,12 @@ struct ReferenceErrorsTests {
     @Test func percentEncodedReferencesAreResolved() {
         var d = Deck(language: "de", slides: [])
         d.media["a b.png"] = Data([0]) // e.g. placed into the package from outside
-        d.slides = [Slide(id: "s", html: #"<img src="medien/a%20b.png" alt="A">"#)]
+        d.slides = [Slide(id: "s", html: #"<img src="media/a%20b.png" alt="A">"#)]
         #expect(ReferenceCheck.check(d).isEmpty)
     }
 
     @Test func referenceErrorsAreNoFindings() {
-        let d = deck(#"<h2>Titel</h2><img src="medien/fehlt.png" alt="A">"#)
+        let d = deck(#"<h2>Titel</h2><img src="media/fehlt.png" alt="A">"#)
         #expect(ReferenceCheck.check(d).count == 1)
         #expect(Rules.standard.check(d).isEmpty)
     }

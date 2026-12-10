@@ -104,7 +104,7 @@ struct ThemeBackgroundTests {
         slide.background = .image("welle.png")
         let deck = Deck(language: "de", slides: [slide], theme: theme("image"))
         let html = SlidesScaffold.document(for: slide, in: deck, placeholder: true)
-        #expect(html.contains(#"<img class="background" src="medien/welle.png" alt="">"#))
+        #expect(html.contains(#"<img class="background" src="media/welle.png" alt="">"#))
         #expect(!html.contains("placeholder"))
     }
 

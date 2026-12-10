@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Background image")
 struct BackgroundImageTests {
-    private let image = #"<img class="background" src="medien/welle.png" alt="">"#
+    private let image = #"<img class="background" src="media/welle.png" alt="">"#
 
     private func findings(_ slide: Slide) -> [Finding] {
         Rules.standard.check(slide).filter { $0.rule == .background }
@@ -163,9 +163,9 @@ struct BackgroundSetTests {
         var d = deck(#"<div class="title-slide"><h2>T</h2></div>"#)
         d.setBackground(.image("welle.png"), for: "s")
         let html = SlidesScaffold.document(for: d.slides[0], in: d)
-        #expect(html.contains("<img class=\"background\" src=\"medien/welle.png\" alt=\"\">\n<div class=\"title-slide\">"))
+        #expect(html.contains("<img class=\"background\" src=\"media/welle.png\" alt=\"\">\n<div class=\"title-slide\">"))
         d.setBackground(.image("welle.png", display: .fit), for: "s")
-        #expect(SlidesScaffold.document(for: d.slides[0], in: d).contains(#"<img class="background contain" src="medien/welle.png" alt="">"#))
+        #expect(SlidesScaffold.document(for: d.slides[0], in: d).contains(#"<img class="background contain" src="media/welle.png" alt="">"#))
     }
 
     @Test func countsAsUsageAndReference() {
@@ -173,6 +173,6 @@ struct BackgroundSetTests {
         d.setBackground(.image("welle.png"), for: "s")
         #expect(d.usages(ofMedium: "welle.png") == ["s"])
         d.deleteMedium("welle.png")
-        #expect(ReferenceCheck.check(d).map(\.reference) == ["medien/welle.png"])
+        #expect(ReferenceCheck.check(d).map(\.reference) == ["media/welle.png"])
     }
 }
