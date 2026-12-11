@@ -11,6 +11,7 @@
     "title" : "dark"
   },
   "language" : "en",
+  "pageTitle" : "Contrast is a feature",
   "slideTypes" : {
     "agenda" : "agenda",
     "part-charts" : "section",

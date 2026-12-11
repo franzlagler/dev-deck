@@ -1,9 +1,9 @@
 {
-  "kind" : "image",
-  "display" : "cover",
   "colors" : [
 
   ],
-  "medium" : "contrast-title-background.png",
-  "direction" : "to-bottom"
+  "direction" : "to-bottom",
+  "display" : "cover",
+  "kind" : "image",
+  "medium" : "contrast-title-background.png"
 }

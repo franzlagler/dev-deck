@@ -2,9 +2,9 @@
 
 ![Dev Deck: slide list, live preview and HTML editor](docs/images/hero.png)
 
-**Accessible slides, written in HTML.** Dev Deck is a native macOS app for presentations that feel like coding. You write plain HTML and CSS, on top of a framework that does the heavy lifting: ready-made elements, a class vocabulary, themes made of design tokens, and a rule set that keeps every slide accessible.
+**Accessible slides, written in HTML.** Dev Deck is a native macOS app for presentations that feel like coding, just without all the heavy lifting. You write plain HTML and CSS on top of a framework that takes care of the essentials: ready-made elements, themes made of design tokens, and a rule set that keeps every slide accessible.
 
-- **A framework, not a blank page.** Pick elements from a gallery, style them with classes, and shape the whole look in a theme editor. Code stays text, charts are tables, and nothing is a screenshot.
+- **A framework, not a blank page.** Pick elements from a gallery, style them with classes, and shape the whole look in a theme editor. Code stays text, charts are tables, and images are kept for where they really matter.
 - **Accessibility while you write.** A rule set based on WCAG 2.1 AA checks every change, so problems show up while you type, not after the talk.
 - **Works with Claude, but only if you want it to.** Build slides together with an AI agent over MCP (Claude Desktop and Claude Code). Off by default, and a violation means the agent's change is rejected.
 
@@ -16,9 +16,15 @@ Forget the alt text, pick a pale color, or put text on a busy image: the app tel
 
 ## Themes you shape yourself
 
-Every deck starts from a theme: colors, type, spacing and chart colors as plain CSS tokens, with a live preview. Seven are built in (Light, Dark, Use Case, Terminal, Studio, Soft, Signal), and Inter and JetBrains Mono ship with the app, so every machine and every export looks the same. HTML export is accessible; PDF export is not.
+Every deck starts from a theme: colors, type, spacing and chart colors as plain CSS tokens, with a live preview. Seven are built in (Light, Dark, Use Case, Terminal, Studio, Soft, Signal), and Inter and JetBrains Mono ship with the app, so every machine and every export looks the same.
 
 ![The theme editor with a live preview](docs/images/theme-editor.png)
+
+## Export
+
+Export your deck as an accessible web document: the HTML keeps the structure of your slides and runs offline in any browser. A PDF export is offered too, but it is not accessible.
+
+![The share dialog: HTML export marked as the accessible version, PDF next to it](docs/images/export.png)
 
 ## Install
 
