@@ -76,7 +76,7 @@ struct FindingsPanel: View {
         if !filtered.isEmpty {
             let color: Color = step == .violation ? .red : .orange
             group(title: Text(step.name), symbol: step.symbol, color: color, count: filtered.count,
-                   counterReason: color, counterFont: step == .violation ? .white : .black) {
+                   counterReason: step == .violation ? badgeRed : badgeOrange, counterFont: .black) {
                 ForEach(Array(filtered.enumerated()), id: \.offset) { _, finding in
                     line(symbol: finding.rule.info.symbol, color: color, text: Text(verbatim: finding.message),
                           rule: finding.rule, step: step)
@@ -97,7 +97,7 @@ struct FindingsPanel: View {
                 Image(systemName: symbol).foregroundStyle(color).font(.headline).accessibilityHidden(true)
                 title.font(.headline)
                 Spacer(minLength: 8)
-                // Counter as in the slide bar: red with a white number, orange with a black number.
+                // Counter as in the slide bar: red and orange, each with a black number.
                 Text("\(count)")
                     .font(.callout.weight(.semibold)).monospacedDigit()
                     .foregroundStyle(counterFont)
@@ -214,8 +214,8 @@ struct FindingsOverviewView: View {
             HStack(spacing: 8) {
                 Text("Slide \(slide.number)").monospacedDigit()
                 Spacer(minLength: 4)
-                if slide.violations > 0 { capsule(slide.violations, .red, .white, "xmark.octagon.fill") }
-                if slide.toCheck > 0 { capsule(slide.toCheck, .orange, .black, "exclamationmark.triangle.fill") }
+                if slide.violations > 0 { capsule(slide.violations, badgeRed, .black, "xmark.octagon.fill") }
+                if slide.toCheck > 0 { capsule(slide.toCheck, badgeOrange, .black, "exclamationmark.triangle.fill") }
             }
             .padding(.horizontal, 8).padding(.vertical, 6)
             .frame(maxWidth: .infinity)

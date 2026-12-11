@@ -409,9 +409,9 @@ struct DeckView: View {
                     if count > 0 {
                         Text("\(count)")
                             .font(.system(size: 9, weight: .bold)).monospacedDigit()
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.black)
                             .padding(.horizontal, 4)
-                            .background(.red, in: .capsule)
+                            .background(badgeRed, in: .capsule)
                     .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
                             .offset(x: 8, y: -6)
                             .accessibilityHidden(true)
@@ -560,23 +560,23 @@ private struct SlidesLine: View {
         HStack(spacing: 4) {
             if referenceErrorsCount > 0 {
                 Label("\(referenceErrorsCount)", systemImage: "photo.badge.exclamationmark")
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.black)
                     .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(.red, in: .capsule)
+                    .background(badgeRed, in: .capsule)
                     .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
             }
             if violations > 0 {
                 Label("\(violations)", systemImage: Finding.Step.violation.symbol)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.black)
                     .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(.red, in: .capsule)
+                    .background(badgeRed, in: .capsule)
                     .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
             }
             if toCheck > 0 {
                 Label("\(toCheck)", systemImage: Finding.Step.toCheck.symbol)
                     .foregroundStyle(.black)
                     .padding(.horizontal, 5).padding(.vertical, 1)
-                    .background(.orange, in: .capsule)
+                    .background(badgeOrange, in: .capsule)
                     .overlay(Capsule().strokeBorder(.black.opacity(0.75), lineWidth: 1))
             }
         }
@@ -755,6 +755,10 @@ struct AgentHint: Equatable {
     let text: String
     let changed: Bool
 }
+
+/// Badge colors, fixed sRGB values so the system does not tint them differently in the sidebar list and in the panel. Black text on both stays above 4.5 : 1 (WCAG 1.4.3); white on this red would not.
+let badgeRed = Color(.sRGB, red: 1.0, green: 0.22, blue: 0.24)
+let badgeOrange = Color(.sRGB, red: 1.0, green: 0.62, blue: 0.0)
 
 /// Blue of the window marker. Dark enough that white text in the pill reaches at least 4.5 : 1 (WCAG 1.4.3).
 private let agentBlue = Color(red: 0.0, green: 0.31, blue: 0.80)
